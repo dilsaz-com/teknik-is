@@ -1,0 +1,107 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+export const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+const catalogDir = new URL('../catalog/', import.meta.url);
+const hostname = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const filled = value => typeof value === 'string' && value.trim().length > 0;
+export const digits = phone => phone.replace(/\D/g, '');
+export const regionName = region => [region.city, region.area].filter(Boolean).join(' ');
+export const expand = (template, service, region) => template.replace(/\{(region|service)\}/g, (_, key) =>
+  key === 'region' ? regionName(region) : service.name);
+
+export function readCatalog() {
+  return Object.fromEntries(['business', 'services', 'regions', 'publications'].map(name => {
+    try {
+      return [name, JSON.parse(readFileSync(new URL(name + '.json', catalogDir), 'utf8'))];
+    } catch (error) {
+      throw new Error(name + '.json okunamadı: ' + error.message);
+    }
+  }));
+}
+
+export function validateCatalog(catalog) {
+  const errors = [];
+  const fail = (where, message) => errors.push(where + ': ' + message);
+  const required = (obj, keys, where) => {
+    for (const key of keys) if (!filled(obj[key])) fail(where, key + ' boş olamaz');
+  };
+  const checkImage = (path, where) => {
+    if (!/^\/images\/[\w-]+\.(webp|png|jpg|jpeg)$/.test(path) || !existsSync(publicDir + path))
+      fail(where, 'geçersiz veya bulunamayan görsel: ' + path);
+  };
+  const checkTemplate = (value, where, requireContext = false) => {
+    if (!filled(value)) return;
+    if (/[{}]/.test(value.replace(/\{(region|service)\}/g, ''))) fail(where, 'bilinmeyen şablon alanı');
+    if (requireContext && !['{region}', '{service}'].every(key => value.includes(key)))
+      fail(where, 'WhatsApp şablonu {region} ve {service} içermeli');
+  };
+  const index = (key) => {
+    const map = new Map();
+    if (!Array.isArray(catalog[key])) { fail(key, 'liste bekleniyor'); return map; }
+    for (const [i, item] of catalog[key].entries()) {
+      if (!item || typeof item.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id)) { fail(key + '[' + i + ']', 'geçersiz kimlik'); continue; }
+      if (map.has(item.id)) fail(key, 'yinelenen kimlik: ' + item.id);
+      map.set(item.id, item);
+    }
+    return map;
+  };
+  const business = catalog.business ?? {};
+  required(business, ['name', 'phone'], 'business');
+  if (!/^\+[1-9][\d ]+$/.test(business.phone) || !/^\d{7,15}$/.test(digits(String(business.phone))))
+    fail('business.phone', 'ülke kodlu telefon bekleniyor (+90 …)');
+  const services = index('services'), regions = index('regions'), publications = index('publications');
+  for (const s of services.values()) {
+    required(s, ['name','headline','description','image','imageAlt','color','guideTitle','whatsapp'], s.id);
+    checkImage(s.image, s.id);
+    if (!/^#[0-9a-f]{6}$/i.test(s.color)) fail(s.id, 'renk #RRGGBB biçiminde olmalı');
+    checkTemplate(s.whatsapp, s.id, true);
+    for (const key of ['headline','description','guideTitle']) checkTemplate(s[key], s.id);
+    for (const [list, keys] of [['guide',['title','text']],['faq',['question','answer']]]) {
+      if (!Array.isArray(s[list]) || !s[list].length) fail(s.id, list + ' en az bir kayıt içermeli');
+      else s[list].forEach((row, i) => {
+        required(row ?? {}, keys, s.id + '.' + list + '[' + i + ']');
+        keys.forEach(k => checkTemplate(row?.[k], s.id));
+      });
+    }
+  }
+  for (const r of regions.values()) {
+    required(r, ['city'], r.id);
+    if (r.area != null && !filled(r.area)) fail(r.id, 'area dolu metin olmalı veya atlanmalı');
+  }
+  const domains = new Map();
+  for (const p of publications.values()) {
+    if (!services.has(p.service)) fail(p.id, 'hizmet bulunamadı: ' + p.service);
+    if (!regions.has(p.region)) fail(p.id, 'bölge bulunamadı: ' + p.region);
+    if (!['active','draft'].includes(p.status)) fail(p.id, 'durum active veya draft olmalı');
+    if (p.aliases !== undefined && !Array.isArray(p.aliases)) fail(p.id, 'aliases liste olmalı');
+    for (const domain of [p.domain, ...(Array.isArray(p.aliases) ? p.aliases : [])]) {
+      if (typeof domain !== 'string' || !hostname.test(domain)) fail(p.id, 'küçük harfli tam alan adı bekleniyor: ' + domain);
+      if (domains.has(domain)) fail(p.id, 'alan adı çakışması: ' + domain + ' (' + domains.get(domain) + ')');
+      domains.set(domain, p.id);
+    }
+    if (p.overrides !== undefined && (p.overrides === null || typeof p.overrides !== 'object' || Array.isArray(p.overrides)))
+      fail(p.id, 'overrides nesne olmalı');
+    for (const [key, value] of Object.entries(p.overrides ?? {})) {
+      if (!['title','description','image','imageAlt','whatsapp'].includes(key)) fail(p.id, 'bilinmeyen yayın ayarı: ' + key);
+      if (!filled(value)) fail(p.id, key + ' boş olamaz');
+      if (key === 'image') checkImage(value, p.id);
+      else checkTemplate(value, p.id, key === 'whatsapp');
+    }
+  }
+  if (errors.length) throw new Error(errors.join('\n'));
+  return catalog;
+}
+
+export function buildSites(raw, previewId) {
+  const c = validateCatalog(raw);
+  const sites = new Map();
+  for (const p of c.publications) {
+    if (previewId ? p.id !== previewId : p.status !== 'active') continue;
+    const service = c.services.find(s => s.id === p.service);
+    const region = c.regions.find(r => r.id === p.region);
+    const site = { publication: p, service, region, business: c.business };
+    for (const host of [p.domain, ...(p.aliases ?? [])]) sites.set(host, site);
+  }
+  return sites;
+}

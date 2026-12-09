@@ -1,0 +1,247 @@
+[
+  {
+    "id": "sihhi-tesisat",
+    "name": "Sıhhi tesisat",
+    "headline": "Sıhhi tesisat desteği",
+    "description": "Su kaçağı, musluk veya gider sorununuzu anlatın. Tesisatın bulunduğu noktayı ve gördüğünüz belirtiyi paylaşarak başlayabilirsiniz.",
+    "image": "/images/sihhi-tesisat.webp",
+    "imageAlt": "Lavabo altında su bağlantısını inceleyen tesisatçı",
+    "color": "#08696e",
+    "guideTitle": "Tesisat sorununuzu birlikte değerlendirelim.",
+    "guide": [
+      {
+        "title": "Nerede sorun var?",
+        "text": "Banyo, mutfak veya ana bağlantı gibi tesisatın bulunduğu yeri belirtin."
+      },
+      {
+        "title": "Ne fark ettiniz?",
+        "text": "Damlayan suyu, giderdeki tıkanıklığı veya basınç değişimini tarif edin."
+      },
+      {
+        "title": "Fotoğraf ekleyin",
+        "text": "Güvenle ulaşabiliyorsanız sorunlu bölümün fotoğrafını paylaşın."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Su sızıntısını nasıl tarif edebilirim?",
+        "answer": "Suyun ilk göründüğü yeri ve sürekli mi yoksa kullanım sırasında mı aktığını yazın."
+      },
+      {
+        "question": "Gider tıkanıklığı için ne paylaşmalıyım?",
+        "answer": "Hangi giderin etkilendiğini ve diğer giderlerde aynı sorun olup olmadığını belirtin."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Sorunun bulunduğu yer: … Belirti: …"
+  },
+  {
+    "id": "elektrik-ustasi",
+    "name": "Elektrik ustası",
+    "headline": "Elektrik ustası desteği",
+    "description": "Aydınlatma, priz veya sigorta sorunları için iletişime geçin. Hangi bölümlerin etkilendiğini anlatarak destek talebinizi iletin.",
+    "image": "/images/elektrik-ustasi.webp",
+    "imageAlt": "Panoyu ölçüm cihazıyla inceleyen elektrik ustası",
+    "color": "#965313",
+    "guideTitle": "Elektrik sorununu tarif edin.",
+    "guide": [
+      {
+        "title": "Etkilenen alan",
+        "text": "Sorun tek bir prizde mi, bir odada mı, tüm evde mi görülüyor?"
+      },
+      {
+        "title": "Gözlemlediğiniz belirti",
+        "text": "Işığın titremesi veya sigortanın atması gibi belirtileri anlatın."
+      },
+      {
+        "title": "Konum bilgisi",
+        "text": "Hizmet talep ettiğiniz mahalleyi ve ulaşabileceğimiz numarayı paylaşın."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Sigorta panosunu açmam gerekiyor mu?",
+        "answer": "Hayır. Kapağı sökmeden ve elektrikli parçalara dokunmadan gözleminizi anlatmanız yeterli."
+      },
+      {
+        "question": "Kesinti için hangi bilgi önemli?",
+        "answer": "Kesintinin ne zaman başladığını ve çevredeki diğer yerlerin etkilenip etkilenmediğini yazın."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Etkilenen bölüm: … Gözlemlediğim belirti: …"
+  },
+  {
+    "id": "yol-yardim",
+    "name": "Otomobil yol yardımı",
+    "headline": "Otomobil yol yardımı",
+    "description": "Otomobilinizle yolda kaldıysanız konumunuzu ve aracın durumunu paylaşın. İhtiyacınıza uygun yardım seçeneğini görüşelim.",
+    "image": "/images/yol-yardim.webp",
+    "imageAlt": "Yol kenarında kaputu açık bir otomobili inceleyen usta",
+    "color": "#466431",
+    "guideTitle": "Yol yardımına nerede ihtiyacınız var?",
+    "guide": [
+      {
+        "title": "Bulunduğunuz yer",
+        "text": "Konum bağlantısını, yolun adını ve seyir yönünü iletin."
+      },
+      {
+        "title": "Aracınız",
+        "text": "Marka ve modeli, aracın güvenli bir yerde olup olmadığını yazın."
+      },
+      {
+        "title": "Arıza belirtisi",
+        "text": "Marş, lastik veya gösterge uyarısı gibi gördüğünüz belirtiyi tarif edin."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Konumumu nasıl iletebilirim?",
+        "answer": "WhatsApp üzerinden konum bağlantısı gönderebilir veya yakınınızdaki bir noktayı tarif edebilirsiniz."
+      },
+      {
+        "question": "Araç çalışmıyorsa ne yazmalıyım?",
+        "answer": "Marşa bastığınızda duyduğunuz sesi, varsa gösterge uyarısını ve aracın modelini yazın."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Aracımın bulunduğu yer: … Araç ve arıza belirtisi: …"
+  },
+  {
+    "id": "motosiklet-tamircisi",
+    "name": "Motosiklet bakım ve onarımı",
+    "headline": "Motosiklet bakım ve onarımı",
+    "description": "Motosikletinizin bakım ihtiyacını veya arıza belirtisini anlatın. Marka ve model bilgisiyle size uygun bakım ya da onarım talebini görüşelim.",
+    "image": "/images/motosiklet-tamircisi.webp",
+    "imageAlt": "Atölyede bir motosiklet üzerinde çalışan teknisyen",
+    "color": "#894627",
+    "guideTitle": "Motosikletiniz için ne gerekiyor?",
+    "guide": [
+      {
+        "title": "Marka ve model",
+        "text": "Motosikletinizin markasını, modelini ve biliyorsanız üretim yılını yazın."
+      },
+      {
+        "title": "Bakım ihtiyacı",
+        "text": "Talebiniz periyodik bakım ise kilometreyi ve son bakım bilgilerinizi paylaşın."
+      },
+      {
+        "title": "Arıza belirtisi",
+        "text": "Sorunun sürüşte, ilk çalıştırmada veya dururken ortaya çıktığını belirtin."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Bakım talebi için hangi bilgiler gerekli?",
+        "answer": "Marka, model, yaklaşık kilometre ve istediğiniz bakım işlemini yazabilirsiniz."
+      },
+      {
+        "question": "Arızayı henüz bilmiyorsam yazabilir miyim?",
+        "answer": "Evet. Hangi durumda ne fark ettiğinizi anlatmanız ilk görüşme için yeterli."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Marka ve model: … Bakım ihtiyacı veya arıza belirtisi: …"
+  },
+  {
+    "id": "motosiklet-yardim",
+    "name": "Motosiklet teknik desteği",
+    "headline": "Motosiklet teknik desteği",
+    "description": "Motosikletinizdeki arızayı nasıl tarif edeceğinizden emin olamadığınızda yazın. Belirtileri birlikte netleştirip sonraki adımı görüşelim.",
+    "image": "/images/motosiklet-yardim.webp",
+    "imageAlt": "Motosiklet göstergelerinin yanında telefonla destek isteyen sürücü",
+    "color": "#394f95",
+    "guideTitle": "Motosikletinizde ne fark ettiniz?",
+    "guide": [
+      {
+        "title": "Motosiklet bilgisi",
+        "text": "Marka, model ve varsa son yapılan bakım veya değişikliği belirtin."
+      },
+      {
+        "title": "Belirtinin zamanı",
+        "text": "Sorunun ilk ne zaman ve hangi koşullarda ortaya çıktığını yazın."
+      },
+      {
+        "title": "Görüntü veya ses",
+        "text": "Güvenli bir yerdeyseniz gösterge fotoğrafı veya kısa bir ses kaydı paylaşın."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Arızanın adını bilmem gerekiyor mu?",
+        "answer": "Hayır. Kendi kelimelerinizle gördüğünüz, duyduğunuz veya hissettiğiniz değişikliği anlatın."
+      },
+      {
+        "question": "Mesajla kesin teşhis konabilir mi?",
+        "answer": "Belirtiler ilk değerlendirmeye yardımcı olur. Kesin teşhis motosikletin yerinde incelenmesini gerektirebilir."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Marka ve model: … Tarif etmek istediğim belirti: …"
+  },
+  {
+    "id": "cekici",
+    "name": "Çekici ve araç taşıma",
+    "headline": "Çekici ve araç taşıma",
+    "description": "Aracınızın alınacağı konumu ve gideceği yeri paylaşın. Araç tipine ve bulunduğu koşullara göre taşıma talebinizi görüşelim.",
+    "image": "/images/cekici.webp",
+    "imageAlt": "Yolda bir otomobil taşıyan turuncu platformlu çekici",
+    "color": "#9c451e",
+    "guideTitle": "Aracınız nereden nereye taşınacak?",
+    "guide": [
+      {
+        "title": "Alınacak konum",
+        "text": "Aracın bulunduğu adresi veya harita konumunu gönderin."
+      },
+      {
+        "title": "Varış noktası",
+        "text": "Aracın götürüleceği servisi, mahalleyi veya adresi belirtin."
+      },
+      {
+        "title": "Araç durumu",
+        "text": "Marka ve modeli, tekerleklerin dönüp dönmediğini ve otopark girişini tarif edin."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Kapalı otoparktaki araç için talep iletebilir miyim?",
+        "answer": "Evet. Kat, giriş yüksekliği ve aracın manevra alanı bilgilerini iletin. Taşıma imkânını bu bilgilerle görüşelim."
+      },
+      {
+        "question": "Taşıma ücretini nasıl öğrenebilirim?",
+        "answer": "Alım ve teslim noktaları ile araç bilgilerini iletin. Ücreti ve uygunluğu taşıma öncesinde görüşebilirsiniz."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Aracımın bulunduğu yer: … Götürüleceği yer: … Araç tipi: …"
+  },
+  {
+    "id": "motosiklet-yol-yardim",
+    "name": "Motosiklet yol yardımı",
+    "headline": "Motosiklet yol yardımı",
+    "description": "Motosikletinizle yolda kaldıysanız bulunduğunuz konumu gönderin. Motosikletin durumu ve yol koşulları üzerinden yardım talebinizi görüşelim.",
+    "image": "/images/motosiklet-yol-yardim.webp",
+    "imageAlt": "Yol kenarındaki motosikletin yanında duran yardımcı",
+    "color": "#70508e",
+    "guideTitle": "Yolda kaldığınız noktayı paylaşın.",
+    "guide": [
+      {
+        "title": "Yol ve yön",
+        "text": "Konum bağlantısını veya en yakın yol işaretini ve seyir yönünüzü iletin."
+      },
+      {
+        "title": "Marka ve model",
+        "text": "Motosikletin modelini ve hareket ettirilip ettirilemediğini yazın."
+      },
+      {
+        "title": "Yardım ihtiyacı",
+        "text": "Lastik, çalışmama veya taşıma ihtiyacı gibi durumu tarif edin."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Harita konumu gönderemezsem ne yapmalıyım?",
+        "answer": "Yolun adını, yönünüzü ve yakınınızdaki bilinen bir noktayı telefonla tarif edebilirsiniz."
+      },
+      {
+        "question": "Taşıma gerekirse hangi bilgi önemli?",
+        "answer": "Motosikletin modelini, bulunduğu yere araç erişimini ve varsa götürülmesini istediğiniz noktayı paylaşın."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Yolda kaldığım yer: … Motosikletim: … Yardım ihtiyacım: …"
+  }
+]

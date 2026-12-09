@@ -1,0 +1,60 @@
+[
+  {
+    "id": "sihhi-tesisat-adana",
+    "domain": "sihhi-tesisat.dilsaz.com",
+    "service": "sihhi-tesisat",
+    "region": "adana-merkez",
+    "aliases": [],
+    "status": "active"
+  },
+  {
+    "id": "elektrik-ustasi-adana",
+    "domain": "elektrik-ustasi.dilsaz.com",
+    "service": "elektrik-ustasi",
+    "region": "adana-merkez",
+    "aliases": [],
+    "status": "active"
+  },
+  {
+    "id": "yol-yardim-adana",
+    "domain": "yol-yardim.dilsaz.com",
+    "service": "yol-yardim",
+    "region": "adana-merkez",
+    "aliases": [],
+    "status": "active"
+  },
+  {
+    "id": "motosiklet-tamircisi-adana",
+    "domain": "motosiklet-tamircisi.dilsaz.com",
+    "service": "motosiklet-tamircisi",
+    "region": "adana-merkez",
+    "aliases": [],
+    "status": "active"
+  },
+  {
+    "id": "motosiklet-yardim-adana",
+    "domain": "motosiklet-yardim.dilsaz.com",
+    "service": "motosiklet-yardim",
+    "region": "adana-merkez",
+    "aliases": [],
+    "status": "active"
+  },
+  {
+    "id": "cekici-adana",
+    "domain": "cekici.dilsaz.com",
+    "service": "cekici",
+    "region": "adana-merkez",
+    "aliases": [],
+    "status": "active"
+  },
+  {
+    "id": "motosiklet-yol-yardim-adana",
+    "domain": "motosiklet-yol-yardim.dilsaz.com",
+    "service": "motosiklet-yol-yardim",
+    "region": "adana-merkez",
+    "aliases": [
+      "motorsiklet-yol-yardim.dilsaz.com"
+    ],
+    "status": "active"
+  }
+]

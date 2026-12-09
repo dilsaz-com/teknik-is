@@ -1,0 +1,59 @@
+version: 1
+name: teknik-is
+target:
+  project: teknik-is
+  region: Germany-East
+  deploymentTarget: paas
+  connections:
+    git: github-app-dilsaz-com
+    registry: komuta
+apply:
+  createMissingProject: false
+  prune: false
+services:
+  - name: teknik-is
+    workload: service
+    source:
+      repository: https://github.com/dilsaz-com/teknik-is.git
+      branch: main
+      root: .
+    build:
+      strategy: dockerfile
+      dockerfile: Dockerfile
+      context: .
+    compute:
+      plan: dz-dev
+    network:
+      public: true
+    access:
+      signIn: false
+    ports:
+      - name: http
+        containerPort: 8080
+        primary: true
+    health:
+      readiness:
+        type: tcpSocket
+        port: 8080
+      liveness:
+        type: tcpSocket
+        port: 8080
+    autoDeploy:
+      enabled: true
+domains:
+  - hostname: sihhi-tesisat.dilsaz.com
+    service: teknik-is
+  - hostname: elektrik-ustasi.dilsaz.com
+    service: teknik-is
+  - hostname: yol-yardim.dilsaz.com
+    service: teknik-is
+  - hostname: motosiklet-tamircisi.dilsaz.com
+    service: teknik-is
+  - hostname: motosiklet-yardim.dilsaz.com
+    service: teknik-is
+  - hostname: cekici.dilsaz.com
+    service: teknik-is
+  - hostname: motosiklet-yol-yardim.dilsaz.com
+    service: teknik-is
+  - hostname: motorsiklet-yol-yardim.dilsaz.com
+    service: teknik-is
