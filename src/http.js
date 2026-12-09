@@ -3,6 +3,7 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {extname} from 'node:path';
 import {publicDir} from './catalog.js';
 import {render} from './render.js';
+import {robots, sitemap} from './discovery.js';
 
 const types = {'.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2'};
 function loadAssets() {
@@ -35,8 +36,8 @@ export function makeServer(sites, previewDomain) {
     const path = target.split('?')[0];
     if (previewDomain) res.setHeader('X-Robots-Tag','noindex, nofollow');
     if (path === '/') return send(200, render(site), 'text/html; charset=utf-8');
-    if (path === '/robots.txt') return send(200, previewDomain ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\nSitemap: ' + url + '/sitemap.xml\n');
-    if (path === '/sitemap.xml') return send(200, '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + url + '/</loc></url></urlset>', 'application/xml; charset=utf-8');
+    if (path === '/robots.txt') return send(200, previewDomain ? 'User-agent: *\nDisallow: /\n' : robots(site.publication.domain));
+    if (path === '/sitemap.xml') return send(200, sitemap(site.publication.domain), 'application/xml; charset=utf-8');
     const asset = assets.get(path);
     if (asset) return send(200, asset.body, asset.type);
     return send(404, 'Sayfa bulunamadı.');

@@ -1,0 +1,37 @@
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
+import { buildSites, publicDir, readCatalog } from '../src/catalog.js';
+import { render } from '../src/render.js';
+import { robots, sitemap } from '../src/discovery.js';
+
+const out = 'dist';
+const manifest = {};
+function asset(path, bytes) {
+  const file = out + '/assets' + path;
+  mkdirSync(dirname(file), {recursive:true});
+  writeFileSync(file, bytes);
+  const hash = createHash('sha256').update(bytes.toString('base64') + extname(path).slice(1)).digest('hex').slice(0,32);
+  manifest[path] = {hash, size:bytes.length};
+}
+
+const files = readdirSync(publicDir, {recursive:true, withFileTypes:true})
+  .filter(entry => entry.isFile())
+  .map(entry => '/' + relative(publicDir, join(entry.parentPath, entry.name)).split('\\').join('/'));
+for (const file of files) asset(file, readFileSync(publicDir + file));
+const sites = buildSites(readCatalog());
+const routes = [];
+for (const [host, site] of sites) {
+  const {id, domain} = site.publication;
+  routes.push([host, {id, domain}]);
+  if (host !== domain) continue;
+  const dir = '/_sites/' + id + '/';
+  asset(dir + 'index.html', Buffer.from(render(site)));
+  asset(dir + 'robots.txt', Buffer.from(robots(domain)));
+  asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain)));
+}
+const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
+const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';
+writeFileSync(out + '/worker.js', handler + entry);
+writeFileSync(out + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+console.log('Cloudflare paketi hazır. %d alan adı, %d dosya.', routes.length, Object.keys(manifest).length);

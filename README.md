@@ -1,6 +1,6 @@
 # Dilsaz teknik hizmet siteleri
 
-Tek Node.js uygulaması her istekte tam alan adını katalogda arar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Yayındaki yedi ana adres Adana merkez içindir. Başlangıçtaki sekizinci adres, motosiklet yol yardımının yazım alternatifidir.
+Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Yayındaki yedi ana adres Adana merkez içindir. Başlangıçtaki sekizinci adres, motosiklet yol yardımının yazım alternatifidir.
 
 ## Yerelde çalıştırma
 
@@ -79,7 +79,7 @@ Ardından `publications.json` dizisine `{"id":"gider-adana","domain":"gider.dils
 
 ### Başka bir alan adı veya alternatif adres ekleme
 
-Sahip olduğunuz ikinci ana alan adı için yayın kaydının `domain` değerini kullanın. Örneğin `tasima.example.net` yerine `example.net` yazmanız aynı yayın şablonunu kök alan adında çalıştırır. Aynı içeriğin yalnızca tek ana adresi varsa diğer adları `aliases` dizisine ekleyin. Örneğin `"aliases":["www.example.net","eski.example.net"]`. Her alternatif, yol ve tüm sorgu parametrelerini koruyarak ana adrese kalıcı yönlenir. Her adın ayrıca Komuta alan adı, DNS ve HTTPS kurulumu gerekir.
+Sahip olduğunuz ikinci ana alan adı için yayın kaydının `domain` değerini kullanın. Örneğin `tasima.example.net` yerine `example.net` yazmanız aynı yayın şablonunu kök alan adında çalıştırır. Aynı içeriğin yalnızca tek ana adresi varsa diğer adları `aliases` dizisine ekleyin. Örneğin `"aliases":["www.example.net","eski.example.net"]`. Her alternatif, yol ve tüm sorgu parametrelerini koruyarak ana adrese kalıcı yönlenir. Her adı aynı Worker’a özel alan adı olarak bağlayın. Cloudflare ilgili DNS kaydını ve HTTPS sertifikasını yönetir.
 
 ### Bir yayının içeriğini özelleştirme
 
@@ -99,29 +99,30 @@ Sadece ilgili yayın kaydına ihtiyacınız olan alanlarla `overrides` ekleyin. 
 
 `business.json` içindeki `phone` değerini ülke koduyla güncelleyin. Örneğin `+90 542 531 88 56` değeri bütün yayınlarda `tel:+905425318856` ve `https://wa.me/905425318856` üretir. WhatsApp bağlantısına yayının hazır mesajı eklenir. İşletme adını aynı dosyanın `name` alanında değiştirebilirsiniz.
 
-## Komuta üzerinde ilk yayın
+## Cloudflare üzerinde yayın
 
-1. Komuta'da **teknik-is** projesini elle oluşturun. Depo kökündeki `komuta.yaml` bu projeyi hedefler. Yayın planında bir web uygulaması, yedi ana alan adı ve bir alternatif bulunur.
-2. Tek uygulamanın kaynağını **dilsaz-com/teknik-is**, dalını **main** seçin. Komuta Stack ile kuruyorsanız depodaki `komuta.yaml` dosyasını kullanın. Konsoldan elle kuruyorsanız aynı dosyadaki ayarları kullanın. İki yöntemden birini uygulayın.
-3. Derleme bağlamı depo kökü, derleme dosyası `Dockerfile`, HTTP portu **8080**, erişim herkese açık, otomatik dağıtım `main` için açıktır. Seçilen paket **dz-dev**, 0,5 CPU ve 1 GiB RAM'dir. Hazırlık ve canlılık kontrolleri TCP 8080 kullanır. Konteynerin her derlemesinde katalog doğrulaması ve HTTP testleri çalışır.
-4. Katalog ve görseller imajla birlikte yayımlanır. Form gönderimi, ziyaretçi veritabanı veya yazılabilir uygulama dizini yoktur. Bu sürüm Storage Volume istemez.
-5. Derlemenin başarılı ve servisin hazır olduğunu kontrol edin. Alan adlarını aynı uygulamaya bağlayın ve her ad için Komuta'nın gösterdiği DNS hedefini ve varsa sahiplik doğrulama kaydını alın.
+Üretim Worker’ı **teknik-is** adını taşır. Yedi Adana yayını ve alternatif adres **Custom Domains** ile aynı Worker’a bağlanır. HTML, görseller, yazı tipleri, robots.txt ve sitemap.xml birlikte sürümlenir. Ziyaretçinin sayfayı açması için GitHub’a erişmesi gerekmez. Sunucu tarafında ziyaretçi kaydı tutulmadığından depolama birimi gerekmez.
+
+```sh
+npm run build:cloudflare
+npm run verify:live
+```
+
+İlk komut kataloğu doğrular, testleri çalıştırır, yayınların HTML’ini ve Worker giriş dosyasını `dist/` altında oluşturur. İkinci komut katalogda aktif olan **canlı HTTPS** adreslerine istek gönderir. Reklam parametreleri, Googlebot ve AdsBot kullanıcı aracıyla dönen HTML, hizmet ve bölge, canonical, yapılandırılmış veri, iletişim bağlantıları, görsel, robots.txt, sitemap.xml ve alternatif adresin 308 yanıtını denetler. Hata durumunda komut başarısız olur.
 
 ### Yeni bir yayını canlıya alma
 
-| Aşama | İşlem ve doğrulama |
-| --- | --- |
-| Katalog | Taslağı yerelde önizleyin. Gerçek tam alan adını seçin, `status` alanını `active` yapın, `npm run validate` ve `npm test` çalıştırın. |
-| Komuta | Yeni ana adı ve varsa alternatifleri `komuta.yaml` içindeki `domains` listesine `hostname` ile ekleyin. Her birinde `service: teknik-is` kullanın. Değişiklikleri `main` dalına kaydedin. Otomatik uygulama derlemesine ek olarak alan adlarını mevcut Stack revizyonuna uygulayın veya aynı uygulamanın alan adı ekranında tanımlayın. |
-| Cloudflare DNS | İlgili ana alan adının bölgesini açın. Komuta'nın her ad için verdiği **gerçek kayıt türünü, adını ve hedefini** girin. Bir sahiplik kaydı gösteriliyorsa onu da aynen ekleyin. CNAME hedefinde protokol veya yol kullanmayın. İlk doğrulamada trafik kaydını **DNS only** tutun. Başka bir ana alan adı için o alanın kendi DNS bölgesinde işlem yapın. |
-| HTTPS | Komuta'da alan adı doğrulamasını yenileyin, sertifikanın hazır olmasını bekleyin. Ana ve alternatif adları HTTPS üzerinden ayrı ayrı kontrol edin. Alternatif ad, HTTPS bağlantısı kurulduktan sonra yönlendirir ve kendi geçerli sertifikasına ihtiyaç duyar. |
-| Reklam kontrolü | Parametreli ana sayfanın 200, alternatifin 308 verdiğini kontrol edin. Ana sayfanın başlık, bölge ve temiz canonical bilgisini, arama numarasını, hazır WhatsApp mesajını, `/robots.txt` ve `/sitemap.xml` çıktısını doğrulayın. |
+1. **Katalog** — Taslağı `npm run preview -- yayın-kimliği` ile açın. Gerçek alan adını girin, `status` değerini `active` yapın. Katalog değişikliklerini ve varsa yeni görseli `main` dalına kaydedin.
+2. **Dağıtım** — Workers Builds bağlıysa `main` güncellemesinin başarılı olmasını bekleyin. Elle dağıtmak için ortamda `CLOUDFLARE_ACCOUNT_ID` ve Workers Scripts Edit yetkili `CLOUDFLARE_API_TOKEN` tanımlıyken `npm run deploy:cloudflare` çalıştırın. Anahtarları Git’e eklemeyin.
+3. **Alan adı ve DNS** — Cloudflare’da **Workers & Pages → teknik-is → Settings → Domains & Routes → Add → Custom Domain** yolundan tam alan adını ekleyin. Her alternatif adres için tekrarlayın. Alana ait DNS bölgesi Cloudflare’da aktif olmalıdır. Custom Domain bağlantısı DNS kaydını yönetir. Mevcut bir kaydın üzerine yazma uyarısı çıkarsa kaydın hâlen hangi hizmete trafik taşıdığını kontrol edin.
+4. **HTTPS** — Sertifika etkinleştiğinde `npm run verify:live` ile ana ve alternatif adresleri doğrulayın. Reklamın nihai URL’sinde katalogdaki ana adresi kullanın.
 
-```sh
-curl -I 'https://cekici.dilsaz.com/?utm_source=google&gclid=ornek'
-curl -I 'https://motorsiklet-yol-yardim.dilsaz.com/?utm_source=instagram&fbclid=ornek'
-curl -fsS https://cekici.dilsaz.com/robots.txt
-curl -fsS https://cekici.dilsaz.com/sitemap.xml
-```
+### GitHub main dalından otomatik dağıtım
+
+Cloudflare **Workers & Pages** GitHub uygulamasına `dilsaz-com/teknik-is` deposu için erişim verin. Worker’ın **Settings → Builds** bölümünde aynı depoyu bağlayın. Üretim dalı `main`, kök dizin depo kökü, derleme komutu `npm run build:cloudflare`, dağıtım komutu `node scripts/cloudflare.js` olmalıdır. Node.js 22 veya üzerini kullanın. Dağıtım komutu Cloudflare hesap kimliği ve dağıtım belirteci için yukarıdaki iki ortam değişkenini okur. Bağlantıyı başarılı bir üretim derlemesiyle doğrulayın.
+
+### Komuta yapılandırması
+
+`Dockerfile` ve `komuta.yaml` önceki Komuta kurulumu için depoda korunur. O yapılandırma mevcut `teknik-is` projesinde bir `dz-dev` servisine, HTTP 8080 portuna ve TCP sağlık kontrollerine göre düzenlenmiştir. Güncel reklam adreslerinin barındırması ve DNS bağlantıları Cloudflare Worker üzerindedir.
 
 Telefon ve WhatsApp tıklamalarında tarayıcı `window.dataLayer` dizisine sırasıyla `phone_click` ve `whatsapp_click` gönderir. Her olayda `publication_id`, `service_id` ve `region_id` bulunur. Etiket yöneticisinde bu adları özel olay tetikleyicisi olarak kullanabilirsiniz. Başlangıç sürümünde üçüncü taraf ölçüm betiği yoktur.

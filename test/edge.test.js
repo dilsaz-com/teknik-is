@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorker} from '../src/edge.js';
+
+const adana = {id:'adana',domain:'cekici.example.org'};
+const mersin = {id:'mersin',domain:'tasima.example.net'};
+const alias = 'alternatif.example.org';
+const worker = createWorker(new Map([[adana.domain,adana],[mersin.domain,mersin],[alias,adana]]),new Set(['/site.css']));
+const env = {ASSETS:{fetch(request) {
+  return new Response(request.method === 'HEAD' ? null : new URL(request.url).pathname);
+}}};
+
+test('Worker yalnız ilgili yayının belgesini sunar, iç dosyaları ve bilinmeyen adları kapatır', async () => {
+  for (const site of [adana,mersin]) {
+    for (const [path,file] of [['/','index.html'],['/robots.txt','robots.txt'],['/sitemap.xml','sitemap.xml']]) {
+      const response = await worker.fetch(new Request('https://' + site.domain + path + '?gclid=1'),env);
+      assert.equal(response.status,200);
+      assert.equal(await response.text(),'/_sites/' + site.id + '/' + file);
+    }
+  }
+  for (const url of ['https://tasima.example.net/_sites/adana/index.html','https://unknown.example.net/site.css']) {
+    assert.equal((await worker.fetch(new Request(url),env)).status,404);
+  }
+  const asset = new Request('https://' + adana.domain + '/site.css');
+  assert.equal(await (await worker.fetch(asset,env)).text(),'/site.css');
+  assert.equal(await (await worker.fetch(new Request(asset,{method:'HEAD'}),env)).text(),'');
+});
+
+test('Worker HTTP ve alternatif adları aynı HTTPS hedefine kalıcı yönlendirir', async () => {
+  const suffix = '/?utm_source=google&gclid=A%2BB&fbclid=a%26b';
+  for (const base of ['http://' + adana.domain, 'https://' + alias, 'http://' + alias]) {
+    const response = await worker.fetch(new Request(base + suffix),env);
+    assert.equal(response.status,308);
+    assert.equal(response.headers.get('location'),'https://' + adana.domain + suffix);
+  }
+});

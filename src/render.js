@@ -47,7 +47,7 @@ export function render(site) {
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <header><div class="wrap top">${brand(b.name)}<nav aria-label="Sayfa menüsü"><a href="#hizmet">Hizmet hakkında</a><a href="#sorular">Sık sorulanlar</a></nav><a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(b.phone)}</a></div></header>
 <main id="icerik"><section class="hero"><div class="hero-grid wrap"><div class="hero-copy">
-<h1><span class="location">${icon('pin')}${escape(region)}</span><span class="headline">${escape(headline)}</span></h1>
+<h1><span class="location">${icon('pin')}${escape(region)}</span> <span class="headline">${escape(headline)}</span></h1>
 <p class="intro">${escape(description)}</p><div class="actions" id="hero-actions">${actions}</div>
 <a class="jump" href="#hizmet"><span>↓</span> Hizmet hakkında</a></div>
 <div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"><div class="visual-foot" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section>
