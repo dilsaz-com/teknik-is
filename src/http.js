@@ -1,7 +1,10 @@
+import {Readable} from 'node:stream';
+import {sitePages} from './pages.js';
+import {applyMailState,isLeadPage,submitLead} from './leads.js';
 import {createServer} from 'node:http';
 import {readdirSync, readFileSync} from 'node:fs';
 import {extname} from 'node:path';
-import {publicDir} from './catalog.js';
+import {publicDir,leadContext} from './catalog.js';
 import {render} from './render.js';
 import {robots, sitemap} from './discovery.js';
 
@@ -17,7 +20,7 @@ function loadAssets() {
 
 export function makeServer(sites, previewDomain) {
   const assets = loadAssets();
-  return createServer((req, res) => {
+  return createServer(async (req, res) => {
     const send = (status, body, type='text/plain; charset=utf-8', extra={}) => {
       res.writeHead(status, {'Content-Type':type, 'X-Content-Type-Options':'nosniff', 'Cache-Control':'no-cache', ...extra});
       res.end(req.method === 'HEAD' ? undefined : body);
@@ -28,16 +31,36 @@ export function makeServer(sites, previewDomain) {
     const localPreview = previewDomain && ['localhost','127.0.0.1'].includes(host);
     const site = sites.get(localPreview ? previewDomain : host);
     if (!site) return send(404, 'Yayın bulunamadı.');
-    if (!['GET','HEAD'].includes(req.method)) return send(405, 'Yöntem desteklenmiyor.', undefined, {Allow:'GET, HEAD'});
     const target = req.url || '/';
     if (!target.startsWith('/') || target.startsWith('//') || /[\\\s#]/.test(target)) return send(400, 'Geçersiz istek.');
     const url = 'https://' + site.publication.domain;
     if (!localPreview && host !== site.publication.domain) return send(308, '', undefined, {Location:url + target});
     const path = target.split('?')[0];
     if (previewDomain) res.setHeader('X-Robots-Tag','noindex, nofollow');
-    if (path === '/') return send(200, render(site), 'text/html; charset=utf-8');
+    const pages = sitePages(site.service);
+    const page = pages.find(item=>item.path === path);
+    if (!page && pages.some(item=>item.path === path + '/'))
+      return send(308, '', undefined, {Location:path + '/' + target.slice(path.length)});
+    const form = page && isLeadPage(path);
+    const env = previewDomain ? {} : process.env;
+    if (form && req.method === 'POST') {
+      try {
+        const scheme = req.headers.origin === 'https://' + rawHost ? 'https://' : 'http://';
+        const request = new Request(scheme + rawHost + target, {
+          method:'POST', headers:req.headers, body:Readable.toWeb(req), duplex:'half'
+        });
+        const result = await submitLead(request,leadContext(site),env);
+        return send(result.status,await result.text(),result.headers.get('content-type'),Object.fromEntries(result.headers));
+      } catch { return send(400,'Form okunamadı.'); }
+    }
+    if (!['GET','HEAD'].includes(req.method))
+      return send(405, 'Yöntem desteklenmiyor.', undefined, {Allow:form ? 'GET, HEAD, POST' : 'GET, HEAD'});
+    if (page) {
+      const html = render(site,page);
+      return send(200,form ? applyMailState(html,env) : html,'text/html; charset=utf-8',form ? {'Cache-Control':'no-store'} : {});
+    }
     if (path === '/robots.txt') return send(200, previewDomain ? 'User-agent: *\nDisallow: /\n' : robots(site.publication.domain));
-    if (path === '/sitemap.xml') return send(200, sitemap(site.publication.domain), 'application/xml; charset=utf-8');
+    if (path === '/sitemap.xml') return send(200, sitemap(site.publication.domain,pages.map(item=>item.path)), 'application/xml; charset=utf-8');
     const asset = assets.get(path);
     if (asset) return send(200, asset.body, asset.type);
     return send(404, 'Sayfa bulunamadı.');

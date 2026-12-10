@@ -32,7 +32,76 @@
         "answer": "Hangi giderin etkilendiğini ve diğer giderlerde aynı sorun olup olmadığını belirtin."
       }
     ],
-    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Sorunun bulunduğu yer: … Belirti: …"
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Sorunun bulunduğu yer: … Belirti: …",
+    "articles": [
+      {
+        "slug": "su-kacagi",
+        "label": "Su kaçağı",
+        "title": "Damlama nereden geliyor?",
+        "intro": "Dolaptaki ıslaklığın hangi kullanım sırasında oluştuğunu gözlemlemek, temiz su hattı ile gider bağlantısını ayırt etmeye yardımcı olur.",
+        "sections": [
+          {
+            "heading": "Su kapalıyken zemine bakın",
+            "text": "Lavaboyu bir süre kullanmadığınız hâlde dolabın tabanında yeni damlalar beliriyor mu? Bağlantı hortumuna, ara musluğa ve sifonun dışına dokunmadan bakın. Islaklığın ilk görüldüğü nokta ile suyun zeminde biriktiği nokta farklı olabilir."
+          },
+          {
+            "heading": "Kullanımla ilişkisini anlatın",
+            "text": "Yalnızca lavabo boşalırken görülen sızıntı ile gün boyu süren damlama farklı kontroller gerektirir. Alt katta bir leke fark edildiyse hangi odanın altında bulunduğunu ve son kullanımdan sonra büyüyüp büyümediğini belirtin."
+          },
+          {
+            "heading": "Usta gelmeden önce",
+            "text": "Dolabın genel görünümünü ve damlanın görüldüğü yeri güvenli mesafeden fotoğraflayın. Su bir priz veya elektrikli cihaza ulaşmışsa ıslak bölgeye yaklaşmayın. Varsa erişim güçlüğünü talebinize ekleyin."
+          }
+        ],
+        "example": "Mutfak dolabının tabanı sabah kuru. Evye dolup boşaldıktan sonra sifonun yanında su birikiyor. Bağlantının fotoğrafını güvenli bir noktadan paylaşabilirim."
+      },
+      {
+        "slug": "gider-tikanikligi",
+        "label": "Gider tıkanıklığı",
+        "title": "Tek gider mi, birden fazla gider mi?",
+        "intro": "Lavaboda yavaş boşalma, duşta su birikmesi ve başka bir noktadan geri tepme aynı şikâyetin farklı görünümleridir.",
+        "sections": [
+          {
+            "heading": "Önce etkilenen noktaları belirleyin",
+            "text": "Sadece mutfak evyesinde görülen yavaşlama ile evin farklı giderlerinde eş zamanlı yaşanan geri tepme için aynı yerden başlanmaz. Normal kullanım sırasında fark ettiklerinizi yazmanız yeterli. Taşma varsa tekrar su açarak deneme yapmayın."
+          },
+          {
+            "heading": "Ne zamandır devam ediyor?",
+            "text": "Bir eşyanın düşmesinden hemen sonra başlayan tıkanmayla zaman içinde ağırlaşan sorun farklı ipuçları verir. Yakın zamanda tadilat yapıldıysa veya makine su boşaltırken evyeden ses geliyorsa bunu da anlatın."
+          },
+          {
+            "heading": "Önceki müdahaleyi bildirin",
+            "text": "Gidere kimyasal ürün döküldüyse ambalajındaki adı ve uygulama zamanını belirtin. Başka bir ürün eklemeyin. Giderin üzerindeki kapak, dolap veya sabit tezgâh erişimi kısıtlıyorsa bir fotoğraf iş kapsamını açıklamaya yardımcı olur."
+          }
+        ],
+        "example": "Duş gideri birkaç haftadır yavaş boşalıyor. Lavabo ve mutfakta sorun yok. Daha önce uyguladığım ürünün adı: …"
+      },
+      {
+        "slug": "musluk-ve-batarya",
+        "label": "Musluk ve batarya",
+        "title": "Batarya tamiri mi, değişim mi?",
+        "intro": "Musluk kapalıyken uçtan damlama ile tezgâh altındaki bağlantıdan sızma için farklı parçalar incelenir.",
+        "sections": [
+          {
+            "heading": "Belirtinin yerini gösterin",
+            "text": "Kolun çevresinden su gelmesi, uçtan damlama veya gövdenin tezgâhta oynaması ayrı şikâyetlerdir. Sorun sıcak veya soğuk suyla sınırlıysa bunu belirtin. Bataryanın genel görünümü ve varsa marka işareti parça değerlendirmesini kolaylaştırır."
+          },
+          {
+            "heading": "Yeni bir ürün aldıysanız",
+            "text": "Duvar tipi ve tezgâh üstü bataryaların bağlantıları farklıdır. Yeni ürünün kutu üzerindeki modelini, mevcut montaj yerini ve bağlantıların dolap içinden görünümünü paylaşın. Parçaları sökerek ölçü almanız gerekmez."
+          },
+          {
+            "heading": "Teklifte kapsamı netleştirin",
+            "text": "Yalnız montaj mı, ürün teminiyle birlikte değişim mi istiyorsunuz? Mevcut ara musluklar, bağlantı hortumları ve sökülecek parçalar teklif kapsamını değiştirebilir. Gerekli parçaları ve işçiliği uygulamadan önce ayrı ayrı görüşebilirsiniz."
+          }
+        ],
+        "example": "Tezgâh üstü mutfak bataryası kapalıyken uçtan damlıyor. Yeni bataryayı aldım. Eski ürünün sökülmesi ve yenisinin montajı için teklif istiyorum."
+      }
+    ],
+    "quoteFields": [
+      "Tesisatın bulunduğu bölüm",
+      "Sorun ne zaman görülüyor?"
+    ]
   },
   {
     "id": "elektrik-ustasi",
@@ -67,7 +136,76 @@
         "answer": "Kesintinin ne zaman başladığını ve çevredeki diğer yerlerin etkilenip etkilenmediğini yazın."
       }
     ],
-    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Etkilenen bölüm: … Gözlemlediğim belirti: …"
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Etkilenen bölüm: … Gözlemlediğim belirti: …",
+    "articles": [
+      {
+        "slug": "priz-ve-aydinlatma",
+        "label": "Priz ve aydınlatma",
+        "title": "Tek bir priz veya ışık çalışmadığında",
+        "intro": "Komşu odalardaki aydınlatmanın ve diğer prizlerin durumunu bilmek, sorunun kapsamını tarif etmeyi kolaylaştırır.",
+        "sections": [
+          {
+            "heading": "Arızayı bulunduğu yerle anlatın",
+            "text": "Hangi odanın, hangi duvarındaki priz ya da anahtar etkilendi? Tavandaki tek armatür sönüyorsa diğer lambaların normal olup olmadığını belirtin. Duvar içindeki kabloları görmek için kapağı açmanız gerekmez."
+          },
+          {
+            "heading": "Belirtiyi olduğu gibi aktarın",
+            "text": "Yanıp sönme, kesintili çalışma, kararma ve koku birbirinden farklı belirtilerdir. Hangi cihaz kullanılırken başladığını hatırlıyorsanız modelini veya cihaz türünü yazın. Isınmış ya da hasarlı bir prizi yeniden denemeyin."
+          },
+          {
+            "heading": "Montaj talebi ise",
+            "text": "Yeni bir armatür takılacaksa mevcut bağlantı yerini, tavan yüksekliğini ve armatürün fotoğrafını paylaşın. Yalnız değişim ile yeni bir noktaya hat çekilmesi farklı işlerdir. Hangisini istediğinizi belirtmeniz görüşmeyi kısaltır."
+          }
+        ],
+        "example": "Salondaki tek armatür ara sıra sönüyor. Aynı odadaki diğer ışıklar normal. Tavandaki bağlantıyı açmadım; armatürün dıştan fotoğrafını gönderebilirim."
+      },
+      {
+        "slug": "sigorta-atmasi",
+        "label": "Sigorta atması",
+        "title": "Sigorta atmasını ustaya nasıl anlatırsınız?",
+        "intro": "Tekrarlayan kesintilerde en yararlı bilgi, kesintiden hemen önce hangi cihazların çalıştığıdır.",
+        "sections": [
+          {
+            "heading": "Zaman sırasını kaydedin",
+            "text": "Fırın açıldığında mı, makine su ısıtırken mi, yoksa belirgin bir neden olmadan mı elektrik kesiliyor? Aynı anda çalışan cihazları hatırladığınız kadarıyla yazın. Arızayı yeniden oluşturmak için cihazları tekrar çalıştırmayın."
+          },
+          {
+            "heading": "Kesintinin sınırını belirtin",
+            "text": "Evin tamamı mı karardı, yoksa bir bölümdeki prizler mi çalışmıyor? Apartman ortak alanında elektrik olup olmadığına güvenle bakabiliyorsanız bu bilgiyi de iletin. Yalnız bu gözleme dayanarak arızanın kaynağı kesinleşmez."
+          },
+          {
+            "heading": "Panoyu açmadan bilgi verin",
+            "text": "Kapak sökmek veya açık elektrik aksamına yaklaşmak gerekmez. Dışarıdan görülen bir etiket varsa okuyabilirsiniz. Yanık kokusu, duman veya kıvılcım varsa müdahale etmeyin; yangın tehlikesinde güvenli alana geçip 112’yi arayın."
+          }
+        ],
+        "example": "Makine çalışmaya başladıktan bir süre sonra mutfak prizlerinin elektriği kesiliyor. Diğer odalarda ışıklar açık kalıyor. İlk kez dün fark ettim."
+      },
+      {
+        "slug": "elektrik-isi-teklifi",
+        "label": "Montaj planlama",
+        "title": "Elektrik işi için teklif hazırlığı",
+        "intro": "Yeni priz, armatür veya anahtar talebinde adet kadar konum ve mevcut hattın durumu da iş kapsamını etkiler.",
+        "sections": [
+          {
+            "heading": "İstenen noktaları listeleyin",
+            "text": "Her oda için değişecek parçaları ayrı yazın. Örneğin salonda iki anahtar değişimi ve koridorda bir armatür montajı tek satırlık genel bir talepten daha açıklayıcıdır. Yeni nokta açılacaksa en yakın mevcut bağlantıyı tarif edin."
+          },
+          {
+            "heading": "Malzemeyi kimin sağlayacağını belirleyin",
+            "text": "Satın aldığınız ürünün model bilgisini ve montaj talimatı varsa görselini paylaşın. Renk veya seri eşleşmesi önemliyse mevcut anahtarın dıştan fotoğrafını ekleyebilirsiniz. Elektriksel uygunluk yerinde kontrol edilebilir."
+          },
+          {
+            "heading": "Uygulama koşullarını konuşun",
+            "text": "Yüksek tavan, gömme dolap, yakın zamanda boyanmış duvar veya sınırlı çalışma alanı montaj yöntemini etkiler. Teklif görüşmesinde işçilik, malzeme ve sonradan gerekebilecek ek işler için nasıl onay alınacağını netleştirin."
+          }
+        ],
+        "example": "Bir koridor armatürü ve iki oda anahtarı değişecek. Mevcut bağlantı noktaları kullanılacak. Armatürü ben aldım; işçilik için görüşmek istiyorum."
+      }
+    ],
+    "quoteFields": [
+      "Etkilenen oda veya cihaz",
+      "Son gözlemlediğiniz belirti"
+    ]
   },
   {
     "id": "yol-yardim",
@@ -102,7 +240,76 @@
         "answer": "Marşa bastığınızda duyduğunuz sesi, varsa gösterge uyarısını ve aracın modelini yazın."
       }
     ],
-    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Aracımın bulunduğu yer: … Araç ve arıza belirtisi: …"
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Aracımın bulunduğu yer: … Araç ve arıza belirtisi: …",
+    "articles": [
+      {
+        "slug": "arac-calismiyor",
+        "label": "Çalışmayan otomobil",
+        "title": "Marş var ama araç çalışmıyor mu?",
+        "intro": "Anahtarı çevirdiğinizde duyduğunuz ses ve göstergelerin davranışı, yol yardımı talebinin ilk iki ipucudur.",
+        "sections": [
+          {
+            "heading": "İlk denemeyi tarif edin",
+            "text": "Hiç ses olmaması, tek bir tıklama duyulması ve motorun dönmesine rağmen çalışmaması farklı durumlardır. Son denemede ne fark ettiğinizi yazın. Art arda marş denemesi yapmanız gerekmez."
+          },
+          {
+            "heading": "Gösterge bilgisini paylaşın",
+            "text": "Ekranda yazan mesajı mümkünse olduğu gibi iletin. Sadece bir simge görünüyorsa güvenli bir yerdeyken fotoğrafını çekebilirsiniz. Araç uzun süre parkta kaldıysa veya sorun bir yolculuktan hemen sonra başladıysa bunu ekleyin."
+          },
+          {
+            "heading": "Yardım yerini netleştirin",
+            "text": "Açık yol, site otoparkı ve kapalı garajın erişim koşulları farklıdır. Araç modelini, bulunduğu katı ve konum bağlantısını verin. Yerinde değerlendirme ile taşıma seçenekleri, bu bilgiler ve aracın durumuna göre görüşülür."
+          }
+        ],
+        "example": "Aracımın kontağı açılıyor. Marş sırasında tek bir tık duyuyorum; gösterge sönüyor. Model: … Araç açık otoparkta, konum: …"
+      },
+      {
+        "slug": "lastik-sorunlari",
+        "label": "Lastik sorunu",
+        "title": "Yolda lastik sorunu yaşadığınızda",
+        "intro": "Lastikteki hasarın yeri, aracın durduğu alan ve yedek lastik durumu yardım talebinin kapsamını belirler.",
+        "sections": [
+          {
+            "heading": "Aracın yerini güvenli noktadan bildirin",
+            "text": "İlçe veya mahalle adının yanında yolun yönünü ve yakın bir çıkışı paylaşın. Trafik tarafına geçerek fotoğraf çekmeye çalışmayın. Araç tehlikeli bir yerdeyse bunu görüşmenin başında söyleyin."
+          },
+          {
+            "heading": "Yedek ve ekipman durumunu yazın",
+            "text": "Araçta tam boy yedek lastik, ince geçici lastik veya yalnız tamir kiti olabilir. Hangisinin bulunduğunu biliyorsanız belirtin. Kilitli bijon kullanılıyorsa anahtarının araçta olup olmadığı da iş planını etkiler."
+          },
+          {
+            "heading": "Hasarı tarif edin",
+            "text": "Lastik tamamen inmiş mi, yanağında görünür bir yırtık mı var, yoksa yalnızca basınç uyarısı mı yandı? Güvenli koşullarda gözlediğiniz durumu iletin. Hasarlı lastikle yol almadan önce uygun yardım seçeneğini görüşün."
+          }
+        ],
+        "example": "Sağ ön lastik tamamen indi. Araç yol dışında güvenli bir yerde. Bagajda yedek var, kilitli bijon anahtarının yerini biliyorum. Konum: …"
+      },
+      {
+        "slug": "ariza-konumu",
+        "label": "Konum paylaşımı",
+        "title": "Yol yardımı için doğru buluşma noktası",
+        "intro": "Haritadaki işaret, bölünmüş bir yolun hangi tarafında beklediğinizi tek başına göstermeyebilir.",
+        "sections": [
+          {
+            "heading": "Yönü ekleyin",
+            "text": "Konum bağlantısının yanına geldiğiniz yönü ve ilerlediğiniz yeri yazın. Yakındaki kavşak, tesis veya kilometre levhası aynı isimli yolları ayırt etmeyi kolaylaştırır. Konum göndermek için hareket hâlindeyken telefon kullanmayın."
+          },
+          {
+            "heading": "Giriş ve erişimi tarif edin",
+            "text": "Araç bir site içinde, otoparkta veya servis yolundaysa ana girişin araçla aynı noktada olup olmadığını açıklayın. Bariyer, yükseklik sınırı veya dar dönüş gibi bilgileri önceden vermek uygun erişim yolunu belirlemeye yardımcı olur."
+          },
+          {
+            "heading": "Talebi güncel tutun",
+            "text": "Güvenlik nedeniyle başka bir noktaya geçerseniz yeni konumu ve aracın yerinde kalıp kalmadığını bildirin. Aracın rengi, modeli ve bulunduğu alanın kısa tarifi buluşmayı kolaylaştırır; ilk görüşmede ruhsat fotoğrafı göndermeniz gerekmez."
+          }
+        ],
+        "example": "Araç şehir merkezine doğru giden yönde, tesis girişinin ilerisinde. Konum bağlantısı: … Ben güvenli bekleme alanındayım."
+      }
+    ],
+    "quoteFields": [
+      "Araç marka ve modeli",
+      "Bulunduğunuz yol veya otopark"
+    ]
   },
   {
     "id": "motosiklet-tamircisi",
@@ -137,7 +344,76 @@
         "answer": "Evet. Hangi durumda ne fark ettiğinizi anlatmanız ilk görüşme için yeterli."
       }
     ],
-    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Marka ve model: … Bakım ihtiyacı veya arıza belirtisi: …"
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Marka ve model: … Bakım ihtiyacı veya arıza belirtisi: …",
+    "articles": [
+      {
+        "slug": "bakim-planlama",
+        "label": "Periyodik bakım",
+        "title": "Motosiklet bakımını nasıl planlarsınız?",
+        "intro": "Bakım zamanı yalnız kilometreye bağlı değildir. Son işlem tarihi ve modele ait bakım çizelgesi de değerlendirmeye girer.",
+        "sections": [
+          {
+            "heading": "Modeli ve geçmişi birlikte verin",
+            "text": "Marka ve modelin yanında model yılı, güncel kilometre ve son bakımın yaklaşık tarihini yazın. Aynı model adının farklı yıllarında kullanılan parçalar değişebilir. Varsa geçmiş işlem listesindeki kalemleri özetleyin."
+          },
+          {
+            "heading": "Kullanım biçimini anlatın",
+            "text": "Kısa şehir içi sürüşler, uzun süre parkta kalma veya yakın zamanda yapılan uzun yolculuk farklı kontrol ihtiyaçları doğurabilir. Kullanım kılavuzundaki modele özel aralıklar görüşmeye temel olur."
+          },
+          {
+            "heading": "İş kapsamını belirleyin",
+            "text": "Yağ, filtre ve kontrol taleplerini ayrı yazın. Bakım sırasında fark edilen ek parçalar için işlemden önce bilgi isteyebilirsiniz. Motosikletin yürür durumda olup olmadığını belirtmek, servise ulaştırma planını da netleştirir."
+          }
+        ],
+        "example": "Model: … Kilometre: … Son bakımın tarihini biliyorum ama değişen parçaların tamamını bilmiyorum. Kılavuza göre yapılacak bakım kalemleri için teklif istiyorum."
+      },
+      {
+        "slug": "ses-ve-titresim",
+        "label": "Ses ve titreşim",
+        "title": "Motosiklette yeni bir ses veya titreşim",
+        "intro": "Bir sesin ne zaman başladığı ve hangi koşulda değiştiği, sesin benzetildiği kelimeden daha açıklayıcı olabilir.",
+        "sections": [
+          {
+            "heading": "Koşulları not edin",
+            "text": "Motor soğukken mi, ısındıktan sonra mı duyuluyor? Rölantide, hızlanırken veya yavaşlarken ortaya çıkan sesleri ayrı tarif edin. Sesin yerini kesin bilmiyorsanız tahmin yerine fark ettiğiniz yönü söyleyin."
+          },
+          {
+            "heading": "Son değişiklikleri ekleyin",
+            "text": "Yakın zamanda lastik, zincir veya başka bir parça değiştiyse tarihiyle birlikte belirtin. Bir darbe ya da uzun süreli park sonrasında başladıysa bunu da ekleyin. Bu bilgiler muayenede hangi bölümlerin inceleneceğini planlamaya yardımcı olur."
+          },
+          {
+            "heading": "Kaydı güvenli koşullarda alın",
+            "text": "Motosiklet zaten güvenli yerde ve hareketsizken duyulan bir sesin kısa kaydı yararlı olabilir. Sürüş sırasında telefon kullanmayın. Frenleme veya yönlendirmeyi etkileyen yeni bir belirti varsa kullanıma devam etmeden destek isteyin."
+          }
+        ],
+        "example": "Ses motor soğukken rölantide duyuluyor, ısındığında azalıyor. Geçen hafta bakım yapıldı. Güvenli bir yerde alınmış kısa ses kaydım var."
+      },
+      {
+        "slug": "ikinci-el-ilk-bakim",
+        "label": "Bakım geçmişi",
+        "title": "Bakım geçmişi belirsiz motosiklette ilk kontrol",
+        "intro": "Yeni aldığınız motosiklette hangi parçanın ne zaman değiştiğini bilmiyorsanız ilk görüşmeyi mevcut durum üzerinden planlayabilirsiniz.",
+        "sections": [
+          {
+            "heading": "Bilinenleri ayırın",
+            "text": "Elinizdeki bakım fişleri, kullanım kılavuzu ve kilometre bilgisiyle başlayın. Önceki sahibin anlattığı bir işlem ile belgede görülen işlemi ayrı belirtin. Eksik bir tarihi tahmin etmeniz gerekmez."
+          },
+          {
+            "heading": "Öncelikli gözlemleri sıralayın",
+            "text": "Soğuk çalıştırma, sıvı izi, lastik durumu veya sürüş sırasında fark edilen bir belirti varsa bunları ayrı maddeler hâlinde iletin. Özellikle fren ve direksiyonla ilgili kaygıları ilk sırada yazın."
+          },
+          {
+            "heading": "Kontrol ve değişim kararını ayırın",
+            "text": "İlk talep, motosikletin durumunun değerlendirilmesi olabilir. Hangi parçaların ölçüm veya görsel kontrol sonrasında değişeceğini, malzeme seçeneklerini ve ek işlerin nasıl onaylanacağını görüşmeden önce netleştirebilirsiniz."
+          }
+        ],
+        "example": "Yeni aldığım motosikletin model yılı ve kilometresi: … Önceki bakımdan tek fiş var. Öncelikle genel kontrolü ve önerilecek işlerin ayrı fiyatlandırılmasını istiyorum."
+      }
+    ],
+    "quoteFields": [
+      "Motosiklet marka ve modeli",
+      "Kilometre veya son bakım"
+    ]
   },
   {
     "id": "motosiklet-yardim",
@@ -172,7 +448,76 @@
         "answer": "Belirtiler ilk değerlendirmeye yardımcı olur. Kesin teşhis motosikletin yerinde incelenmesini gerektirebilir."
       }
     ],
-    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Marka ve model: … Tarif etmek istediğim belirti: …"
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Marka ve model: … Tarif etmek istediğim belirti: …",
+    "articles": [
+      {
+        "slug": "uyari-isigini-tarif-etme",
+        "label": "Gösterge uyarıları",
+        "title": "Gösterge uyarısını doğru tarif etmek",
+        "intro": "Aynı renkteki iki uyarı farklı anlamlara gelebilir. Model bilgisi, sembolün biçimi ve ekrandaki metin birlikte değerlendirilir.",
+        "sections": [
+          {
+            "heading": "Uyarıyı olduğu gibi kaydedin",
+            "text": "Ekranda yazı varsa harf ve rakamları değiştirmeden aktarın. Simge yanıp sönüyorsa veya sabitse bunu belirtin. Güvenli bir yerde, gösterge panelinin tamamını gösteren tek fotoğraf çoğu zaman yakın çekimden daha açıklayıcıdır."
+          },
+          {
+            "heading": "Ne zaman göründü?",
+            "text": "Kontak açılışındaki kısa gösterge kontrolü ile motor çalışırken devam eden uyarıyı ayırın. Uyarının yanında güç kaybı, stop etme veya sıra dışı ses gözlediyseniz birlikte yazın."
+          },
+          {
+            "heading": "Model kılavuzunu esas alın",
+            "text": "Bazı uyarılar için üretici sürüşün durdurulmasını ister. Kılavuzun bu yöndeki talimatına uyun. Teknik görüşmede amaç belirtileri anlamlandırmaktır; tek fotoğraf her durumda kesin arıza teşhisi sağlamaz."
+          }
+        ],
+        "example": "Kontak açıldığında görünen simge motor çalıştıktan sonra da sabit kalıyor. Ekrandaki yazı: … Marka, model ve yıl: …"
+      },
+      {
+        "slug": "stop-etme-belirtileri",
+        "label": "Stop etme",
+        "title": "Motosiklet hangi anda stop ediyor?",
+        "intro": "İlk çalıştırma, rölantide bekleme ve sürüş sırasındaki stop etme aynı şekilde tarif edildiğinde önemli ayrıntılar kaybolabilir.",
+        "sections": [
+          {
+            "heading": "Olayı sırayla anlatın",
+            "text": "Motosiklet önce normal çalıştı mı, gösterge açık kaldı mı, tekrar çalıştı mı? Hatırladığınız sıralamayı kısa cümlelerle yazın. Hava koşulları ve motorun sıcaklığı gibi gözlemler de yardımcı olabilir."
+          },
+          {
+            "heading": "Sürekli mi aralıklı mı?",
+            "text": "Sorun her çalıştırmada yaşanıyorsa bunu, yalnız bir kez yaşandıysa onu söyleyin. Yakıt alımı, bakım veya uzun süre park etme sonrasında başladıysa zaman ilişkisini belirtin; nedeni kendiniz belirlemek zorunda değilsiniz."
+          },
+          {
+            "heading": "Uzaktan görüşmenin sınırı",
+            "text": "İlk değerlendirme, ustanın hangi ek bilgilere ihtiyaç duyduğunu veya yerinde kontrol gerekip gerekmediğini anlamaya yöneliktir. Trafikte stop eden motosikletle belirtiyi yeniden üretmeye çalışmayın."
+          }
+        ],
+        "example": "Motor soğukken çalışıyor, rölantide kısa süre sonra stop ediyor. Gösterge açık kalıyor. Son bakım tarihi: … Motosiklet şu an park hâlinde."
+      },
+      {
+        "slug": "teknik-destek-mesaji",
+        "label": "Destek mesajı",
+        "title": "Tek mesajda anlaşılır bir arıza kaydı",
+        "intro": "Kısa ama düzenli bir açıklama, teknik destek görüşmesinde aynı bilgilerin tekrar sorulmasını azaltır.",
+        "sections": [
+          {
+            "heading": "Motosikletin kimliği",
+            "text": "Marka, tam model, model yılı ve yaklaşık kilometre ile başlayın. Birden fazla versiyonu olan modellerde gösterge veya motor hacmi bilgisi ayırt edici olabilir. Plaka veya şasi numarasını ilk mesaja eklemeniz gerekmez."
+          },
+          {
+            "heading": "Tek bir belirtiye odaklanın",
+            "text": "Önce sürüşü en çok etkileyen sorunu anlatın. Ardından ne zamandır devam ettiğini, hangi durumda görüldüğünü ve eşlik eden uyarıları yazın. Başka şikâyetler varsa ayrı paragraf kullanın."
+          },
+          {
+            "heading": "İstediğiniz yardımı yazın",
+            "text": "Belirtiyi tarif etmek, bakım randevusunu görüşmek ve yolda destek istemek farklı taleplerdir. Motosikletin şu anda güvenli bir yerde olup olmadığını ve size hangi kanaldan dönülebileceğini ekleyin."
+          }
+        ],
+        "example": "Model ve kilometre: … İlk belirti: … Başladığı zaman: … Son yapılan işlem: … Motosiklet güvenli bir yerde. İlk değerlendirme için hangi bilgi gerekli?"
+      }
+    ],
+    "quoteFields": [
+      "Motosiklet marka ve modeli",
+      "Gösterge uyarısı veya belirti"
+    ]
   },
   {
     "id": "cekici",
@@ -207,7 +552,76 @@
         "answer": "Alım ve teslim noktaları ile araç bilgilerini iletin. Ücreti ve uygunluğu taşıma öncesinde görüşebilirsiniz."
       }
     ],
-    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Aracımın bulunduğu yer: … Götürüleceği yer: … Araç tipi: …"
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Aracımın bulunduğu yer: … Götürüleceği yer: … Araç tipi: …",
+    "articles": [
+      {
+        "slug": "kapali-otoparktan-arac-alimi",
+        "label": "Kapalı otopark",
+        "title": "Kapalı otoparktan araç alımı",
+        "intro": "Otoparkın giriş yüksekliği kadar aracın katı, rampanın eğimi ve dönüş alanı da taşıma yöntemini etkiler.",
+        "sections": [
+          {
+            "heading": "Girişten araca kadar olan yolu tarif edin",
+            "text": "Giriş tabelasında yazan yükseklik sınırını, aracın hangi katta durduğunu ve geçilmesi gereken dar rampaları belirtin. Araç girişin yakınında olsa bile kolonlar veya keskin dönüşler yaklaşmayı sınırlayabilir."
+          },
+          {
+            "heading": "Aracın hareket durumunu anlatın",
+            "text": "Tekerlekler dönüyor mu, direksiyon kilitli mi, anahtar yanınızda mı? Araç vitesten çıkmıyorsa bunu açıkça söyleyin. Aracı kendi başınıza çekmeye veya eğimli zeminde boşa almaya çalışmayın."
+          },
+          {
+            "heading": "Buluşma noktasını belirleyin",
+            "text": "Konut ya da alışveriş merkezi otoparklarında farklı girişler olabilir. Harita konumunun yanına araç girişinin adını ve varsa güvenlikle görüşülmesi gerektiğini ekleyin. Bu bilgilerle yerinde alım imkânı ve teklif kapsamı konuşulabilir."
+          }
+        ],
+        "example": "Araç eksi ikinci katta, giriş yüksekliği tabelada … olarak yazıyor. Direksiyonun kilitli olup olmadığını bilmiyorum. Otopark girişini ve aracın konumunu paylaşabilirim."
+      },
+      {
+        "slug": "arac-tasima-ucreti",
+        "label": "Taşıma teklifi",
+        "title": "Araç taşıma ücretini hangi bilgiler belirler?",
+        "intro": "Çekici teklifi için iki adres arasındaki mesafe tek başına yeterli olmayabilir. Alım koşulları ve aracın durumu da önemlidir.",
+        "sections": [
+          {
+            "heading": "İki noktayı ayrı paylaşın",
+            "text": "Aracın alınacağı konum ile teslim edileceği servisin veya adresin bilgisini ayrı ayrı yazın. Aynı isimli şubeler olabileceğinden mümkünse iki harita konumu kullanın. Alım ve teslim için saat kısıtı varsa belirtin."
+          },
+          {
+            "heading": "Araç ve yükleme koşulları",
+            "text": "Marka, model, yürür durum ve görünür hasar bilgisi uygun ekipmanın değerlendirilmesine yardımcı olur. Tekerlekleri kilitli bir araçla düz zeminde rahatça hareket eden aracın yükleme koşulları farklıdır."
+          },
+          {
+            "heading": "Teklifte neleri netleştirmeli?",
+            "text": "Alım, yükleme, taşıma ve teslimin hangi koşulları kapsadığını sorun. Otopark erişimi veya teslim adresi değişirse bunun ücrete etkisini taşıma öncesinde görüşün. Kesin tutar için her iki nokta ve araç durumu birlikte değerlendirilir."
+          }
+        ],
+        "example": "Alım konumu: … Teslim servisi: … Marka ve model: … Araç çalışmıyor, açık ve düz zeminde duruyor. Yükleme ve taşıma kapsamını içeren teklif istiyorum."
+      },
+      {
+        "slug": "servise-arac-teslimi",
+        "label": "Servise teslim",
+        "title": "Çekiciyle servise araç gönderme",
+        "intro": "Aracın hangi servise, hangi girişten ve kime teslim edileceğini önceden netleştirmek ikinci bir taşıma ihtiyacını azaltır.",
+        "sections": [
+          {
+            "heading": "Servis kabulünü teyit edin",
+            "text": "Servisin aracı kabul edeceği günü ve giriş noktasını görüşün. Bazı işletmelerin müşteri girişiyle araç kabul kapısı farklı olabilir. Gidilecek adres ve servis adı teklif görüşmesinde birlikte bulunmalıdır."
+          },
+          {
+            "heading": "Anahtar ve araç durumunu bildirin",
+            "text": "Anahtarın kimde olduğunu, aracın çalışıp çalışmadığını ve araca erişim koşullarını belirtin. Alım sırasında yanınızda olamayacaksanız teslim sürecinin nasıl yürütüleceğini taşıma öncesinde görüşün."
+          },
+          {
+            "heading": "Teslim ayrıntılarını yazılı tutun",
+            "text": "Kararlaştırılan iki konumu, araç bilgisini ve servis kabul noktasını aynı mesajda paylaşabilirsiniz. Aracın kişisel eşyalarını kontrol edin. Teslimde iletişime geçilecek kişiyi ve servisin çalışma düzenini önceden netleştirin."
+          }
+        ],
+        "example": "Servis aracı kabul edeceğini bildirdi. Kabul kapısının konumu: … Araç anahtarı bende; alım noktasında bulunacağım. İki adres arasında taşıma istiyorum."
+      }
+    ],
+    "quoteFields": [
+      "Aracın alınacağı yer",
+      "Aracın götürüleceği yer"
+    ]
   },
   {
     "id": "motosiklet-yol-yardim",
@@ -242,6 +656,75 @@
         "answer": "Motosikletin modelini, bulunduğu yere araç erişimini ve varsa götürülmesini istediğiniz noktayı paylaşın."
       }
     ],
-    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Yolda kaldığım yer: … Motosikletim: … Yardım ihtiyacım: …"
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek almak istiyorum. Yolda kaldığım yer: … Motosikletim: … Yardım ihtiyacım: …",
+    "articles": [
+      {
+        "slug": "yolda-kalan-motosiklet",
+        "label": "Yolda kalma",
+        "title": "Yolda kalan motosiklet için yardım isteme",
+        "intro": "İlk görüşmede motosikletin bulunduğu yer ve sürücünün güvenli bir noktada olup olmadığı, arıza adından daha önemlidir.",
+        "sections": [
+          {
+            "heading": "Konumu ve seyir yönünü paylaşın",
+            "text": "Bölünmüş yolda karşı şerit farklı bir erişim yolu gerektirebilir. Harita bağlantısına yakın kavşak ya da tesis adını ekleyin. Tehlikeli bir noktadaysanız motosikleti kontrol etmeye çalışmadan önce kendi güvenliğinizi sağlayın."
+          },
+          {
+            "heading": "Sürüşü engelleyen durumu anlatın",
+            "text": "Motor çalışmıyor mu, lastik mi indi, yoksa motosiklet hareket edemiyor mu? Marka ve modelle birlikte söyleyin. Düşme veya darbe olduysa görünür durumu güvenli mesafeden tarif edin."
+          },
+          {
+            "heading": "Yardım seçeneğini görüşün",
+            "text": "Bazı durumlar bulunduğunuz yerde değerlendirilebilirken bazıları taşıma gerektirir. Anahtarın yanınızda olup olmadığını, aracın yaklaşabileceği alanı ve varsa tercih ettiğiniz servis konumunu görüşmeye ekleyin."
+          }
+        ],
+        "example": "Motosikletim çalışmıyor. Yolun … istikametindeyim; kendim güvenli alandayım. Konum: … Marka ve model: … Yerinde yardım veya taşıma seçeneğini görüşmek istiyorum."
+      },
+      {
+        "slug": "motosiklet-tasima",
+        "label": "Taşıma hazırlığı",
+        "title": "Motosiklet taşınacaksa hangi bilgiler gerekir?",
+        "intro": "Motosikletin tipi ve hareket durumu, alım noktasına erişim ve teslim yeriyle birlikte değerlendirilir.",
+        "sections": [
+          {
+            "heading": "Modeli eksiksiz yazın",
+            "text": "Scooter, touring veya farklı gövde tipleri için alım koşulları değişebilir. Marka, model ve motosiklet üzerindeki çanta veya geniş aksesuarları belirtin. Varsa görünür hasarın hangi tarafta olduğunu da paylaşın."
+          },
+          {
+            "heading": "Tekerlek ve direksiyon durumunu söyleyin",
+            "text": "Motorun çalışmaması ile motosikletin fiziksel olarak hareket ettirilememesi farklı durumlardır. Tekerlek kilidi, direksiyon kilidi veya hasarlı jant varsa bunu anlatın. Kilitli ya da devrilmiş motosikleti zorlayarak hareket ettirmeyin."
+          },
+          {
+            "heading": "Teslim ve erişimi planlayın",
+            "text": "Motosikletin bulunduğu nokta ile götürüleceği adresi ayrı iletin. Yer altı otoparkı, kaldırım, dar geçit veya araç trafiğine kapalı bölüm varsa tarif edin. Teslim alacak servisin kabul durumunu önceden görüşebilirsiniz."
+          }
+        ],
+        "example": "Model: … Ön tekerlek hareket etmiyor. Anahtar yanımda, alım noktası açık otopark. Servisin kabul adresi: … Taşıma imkânını öğrenmek istiyorum."
+      },
+      {
+        "slug": "motosiklet-lastik-yardimi",
+        "label": "Lastik yardımı",
+        "title": "Motosiklet lastiği yolda inerse",
+        "intro": "Ön veya arka lastikteki ani basınç kaybı sürüş güvenliğini etkiler. Yardım talebinde önce durduğunuz konumu belirtin.",
+        "sections": [
+          {
+            "heading": "Hangi lastik etkilendi?",
+            "text": "Ön ya da arka lastik olduğunu yazın. Lastiğin tamamen inmesi, yavaş basınç kaybı veya jantta görünür bir darbe farklı değerlendirme gerektirir. Hasarı aramak için motosikleti yol içine çıkarmayın."
+          },
+          {
+            "heading": "Bilinen lastik bilgisini ekleyin",
+            "text": "Model ve varsa lastik ebadı ekipman değerlendirmesine yardımcı olur. İç lastikli veya iç lastiksiz olduğunu bilmiyorsanız tahmin etmenize gerek yoktur. Güvenli noktadan alınan yanak fotoğrafı yeterli olabilir."
+          },
+          {
+            "heading": "Yerinde işlem mi, taşıma mı?",
+            "text": "Hasarın konumu ve jantın durumu yerinde değerlendirilebilir. Her lastik sorunu bulunduğu yerde giderilemeyebilir. Gerektiğinde taşıma seçeneğini görüşmek için en yakın güvenli erişim noktasını ve tercih ettiğiniz servis adresini hazır tutun."
+          }
+        ],
+        "example": "Arka lastik indi. Motosiklet güvenli alanda, konum: … Lastik ebadını bilmiyorum. Yakındaki servis kabul edebiliyor; yerinde yardım mümkün olmazsa taşıma istiyorum."
+      }
+    ],
+    "quoteFields": [
+      "Motosiklet marka ve modeli",
+      "Yol adı ve seyir yönü"
+    ]
   }
 ]

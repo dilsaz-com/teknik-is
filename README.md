@@ -126,3 +126,19 @@ Cloudflare **Workers & Pages** GitHub uygulamasına `dilsaz-com/teknik-is` depos
 `Dockerfile` ve `komuta.yaml` önceki Komuta kurulumu için depoda korunur. O yapılandırma mevcut `teknik-is` projesinde bir `dz-dev` servisine, HTTP 8080 portuna ve TCP sağlık kontrollerine göre düzenlenmiştir. Güncel reklam adreslerinin barındırması ve DNS bağlantıları Cloudflare Worker üzerindedir.
 
 Telefon ve WhatsApp tıklamalarında tarayıcı `window.dataLayer` dizisine sırasıyla `phone_click` ve `whatsapp_click` gönderir. Her olayda `publication_id`, `service_id` ve `region_id` bulunur. Etiket yöneticisinde bu adları özel olay tetikleyicisi olarak kullanabilirsiniz. Başlangıç sürümünde üçüncü taraf ölçüm betiği yoktur.
+
+## Çok sayfalı hizmet siteleri ve e-posta talepleri
+
+Her yayının ana sayfası, `/iletisim/`, `/teklif-iste/` ve hizmetin `articles` kayıtlarından üretilen `/rehber/<slug>/` adresleri vardır. Her sayfa kendi canonical adresini, başlığını ve paylaşım bilgisini üretir. Yalnız ilgili yayının sayfaları o alan adının site haritasına girer. Yeni bir rehber eklemek için `catalog/services.json` içinde ilgili hizmetin `articles` dizisine benzersiz `slug`, `label`, `title`, `intro`, `sections` (her öğede `heading` ve `text`) ve isteğe bağlı `example` ekleyin. `quoteFields` aynı hizmetin teklif formundaki ek soruları belirler.
+
+Formları etkinleştirmek için **Cloudflare → Workers & Pages → teknik-is → Settings → Variables and Secrets** altında üretim ortamına aşağıdaki değerleri ekleyin. Cloudflare değişikliği kaydederken **Deploy** sunuyorsa uygulayın.
+
+| Değişken | Tür | Kullanım |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Secret | Resend’de doğrulanmış gönderici alanı için e-posta gönderme yetkili anahtar. |
+| `LEAD_TO_EMAIL` | Text | Mesajların ulaşacağı tek işletme posta kutusu. |
+| `RESEND_FROM_EMAIL` | Text, isteğe bağlı | Resend’de doğrulanmış bir alanda gönderici adresi. Tanımsızsa `LEAD_TO_EMAIL` kullanılır. |
+
+Anahtar veya alıcı eksikse sayfalar telefon ve WhatsApp seçeneklerini gösterir, form gönderimi kapalı olur. Başarılı gönderim yanıtı, Resend talebi kabul edip bir ileti kimliği döndürdüğünde verilir. Gelen kutusuna nihai teslim durumu Resend’in **Emails** ekranından görülebilir. Ziyaretçi bir e-posta adresi verdiyse yanıt adresi olarak eklenir. Mesaj içeriği ve iletişim bilgisi analitik olayına eklenmez. Aynı gönderim Resend’in idempotency süresince yinelenmez. Worker üzerinde aynı IP için dakikada beş gönderim sınırı uygulanır.
+
+Yerel önizlemede gerçek e-posta gönderimi kapalıdır. Node sunucusundan gönderim denemek için aynı değişkenleri çalıştıran süreçte tanımlayıp `npm start` kullanın. Anahtarları depoya kaydetmeyin. Dağıtım betiği üretimdeki metin ve Secret bağlamalarını korur.

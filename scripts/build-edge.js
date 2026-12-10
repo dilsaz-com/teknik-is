@@ -1,7 +1,8 @@
+import {sitePages, pageFile} from '../src/pages.js';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
-import { buildSites, publicDir, readCatalog } from '../src/catalog.js';
+import { leadContext, buildSites, publicDir, readCatalog } from '../src/catalog.js';
 import { render } from '../src/render.js';
 import { robots, sitemap } from '../src/discovery.js';
 
@@ -23,15 +24,18 @@ const sites = buildSites(readCatalog());
 const routes = [];
 for (const [host, site] of sites) {
   const {id, domain} = site.publication;
-  routes.push([host, {id, domain}]);
+  const pages = sitePages(site.service);
+  const paths = pages.map(page=>page.path);
+  routes.push([host, {...leadContext(site), paths}]);
   if (host !== domain) continue;
   const dir = '/_sites/' + id + '/';
-  asset(dir + 'index.html', Buffer.from(render(site)));
+  for (const page of pages) asset(dir + pageFile(page.path), Buffer.from(render(site,page)));
   asset(dir + 'robots.txt', Buffer.from(robots(domain)));
-  asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain)));
+  asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain,paths)));
 }
 const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
 const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';
 writeFileSync(out + '/worker.js', handler + entry);
+writeFileSync(out + '/leads.js', readFileSync(new URL('../src/leads.js',import.meta.url)));
 writeFileSync(out + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 console.log('Cloudflare paketi hazır. %d alan adı, %d dosya.', routes.length, Object.keys(manifest).length);

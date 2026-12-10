@@ -1,3 +1,5 @@
+import {applyMailState, isLeadPage, submitLead} from './leads.js';
+
 // routes and publicPaths are compiled from the validated publication catalog and public directory.
 export function createWorker(routes, publicPaths) {
   const documents = new Map([
@@ -11,25 +13,40 @@ export function createWorker(routes, publicPaths) {
       const host = url.hostname.toLowerCase().replace(/\.$/, '');
       const site = routes.get(host);
       if (!site) return new Response('Yayın bulunamadı.', {status:404});
-      if (!['GET','HEAD'].includes(request.method))
-        return new Response(null, {status:405, headers:{Allow:'GET, HEAD'}});
+
       if (url.protocol !== 'https:' || host !== site.domain) {
         url.protocol = 'https:';
         url.host = site.domain;
         url.port = '';
         return Response.redirect(url.href, 308);
       }
-      const document = documents.get(url.pathname);
+      const paths = site.paths || ['/'];
+      if (!url.pathname.endsWith('/') && paths.includes(url.pathname + '/')) {
+        url.pathname += '/';
+        return Response.redirect(url.href, 308);
+      }
+      const form = paths.includes(url.pathname) && isLeadPage(url.pathname);
+      if (request.method === 'POST' && form) return submitLead(request, site, env);
+      if (!['GET','HEAD'].includes(request.method))
+        return new Response(null, {status:405, headers:{Allow:form ? 'GET, HEAD, POST' : 'GET, HEAD'}});
+      const document = documents.get(url.pathname) || (paths.includes(url.pathname) ?
+        [url.pathname.slice(1) + 'index.html', 'text/html; charset=utf-8'] : null);
       if (!document && !publicPaths.has(url.pathname))
         return new Response('Sayfa bulunamadı.', {status:404});
       if (document) url.pathname = '/_sites/' + site.id + '/' + document[0];
       url.search = '';
-      const asset = await env.ASSETS.fetch(new Request(url, {method:request.method, headers:request.headers}));
+      const asset = await env.ASSETS.fetch(new Request(url, {method:request.method, headers:form ? undefined : request.headers}));
       const headers = new Headers(asset.headers);
       headers.set('X-Content-Type-Options', 'nosniff');
       if (document && asset.ok) {
         headers.set('Content-Type', document[1]);
         headers.set('Cache-Control', 'no-cache');
+      }
+      if (form && asset.ok) {
+        headers.set('Cache-Control','no-store');
+        for (const key of ['etag','content-length','content-encoding','last-modified']) headers.delete(key);
+        const body = request.method === 'HEAD' ? null : applyMailState(await asset.text(),env);
+        return new Response(body,{status:asset.status,headers});
       }
       return new Response(asset.body, {status:asset.status, headers});
     }

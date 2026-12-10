@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {buildSites, digits, expand, readCatalog, regionName} from '../src/catalog.js';
 import {escape} from '../src/render.js';
+import {sitePages} from '../src/pages.js';
 
 const query = '?utm_source=google&utm_medium=cpc&gclid=A%2BB&wbraid=ornek&gbraid=ornek&fbclid=C%26D';
 const sites = buildSites(readCatalog());
@@ -45,6 +46,17 @@ async function verify(host, site) {
   }
   assert.ok(robots.includes('Sitemap: ' + canonical + 'sitemap.xml'),'robots.txt');
   assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'),'sitemap.xml');
+  const pages = sitePages(s);
+  for (const item of pages.filter(page => page.path !== '/')) {
+    const url = new URL(item.path,base).href;
+    assert.ok(sitemap.includes('<loc>'+url+'</loc>'),'site haritasında eksik: '+url);
+    assert.ok(bot.includes('href="'+item.path+'"'),'ana sayfada bağlantı eksik: '+url);
+    const html = await page(url,'Googlebot');
+    assert.ok(html.includes('rel="canonical" href="'+url+'"'),'canonical: '+url);
+    assert.ok(html.includes('property="og:url" content="'+url+'"'),'og:url: '+url);
+    if (item.article) assert.ok(html.includes(escape(expand(item.article.title,s,r))),'rehber başlığı');
+    else assert.ok(html.includes('action="'+item.path+'" method="post"'),'talep formu');
+  }
   const css = await get(base+'site.css');
   assert.equal(css.status,200);
   assert.match(css.headers.get('Content-Type') || '',/text\/css/);
@@ -53,7 +65,7 @@ async function verify(host, site) {
   assert.equal(image.status,200);
   assert.match(image.headers.get('Content-Type') || '',/^image\//);
   await image.body?.cancel();
-  return '200 · reklam açılışı, SEO, görsel ve iletişim doğrulandı';
+  return '200 · ' + pages.length + ' sayfa, SEO, görsel ve iletişim doğrulandı';
 }
 const results = await Promise.allSettled([...sites].map(([host,site])=>verify(host,site)));
 for (const [i,host] of [...sites.keys()].entries()) {

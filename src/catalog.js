@@ -57,6 +57,19 @@ export function validateCatalog(catalog) {
     if (!/^#[0-9a-f]{6}$/i.test(s.color)) fail(s.id, 'renk #RRGGBB biçiminde olmalı');
     checkTemplate(s.whatsapp, s.id, true);
     for (const key of ['headline','description','guideTitle']) checkTemplate(s[key], s.id);
+    const slugs = new Set();
+    if (s.articles !== undefined && !Array.isArray(s.articles)) fail(s.id, 'articles liste olmalı');
+    for (const article of Array.isArray(s.articles) ? s.articles : []) {
+      required(article ?? {}, ['slug','title','label','intro'], s.id + '.articles');
+      if (!article || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug) || slugs.has(article.slug))
+        fail(s.id, 'geçersiz veya yinelenen rehber adresi');
+      slugs.add(article?.slug);
+      if (article?.example !== undefined && !filled(article.example)) fail(s.id, 'örnek mesaj metin olmalı');
+      if (!Array.isArray(article?.sections) || !article.sections.length) fail(s.id, 'rehber içeriği eksik');
+      else for (const section of article.sections) required(section ?? {}, ['heading','text'], s.id + '.' + article.slug);
+    }
+    if (s.quoteFields !== undefined && (!Array.isArray(s.quoteFields) || s.quoteFields.length > 5 || !s.quoteFields.every(filled)))
+      fail(s.id, 'quoteFields en fazla beş alan başlığı içermeli');
     for (const [list, keys] of [['guide',['title','text']],['faq',['question','answer']]]) {
       if (!Array.isArray(s[list]) || !s[list].length) fail(s.id, list + ' en az bir kayıt içermeli');
       else s[list].forEach((row, i) => {
@@ -104,4 +117,9 @@ export function buildSites(raw, previewId) {
     for (const host of [p.domain, ...(p.aliases ?? [])]) sites.set(host, site);
   }
   return sites;
+}
+
+export function leadContext(site) {
+  return {id:site.publication.id, domain:site.publication.domain, serviceName:site.service.name,
+    regionName:regionName(site.region), quoteFields:(site.service.quoteFields ?? []).map(label=>expand(label,site.service,site.region))};
 }

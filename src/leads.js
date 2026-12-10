@@ -1,0 +1,86 @@
+const formPaths = new Set(['/iletisim/', '/teklif-iste/']);
+const unavailable = 'E-posta formu şu anda kullanılamıyor. Talebinizi telefon veya WhatsApp ile iletebilirsiniz.';
+const emailPattern = /^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$/;
+const maxBytes = 16384;
+
+export const isLeadPage = path => formPaths.has(path);
+export const mailReady = env => Boolean(env.RESEND_API_KEY && emailPattern.test(env.LEAD_TO_EMAIL || '') && emailPattern.test(env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL || ''));
+
+export function applyMailState(html, env) {
+  if (mailReady(env)) return html.replace('<!--mail-availability-->','');
+  return html.replace('<!--mail-availability-->', '<div class="notice" role="status">' + unavailable + '</div>')
+    .replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields disabled>');
+}
+
+function feedback(request, status, message) {
+  const headers = {'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
+  if (status === 429) headers['Retry-After'] = '60';
+  if (request.headers.get('Accept')?.includes('application/json'))
+    return Response.json({ok:status === 200, message},{status,headers});
+  const path = new URL(request.url).pathname;
+  const back = isLeadPage(path) ? path : '/iletisim/';
+  headers['Content-Type'] = 'text/html; charset=utf-8';
+  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Talep durumu</title><link rel="stylesheet" href="/site.css"></head><body><main class="wrap inner-head"><h1>Talep durumu</h1><p>${message}</p><p><a class="text-link" href="${back}">Forma dön</a> · <a href="/">Ana sayfa</a></p></main></body></html>`, {status,headers});
+}
+
+async function readFields(request) {
+  if (Number(request.headers.get('content-length')) > maxBytes) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return new URLSearchParams();
+  const decoder = new TextDecoder();
+  let bytes = 0, body = '';
+  try {
+    for (;;) {
+      const {value,done} = await reader.read();
+      if (done) break;
+      bytes += value.length;
+      if (bytes > maxBytes) { await reader.cancel(); return null; }
+      body += decoder.decode(value,{stream:true});
+    }
+    return new URLSearchParams(body + decoder.decode());
+  } finally { reader.releaseLock(); }
+}
+
+export async function submitLead(request, site, env, send = fetch) {
+  const reply = (code, message) => feedback(request,code,message);
+  const url = new URL(request.url);
+  if (!isLeadPage(url.pathname)) return reply(404,'Sayfa bulunamadı.');
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== url.origin) return reply(403,'Formu hizmetin kendi sayfasından gönderin.');
+  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/x-www-form-urlencoded')
+    return reply(415,'Form biçimi desteklenmiyor.');
+  const form = await readFields(request);
+  if (!form) return reply(413,'Mesaj çok uzun. Lütfen kısaltıp tekrar deneyin.');
+  const get = name => (form.get(name) || '').trim();
+  const name = get('name'), contact = get('contact'), message = get('message'), area = get('area');
+  const quote = url.pathname === '/teklif-iste/';
+  const details = quote ? site.quoteFields.map((label,i)=>({label,value:get('detail'+i)})) : [];
+  const phoneValid = /^\+?[\d() .-]+$/.test(contact) && /^\d{7,15}$/.test(contact.replace(/\D/g,''));
+  if (get('website') || !name || name.length > 90 || /[\r\n]/.test(name) || contact.length > 160 ||
+      (!emailPattern.test(contact) && !phoneValid) || message.length < 10 || message.length > 2400 ||
+      (quote && (!area || area.length > 120 || details.some(d=>d.value.length > 160))))
+    return reply(422,'Adınızı, geçerli bir telefon veya e-posta adresini, mesajınızı ve istenen bölge bilgisini kontrol edin.');
+  if (!mailReady(env)) return reply(503,unavailable);
+  if (env.LEAD_LIMIT) {
+    const limit = await env.LEAD_LIMIT.limit({key:request.headers.get('CF-Connecting-IP') || 'local'});
+    if (!limit.success) return reply(429,'Çok sayıda istek gönderildi. Bir dakika sonra tekrar deneyin.');
+  }
+  const kind = quote ? 'Teklif talebi' : 'İletişim mesajı';
+  const text = [kind, 'Yayın: '+site.domain, 'Hizmet: '+site.serviceName, 'Bölge: '+site.regionName,
+    '', 'Ad: '+name, 'Geri dönüş: '+contact,
+    ...(quote ? ['Talep bölgesi: '+area, ...details.filter(d=>d.value).map(d=>d.label+': '+d.value)] : []), '', message].join('\n');
+  const payload = {from:env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL, to:[env.LEAD_TO_EMAIL],
+    subject:kind+' · '+site.serviceName+' · '+site.regionName, text};
+  if (emailPattern.test(contact)) payload.reply_to = contact;
+  const body = JSON.stringify(payload);
+  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
+  const key = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
+  try {
+    const result = await send('https://api.resend.com/emails', {method:'POST',redirect:'error',
+      headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'teknik-is/'+key},
+      body,signal:AbortSignal.timeout(12000)});
+    if (result.ok && (await result.json())?.id)
+      return reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.');
+  } catch { /* Show a retryable error without exposing contact data or API credentials. */ }
+  return reply(502,'Gönderim onayı alınamadı. Tekrar deneyebilir veya telefon ve WhatsApp ile ulaşabilirsiniz.');
+}
