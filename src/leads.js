@@ -4,7 +4,7 @@ const emailPattern = /^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$/;
 const maxBytes = 16384;
 
 export const isLeadPage = path => formPaths.has(path);
-export const mailReady = env => Boolean(env.RESEND_API_KEY && emailPattern.test(env.LEAD_TO_EMAIL || '') && emailPattern.test(env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL || ''));
+export const mailReady = env => Boolean(env.RESEND_API_KEY?.trim() && emailPattern.test(env.LEAD_TO_EMAIL || '') && emailPattern.test(env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL || ''));
 
 export function applyMailState(html, env) {
   if (mailReady(env)) return html.replace('<!--mail-availability-->','');
@@ -39,6 +39,14 @@ async function readFields(request) {
     }
     return new URLSearchParams(body + decoder.decode());
   } finally { reader.releaseLock(); }
+}
+
+function deliveryError(data) {
+  if (/domain is not verified/i.test(data?.message)) return 'unverified_domain';
+  if (/api key is invalid/i.test(data?.message)) return 'invalid_api_key';
+  const known = ['missing_api_key','restricted_api_key','suspended_api_key','invalid_permission',
+    'rate_limit_exceeded','validation_error','invalid_idempotency_key','invalid_from_address'];
+  return known.includes(data?.name) ? data.name : 'unexpected_response';
 }
 
 export async function submitLead(request, site, env, send = fetch) {
@@ -76,11 +84,23 @@ export async function submitLead(request, site, env, send = fetch) {
   const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
   const key = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
   try {
-    const result = await send('https://api.resend.com/emails', {method:'POST',redirect:'error',
-      headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'teknik-is/'+key},
+    // This Workers compatibility date supports manual redirects. Never forward the API key.
+    const result = await send('https://api.resend.com/emails', {method:'POST',redirect:'manual',
+      headers:{
+        Authorization:'Bearer ' + env.RESEND_API_KEY.trim(),
+        'User-Agent':'Rainix/1.0',
+        'Content-Type':'application/json',
+        'Idempotency-Key':'teknik-is/' + key
+      },
       body,signal:AbortSignal.timeout(12000)});
-    if (result.ok && (await result.json())?.id)
+    const data = await result.json().catch(() => null);
+    if (result.ok && data?.id)
       return reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.');
-  } catch { /* Show a retryable error without exposing contact data or API credentials. */ }
+    // Keep the provider's raw response and visitor data out of the logs.
+    console.error('Resend delivery failed', {status:result.status, reason:deliveryError(data)});
+  } catch (error) {
+    const reason = error?.name === 'TimeoutError' ? 'timeout' : 'request_failed';
+    console.error('Resend delivery failed', {reason});
+  }
   return reply(502,'Gönderim onayı alınamadı. Tekrar deneyebilir veya telefon ve WhatsApp ile ulaşabilirsiniz.');
 }

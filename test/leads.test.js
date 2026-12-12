@@ -18,8 +18,11 @@ test('Teklif ve iletişim talepleri yalnız yapılandırılan işletmeye gider',
     const keys=[];
     const send = async (url,options) => {
       assert.equal(url,'https://api.resend.com/emails');
+      assert.equal(options.redirect,'manual');
       assert.equal(options.headers.Authorization,'Bearer test-key');
+      assert.equal(options.headers['User-Agent'],'Rainix/1.0');
       const payload=JSON.parse(options.body);
+      assert.equal(payload.from,env.RESEND_FROM_EMAIL);
       assert.deepEqual(payload.to,[env.LEAD_TO_EMAIL]);
       assert.equal(payload.reply_to,values.contact);
       assert.ok(payload.text.includes('Adana merkez') && payload.text.includes(site.domain) && payload.text.includes(values.message));
@@ -36,7 +39,8 @@ test('Teklif ve iletişim talepleri yalnız yapılandırılan işletmeye gider',
   }
 });
 
-test('Eksik ayar, geçersiz veri, kota ve sağlayıcı hatası başarı olarak bildirilmez', async () => {
+test('Eksik ayar, geçersiz veri, kota ve sağlayıcı hatası başarı olarak bildirilmez', async t => {
+  const log = t.mock.method(console,'error',()=>{});
   const path='/teklif-iste/';
   const noSend=async()=>{throw new Error('Gönderilmemeli');};
   for (const [req,config,status] of [
@@ -50,10 +54,14 @@ test('Eksik ayar, geçersiz veri, kota ve sağlayıcı hatası başarı olarak b
     assert.equal(response.status,status);
     assert.equal((await response.json()).ok,false);
   }
-  for (const failure of [async()=>Response.json({error:'failed'},{status:403}),async()=>Response.json({}),noSend]) {
+  const rejection = {name:'validation_error', message:'The example.net domain is not verified.'};
+  const redirect = async () => Response.redirect('https://example.org/',307);
+  for (const failure of [async()=>Response.json(rejection,{status:403}),redirect,async()=>Response.json({}),noSend]) {
     const r=await submitLead(request(path),site,env,failure);
     assert.equal(r.status,502);
+    assert.equal((await r.json()).ok,false);
   }
+  assert.deepEqual(log.mock.calls[0].arguments,['Resend delivery failed',{status:403,reason:'unverified_domain'}]);
 });
 
 test('Her sayfa kendi canonical adresiyle site haritasında yer alır ve ana sayfadan ulaşılır',()=>{
