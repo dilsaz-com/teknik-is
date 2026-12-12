@@ -34,3 +34,18 @@ test('Worker HTTP ve alternatif adları aynı HTTPS hedefine kalıcı yönlendir
     assert.equal(response.headers.get('location'),'https://' + adana.domain + suffix);
   }
 });
+
+test('Eski Dilsaz adresi tek adımda Rainix sayfasına taşınır', async () => {
+  const old = 'motorsiklet-yol-yardim.dilsaz.com';
+  const domain = 'motosiklet-yol-yardim.rainix.top';
+  const site = {id:'moto',domain,paths:['/','/teklif-iste/']};
+  const migrated = createWorker(new Map([[old,site],[domain,site]]),new Set());
+  const query = '?gclid=a%2Bb&utm_content=x%26y&utm_content=iki';
+  for (const protocol of ['http','https']) {
+    for (const [method,status] of [['GET',301],['HEAD',301],['POST',308]]) {
+      const response = await migrated.fetch(new Request(protocol + '://' + old + '/teklif-iste' + query,{method}),env);
+      assert.equal(response.status,status);
+      assert.equal(response.headers.get('Location'),'https://' + domain + '/teklif-iste/' + query);
+    }
+  }
+});

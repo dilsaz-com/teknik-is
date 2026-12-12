@@ -1,6 +1,6 @@
 # Rainix teknik hizmet siteleri
 
-Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin bölgelerindeki yedi hizmet, `rainix.top` alt alan adlarında yayınlanır. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresi ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi, sayfa yolunu ve sorgu parametrelerini koruyarak ilgili hizmetin yeni adresine 308 ile yönlenir.
+Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin bölgelerindeki yedi hizmet, `rainix.top` alt alan adlarında yayınlanır. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresinde sayfa ziyaretleri (GET ve HEAD) ilgili Rainix sayfasına 301 ile yönlenir. Sorgu parametreleri korunur. POST gibi diğer istekler ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi 308 kullanır.
 
 ## Yerelde çalıştırma
 
@@ -22,7 +22,7 @@ curl -I -H 'Host: motorsiklet-yol-yardim.dilsaz.com' 'http://127.0.0.1:8080/?utm
 curl -I -H 'Host: bilinmeyen.example.net' http://127.0.0.1:8080/
 ```
 
-Sırasıyla HTML, doğru yazımlı HTTPS adresine sorguyu koruyan `308` ve `404` beklenir. Sunucu yalnız `Host` başlığını kullanır. Dışarıdan gelen `X-Forwarded-Host` değerleri yayın seçimini değiştiremez.
+Sırasıyla HTML, doğru yazımlı HTTPS adresine sorguyu koruyan `301` ve `404` beklenir. Sunucu yalnız `Host` başlığını kullanır. Dışarıdan gelen `X-Forwarded-Host` değerleri yayın seçimini değiştiremez.
 
 ## Katalog
 
@@ -108,7 +108,7 @@ npm run build:cloudflare
 npm run verify:live
 ```
 
-İlk komut kataloğu doğrular, testleri çalıştırır, yayınların HTML’ini ve Worker giriş dosyasını `dist/` altında oluşturur. İkinci komut katalogda aktif olan **canlı HTTPS** adreslerine istek gönderir. Reklam parametreleri, Googlebot ve AdsBot kullanıcı aracıyla dönen HTML, hizmet ve bölge, canonical, yapılandırılmış veri, iletişim bağlantıları, görsel, robots.txt, sitemap.xml ve alternatif adresin 308 yanıtını denetler. Hata durumunda komut başarısız olur.
+İlk komut kataloğu doğrular, testleri çalıştırır, yayınların HTML’ini ve Worker giriş dosyasını `dist/` altında oluşturur. İkinci komut katalogda aktif olan **canlı HTTPS** adreslerine istek gönderir. Reklam parametreleri, Googlebot ve AdsBot kullanıcı aracıyla dönen HTML, hizmet ve bölge, canonical, yapılandırılmış veri, iletişim bağlantıları, görsel, robots.txt, sitemap.xml ve eski adreslerin 301 ve yazım alternatifinin 308 yanıtlarını denetler. Hata durumunda komut başarısız olur.
 
 ### Yeni bir yayını canlıya alma
 

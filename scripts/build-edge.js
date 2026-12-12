@@ -36,6 +36,8 @@ for (const [host, site] of sites) {
 const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
 const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';
 writeFileSync(out + '/worker.js', handler + entry);
-writeFileSync(out + '/leads.js', readFileSync(new URL('../src/leads.js',import.meta.url)));
+for (const name of ['leads.js','redirects.js']) {
+  writeFileSync(out + '/' + name, readFileSync(new URL('../src/' + name,import.meta.url)));
+}
 writeFileSync(out + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 console.log('Cloudflare paketi hazır. %d alan adı, %d dosya.', routes.length, Object.keys(manifest).length);

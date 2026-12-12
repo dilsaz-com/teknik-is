@@ -1,3 +1,4 @@
+import {domainRedirect} from './redirects.js';
 import {applyMailState, isLeadPage, submitLead} from './leads.js';
 
 // routes and publicPaths are compiled from the validated publication catalog and public directory.
@@ -14,13 +15,11 @@ export function createWorker(routes, publicPaths) {
       const site = routes.get(host);
       if (!site) return new Response('Yayın bulunamadı.', {status:404});
 
-      if (url.protocol !== 'https:' || host !== site.domain) {
-        url.protocol = 'https:';
-        url.host = site.domain;
-        url.port = '';
-        return Response.redirect(url.href, 308);
-      }
       const paths = site.paths || ['/'];
+      if (url.protocol !== 'https:' || host !== site.domain) {
+        const {status,location} = domainRedirect(host,site.domain,request.method,url.pathname + url.search,paths);
+        return Response.redirect(location,status);
+      }
       if (!url.pathname.endsWith('/') && paths.includes(url.pathname + '/')) {
         url.pathname += '/';
         return Response.redirect(url.href, 308);

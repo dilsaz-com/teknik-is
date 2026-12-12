@@ -20,13 +20,14 @@ async function verify(host, site) {
   const base = 'https://' + host + '/';
   const canonical = 'https://' + p.domain + '/';
   if (host !== p.domain) {
+    const status = host.endsWith('.dilsaz.com') && p.domain.endsWith('.rainix.top') ? 301 : 308;
     for (const {path} of sitePages(s)) {
       const redirect = await get(new URL(path + query, base));
-      assert.equal(redirect.status,308,host + path);
+      assert.equal(redirect.status,status,host + path);
       assert.equal(redirect.headers.get('Location'),new URL(path + query,canonical).href);
       await redirect.body?.cancel();
     }
-    return '308 · yol ve reklam parametreleri korundu';
+    return status + ' · yol ve reklam parametreleri korundu';
   }
   const [mobile, bot, robots, sitemap] = await Promise.all([
     page(base+query), page(base,'Googlebot'), page(base+'robots.txt'), page(base+'sitemap.xml')

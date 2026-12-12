@@ -1,3 +1,4 @@
+import {domainRedirect} from './redirects.js';
 import {Readable} from 'node:stream';
 import {sitePages} from './pages.js';
 import {applyMailState,isLeadPage,submitLead} from './leads.js';
@@ -34,10 +35,13 @@ export function makeServer(sites, previewDomain) {
     const target = req.url || '/';
     if (!target.startsWith('/') || target.startsWith('//') || /[\\\s#]/.test(target)) return send(400, 'Geçersiz istek.');
     const url = 'https://' + site.publication.domain;
-    if (!localPreview && host !== site.publication.domain) return send(308, '', undefined, {Location:url + target});
+    const pages = sitePages(site.service);
+    if (!localPreview && host !== site.publication.domain) {
+      const {status,location} = domainRedirect(host,site.publication.domain,req.method,target,pages.map(page=>page.path));
+      return send(status,'',undefined,{Location:location});
+    }
     const path = target.split('?')[0];
     if (previewDomain) res.setHeader('X-Robots-Tag','noindex, nofollow');
-    const pages = sitePages(site.service);
     const page = pages.find(item=>item.path === path);
     if (!page && pages.some(item=>item.path === path + '/'))
       return send(308, '', undefined, {Location:path + '/' + target.slice(path.length)});
