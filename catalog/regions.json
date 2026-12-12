@@ -2,7 +2,8 @@
   {
     "id": "adana-merkez",
     "city": "Adana",
-    "area": "merkez"
+    "area": "merkez",
+    "locationNote": "Adana merkez için mahalleyle birlikte ilçeyi de yazın. Seyhan, Çukurova veya Yüreğir içindeyseniz doğrudan ilçenizin sayfasını da kullanabilirsiniz. Buluşma yeri bina girişinden farklıysa ikisini ayrı tarif edin."
   },
   {
     "id": "mersin",

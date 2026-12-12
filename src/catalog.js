@@ -113,6 +113,12 @@ export function validateCatalog(catalog) {
       if (domains.has(domain)) fail(p.id, 'alan adı çakışması: ' + domain + ' (' + domains.get(domain) + ')');
       domains.set(domain, p.id);
     }
+    if (p.fieldGuide !== undefined) {
+      const guide = p.fieldGuide ?? {};
+      required(guide,['title','home','triage','photo','handoff','contact','quote'],p.id + '.fieldGuide');
+      if (!Array.isArray(guide.checklist) || guide.checklist.length !== 3 || !guide.checklist.every(filled))
+        fail(p.id,'hazırlık listesinde üç ayrı bilgi olmalı');
+    }
     if (p.overrides !== undefined && (p.overrides === null || typeof p.overrides !== 'object' || Array.isArray(p.overrides)))
       fail(p.id, 'overrides nesne olmalı');
     for (const [key, value] of Object.entries(p.overrides ?? {})) {
@@ -133,10 +139,14 @@ export function buildSites(raw, previewId) {
   const hubs = new Map(active.filter(p => p.serviceHub).map(p => [p.service, p.domain]));
   const directory = new Map(c.services.filter(s => hubs.has(s.id)).map(s => [s.id, {name:s.name, domain:hubs.get(s.id)}]));
   const coverage = new Map();
+  const regionalServices = new Map();
   for (const p of active) {
     if (!hubs.has(p.service)) continue;
     const service = c.services.find(s => s.id === p.service);
     const region = c.regions.find(r => r.id === p.region);
+    const inRegion = regionalServices.get(p.region) ?? [];
+    inRegion.push({id:service.id,name:service.name,domain:p.domain});
+    regionalServices.set(p.region,inRegion);
     const locations = coverage.get(p.service) ?? [];
     locations.push({domain:p.domain, city:region.city, label:regionName(region), note:region.locationNote,
       description:expand(p.overrides?.description ?? service.description, service, region)});
@@ -147,7 +157,7 @@ export function buildSites(raw, previewId) {
     const service = c.services.find(s => s.id === p.service);
     const region = c.regions.find(r => r.id === p.region);
     const site = { publication: p, service, region, business: c.business,
-      directory, hubDomain:hubs.get(p.service) ?? p.domain, locations:coverage.get(p.service) ?? [] };
+      directory, regionalServices:regionalServices.get(p.region) ?? [], hubDomain:hubs.get(p.service) ?? p.domain, locations:coverage.get(p.service) ?? [] };
     for (const host of [p.domain, ...(p.aliases ?? [])]) sites.set(host, site);
   }
   return sites;

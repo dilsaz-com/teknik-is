@@ -68,7 +68,7 @@ export function makeServer(sites, previewDomain) {
       const withForm = form || channel;
       return send(200,withForm ? applyMailState(html,env,channel ?? new URL(target,url).searchParams.get('kaynak')) : html,'text/html; charset=utf-8',withForm ? {'Cache-Control':'no-store'} : {});
     }
-    if (path === '/robots.txt') return send(200, previewDomain ? 'User-agent: *\nDisallow: /\n' : robots(site.hubDomain));
+    if (path === '/robots.txt') return send(200, previewDomain ? 'User-agent: *\nDisallow: /\n' : robots(site.publication.domain));
     if (path === '/sitemap.xml') return send(200, sitemap(site.publication.domain,pages.filter(p=>isIndexable(site,p)).map(p=>p.path)), 'application/xml; charset=utf-8');
     const asset = assets.get(path);
     if (asset) return send(200, asset.body, asset.type);

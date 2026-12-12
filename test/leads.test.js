@@ -64,7 +64,7 @@ test('Eksik ayar, geçersiz veri, kota ve sağlayıcı hatası başarı olarak b
   assert.deepEqual(log.mock.calls[0].arguments,['Resend delivery failed',{status:403,reason:'unverified_domain'}]);
 });
 
-test('Yalnız ana hizmet, bölge seçimi ve ortak rehberler site haritasına girer',()=>{
+test('Her yerel yayın kendi hizmet, iletişim, teklif ve kampanya sayfalarını listeler',()=>{
   const sites=buildSites(readCatalog());
   for(const [host, site] of sites){
     if(host!==site.publication.domain) continue;
@@ -75,6 +75,7 @@ test('Yalnız ana hizmet, bölge seçimi ve ortak rehberler site haritasına gir
         assert.ok(home.includes('href="https://'+site.hubDomain+p.path+'"'));
         continue;
       }
+      if(p.path!=='/' && p.type!=='coverage') assert.ok(home.includes('href="'+p.path+'"'),host+p.path);
       const html=render(site,p), url='https://'+host+p.path;
       assert.ok(html.includes('rel="canonical" href="'+url+'"'));
       assert.equal(map.includes('<loc>'+url+'</loc>'), isIndexable(site,p));

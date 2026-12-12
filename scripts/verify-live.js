@@ -51,12 +51,12 @@ async function verify(host, site) {
     assert.equal(wa.searchParams.get('text'),expand(p.overrides?.whatsapp ?? s.whatsapp,s,r));
   }
   const primary = site.hubDomain === p.domain;
-  const sitemapUrl = 'https://' + site.hubDomain + '/sitemap.xml';
+  const sitemapUrl = base + 'sitemap.xml';
+  assert.ok(bot.includes(escape(p.fieldGuide.home)),'yerel içerik: '+canonical);
   assert.ok(robots.includes('Sitemap: ' + sitemapUrl), 'robots.txt');
-  for (const html of [mobile,bot]) assert.equal(html.includes('noindex,follow'), !primary, 'ana sayfa robots');
+  for (const html of [mobile,bot]) assert.equal(html.includes('noindex,follow'), false, 'ana sayfa robots');
   const sitemapResponse = await get(base+'sitemap.xml');
-  assert.equal(sitemapResponse.status,primary ? 200 : 301);
-  if (!primary) assert.equal(sitemapResponse.headers.get('location'),sitemapUrl);
+  assert.equal(sitemapResponse.status,200,sitemapUrl);
   const sitemap = await sitemapResponse.text();
   const pages = publicationPages(site);
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
@@ -72,7 +72,12 @@ async function verify(host, site) {
       await redirect.body?.cancel();
       continue;
     }
-    const html = await page(url+query,item.type==='campaign' ? 'AdsBot-Google-Mobile' : 'Googlebot');
+    const html = await page(url+query,'Googlebot');
+    if (item.type === 'campaign') {
+      const adsHtml = await page(url+query,'AdsBot-Google-Mobile');
+      assert.equal(adsHtml,html,'tarayıcıya göre içerik farkı: '+url);
+      assert.ok(bot.includes('href="'+item.path+'"'),url);
+    }
     assert.ok(html.includes('rel="canonical" href="'+url+'"'),url);
     assert.equal(html.includes('noindex,follow'),!isIndexable(site,item),url);
     assert.ok(html.includes('property="og:url" content="'+url+'"'),url);

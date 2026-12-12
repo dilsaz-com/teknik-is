@@ -114,3 +114,21 @@ footer{padding:32px 0 110px}.foot{flex-wrap:wrap}.foot>span,.dock small{color:va
 .coverage-grid .text-link {margin-top:auto}
 .campaign-form {padding-bottom:3rem}
 .campaign-form .inquiry {max-width:50rem;margin-inline:auto;scroll-margin-top:5rem}
+
+.field-tool{padding-block:clamp(28px,5vw,62px);max-width:56rem}
+.field-tool h2,.field-case h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:.6rem}
+.field-tool>p,.field-case p{max-width:72ch;margin-block:.8rem}
+.field-case h3{margin-top:1.4rem}
+.field-tool .choice-list,.prep-fields{margin:1.4rem 0}
+.choice-list details,.prep-fields label{padding:.8rem 1rem;background:white;border:1px solid var(--rule);border-radius:.3rem}
+.choice-list details+details{margin-top:.5rem}.choice-list summary{cursor:pointer;font-weight:700}
+.choice-list details p{margin-block:.75rem}
+.share-note{white-space:pre-line;overflow-wrap:anywhere;padding:1.25rem;margin:1.3rem 0;border-left:4px solid var(--accent);background:white}
+.prep-fields{display:grid;gap:.6rem}
+.prep-fields label{display:grid;gap:.35rem;font-weight:600}.prep-fields input{width:100%;font:inherit;border:1px solid var(--rule);border-radius:.25rem;padding:.65rem}
+.field-tool [hidden]{display:none}
+.resource-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;margin-top:1rem}
+.resource-list a{display:flex;align-items:center;justify-content:space-between;gap:.5rem;background:white;border:1px solid var(--rule);border-radius:.3rem;padding:.9rem;font-weight:650}
+.resource-list a:hover,.coverage-grid h3 a:hover{text-decoration:underline}
+.local-heading .location{display:flex;font:650 .9rem/1.4 'Barlow',sans-serif;letter-spacing:normal;margin-bottom:.65rem;align-items:center;gap:.4rem}
+.service-directory summary{cursor:pointer;font-weight:680}

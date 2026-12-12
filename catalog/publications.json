@@ -8,7 +8,21 @@
     "aliases": [
       "sihhi-tesisat.dilsaz.com"
     ],
-    "status": "active"
+    "status": "active",
+    "fieldGuide": {
+      "title": "Dolap tabanındaki suyun izini tarif etmek",
+      "home": "Mutfak dolabında su en alçak noktada birikebilir. İlk ıslanan yerle suyun biriktiği yeri ayrı anlatmanız, görüşmeyi doğru bağlantıdan başlatır.",
+      "triage": "Evye kullanılmadığında da yeni damla gördünüz mü? Yalnızca boşaltma sırasında görüyorsanız gözleminizde sifon tarafını ayrıca belirtin.",
+      "photo": "Güvenli ve kuru bir noktadan dolabın tamamını ve ilk ıslanan kenarı gösterin. Bağlantıyı fotoğraf için sökmeyin.",
+      "handoff": "Dairedeki kişiye en son su kullanılmadan önce dolabın kuru olup olmadığını sorun.",
+      "contact": "İlk görüşmede mutfak mı banyo mu olduğunu söyleyin. İş merkeziyse daire numarası yerine iş yerinin girişini tarif edin.",
+      "quote": "Dolap arkasına ulaşılabiliyor mu? Mevcut bağlantıyı kontrol ettirmekle dolabın sökülmesini gerektiren iş farklı hazırlık ister.",
+      "checklist": [
+        "Evyenin son kullanımı",
+        "Damlanın ilk görüldüğü yer",
+        "Dolap içine erişim"
+      ]
+    }
   },
   {
     "id": "elektrik-ustasi-adana",
@@ -19,7 +33,21 @@
     "aliases": [
       "elektrik-ustasi.dilsaz.com"
     ],
-    "status": "active"
+    "status": "active",
+    "fieldGuide": {
+      "title": "Tek odada kararan aydınlatma",
+      "home": "Evde ışıklar sönünce yalnız bir oda, bütün daire veya ortak merdiven etkilenmiş olabilir. Kendi gördüklerinizi sırayla vermek ilk görüşmeyi kolaylaştırır.",
+      "triage": "Aynı odadaki diğer ışıkları daha önce kullanabildiniz mi? Yanık kokusu veya duman fark ettiyseniz elektrikli bölüme yaklaşmayın.",
+      "photo": "Tavana çıkmadan armatürün dış görünüşünü ve odada nerede olduğunu gösterin. Açık bağlantı fotoğrafı istenmez.",
+      "handoff": "Evdeki kişiye arıza başladığında başka odalardaki aydınlatmanın durumunu sorun.",
+      "contact": "Merkezde ilçe ve mahalleyi birlikte verin. İş yeriyse ziyaret edilebilecek giriş ve saati ekleyin.",
+      "quote": "Tek armatür incelemesi mi, birkaç odada kontrol mü gerekiyor? Tavan yüksekliği biliniyorsa kapsam görüşmesine ekleyin.",
+      "checklist": [
+        "Etkilenen oda",
+        "Başlangıç zamanı",
+        "Armatüre erişim yüksekliği"
+      ]
+    }
   },
   {
     "id": "yol-yardim-adana",
@@ -30,7 +58,21 @@
     "aliases": [
       "yol-yardim.dilsaz.com"
     ],
-    "status": "active"
+    "status": "active",
+    "fieldGuide": {
+      "title": "Park hâlindeki otomobil marş almıyorsa",
+      "home": "Aracı en son ne zaman kullandığınızı ve denediğinizde ne olduğunu ayrı yazın. Tek bir tık sesiyle motorun dönüp çalışmaması aynı belirti değildir.",
+      "triage": "Gösterge açıldı mı, marş sesi geldi mi? Hatırladığınız son denemeyi anlatın. Tekrar tekrar marşa basmanız gerekmez.",
+      "photo": "Araç güvenli bir yerdeyse göstergedeki uyarıyı ve park yerinin girişini gösterebilirsiniz. Motor bölümünü açmanız gerekmez.",
+      "handoff": "Anahtarın kimde olduğunu ve araç sahibinin park yerinde olup olmadığını teyit edin.",
+      "contact": "Adana merkezde ilçeyi, otoparkın adını ve aracın açıkta mı kapalı alanda mı olduğunu söyleyin.",
+      "quote": "Yerinde değerlendirme ile araç taşıma ayrı taleplerdir. Gideceğiniz servis belliyse bunu olası bir ikinci adım olarak belirtin.",
+      "checklist": [
+        "Son başarılı çalıştırma",
+        "Marş sesi",
+        "Anahtara erişim"
+      ]
+    }
   },
   {
     "id": "motosiklet-tamircisi-adana",
@@ -41,7 +83,21 @@
     "aliases": [
       "motosiklet-tamircisi.dilsaz.com"
     ],
-    "status": "active"
+    "status": "active",
+    "fieldGuide": {
+      "title": "Bakım için geçmiş işlemleri ayırmak",
+      "home": "Değiştiğini hatırladığınız parça ile yalnız kontrol edildiğini bildiğiniz parçayı ayrı yazın. Böylece bakım görüşmesi mevcut kayıt üzerinden başlayabilir.",
+      "triage": "İş planlı bakım mı yoksa yeni başlayan bir belirti mi? Motosiklet güvenli sürüşe uygun değilse servis yolculuğu yerine taşıma seçeneğini görüşün.",
+      "photo": "Kilometre göstergesi ve kişisel bilgiler kapatılmış son bakım kaydı yeterli bir başlangıçtır.",
+      "handoff": "Motosikleti bırakan kişiyle teslim alacak kişi farklıysa yapılacak iş için onayı kimin vereceğini belirleyin.",
+      "contact": "Merkez ilçeyi, modeli ve servis görüşmesi için uygun zamanı bildirin.",
+      "quote": "Teklifte rutin bakım, yalnız kontrol edilecek parçalar ve onay gerektiren değişiklikleri ayrı sorun.",
+      "checklist": [
+        "Güncel kilometre",
+        "Son kayıtlı bakım",
+        "Onay verecek kişi"
+      ]
+    }
   },
   {
     "id": "motosiklet-yardim-adana",
@@ -52,7 +108,21 @@
     "aliases": [
       "motosiklet-yardim.dilsaz.com"
     ],
-    "status": "active"
+    "status": "active",
+    "fieldGuide": {
+      "title": "Gösterge simgesini doğru aktarmak",
+      "home": "Gösterge uyarısını yalnız rengiyle tarif etmek yerine şekli ve varsa ekrandaki yazıyı birlikte verin. Aynı renkte birden çok simge olabilir.",
+      "triage": "Simge kontak açılırken kısa süre mi göründü, motor çalışırken mi kaldı? Bildiğiniz son durumu aktarın, deneme sürüşü yapmayın.",
+      "photo": "Motor park hâlindeyken ekrandaki simgeyi kesmeden çekin. Parlama varsa güvenli yerden açıyı değiştirin.",
+      "handoff": "Motosikleti kullanan kişiye uyarının hangi aşamada görüldüğünü kendi sözcükleriyle yazdırın.",
+      "contact": "Merkez ilçeyi, marka ve modeli ve göstergenin hâlâ açık olup olmadığını bildirin.",
+      "quote": "İlk teknik görüşme, atölye incelemesi ve olası taşımanın hangisinin gerektiğini belirtileri anlattıktan sonra sorun.",
+      "checklist": [
+        "Simgenin şekli",
+        "Görüldüğü an",
+        "Model yılı"
+      ]
+    }
   },
   {
     "id": "cekici-adana",
@@ -63,7 +133,21 @@
     "aliases": [
       "cekici.dilsaz.com"
     ],
-    "status": "active"
+    "status": "active",
+    "fieldGuide": {
+      "title": "Servise teslim edilecek aracı planlamak",
+      "home": "Bir taşıma talebinde aracın alınacağı adresle servisin teslim kapısı iki ayrı noktadır. Servis anahtar teslimini belirli bir saatte kabul ediyorsa bunu baştan konuşun.",
+      "triage": "Araç zaten güvenli bir yerde ve hedef servis belli mi? Önce yerinde arıza değerlendirmesi istiyorsanız bunu taşıma talebinden ayrı söyleyin.",
+      "photo": "Alım yerindeki manevra alanını dışarıdan gösterin. Aracın ruhsat veya plaka bilgilerini herkese açık bir yerde paylaşmayın.",
+      "handoff": "Teslim alacak servisin açık olduğu saati ve anahtarın kime verileceğini iki tarafla doğrulayın.",
+      "contact": "Adana merkezden ararken çıkış ilçesiyle teslim ilçesini ayrı verin. Aynı caddede birden çok servis varsa kapıyı tarif edin.",
+      "quote": "Taşıma için iki adres, aracın tipi ve tekerlerin bilinen durumu gerekir. Görüşülen bedele hangi işlemlerin dâhil olduğunu sorun.",
+      "checklist": [
+        "Alış konumu",
+        "Servisin teslim kapısı",
+        "Anahtar teslim düzeni"
+      ]
+    }
   },
   {
     "id": "motosiklet-yol-yardim-adana",
@@ -76,7 +160,21 @@
       "motorsiklet-yol-yardim.dilsaz.com",
       "motorsiklet-yol-yardim.rainix.top"
     ],
-    "status": "active"
+    "status": "active",
+    "fieldGuide": {
+      "title": "Yolda kalan motosiklet için iki konum",
+      "home": "Motor güvenli biçimde park edilmişken siz bir işletmenin içinde bekliyor olabilirsiniz. Talep açarken motosikletin yeriyle size ulaşılacak yeri ayrı bildirin.",
+      "triage": "Motosiklet ve sürücü güvende mi? Yaralanma veya devam eden trafik tehlikesinde önce 112’yi arayın. Yol yardımı için model ve konumu hazır edin.",
+      "photo": "Güvenli bekleme noktasından yola girişin nerede olduğunu gösterin. Motor başına dönüp görüntü almanız gerekmez.",
+      "handoff": "Size yardım eden kişiye hem sürücüye ulaşılacak numarayı hem motorun yerini ayrı teyit ettirin.",
+      "contact": "Adana merkezde ilçe ve yol yönünü bildirin. Park yeriyle buluşma yeri farklıysa hangisine gelinmesi gerektiğini söyleyin.",
+      "quote": "Yerinde yardım ve motosiklet taşımasının hangisinin istendiğini konuşun. Teslim yeri belli değilse baştan belirtin.",
+      "checklist": [
+        "Motosikletin pini",
+        "Sürücüyle buluşma",
+        "Motorun modeli"
+      ]
+    }
   },
   {
     "id": "mersin-sihhi-tesisat",
@@ -86,6 +184,20 @@
     "status": "active",
     "overrides": {
       "description": "Mersin’de dairenizde su basıncı düştüyse sıcak ve soğuk suyu ayrı ayrı tarif edin. Etkilenen muslukları ve ilçenizi yazın."
+    },
+    "fieldGuide": {
+      "title": "Sıcak ve soğuk suda basınç farkı",
+      "home": "Bir bataryada ince akan su ile evdeki bütün musluklarda akışın azalması farklı sorulardır. Mersin genelinde hangi ilçedeki dairenin etkilendiğini baştan yazın.",
+      "triage": "Sorunu fark ettiğiniz muslukları sayın. Sıcak ve soğuk tarafı daha önce kullandıysanız aralarındaki farkı aktarın.",
+      "photo": "Aynı armatürde daha önce gözlediğiniz akışı tarif eden kısa bir görüntü yeterli. Basıncı göstermek için bağlantı gevşetmeyin.",
+      "handoff": "Ev sahibine sorun tek banyoda mı, mutfakta da var mı diye sorabileceği bu sayfayı iletin.",
+      "contact": "İlçe, mahalle ve katı bildirin. Bina görevlisi başka dairelerde de aynı durumu bildirdiyse bunu ayrı aktarın.",
+      "quote": "Tek armatür kontrolü mü, birden çok noktada inceleme mi istediğinizi belirtin. Parça gerekip gerekmediği incelemede anlaşılır.",
+      "checklist": [
+        "Etkilenen musluklar",
+        "Sıcak ve soğuk arasındaki fark",
+        "Dairenin katı"
+      ]
     }
   },
   {
@@ -96,6 +208,20 @@
     "status": "active",
     "overrides": {
       "description": "Mersin’de evinizde elektrik kesildiyse ortak alanlarda ışık olup olmadığını belirtin. Tam adres ve etkilenen odalar görüşmeyi kolaylaştırır."
+    },
+    "fieldGuide": {
+      "title": "Daire kesintisi mi, ortak alan kesintisi mi?",
+      "home": "Dairede elektrik yokken merdiven ışığının veya komşu dairelerin durumu, ilk görüşmede sorulacak konuyu değiştirir. Ortak alan bilgisi yoksa tahmin yürütmeniz gerekmez.",
+      "triage": "Bina dışındaki kesinti bilgisi için dağıtım şirketinin duyurusunu kontrol edebilirsiniz. Daire içinde arıza görülüyorsa etkilenen bölümleri aktarın.",
+      "photo": "Güvenli bir noktadan dışarıdan görünen cihaz uyarısını paylaşabilirsiniz. Pano kapağını açmayın.",
+      "handoff": "Bina görevlisinden komşu blokta da aynı durumun gözlenip gözlenmediğini öğrenin.",
+      "contact": "Mersin ilçesini ve mahalleyi baştan bildirin. Dairenin enerjisinin en son ne zaman normal olduğunu söyleyin.",
+      "quote": "Enerji geri geldiğinde tek devre çalışmıyorsa talebi güncelleyin. Bina geneli kesintiyle daire içi inceleme farklı işlerdir.",
+      "checklist": [
+        "İlçe ve bina",
+        "Ortak alanın durumu",
+        "Son normal kullanım"
+      ]
     }
   },
   {
@@ -106,6 +232,20 @@
     "status": "active",
     "overrides": {
       "description": "Mersin’de duran otomobiliniz için bulunduğunuz ilçe, yolun adı ve en yakın dönüş noktasını paylaşın. Marş sesini tarif edin."
+    },
+    "fieldGuide": {
+      "title": "Bölünmüş yolda otomobilin bulunduğu yön",
+      "home": "Mersin genelinde yolun adını söylemek bazen aracın öbür taşıt yolunda aranmasına neden olabilir. Son geçtiğiniz kavşak ile gittiğiniz ilçeyi birlikte bildirin.",
+      "triage": "Araç yoldan çıkıp güvenli bir alana alınabildi mi? Konum bilgisini paylaşmak için taşıt yoluna dönmeyin.",
+      "photo": "Güvenli noktadan görülebilen sabit bir tabela yardımcı olur. Yolun ortasından araç fotoğrafı çekmeyin.",
+      "handoff": "Konumu ileten yolcuya pinin bulunduğunuz taşıt yoluna düştüğünü kontrol ettirin.",
+      "contact": "Ararken mevcut ilçeyle gitmekte olduğunuz ilçeyi ayrı söyleyin. En son geçtiğiniz dönüşü ekleyin.",
+      "quote": "Yerinde yardım talebinde araç tipini ve bekleme yerinin erişimini, taşıma ihtimalinde varış ilçesini belirtin.",
+      "checklist": [
+        "Bulunduğunuz ilçe",
+        "Seyir yönü",
+        "Ulaşılabilir bekleme noktası"
+      ]
     }
   },
   {
@@ -116,6 +256,20 @@
     "status": "active",
     "overrides": {
       "description": "Mersin’de motosikletiniz için bakım planlarken son bakımın kilometresini, model yılını ve hangi gün motoru bırakabileceğinizi yazın."
+    },
+    "fieldGuide": {
+      "title": "Bırakma gününe göre bakım planı",
+      "home": "Mersin’de motoru günlük kullanıyorsanız servise bırakma gününü ve ihtiyaç duyduğunuz teslim gününü baştan bildirin. Teslim tarihi parça ve inceleme durumuyla görüşülür.",
+      "triage": "Bakım aralığı için üretici kılavuzundaki süre veya kilometreyi kontrol edin. Hangisinin yaklaştığını biliyorsanız not edin.",
+      "photo": "Modeli ayırt etmek için motorun yan görünüşü ve kilometre görüntüsü kullanılabilir. Şasi numarasını herkese açık paylaşmayın.",
+      "handoff": "Motoru sizin adınıza bırakacak kişiye önceki bakımın hangi kilometrede olduğunu yazılı gönderin.",
+      "contact": "Mersin’de motorun bulunduğu ilçeyi ve hangi gün bırakılabileceğini verin. Takvim beklentinizi kesin randevudan ayrı belirtin.",
+      "quote": "İstenen bakım kalemlerini, model yılını ve güncel kilometreyi vererek parça ve işçilik kapsamını sorun.",
+      "checklist": [
+        "Model yılı",
+        "Son bakım kilometresi",
+        "Bırakma ve teslim günleri"
+      ]
     }
   },
   {
@@ -126,6 +280,20 @@
     "status": "active",
     "overrides": {
       "description": "Mersin’de sürüş sırasında gördüğünüz uyarı lambasını renk ve simgesiyle tarif edin. Motoru güvenle durdurduktan sonra ekran fotoğrafı paylaşabilirsiniz."
+    },
+    "fieldGuide": {
+      "title": "Sürüşte beliren uyarıyı kayda geçirmek",
+      "home": "Sürüş sırasında beliren bir uyarıda önce güvenle durun. Yazıyı tam hatırlamıyorsanız gördüğünüz kısmı söyleyin; eksik bir karakteri tahmin ederek tamamlamayın.",
+      "triage": "Uyarıyla birlikte motorun davranışı değişti mi? Güvenli durduktan sonra cihazı yeniden çalıştırmadan son gözleminizi yazın.",
+      "photo": "Park hâlinde çekilmiş ekran görüntüsüne simgenin rengi ve yanıp sönme bilgisi eklenebilir.",
+      "handoff": "Aracı teslim alacak kişiye gösterge uyarısıyla sürüş belirtisini iki ayrı satırda iletin.",
+      "contact": "Mersin ilçesini ve güvenli bekleme yerinizi belirtin. Öncelikle bilgi mi yoksa bulunduğunuz yerde yardım mı istediğinizi söyleyin.",
+      "quote": "Uzaktan değerlendirmede eldeki bilgi sınırlıysa servis kontrolünün kapsamını ve olası ulaşımı ayrıca sorun.",
+      "checklist": [
+        "Ekran yazısı",
+        "Yanıp sönme durumu",
+        "Eşlik eden belirti"
+      ]
     }
   },
   {
@@ -136,6 +304,20 @@
     "status": "active",
     "overrides": {
       "description": "Mersin içinde araç taşımak için alım ve teslim ilçelerini ayrı yazın. Aracın otoparkta mı yoksa yol kenarında mı olduğunu belirtin."
+    },
+    "fieldGuide": {
+      "title": "İlçeler arasında iki konumlu taşıma",
+      "home": "Mersin içinde taşıma isterken aracın bulunduğu ilçe ile teslim edileceği ilçe farklı olabilir. Navigasyon için alış pinini ve servis girişini ayrı saklayın.",
+      "triage": "Araç kendi gücüyle hareket edemiyor mu, yoksa planlı bir nakil mi? Taşımanın önceliğini ve saat esnekliğini buna göre bildirin.",
+      "photo": "Alış yerinde çekicinin durabileceği kısmı güvenli noktadan gösterin. Teslim kapısının görüntüsü varsa bunu ikinci nokta olarak işaretleyin.",
+      "handoff": "Servisteki kişiye hangi ilçeden teslim geleceğini ve varış için hangi girişin kullanılacağını teyit ettirin.",
+      "contact": "Mersin genelinde yalnız mahalle adı vermeyin. Her iki konumun ilçe adını da söyleyin.",
+      "quote": "Alış ve teslim mesafesinin yanında otopark çıkışı veya kapalı giriş gibi ek işleri belirtin. Ücret kapsamını taşıma öncesi görüşün.",
+      "checklist": [
+        "İki ayrı ilçe",
+        "Alım koşulları",
+        "Teslim saat aralığı"
+      ]
     }
   },
   {
@@ -146,6 +328,20 @@
     "status": "active",
     "overrides": {
       "description": "Mersin’de motosikletiniz yolda kaldıysa konum pinine ek olarak bulvarı ve gidiş yönünü yazın. Motorun elle hareket ettirilebilmesi taşıma planını etkiler."
+    },
+    "fieldGuide": {
+      "title": "Bulvarda motosiklete ulaşılabilen taraf",
+      "home": "Mersin’de bölünmüş bulvarda motorun kaldığı taraf, karşı yönden yakın görünse bile farklı bir yaklaşım gerektirebilir. Son geçtiğiniz kavşağı yazın.",
+      "triage": "Motor bir park cebinde mi yoksa yol kenarında mı? Hareket edip etmediğini denemeden bilinen durumunu söyleyin.",
+      "photo": "Bulunduğunuz güvenli noktadan görünen bir yol tabelası kullanılabilir. Fotoğraf için taşıt yolunu geçmeyin.",
+      "handoff": "Konumu gönderen kişiye pinin hangi yol yönünde olduğunu kontrol ettirin.",
+      "contact": "Mersin’de bulunduğunuz ilçeyi, bulvarı ve gidiş yönünü aktarın. En yakın dönüşü biliyorsanız ekleyin.",
+      "quote": "Motorun tipi, yük veya çanta donanımı ve bulunduğu yer taşıma seçeneğini etkileyebilir. Varış noktası varsa paylaşın.",
+      "checklist": [
+        "İlçe ve bulvar",
+        "Seyir yönü",
+        "Motor tipi ve yük"
+      ]
     }
   },
   {
@@ -156,6 +352,20 @@
     "status": "active",
     "overrides": {
       "description": "Ceyhan’da bahçe hattında kaçak şüpheniz varsa ıslaklığın sayaçla bina arasında mı, bina içinde mi olduğunu tarif edin."
+    },
+    "fieldGuide": {
+      "title": "Bahçe hattında ıslak zemini bildirmek",
+      "home": "Bahçedeki ıslak alanın sulamadan sonra kuruyup kurumadığını ve binaya göre nerede kaldığını tarif edin. Islaklık tek başına borunun geçtiği noktayı göstermez.",
+      "triage": "Kullanmadığınız saatlerde de aynı yerde su biriktiğini gördüyseniz saatini yazın. Kazı yapmadan bildiğiniz hat güzergâhını anlatın.",
+      "photo": "Islak alanı bina köşesi veya bahçe yoluyla birlikte kadraja alın. Sayacın numarasını paylaşmanız gerekmez.",
+      "handoff": "Bahçeye girecek kişiye yaya kapısıyla araç kapısının aynı yerde olup olmadığını sorun.",
+      "contact": "Ceyhan merkez dışında yol ayrımının adını ve bahçe girişini verin. Konum pini evin ortasına düşerse hangi kapıda karşılanacağını ekleyin.",
+      "quote": "Toprak, beton veya parke kaplamayı ve suyun iki yapı arasında görülüp görülmediğini bildirin. Keşif ile olası zemin işini ayrı sorun.",
+      "checklist": [
+        "Zemin kaplaması",
+        "Islak alanın sınırı",
+        "Bahçeye giriş noktası"
+      ]
     }
   },
   {
@@ -166,6 +376,20 @@
     "status": "active",
     "overrides": {
       "description": "Ceyhan’da dükkânın yalnız bir bölümünde prizler çalışmıyorsa etkilenen cihaz ve bölümleri listeleyin. Pano kapağını açmadan gözleminizi aktarın."
+    },
+    "fieldGuide": {
+      "title": "Dükkânın bir bölümünde çalışmayan prizler",
+      "home": "Kasa bölümüyle arka tezgâh ayrı etkilenebilir. Hangi cihazın nerede durduğunu yazmak, bütün dükkânda elektrik yokmuş gibi yanlış anlaşılmayı önler.",
+      "triage": "Işıklar yanarken prizlere bağlı hangi cihazların çalışmadığını gözlediniz? Cihazları başka prizlere taşıyarak deneme yapmayın.",
+      "photo": "Tezgâhın dış görünüşünü ve prizin yerini uzaktan gösterin. Fişi veya prizi görüntü için sökmeyin.",
+      "handoff": "Dükkânı açan çalışana hangi bölümün kullanılabildiğini ve bakım için uygun saati sorun.",
+      "contact": "Ceyhan’da dükkânın bulunduğu caddeyi ve mal kabul girişiyle müşteri girişinin yerini belirtin.",
+      "quote": "Çalışma saatinde müdahale edilemeyecek alanları listeleyin. İncelenecek priz ve bölümlerin sayısını yaklaşık verin.",
+      "checklist": [
+        "Etkilenen tezgâhlar",
+        "Çalışan aydınlatma",
+        "Dükkâna giriş saati"
+      ]
     }
   },
   {
@@ -176,6 +400,20 @@
     "status": "active",
     "overrides": {
       "description": "Ceyhan bağlantı yolunda araç çalışmıyorsa hangi kavşağı geçtiğinizi, yönünüzü ve araçtaki uyarıyı bildirin."
+    },
+    "fieldGuide": {
+      "title": "Bağlantı yolunda uyarıyla duran araç",
+      "home": "Bağlantı yolunda kavşaktan önce mi sonra mı kaldığınızı belirtin. Bir gösterge uyarısı gördüyseniz simgeyi veya ekrandaki kısa metni aktarın.",
+      "triage": "Motor kendiliğinden mi durdu, yoksa uyarı üzerine siz mi durdunuz? Aracı tekrar hareket ettirmeden son olayı yazın.",
+      "photo": "Güvenle beklediğiniz yerden kavşak adını gösteren tabela görünüyorsa çekin. Tabelaya yaklaşmanız gerekmez.",
+      "handoff": "Aracı kullanan kişiden geçtiği son kavşağı ve yardımın hangi yol yönünden yaklaşabileceğini öğrenin.",
+      "contact": "Ceyhan merkez ile bağlantı yolu arasında olduğunuzu açıkça söyleyin. Telefon konumu ile tarif çelişiyorsa bunu belirtin.",
+      "quote": "Aracın hareket edebilirliği belirsizse kesin taşıma talebi yerine önce durum değerlendirmesi isteyin.",
+      "checklist": [
+        "Son kavşak",
+        "Uyarının ne zaman çıktığı",
+        "Aracın durduğu alan"
+      ]
     }
   },
   {
@@ -186,6 +424,20 @@
     "status": "active",
     "overrides": {
       "description": "Ceyhan’da işe gidiş gelişte kullandığınız motosiklet için bakım isterken günlük mesafeyi ve en son değişen parçaları paylaşın."
+    },
+    "fieldGuide": {
+      "title": "Günlük işe gidişte kullanılan motorun bakımı",
+      "home": "Günlük mesafe ve dur-kalk sıklığı bakım geçmişini yorumlamaya yardımcı olur. Ceyhan’da düzenli ulaşım için kullandığınız motosikletin kaç gün serviste kalabileceğini de konuşun.",
+      "triage": "Gösterge kilometresi son bakımdan beri ne kadar arttı? Yaklaşık günlük mesafeyi servis kaydıyla karıştırmadan belirtin.",
+      "photo": "Mevcut bakım etiketinin veya kaydının yalnız tarih ve kilometre kısmını paylaşın.",
+      "handoff": "Aracı kullanacak kişiye bakım sırasında başka ulaşım gerekip gerekmediğini ve uygun günü sorun.",
+      "contact": "Ceyhan’da hangi mahalleden geleceğinizi, haftada kaç gün kullandığınızı ve uygun görüşme saatini verin.",
+      "quote": "Daha önce değişen parçaları ve yalnız kontrol istediğiniz kalemleri listeleyin. Takvim bakımına ilişkin kapsamı modelle birlikte görüşün.",
+      "checklist": [
+        "Günlük mesafe",
+        "Son değişen parçalar",
+        "Kullanılamayacağı gün"
+      ]
     }
   },
   {
@@ -196,6 +448,20 @@
     "status": "active",
     "overrides": {
       "description": "Ceyhan’da motosikletiniz ısınınca stop ediyorsa bunun kaç dakikalık sürüşten sonra olduğunu ve tekrar çalışıp çalışmadığını yazın."
+    },
+    "fieldGuide": {
+      "title": "Isındıktan sonra stop eden motosiklet",
+      "home": "Soğuk başlangıçtan stop anına kadar geçen yaklaşık süreyi yazın. Olayın bir kez mi, farklı günlerde de mi görüldüğünü ayırmak görüşmeye yardımcı olur.",
+      "triage": "Son olay trafik ışığında dururken mi, sürüşte mi oldu? Yeniden ısıtma veya deneme sürüşü yapmadan hatırladığınız sırayı aktarın.",
+      "photo": "Daha önce kaydedilmiş bir gösterge görüntüsü varsa kullanın. Çalışan motoru yeniden durdurmaya çalışarak video çekmeyin.",
+      "handoff": "Sürücüden stop öncesi uyarı olup olmadığını ve bekledikten sonra ne gözlediğini sorun.",
+      "contact": "Ceyhan’da bulunduğunuz konumu ve motorun şu an güvenli park yerinde olup olmadığını yazın.",
+      "quote": "Belirti sıcakken görülüyorsa servis incelemesinde bu koşulun nasıl değerlendirileceğini görüşün; kesin parça değişimini varsaymayın.",
+      "checklist": [
+        "İlk çalıştırmadan geçen süre",
+        "Stop anındaki koşul",
+        "Daha önceki tekrarlar"
+      ]
     }
   },
   {
@@ -206,6 +472,20 @@
     "status": "active",
     "overrides": {
       "description": "Ceyhan’da aracı bir iş yeri sahasından aldıracaksanız kapı adını, yükleme alanını ve teslim edilecek servisi belirtin."
+    },
+    "fieldGuide": {
+      "title": "İş yeri sahasından araç teslimi",
+      "home": "Saha kapısındaki güvenliğe verilen adres aracın fiilen yükleneceği noktadan farklı olabilir. Ceyhan’daki işletmede izin ve refakat gerekip gerekmediğini önceden sorun.",
+      "triage": "Araca doğrudan yanaşılabiliyor mu, yoksa saha içinde refakat mi gerekiyor? Giriş izni hazırsa hangi kapı için olduğunu belirtin.",
+      "photo": "İşletmenin izni varsa boş yükleme alanını gösterin. Güvenlik noktası veya personele ait görüntüleri paylaşmanız gerekmez.",
+      "handoff": "Sahadan sorumlu kişiye araç anahtarının, giriş onayının ve servis teslim bilgisinin hazır olup olmadığını sorun.",
+      "contact": "Ceyhan’da kapı adı veya numarasıyla buluşma kişisini verin. Fabrika merkez adresi başka kapıya götürüyorsa bunu söyleyin.",
+      "quote": "Saha içi bekleme, erişim aralığı ve servise teslim için belirlenen saat ayrı kalemler olarak görüşülebilir.",
+      "checklist": [
+        "Yetkili kapı",
+        "Yükleme için boş alan",
+        "Serviste teslim kişisi"
+      ]
     }
   },
   {
@@ -216,6 +496,20 @@
     "status": "active",
     "overrides": {
       "description": "Ceyhan yakınında motosiklet zincirinde sorun yaşadıysanız motoru durdurup güvenli konumdan yol yönünü ve taşıma ihtiyacını paylaşın."
+    },
+    "fieldGuide": {
+      "title": "Zincir sorunu sonrası yol yardımı",
+      "home": "Ceyhan yakınında zincirde bir sorun fark ettiyseniz motoru durdurduktan sonra güvenli noktadan bildirin. Motorun gideceği servis biliniyorsa taşıma görüşmesine ekleyin.",
+      "triage": "Zincirin çıktı mı yoksa koptu mu olduğunu bilmiyorsanız gördüğünüzü söyleyin. Elle kontrol etmeye veya yola devam etmeye çalışmayın.",
+      "photo": "Park hâlindeki motosikletin genel görünüşü yeterli. Zincire yaklaşarak ayrıntılı fotoğraf çekmeniz gerekmez.",
+      "handoff": "Yardımı organize eden kişiye motorun bulunduğu yol yönünü ve taşımanın istenip istenmediğini net iletin.",
+      "contact": "Ceyhan’daki son kavşakla güvenli bekleme yerini bildirin. Anahtarın motosiklet sahibinde olup olmadığını yazın.",
+      "quote": "Teker hareketinin kısıtlı olup olmadığı biliniyorsa belirtin. Yükleme biçimi için ekip kararını telefonda görüşün.",
+      "checklist": [
+        "Yol yönü",
+        "Görülen zincir belirtisi",
+        "Teslim servisi"
+      ]
     }
   },
   {
@@ -226,6 +520,20 @@
     "status": "active",
     "overrides": {
       "description": "Yenice’de bir evin dış musluğunda sızıntı varsa suyun bağlantıdan mı yoksa musluk ucundan mı geldiğini ve vananın yerini tarif edin."
+    },
+    "fieldGuide": {
+      "title": "Dış muslukta sızıntının yeri",
+      "home": "Yenice’de avlu musluğundan su sızıyorsa duvar dibindeki ıslaklık ile musluğun ağzından gelen damlayı ayırmak ilk görüşmeye yardımcı olur.",
+      "triage": "Kapalıyken uçtan mı damlıyor, yoksa gövde çevresi mi ıslak? Farkı gözle tarif edin, musluğu duvardan çevirmeyin.",
+      "photo": "Musluk ucunu ve duvarla birleştiği yeri aynı kareye alın. Zemindeki su tek başına sızıntının başlangıcını göstermez.",
+      "handoff": "Avluyu açacak kişiye hangi dış musluğun etkilendiğini, birden fazla musluk varsa bulunduğu duvarı iletin.",
+      "contact": "Adresinizi Tarsus, Yenice ve mahalle sırasıyla verin. Avlu kapısı başka sokağa açılıyorsa o sokağı da söyleyin.",
+      "quote": "Dış bağlantının gömme mi görünür mü olduğunu ve duvar yüzeyini tarif edin. Yalnız musluk değişimi için mi talep açtığınızı belirtin.",
+      "checklist": [
+        "Musluğun kapalı durumdaki belirtisi",
+        "Duvar bağlantısının görünürlüğü",
+        "Avlu kapısının sokağı"
+      ]
     }
   },
   {
@@ -236,6 +544,20 @@
     "status": "active",
     "overrides": {
       "description": "Yenice’de depoda aydınlatma kesildiyse hangi bölümün karanlık kaldığını ve diğer devrelerde enerji olup olmadığını güvenli bir yerden bildirin."
+    },
+    "fieldGuide": {
+      "title": "Depoda karanlık kalan sıra",
+      "home": "Depoda tek bir aydınlatma sırası söndüyse raf sırasını veya sevkiyat bölümünü adlandırın. Çalışmaya devam eden alanları da yazmak kapsamı daraltır.",
+      "triage": "Bir sıra mı, bütün depo mu etkileniyor? Enerji durumunu öğrenmek için ekipman kullanmayın veya kapalı alana girmeyin.",
+      "photo": "Aydınlık bir geçişten karanlık kalan bölümün sınırını gösterin. Yüksek raflara tırmanmayın.",
+      "handoff": "Vardiya sorumlusundan kapı numarasını ve o sırada alana erişilip erişilemediğini öğrenin.",
+      "contact": "Tarsus Yenice’de depo adından sonra araç girişinin hangi yola açıldığını bildirin.",
+      "quote": "Aydınlatmanın yaklaşık yüksekliğini ve zeminde erişim alanı olup olmadığını belirtin. Gerekli erişim donanımı görüşmede değerlendirilir.",
+      "checklist": [
+        "Raf veya bölüm adı",
+        "Tavan yüksekliği",
+        "Sevkiyat saatleri"
+      ]
     }
   },
   {
@@ -246,6 +568,20 @@
     "status": "active",
     "overrides": {
       "description": "Yenice’de aracınız yol kenarında kaldıysa Tarsus ya da Adana yönünü ve en yakın giriş yolunu yazın. Belirtiyi tek cümlede anlatın."
+    },
+    "fieldGuide": {
+      "title": "Yol kenarında doğru buluşma noktasını seçmek",
+      "home": "Yenice’de adres tarifinde Tarsus ve Adana yönünü karıştırmamak için geçtiğiniz son ayrımı yazın. Aracın yeriyle sizin güvenli bekleme yeriniz farklı olabilir.",
+      "triage": "Araca araç yolundan doğrudan ulaşılabiliyor mu, yoksa ayrı bir giriş mi var? Bir geçişe yaklaşmadan bulunduğunuz yerden tarif edin.",
+      "photo": "Görünüyorsa giriş yolunu tarif eden sabit bir işareti paylaşın. Güvenli bekleme alanından ayrılmayın.",
+      "handoff": "Sürücüye aracın pinini ve kendisinin beklediği noktayı iki ayrı bilgi olarak iletmesini söyleyin.",
+      "contact": "Tarsus Yenice adını kullanın. Ana yol üzerinde mi, bir işletme girişinde mi beklediğinizi ilk cümlede belirtin.",
+      "quote": "İlk görüşmede ara sokaktan yaklaşım gerekip gerekmediğini ve arıza öncesi son belirtiyi ekleyin.",
+      "checklist": [
+        "Gidilen yön",
+        "Araç ve kişi konumu",
+        "Giriş yolunun adı"
+      ]
     }
   },
   {
@@ -256,6 +592,20 @@
     "status": "active",
     "overrides": {
       "description": "Yenice’de motosikletinizin lastik veya fren kontrolünü planlıyorsanız modelini, kilometresini ve sorunu hangi hızlarda hissettiğinizi belirtin."
+    },
+    "fieldGuide": {
+      "title": "Lastik ve fren kontrolü için belirti notu",
+      "home": "Yenice’de bakım talebi açarken fren hissindeki değişimle lastikte gördüğünüz izi ayrı kaydedin. İkisi için de gözlemi tarif etmek sürüş denemesi yapmaktan daha yararlıdır.",
+      "triage": "Belirtiyi önceki sürüşte hangi koşulda fark ettiniz? Fren veya lastik güvenliği şüpheliyse yeniden sürmeden servis erişimini görüşün.",
+      "photo": "Park hâlindeyken dışarıdan görülebilen lastik bölgesini çekin. Motoru kaldırmayın veya tekeri çevirmeyin.",
+      "handoff": "Servise bırakacak kişiye belirtinin ön tarafta mı arka tarafta mı fark edildiğini yazın.",
+      "contact": "Tarsus Yenice’de park yerini ve motosikletin güvenle taşınmaya ihtiyaç duyup duymadığını bildirin.",
+      "quote": "Ön kontrol talebiyle parça değişim kararını ayrı konuşun. Model ve mevcut lastik ölçüsü biliniyorsa ekleyin.",
+      "checklist": [
+        "Ön veya arka taraf",
+        "Son gözlenen belirti",
+        "Servise ulaşım"
+      ]
     }
   },
   {
@@ -266,6 +616,20 @@
     "status": "active",
     "overrides": {
       "description": "Yenice’de motosikletin göstergesi açılıyor ancak marş dönmüyorsa duyduğunuz sesi ve göstergedeki değişimi tarif edin."
+    },
+    "fieldGuide": {
+      "title": "Gösterge açılıyor, marş tepki vermiyor",
+      "home": "Gösterge açık olduğu hâlde marşın dönmemesi tek başına sorunun kaynağını göstermez. Ses, ekrandaki değişim ve son normal çalıştırma zamanı daha açıklayıcıdır.",
+      "triage": "Son denemede bir tık mı duydunuz, tamamen sessiz miydi? Ekran karardıysa bunu ayrıca belirtin. Kablolara müdahale etmeyin.",
+      "photo": "Görünür uyarı varsa park hâlindeki göstergenin fotoğrafını çekin. Akü uçlarını veya kapak içlerini görüntülemek gerekmez.",
+      "handoff": "Motoru kullanan kişiden son başarılı çalıştırmayla arızanın fark edildiği zaman arasını öğrenin.",
+      "contact": "Tarsus Yenice’de motorun ev önünde mi işletme sahasında mı kaldığını ve anahtarın sizde olup olmadığını bildirin.",
+      "quote": "Ön değerlendirme mi yoksa yerinde yardım mı istediğinizi belirtin. Motosikletin modeliyle marş tepkisini birlikte yazın.",
+      "checklist": [
+        "Son duyulan ses",
+        "Ekrandaki değişim",
+        "Son başarılı çalıştırma"
+      ]
     }
   },
   {
@@ -276,6 +640,20 @@
     "status": "active",
     "overrides": {
       "description": "Yenice’de araç taşıma talebine bahçe veya depo girişinin genişliğini, alım pinini ve teslim noktasını ekleyin."
+    },
+    "fieldGuide": {
+      "title": "Depo veya bahçe kapısından araç alımı",
+      "home": "Yenice’de avlu içine park edilen aracı taşıtırken sokağın genişliği kadar kapı sonrası dönüş alanı da önemlidir. Kapının tam açılıp açılmadığını bildirin.",
+      "triage": "Araç kapıdan düz çıkış doğrultusunda mı duruyor? Durumu anlamak için aracı itmeyin, mevcut yönünü anlatın.",
+      "photo": "Açık kapıyı ve hemen arkasındaki dönüşü güvenli yerden tek kareye alın. Ölçüyü biliyorsanız ayrıca yazın.",
+      "handoff": "Kapıyı açacak kişiyle aracın anahtarını getirecek kişi farklıysa buluşma saatini ikisiyle netleştirin.",
+      "contact": "Tarsus Yenice’de deponun sevkiyat kapısını veya bahçe sokağını verin. Alım pininin yol tarafından erişilebildiğini kontrol edin.",
+      "quote": "Girişte dar dönüş, alçak sundurma veya yumuşak zemin varsa teklife ekleyin. Uygun araç bu bilgiyle değerlendirilir.",
+      "checklist": [
+        "Kapı açıklığı",
+        "Kapı sonrası dönüş",
+        "Teslim adresi"
+      ]
     }
   },
   {
@@ -286,6 +664,20 @@
     "status": "active",
     "overrides": {
       "description": "Yenice’de motosiklet lastiği sürüşe elvermiyorsa yolun hangi tarafında beklediğinizi ve motorun düz zeminde olup olmadığını yazın."
+    },
+    "fieldGuide": {
+      "title": "Lastik indiğinde güvenli bekleme",
+      "home": "Yenice’de lastiği inen motosikletin düz bir park alanında mı yol kenarında mı olduğunu belirtin. Yakın araç girişi taşımayı planlarken sokak adından daha açıklayıcı olabilir.",
+      "triage": "Ön veya arka lastik mi etkilendi? Motoru sürerek ya da iterek denemeyin; son güvenli konumunuzu bildirin.",
+      "photo": "Motor sabitse güvenli bir açıdan etkilenen tarafı gösterin. Lastikteki cismi görüntü için çıkarmayın.",
+      "handoff": "Yakınınızdaki kişiye motorun hangi tarafta kaldığını ve bir yardım aracının nerede durabileceğini sorun.",
+      "contact": "Tarsus Yenice adıyla, yolun bulunduğunuz tarafını ve güvenli buluşma noktasını iletin.",
+      "quote": "Model, etkilenen teker ve erişim koşullarıyla görüşmeye başlayın. Lastik onarımı ile taşıma kapsamını ayrı sorun.",
+      "checklist": [
+        "Ön veya arka teker",
+        "Zemin ve yol tarafı",
+        "Araçla buluşma"
+      ]
     }
   },
   {
@@ -296,6 +688,20 @@
     "status": "active",
     "overrides": {
       "description": "Tarsus’ta mutfak gideri yavaş boşalıyorsa lavaboyla birlikte başka giderlerin de etkilenip etkilenmediğini yazın."
+    },
+    "fieldGuide": {
+      "title": "Mutfak giderinin boşalma süresi",
+      "home": "Evye dolup sonra yavaş boşalıyorsa son kullanımda suyun ne kadar beklediğini yaklaşık olarak yazabilirsiniz. Bulaşık makinesi boşaltırken olanları ayrı tarif edin.",
+      "triage": "Yalnız evyede yavaşlama mı var, banyoda da geri gelme oldu mu? Belirtiyi görmek için yeniden su doldurmanız gerekmez.",
+      "photo": "Geri gelen su izini ve evye altındaki görünür gider düzenini ayrı kareleyin. Görüntü için sifonu açmayın.",
+      "handoff": "Mutfakta son kullanılan cihazı ve o sırada evyede taşma olup olmadığını kullanıcıdan öğrenin.",
+      "contact": "Mahalle ve sokakla beraber mutfağın dairede mi, müşteriye açık bir işletmede mi olduğunu söyleyin.",
+      "quote": "Görünür sifona erişim ile sabit tezgâh arkasına erişim aynı işi gerektirmez. Tezgâhın altının açılabilir olup olmadığını yazın.",
+      "checklist": [
+        "Etkilenen ikinci gider",
+        "Suyun bekleme süresi",
+        "Tezgâh altına erişim"
+      ]
     }
   },
   {
@@ -306,6 +712,20 @@
     "status": "active",
     "overrides": {
       "description": "Tarsus’ta bir cihazı açınca sigorta atıyorsa cihazın adını ve hangi bölümün elektriğinin kesildiğini paylaşın. Cihazı yeniden denemeniz gerekmez."
+    },
+    "fieldGuide": {
+      "title": "Cihaz kullanımı sırasında kesilen elektrik",
+      "home": "Bir cihaz çalışırken sigorta attıysa ilk yaşandığı anı anlatmak yeterlidir. Aynı olayı tekrar oluşturmak teşhis için gerekli değildir.",
+      "triage": "O anda hangi cihaz kullanılıyordu ve hangi odalar elektriksiz kaldı? Sıcaklık veya koku fark ettiyseniz yaklaşmadan bildirin.",
+      "photo": "Cihazın dışından okunabilen model bilgisi işe yarayabilir. Kapak veya priz içi fotoğrafı çekmeyin.",
+      "handoff": "Cihazı kullanan kişiden sıralamayı alın: önce cihaz mı durdu, yoksa odanın ışığı mı söndü?",
+      "contact": "Tarsus mahalle ve sokak bilgisine arıza anında evde bulunan kişiye nasıl ulaşılacağını ekleyin.",
+      "quote": "Cihaz servisiyle elektrik tesisatı incelemesi farklı olabilir. Talepte cihazı ve etkilenen hattı ayrı yazın.",
+      "checklist": [
+        "Cihazın adı",
+        "Etkilenen odalar",
+        "İlk gözlenen belirti"
+      ]
     }
   },
   {
@@ -316,6 +736,20 @@
     "status": "active",
     "overrides": {
       "description": "Tarsus’ta park yerinden çıkarken aracınız çalışmadıysa park katını, yakıt türünü ve gösterge panelindeki uyarıyı bildirin."
+    },
+    "fieldGuide": {
+      "title": "Otoparkta çalışmayan otomobil",
+      "home": "Tarsus’ta bir otoparktan yardım istiyorsanız katla beraber giriş tabelasında yazan yüksekliği biliyorsanız paylaşın. Girişi bulmak, araç konumunu bilmekten farklıdır.",
+      "triage": "Elektrik geliyor ancak marş dönmüyor mu? Kapalı alanda aracı çalıştırmak için yeni denemeler yapmak yerine son gördüğünüz durumu iletin.",
+      "photo": "Giriş tabelasının ya da park bölümü işaretinin mevcut bir fotoğrafını paylaşın. Plakaları kadraj dışında tutun.",
+      "handoff": "Otopark görevlisine yardıma gelecek aracın kullanabileceği kapıyı ve kapının açık olduğu saati sorun.",
+      "contact": "Tarsus’taki otoparkın araç girişini ve otomobilin park katını verin. Yaya girişinin konumunu ayrıca işaretleyin.",
+      "quote": "Ekipmanın araç yanına ulaşabileceği boşluk ve erişim sınırı konuşulursa yerinde yardım seçeneği daha iyi değerlendirilir.",
+      "checklist": [
+        "Kat veya bölüm",
+        "Giriş tabelasındaki sınır",
+        "Gösterge uyarısı"
+      ]
     }
   },
   {
@@ -326,6 +760,20 @@
     "status": "active",
     "overrides": {
       "description": "Tarsus’ta ikinci el bir motosiklet için ilk bakım talebinde son servis kaydını ve geçmişi bilinmeyen işlemleri ayrı yazın."
+    },
+    "fieldGuide": {
+      "title": "İkinci el motosiklette ilk servis görüşmesi",
+      "home": "Önceki sahibin söylediği işlemleri belgeli servis kayıtlarından ayrı yazın. Geçmişi belirsiz motosiklette ilk görüşme hangi kontrollerin öncelikli olduğunu belirlemeye yarar.",
+      "triage": "Değişim yapıldığını gösteren kayıt var mı? Yoksa tahminî bakım tarihini kesinmiş gibi girmek yerine bilinmiyor yazabilirsiniz.",
+      "photo": "Kişisel bilgiler gizlenmiş servis kaydını ve güncel kilometreyi paylaşın. Ruhsatın tamamı gerekmez.",
+      "handoff": "Önceki kullanıcıya son yapılan bakımın belgesi veya kilometre notu olup olmadığını sorun.",
+      "contact": "Tarsus’ta ararken motosikletin sizde ne kadar süredir olduğunu ve bilinen son işlemi bildirin.",
+      "quote": "İlk incelemenin kapsamıyla incelemeden sonra onaylanacak işleri ayrı isteyin. Bilinmeyen geçmişi parça listesi varsaymayın.",
+      "checklist": [
+        "Bilinen işlemler",
+        "Belgesiz bilgiler",
+        "İlk kontrol beklentisi"
+      ]
     }
   },
   {
@@ -336,6 +784,20 @@
     "status": "active",
     "overrides": {
       "description": "Tarsus’ta motosikletinizden yeni bir ses geliyorsa rölantide mi hareket hâlinde mi duyulduğunu ve yaklaşık ne zaman başladığını aktarın."
+    },
+    "fieldGuide": {
+      "title": "Yeni sesi koşuluyla birlikte tanımlamak",
+      "home": "Metal çınlaması, sürtünme veya vuruntu gibi duyduğunuz sesi kendi ifadenizle tarif edin. Kaynağı hakkında emin olmadığınız tahmini gerçek gibi yazmanız gerekmez.",
+      "triage": "Ses motor park hâlindeyken mi, hareket sırasında mı duyuldu? Daha önceki gözlemi iletin, ses kaydı için yola çıkmayın.",
+      "photo": "Elinizde önceden güvenle alınmış bir kayıt varsa sesin hangi koşulda kaydedildiğini yazın. Yeni sürüş videosu istenmez.",
+      "handoff": "Sesi duyan kişiye ilk duyduğu tarih ve son bakım sırasında yapılan işlem olup olmadığını sorun.",
+      "contact": "Tarsus’ta ararken model, kilometre ve sesin ilk çıktığı koşulu söyleyin. Kaydınız yoksa yazılı tarifle başlayabilirsiniz.",
+      "quote": "İlk incelemede sesin kaynağı doğrulanmadan hangi işlemlere onay istediğinizi ve olası servis ihtiyacını konuşun.",
+      "checklist": [
+        "Sesin tarifi",
+        "Rölanti veya hareket",
+        "Son bakım ile ilişkisi"
+      ]
     }
   },
   {
@@ -346,6 +808,20 @@
     "status": "active",
     "overrides": {
       "description": "Tarsus’ta dar bir sokaktan çekici çağırırken aracın yönünü, girişteki dönüşü ve hangi sokaktan yaklaşılabildiğini yazın."
+    },
+    "fieldGuide": {
+      "title": "Dar sokaktan araç çıkarma",
+      "home": "Tarsus’ta dar sokakta park edilmiş otomobilin baktığı yön, çekicinin yaklaşabileceği sokağı değiştirir. Yol üzerinde kalıcı daralma varsa bunu tarif edin.",
+      "triage": "Aracın önü ve arkası boş mu? Mevcut durumu anlatın. Komşu araçların taşınabileceğini teyit etmeden boş alan varsaymayın.",
+      "photo": "Güvenli bir köşeden sokağın giriş dönüşünü ve park yönünü gösterin. Trafiğe çıkarak genişlik ölçmeyin.",
+      "handoff": "Sokağı bilen kişiden hangi girişin açık olduğunu öğrenin ve bu bilgiyi taşıma talebine ekleyin.",
+      "contact": "Tarsus’ta mahalleyi, sokak girişini ve yaklaşıma uygun caddeyi bildirin. Sadece otomobilin pinini vermek yeterli olmayabilir.",
+      "quote": "Taşıma görüşmesine dar sokağın tahmini genişliğini biliyorsanız ekleyin. Servise normal teslim mi, başka bir adrese nakil mi olduğunu yazın.",
+      "checklist": [
+        "Yaklaşılabilen sokak",
+        "Araç yönü",
+        "Park sırasındaki boşluk"
+      ]
     }
   },
   {
@@ -356,6 +832,20 @@
     "status": "active",
     "overrides": {
       "description": "Tarsus’ta motosikletinizi servise götürmeniz gerekiyorsa motorun modeliyle birlikte anahtarın ve gidon kilidinin durumunu bildirin."
+    },
+    "fieldGuide": {
+      "title": "Kilitli motosikleti servise ulaştırma",
+      "home": "Tarsus’ta servise götürülecek motosiklette anahtarın yeri ve gidon kilidinin durumu yükleme planını etkileyebilir. Bunları arızanın teknik belirtilerinden ayrı yazın.",
+      "triage": "Anahtar sizde mi, gidon kilidinin son durumu biliniyor mu? Kilidi açmak için zorlamayın; emin değilseniz bilinmiyor deyin.",
+      "photo": "Motorun park yönünü ve yanındaki alanı gösterin. Anahtarın veya kilit mekanizmasının yakın çekimini paylaşmanız gerekmez.",
+      "handoff": "Servise anahtarı kimin teslim alacağını ve motosikletin hangi saatlerde kabul edildiğini sorun.",
+      "contact": "Tarsus’ta alış adresiyle servis kapısını ayrı verin. Motor sahibi alımda bulunmayacaksa irtibat kişisini belirleyin.",
+      "quote": "Motor modeli, bilinen kilit durumu ve servis mesafesiyle taşıma kapsamını görüşün.",
+      "checklist": [
+        "Anahtara erişim",
+        "Gidonun bilinen durumu",
+        "Servis kabul saati"
+      ]
     }
   },
   {
@@ -366,6 +856,20 @@
     "status": "active",
     "overrides": {
       "description": "Mezitli’de apartman dairesinde tavandan damlama görüyorsanız hangi odada olduğunu, sürekli mi aralıklı mı aktığını ve blok bilgisini yazın."
+    },
+    "fieldGuide": {
+      "title": "Tavanda görülen damlama",
+      "home": "Tavandaki leke suyun nereden geldiğini tek başına göstermez. Hangi odada başladığını, zamanla yayılıp yayılmadığını ve üst katla iletişim kurulup kurulamadığını kaydedin.",
+      "triage": "Damlama sürekli mi, belirli saatlerde mi fark ediliyor? Su elektrikli bir noktaya yakınsa alana girmeden bu bilgiyi iletin.",
+      "photo": "Odanın güvenli bir noktasından lekenin yerini ve yakınındaki duvarı gösterin. Fotoğraf için tavana uzanmayın.",
+      "handoff": "Site görevlisine üst kattaki daireye ulaşılabildiğini teyit ettirin, özel iletişim bilgilerini ortak gruba yazmayın.",
+      "contact": "Mezitli’de site adı, blok ve ziyaretçi girişinin bulunduğu caddeyi verin. Üst kata erişim varsa görüşmede belirtin.",
+      "quote": "Yalnız gözlem yapılan daire mi, üst kat da kontrol edilebilir mi? Teklif görüşmesinde inceleme kapsamını buna göre netleştirin.",
+      "checklist": [
+        "Lekenin bulunduğu oda",
+        "İlk fark edilen saat",
+        "Üst kata erişim"
+      ]
     }
   },
   {
@@ -376,6 +880,20 @@
     "status": "active",
     "overrides": {
       "description": "Mezitli’de balkonda veya ortak girişte aydınlatma sorunu varsa tesisatın daireye mi ortak alana mı ait olduğunu görüşmede belirtin."
+    },
+    "fieldGuide": {
+      "title": "Balkon ve ortak giriş aydınlatması",
+      "home": "Balkon lambası daireye, giriş aydınlatması ortak alana ait olabilir. Kimin erişim sağlayacağını belirlemek için önce lambanın yerini tarif edin.",
+      "triage": "Yalnız balkon mu karanlık, merdiven veya bahçe aydınlatması da mı etkilendi? Islak armatüre dokunmadan gözleminizi iletin.",
+      "photo": "Kuru ve güvenli bir konumdan armatürün dış duvardaki yerini gösterin. Balkon kenarına uzanmayın.",
+      "handoff": "Site yönetimine ortak alanda bakım izni ve kapı erişimi için kimi aramak gerektiğini sorun.",
+      "contact": "Mezitli’de hangi blok ve giriş olduğunu söyleyin. Ortak alan ile daire için yetkili kişi farklıysa görüşmede belirtin.",
+      "quote": "Dış cephedeki lambaya güvenli erişim olup olmadığı ve ortak alan izni teklif kapsamını etkileyebilir.",
+      "checklist": [
+        "Armatürün yeri",
+        "Etkilenen diğer ışıklar",
+        "Ortak alan yetkilisi"
+      ]
     }
   },
   {
@@ -386,6 +904,20 @@
     "status": "active",
     "overrides": {
       "description": "Mezitli’de arıza yapan otomobil sitenin kapalı otoparkındaysa katı, giriş yüksekliğini ve aracın önündeki alanı paylaşın."
+    },
+    "fieldGuide": {
+      "title": "Kapalı garajda otomobile yaklaşma alanı",
+      "home": "Mezitli’de site garajındaki otomobilin önünde duvar veya başka bir araç varsa hangi taraftan erişilebildiğini anlatın. Güvenlik kapısı ile garaj rampası farklı yerlerde olabilir.",
+      "triage": "Araç olduğu yerde güvenli mi ve anahtara erişilebiliyor mu? Takviye veya hareket denemesi yapmadan ihtiyacı görüşün.",
+      "photo": "Park konumunu ve erişilebilen tarafı güvenli yaya alanından çekin. Başka araçların plakalarını paylaşmayın.",
+      "handoff": "Blok sakinine uzaktan kumanda veya bariyer kartının kimde olduğunu sorun.",
+      "contact": "Site adı, blok ve araç girişinin caddesini verin. Yardım için hangi kapıda karşılanacağını ekleyin.",
+      "quote": "Park katını, aracın park yönünü ve giriş yüksekliğini biliyorsanız belirtin. Giriş mümkün olmazsa seçenekler ayrıca görüşülür.",
+      "checklist": [
+        "Araç çevresindeki boşluk",
+        "Bariyer erişimi",
+        "Garaj katı"
+      ]
     }
   },
   {
@@ -396,6 +928,20 @@
     "status": "active",
     "overrides": {
       "description": "Mezitli’de scooter bakımı için motorun modelini ve son kayış kontrolünün bilinen tarihini iletin. Kalkışta titreşim varsa ekleyin."
+    },
+    "fieldGuide": {
+      "title": "Scooter kalkışındaki titreşimi anlatmak",
+      "home": "Kalkıştaki titreşim ile sabit hızdaki titreşim aynı gözlem değildir. Scooter modelini ve varsa son aktarma bakımı kaydını hazırlamanız görüşmeyi somutlaştırır.",
+      "triage": "Titreşim soğuk ilk kalkışta mı, uzun kullanımdan sonra mı fark edildi? Belirtiyi kaydetmek için yeniden yola çıkmayın.",
+      "photo": "Model ve kilometre fotoğrafı işe yarar. Kayış kapağını açmanız veya hareketli aktarmayı görüntülemeniz gerekmez.",
+      "handoff": "Scooterı kullanan kişiden titreşimin ne zaman kaybolduğunu ve son bakımdan sonra değişip değişmediğini öğrenin.",
+      "contact": "Mezitli’de site içinden alınma ihtiyacı varsa servise girişle bakım randevusunu ayrı belirtin.",
+      "quote": "Kayış kontrolü, aktarma incelemesi ve olası parça değişimini ayrı kapsamlar olarak sorun. Son kayıt tarihini ekleyin.",
+      "checklist": [
+        "Scooter modeli",
+        "Titreşimin zamanı",
+        "Son aktarma kaydı"
+      ]
     }
   },
   {
@@ -406,6 +952,20 @@
     "status": "active",
     "overrides": {
       "description": "Mezitli’de motosikletiniz bekledikten sonra zor çalışıyorsa park süresini, marş davranışını ve varsa gösterge uyarısını yazın."
+    },
+    "fieldGuide": {
+      "title": "Bekledikten sonra zor çalışan motosiklet",
+      "home": "Bir gecelik parkla birkaç haftalık bekleme aynı koşul değildir. Motorun en son ne zaman normal başladığını ve sonrasında ne kadar süre parkta kaldığını kaydedin.",
+      "triage": "Son çalıştırmada marş yavaş mı döndü, normal dönüp motor mu çalışmadı? Yeni deneme yerine son olayı anlatın.",
+      "photo": "Ekranda kalan uyarı veya tarihli bakım notu yardımcı olabilir. Motor kapaklarını açmadan bildiğinizi paylaşın.",
+      "handoff": "Site garajındaki anahtarın kimde olduğunu ve motorun en son kim tarafından kullanıldığını teyit edin.",
+      "contact": "Mezitli’de garaj katı ve erişim bilgisi yalnız yerinde yardım gerektiğinde önemlidir. Teknik soruyu park süresiyle başlatın.",
+      "quote": "Görüşmede zor çalışmanın değerlendirilmesiyle uzun park sonrası bakımı ayrı isteyebilirsiniz.",
+      "checklist": [
+        "Park süresi",
+        "Marşın son tepkisi",
+        "Son normal başlama tarihi"
+      ]
     }
   },
   {
@@ -416,6 +976,20 @@
     "status": "active",
     "overrides": {
       "description": "Mezitli’de site otoparkından araç alımı için bariyere ulaşılacak kapıyı ve otopark yüksekliğini bildirerek çekici talep edebilirsiniz."
+    },
+    "fieldGuide": {
+      "title": "Bariyerli site otoparkından alım",
+      "home": "Mezitli’de site girişindeki bariyer açıldıktan sonra garaj girişinde ayrı bir yükseklik sınırı bulunabilir. İki geçişi ayrı tarif etmek uygun ekipman kararına yardımcı olur.",
+      "triage": "Araç açık otoparkta mı yoksa bir alt katta mı? Kapalıysa tabelada yazan yüksekliği biliyorsanız paylaşın, tahmini ölçüyü kesin bilgi gibi vermeyin.",
+      "photo": "Bariyerle garaj rampası farklı yerlerdeyse ikisini ayrı gösterin. Fotoğrafı güvenli bir yaya noktasından çekin.",
+      "handoff": "Güvenliğe çekici girişi için onay gerekip gerekmediğini ve hangi kapının açılacağını sorun.",
+      "contact": "Mezitli’de site adı, blok ve araç kabul edilen caddeyi verin. Sakinlerin yaya kapısı farklıysa özellikle belirtin.",
+      "quote": "Garaj katı, azami giriş yüksekliği ve aracın park yönü taşıma planına girer. Servis teslimi için ayrıca konum verin.",
+      "checklist": [
+        "Bariyer izni",
+        "Garaj levhası",
+        "Park katı ve yönü"
+      ]
     }
   },
   {
@@ -426,6 +1000,20 @@
     "status": "active",
     "overrides": {
       "description": "Mezitli’de sahil tarafında motosikletiniz kaldıysa yaya yoluna en yakın araç girişini ve taşıma için buluşabileceğiniz noktayı belirtin."
+    },
+    "fieldGuide": {
+      "title": "Yaya yoluna yakın motosikleti aldırmak",
+      "home": "Mezitli’de sahil tarafındaki bir motor için deniz kıyısındaki pin, yardım aracının durabileceği noktayı göstermeyebilir. Yaya alanı ile araç erişimini ayrı tarif edin.",
+      "triage": "Motosiklet yaya alanında mı, araçların kullanabildiği bir cepte mi? Yardım aracı için izin verildiğini varsaymadan durumu bildirin.",
+      "photo": "Güvenli bir noktadan araç yoluna açılan erişim yerini gösterin. Özel mülk veya kapalı geçişi kullanılabilir gibi işaretlemeyin.",
+      "handoff": "Buluşacak kişiye motorun piniyle en yakın araç girişinin aynı yer olmadığını söyleyin.",
+      "contact": "Mezitli’de mahalle, sahil tarafı ve araçla yaklaşılabilen caddenin adını verin. Beklediğiniz noktayı ayrıca bildirin.",
+      "quote": "Motor ile erişilebilir yol arasındaki geçişte basamak veya bariyer varsa belirtin; taşımanın nasıl yapılacağı buna göre görüşülür.",
+      "checklist": [
+        "Motosikletin yeri",
+        "Araç giriş noktası",
+        "Aradaki geçiş"
+      ]
     }
   },
   {
@@ -436,6 +1024,20 @@
     "status": "active",
     "overrides": {
       "description": "Seyhan’da bir iş hanında gider taşması varsa işletmenin katını ve komşu bölümlerde aynı sorunun görülüp görülmediğini bildirin."
+    },
+    "fieldGuide": {
+      "title": "İş hanında gider taşması",
+      "home": "Aynı kattaki birden fazla iş yerinde taşma varsa bu bilgiyi bina yönetimiyle teyit edin. Dükkân içindeki giderle ortak koridordaki süzgecin konumunu ayrı tarif edin.",
+      "triage": "Taşma ilk olarak hangi giderde görüldü? Yakın iş yerlerinden gelen bilgileri kendi gözleminizden ayrı paylaşın.",
+      "photo": "Temiz ve güvenli bir konumdan giderin dükkân girişine göre yerini gösterin. Müşterilerin yüzlerini görüntüye almayın.",
+      "handoff": "Han görevlisine açık giriş kapısını ve ortak alanın kontrolü için kiminle görüşüleceğini sorun.",
+      "contact": "Seyhan’da pasajın caddeye açılan kapısını ve dükkânın katını bildirin. Sokak numarası tek başına iç girişi açıklamayabilir.",
+      "quote": "Bir dükkânın iç hattı ve ortak hat için görüşmede ayrı kapsam isteyin. Yönetimin erişim sağlayacağı bölümleri listeleyin.",
+      "checklist": [
+        "İlk taşan gider",
+        "Komşu dükkânlardan bilgi",
+        "Ortak alana erişim"
+      ]
     }
   },
   {
@@ -446,6 +1048,20 @@
     "status": "active",
     "overrides": {
       "description": "Seyhan’da dükkânınızın tabelası veya vitrin aydınlatması çalışmıyorsa içerideki prizlerin durumunu ve arızanın başlama saatini yazın."
+    },
+    "fieldGuide": {
+      "title": "Vitrin aydınlık, tabela karanlık mı?",
+      "home": "Vitrin, dış tabela ve dükkân içi aydınlatmayı ayrı saymanız tek armatürle bütün cephe arızasının karışmasını önler.",
+      "triage": "Tabela ile vitrin aynı anda mı söndü? Zaman ayarı varsa yalnızca bildiğiniz çalışma saatini söyleyin.",
+      "photo": "Cadde üzerinde güvenli bir yaya noktasından cepheyi gösterin. Tabelaya çıkmanız gerekmez.",
+      "handoff": "Mağaza sorumlusuna tabelanın normalde hangi saatte yandığını ve arızanın son ne zaman görüldüğünü sorun.",
+      "contact": "Seyhan’da mağaza girişini ve cepheye bakan caddeyi verin. Pasaj içindeyse dış tabela ile mağaza arasındaki konumu tarif edin.",
+      "quote": "Teklif görüşmesi için cephenin yaklaşık kat seviyesini ve dükkânın açık olduğu saatleri yazın.",
+      "checklist": [
+        "Tabela veya vitrin",
+        "Normal çalışma saatleri",
+        "Cephe yüksekliği"
+      ]
     }
   },
   {
@@ -456,6 +1072,20 @@
     "status": "active",
     "overrides": {
       "description": "Seyhan’da tek yönlü bir sokakta araç çalışmıyorsa sokak adını ve araca hangi caddeden ulaşılabildiğini paylaşın."
+    },
+    "fieldGuide": {
+      "title": "Tek yönlü sokakta duran araç",
+      "home": "Seyhan’da otomobil tek yönlü sokakta kaldığında ekip için yaklaşılabilen cadde, haritadaki en yakın caddeden farklı olabilir. Aracın hangi tarafa baktığını da yazın.",
+      "triage": "Araç hareket şeridinde mi yoksa park alanında mı? Güvenliğiniz için durumu uzaktan tarif edin, trafiği yönlendirmeye çalışmayın.",
+      "photo": "Güvenli bir yaya noktasında görülen sokak adını aktarabilirsiniz. Araçla birlikte fotoğrafa girmek gerekmez.",
+      "handoff": "Sürücüden sokağa giriş yapılabilen caddeyi ve beklediği güvenli konumu teyit edin.",
+      "contact": "Mahalle ve sokak adını söyleyin. Araca giriş yönü ters taraftaki ana caddeyse hangi yönden yaklaşılabildiğini açıklayın.",
+      "quote": "Araç yanına yanaşma imkânını ve ilk arıza belirtisini verin. Taşıma isteniyorsa servis adresini ayrıca yazın.",
+      "checklist": [
+        "Tek yön girişi",
+        "Aracın konumu",
+        "Bekleme noktası"
+      ]
     }
   },
   {
@@ -466,6 +1096,20 @@
     "status": "active",
     "overrides": {
       "description": "Seyhan’da yoğun kullanılan bir kurye motosikleti için bakım isterken günlük kilometreyi, dur-kalk kullanımını ve uygun bırakma saatini yazın."
+    },
+    "fieldGuide": {
+      "title": "Kurye motosikletinde bakım aralığını planlamak",
+      "home": "Seyhan’da vardiyalı kullanılan bir motosiklette sayaç hızla artabilir. İki vardiyanın toplam kilometresi ve motorun bırakılabileceği aralık bakım planını etkiler.",
+      "triage": "Bakım uyarısı dışında yeni bir ses veya sürüş sorunu var mı? İş kesintisini azaltmak için bunları randevudan önce ayrı listeleyin.",
+      "photo": "Kilometrenin ve varsa bakım hatırlatıcısının görüntüsü yeterli. Teslimat ekranlarını paylaşmayın.",
+      "handoff": "Vardiya değişimindeki kişiye motorun hangi saatte bırakılabileceğini ve anahtarın kimde kalacağını teyit ettirin.",
+      "contact": "Seyhan’da çalıştığınız bölgeyi, günlük yaklaşık mesafeyi ve vardiya arasındaki müsait süreyi iletin.",
+      "quote": "Rutin bakımın içine hangi kontrollerin girdiğini ve ek işlemler için onayın kime sorulacağını görüşün.",
+      "checklist": [
+        "Vardiya kilometresi",
+        "Uygun servis aralığı",
+        "Ek işlem onayı"
+      ]
     }
   },
   {
@@ -476,6 +1120,20 @@
     "status": "active",
     "overrides": {
       "description": "Seyhan’da trafikte motosikletinizin hararet uyarısı yandıysa güvenli yerde durduktan sonra uyarının ne zaman çıktığını tarif edin."
+    },
+    "fieldGuide": {
+      "title": "Trafikte görülen sıcaklık uyarısı",
+      "home": "Uyarı ışığının yanında sürüşte ne fark ettiğinizi ve durduktan sonra ekranda ne kaldığını aktarın. Sıcak soğutma sistemini açmayın.",
+      "triage": "Uyarı yoğun dur-kalkta mı ortaya çıktı? Yeniden yola çıkmadan motosiklet için güvenli sonraki adımı görüşün.",
+      "photo": "Güvenli bir park noktasından ekran yazısını çekin. Sıcak parçalara yaklaşmayın.",
+      "handoff": "Sürücüden uyarının görüldüğü anda trafik durumunu ve güvenle durulan konumu öğrenin.",
+      "contact": "Seyhan’da caddenin adını ve güvenli bekleme yerini verin. Önceliğiniz taşıma ise bunu görüşmenin başında söyleyin.",
+      "quote": "Yalnız gösterge uyarısının yorumlanmasını mı, servise ulaşımı da mı istediğinizi açıkça yazın.",
+      "checklist": [
+        "Uyarının zamanı",
+        "Trafik koşulu",
+        "Güvenli bekleme yeri"
+      ]
     }
   },
   {
@@ -486,6 +1144,20 @@
     "status": "active",
     "overrides": {
       "description": "Seyhan’da işlek bir caddeden araç aldıracaksanız şeridi, araç önündeki boşluğu ve teslim edilecek servisin girişini belirtin."
+    },
+    "fieldGuide": {
+      "title": "Cadde üzerindeki aracı servise gönderme",
+      "home": "Seyhan’da yükleme yapılacak tarafla karşı kaldırım arasında refüj veya tek yön kısıtı olabilir. Aracın tam bulunduğu tarafı ve gideceği servisi birlikte belirtin.",
+      "triage": "Araç park cebinde mi, yol kenarında mı? Güvenlik açısından yerinde kalıp kalamayacağınızı ekibe söyleyin. Alan açmak için trafikte beklemeyin.",
+      "photo": "Güvenli bir noktadan park cebini veya aracın önündeki alanı gösterin. Hareketli trafiğin ortasına geçmeyin.",
+      "handoff": "Servise aracın teslim edileceği kapıyı ve teslim sonrası anahtarın kimde kalacağını sorun.",
+      "contact": "Seyhan’da cadde adıyla birlikte trafik yönünü ve en yakın bina girişini söyleyin.",
+      "quote": "Çıkış tarafındaki yanaşma alanıyla servisteki teslim koşullarını ayrı bildirin. Bekleme gerektiren saatleri önceden görüşün.",
+      "checklist": [
+        "Yolun hangi tarafı",
+        "Ön ve arka boşluk",
+        "Servis giriş saati"
+      ]
     }
   },
   {
@@ -496,6 +1168,20 @@
     "status": "active",
     "overrides": {
       "description": "Seyhan’da motosiklet hareket edemiyorsa kaldığı sokakla birlikte en yakın araçla erişilebilir noktayı ve motorun ağırlık sınıfını paylaşın."
+    },
+    "fieldGuide": {
+      "title": "Dar sokakta motosiklet için buluşma",
+      "home": "Seyhan’da kapalı bir pasaj veya dar sokak içindeki motorun yanına araç giremeyebilir. Ulaşılabilir caddeden motora kadar olan yolu açıklayın.",
+      "triage": "Motor güvenli bir yerde mi ve bilinen bir hareket kısıtı var mı? Sokağın çıkışına kendiniz taşımaya çalışmadan seçeneği görüşün.",
+      "photo": "Yaya güvenliği bozulmadan geçişin genişliğini ve varsa basamağı gösterin. Başkalarının yüzlerini kadraja almayın.",
+      "handoff": "Sokağı bilen kişiye yardım aracının durabileceği caddeyle yaya geçişini teyit ettirin.",
+      "contact": "Seyhan’da motorla ekip için buluşma noktasını ayrı yazın. Yaklaşma tek yönse giriş caddesini ekleyin.",
+      "quote": "Model, varsa yan çantalar ve fiziksel erişim koşulları taşıma ihtiyacını değerlendirmeye yardımcı olur.",
+      "checklist": [
+        "Model ve donanım",
+        "Caddeye erişim",
+        "Basamak veya dar geçiş"
+      ]
     }
   },
   {
@@ -506,6 +1192,20 @@
     "status": "active",
     "overrides": {
       "description": "Çukurova’da yüksek katlı bir binada basınç düşüyorsa bulunduğunuz katı ve diğer dairelerde benzer durum olup olmadığını belirtin."
+    },
+    "fieldGuide": {
+      "title": "Üst katta zayıflayan su akışı",
+      "home": "Üst kattaki dairenin suyu zayıflarken alt katlarda akışın nasıl olduğu, incelemenin daire içinde mi bina genelinde mi başlayacağını belirlemeye yardımcı olur.",
+      "triage": "Akışın aynı gün içinde değiştiği saatleri hatırlıyor musunuz? Komşuların bildirdiği saatlerle kendi gözleminizi karıştırmadan yazın.",
+      "photo": "Batarya ve bulunduğu ıslak hacmi göstermek yeterli. Basınç ekipmanına veya ortak makine dairesine girmeyin.",
+      "handoff": "Yöneticiye hangi blok ve katlardan benzer bildirim geldiğini sorarak özete ekleyin.",
+      "contact": "Çukurova’da blok, kat ve güvenlik kapısını belirtin. Dairedeki kişiyle yönetim aynı anda ulaşılabiliyorsa uygun saati verin.",
+      "quote": "Daire içi kontrol ile ortak tesisat değerlendirmesi için hangi alanlara izin verildiğini bildirin.",
+      "checklist": [
+        "Kat ve blok",
+        "Akışın zayıfladığı saatler",
+        "Ortak alan için görüşülecek kişi"
+      ]
     }
   },
   {
@@ -516,6 +1216,20 @@
     "status": "active",
     "overrides": {
       "description": "Çukurova’da dairenin klima hattında kesinti yaşanıyorsa cihazı çalıştırmadan gördüğünüz uyarıyı ve diğer odaların durumunu yazın."
+    },
+    "fieldGuide": {
+      "title": "Klimanın durmasıyla fark edilen hat sorunu",
+      "home": "Klima durduğunda evdeki diğer cihazların çalışıp çalışmadığını yazın. Klima ekranındaki mesaj ile odanın enerjisinin kesilmesi farklı inceleme gerektirebilir.",
+      "triage": "Ekran tamamen mi kapandı, yoksa hata kodu mu çıktı? Cihazı yeniden çalıştırmadan son gördüğünüz durumu tarif edin.",
+      "photo": "Kod hâlâ görünüyorsa iç ünitenin ekranını yerden çekin. Dış üniteye erişmeye çalışmayın.",
+      "handoff": "Evdeki kişiye durmanın yalnız klimada mı olduğunu ve kodun kaydedilip kaydedilmediğini sorun.",
+      "contact": "Çukurova’da site ve bloktan sonra iç ünitenin bulunduğu odayı belirtin. Güvenlikten giriş için ulaşılacak kişiyi yazın.",
+      "quote": "Talep klima servisi mi yoksa besleme hattının kontrolü mü, ilk görüşmede netleştirin. Ekrandaki kod bu ayrımı destekler.",
+      "checklist": [
+        "Ekran veya hata kodu",
+        "Aynı odadaki elektrik",
+        "İç ünitenin yeri"
+      ]
     }
   },
   {
@@ -526,6 +1240,20 @@
     "status": "active",
     "overrides": {
       "description": "Çukurova’da bir bulvar üzerinde otomobiliniz kaldıysa en yakın dönüşü ve hangi yönde olduğunuzu paylaşın. Güvenli bir yerden arayın."
+    },
+    "fieldGuide": {
+      "title": "Bulvarda dönüş noktasıyla konum vermek",
+      "home": "Çukurova’da refüjlü bir bulvarın karşı tarafına düşen konum pini yardım planını geciktirebilir. En yakın güvenli dönüşü ve seyir yönünü tarife ekleyin.",
+      "triage": "Belirti sürüş sırasında mı çıktı, beklerken mi? Aracın ve sizin şu an bulunduğunuz yerleri ayrı anlatın.",
+      "photo": "Güvenliğiniz bozulmadan görülen sabit bir noktayı kullanın. Yol boyunca yürüyerek görüntü toplamaya çalışmayın.",
+      "handoff": "Yolcudan bulvar adını, geçilen son kavşağı ve hangi tarafa gidildiğini tek mesajda iletmesini isteyin.",
+      "contact": "Çukurova bulvarının adını ve aracın bulunduğu tarafı verin. Yardım gelene kadar farklı bir yerde bekleyecekseniz haber verin.",
+      "quote": "Trafik içinden mi yoksa cepten mi yaklaşılması gerektiğini bildirin. Aracın tipi ve yük durumu değerlendirmeye eklenir.",
+      "checklist": [
+        "Bulvar ve yön",
+        "Son kavşak",
+        "Aracın durduğu cep"
+      ]
     }
   },
   {
@@ -536,6 +1264,20 @@
     "status": "active",
     "overrides": {
       "description": "Çukurova’da hafta sonu kullanılan motosiklet için bakım talebinde parkta kaldığı süreyi, kilometreyi ve ilk çalıştırma davranışını yazın."
+    },
+    "fieldGuide": {
+      "title": "Uzun süre parkta kalan motosiklet",
+      "home": "Hafta sonu kullanılan bir motosiklette geçen süre, kilometre az olsa da bakım planını etkileyebilir. Parkta kaldığı süreyle önceki normal çalışma tarihini birlikte kaydedin.",
+      "triage": "Motor beklemeden önce normal miydi? İlk kullanımda bir sorun görülmüşse yeniden çalıştırmadan önceki gözlemi anlatın.",
+      "photo": "Park koşulunu ve dışarıdan görülen bir sızıntı izi varsa güvenli mesafeden gösterin. Kapakları açmayın.",
+      "handoff": "Motoru muhafaza eden kişiye park yerinin kapalı olup olmadığını ve ne kadar süredir kullanılmadığını sorun.",
+      "contact": "Çukurova’da blok veya garaj bilgisini yalnız erişim gerekiyorsa verin. Son kullanım ayını ilk görüşmeye ekleyin.",
+      "quote": "Uzun bekleme sonrası kontrol ile normal kilometre bakımından hangilerini istediğinizi yazın; ilave işlere nasıl onay vereceğinizi belirleyin.",
+      "checklist": [
+        "Park süresi",
+        "Son normal kullanım",
+        "Görünen izler"
+      ]
     }
   },
   {
@@ -546,6 +1288,20 @@
     "status": "active",
     "overrides": {
       "description": "Çukurova’da yokuşta motosikletiniz çekiş kaybediyorsa yük durumunu ve gösterge uyarısını aktarın. Sorunu yeniden denemeniz gerekmez."
+    },
+    "fieldGuide": {
+      "title": "Eğimde fark edilen çekiş değişimi",
+      "home": "Çukurova’da bir yokuşta çekişin düşmesiyle motor devrinin değişmesi iki ayrı gözlemdir. Yük ve yol eğimini bildiğiniz kadarıyla tarif edin.",
+      "triage": "Belirti aynı yükle düz yolda da görüldü mü? Bunu öğrenmek için yokuşa tekrar çıkmayın. Mevcut gözleminizi kullanın.",
+      "photo": "Göstergede uyarı kaldıysa park hâlinde çekin. Hareket hâlinde ekran veya yokuş videosu kaydetmeyin.",
+      "handoff": "Yolcudan o sırada olağandışı bir ses veya gösterge uyarısı fark edip etmediğini sorun.",
+      "contact": "Çukurova’da motorun şimdi nerede olduğunu ve sorunu yalnız önceki sürüşte mi gördüğünüzü belirtin.",
+      "quote": "Teknik görüşmede yük altındaki belirtiyi tarif ederek servis kontrolü gerekip gerekmediğini sorun. Bunu kesin arıza tanısı olarak vermeyin.",
+      "checklist": [
+        "Eğim ve yük",
+        "Motor devrindeki değişim",
+        "Ekran uyarısı"
+      ]
     }
   },
   {
@@ -556,6 +1312,20 @@
     "status": "active",
     "overrides": {
       "description": "Çukurova’da rampalı otoparktan araç taşıma talebinde rampa eğimini, tavan yüksekliğini ve aracın bulunduğu katı bildirin."
+    },
+    "fieldGuide": {
+      "title": "Rampalı garajdan çekici planlama",
+      "home": "Çukurova’da rampalı bir otoparkta yalnız kapı yüksekliği yeterli olmayabilir. Rampanın dönüşü, alt kattaki tavan ve aracın çıkışa göre duruşu birlikte değerlendirilir.",
+      "triage": "Araç düz zeminde mi yoksa rampada mı bekliyor? Kontrol amacıyla el frenini veya vitesi değiştirmeyin.",
+      "photo": "Güvenli bir geçişten rampa dönüşünü ve varsa yükseklik levhasını gösterin. Rampanın eğimini kendiniz ölçmeniz gerekmez.",
+      "handoff": "Site yönetimine çekicinin kullanabileceği çıkışı ve rampanın açık tutulabileceği zamanı sorun.",
+      "contact": "Blok, eksi kat ve en yakın araç girişini bildirin. Garajın birden çok çıkışı varsa hangi çıkışın açık olduğunu söyleyin.",
+      "quote": "Kapalı alanda işe başlama ile dışarıdaki nakil ayrı hazırlık gerektirebilir. Garajdan çıkışın teklife dâhil olup olmadığını sorun.",
+      "checklist": [
+        "Rampa ve dönüş",
+        "En alçak geçiş",
+        "Aracın bulunduğu kat"
+      ]
     }
   },
   {
@@ -566,6 +1336,20 @@
     "status": "active",
     "overrides": {
       "description": "Çukurova’da motosiklet bir site içinde kaldıysa aracın girebildiği kapıyı ve park yerine kadar rampa veya basamak olup olmadığını belirtin."
+    },
+    "fieldGuide": {
+      "title": "Site içinde motosiklet yol yardımı",
+      "home": "Çukurova’da motor bir sitenin iç avlusundaysa güvenlik kapısından sonra rampa veya basamak olabilir. Ekip için önemli mesafe yol üzerindeki değil, kapıyla motor arasındaki geçiştir.",
+      "triage": "Site yönetiminin yardım aracına hangi kapıyı açabildiğini biliyor musunuz? Motorun kapıya taşınmasını kendiniz denemeyin.",
+      "photo": "Yönetim izin veriyorsa geçişteki rampa veya basamağı yaya alanından gösterin. Daire ve kapı kodu görünmesin.",
+      "handoff": "Site görevlisine araç erişim iznini ve buluşma saatinde girişte kimin olacağını sorun.",
+      "contact": "Çukurova’da blok, motorun bulunduğu seviye ve güvenlik kapısının caddesini verin.",
+      "quote": "Motorun bulunduğu katı ve dış yola kadar geçişi tarif edin. Site içinden alımın taşıma teklifine dâhil olup olmadığını sorun.",
+      "checklist": [
+        "Giriş izni",
+        "Kat veya avlu",
+        "Rampalar ve basamaklar"
+      ]
     }
   },
   {
@@ -576,6 +1360,20 @@
     "status": "active",
     "overrides": {
       "description": "Yüreğir’de bahçeli bir evde rögar veya gider sorunu yaşanıyorsa taşmanın dışarıda mı ev içinde mi olduğunu ve erişim alanını bildirin."
+    },
+    "fieldGuide": {
+      "title": "Bahçe süzgeci ile iç gideri ayırt etmek",
+      "home": "Taşmanın bahçede mi başladığı, yoksa suyun ev içindeki bir giderden mi geri geldiği ilk görüşme için önemlidir. Baktığınız noktaları sırayla anlatın.",
+      "triage": "Yağışla aynı zamana mı denk geldi, evde su kullanılınca mı fark edildi? Rögar kapağını açmadan önceki gözleminizi paylaşın.",
+      "photo": "Dışarıdan güvenli mesafede taşan bölgeyi ve eve uzaklığını gösterin. Açık bir çukura yaklaşmayın.",
+      "handoff": "Bahçede bulunan kişiye girişte araç için yeterli geçiş olup olmadığını sorun.",
+      "contact": "Yüreğir’de konumu bahçe kapısından paylaşın. Arka bahçeye yalnız evin içinden geçiliyorsa bunu görüşmede söyleyin.",
+      "quote": "Bahçe zeminiyle evin içindeki kaplamayı ayrı tarif edin. Talebin hangi giderleri kapsadığını birlikte belirleyin.",
+      "checklist": [
+        "İlk taşma noktası",
+        "Bahçe zemini",
+        "Arka bölüme geçiş"
+      ]
     }
   },
   {
@@ -586,6 +1384,20 @@
     "status": "active",
     "overrides": {
       "description": "Yüreğir’de atölyenin bir bölümünde elektrik yoksa etkilenen makineleri ve aydınlatmayı ayrı tarif edin. Elektrikli panoya müdahale etmeyin."
+    },
+    "fieldGuide": {
+      "title": "Atölyede yalnız bir bölümün enerjisiz kalması",
+      "home": "Atölyenin aydınlatması açık kalırken bazı makineler durmuş olabilir. Makine isimlerini ve konumlarını ayrı vermek üretimin hangi bölümünün etkilendiğini açıklar.",
+      "triage": "Durum tek makinede mi, yanındaki makinelerde de mi görüldü? Kontrol için makineyi veya panoyu yeniden devreye almayın.",
+      "photo": "Dışarıdan görünen durum ekranını veya bölümün genelini çekin. Pano içi ve çalışan makineye yakın görüntü gerekli değildir.",
+      "handoff": "Vardiyayı devreden kişiden ilk duran ekipmanı ve o andaki çalışma durumunu öğrenin.",
+      "contact": "Yüreğir’de atölyenin kapısını ve yetkili kişinin bulunacağı saati verin. Kısıtlı alanları görüşmede söyleyin.",
+      "quote": "Üretimin hangi saatlerde durdurulabileceğini ve kaç ekipmanın etkilendiğini yazın. İşletme izinlerini önceden görüşün.",
+      "checklist": [
+        "Etkilenen makineler",
+        "Aydınlatmanın durumu",
+        "Yetkili erişim saati"
+      ]
     }
   },
   {
@@ -596,6 +1408,20 @@
     "status": "active",
     "overrides": {
       "description": "Yüreğir’de servis aracınız çalışmıyorsa araç tipini ve yük durumunu aktarın. Yol kenarındaysa emniyetli buluşma noktasını ekleyin."
+    },
+    "fieldGuide": {
+      "title": "Yükü olan hafif ticari araçta yardım",
+      "home": "Yüreğir’de duran bir servis aracını tarif ederken kasa tipini ve yük bulunup bulunmadığını yazın. Kapalı kasayla binek aracın yardım koşulları aynı olmayabilir.",
+      "triage": "Araç depo sahasında mı, açık yolda mı? Yükün sabit kalması gerektiğini biliyorsanız görüşmede belirtin, aracı kendiniz hareket ettirmeyin.",
+      "photo": "Güvenli noktadan aracın genel tipini ve çevresindeki erişim boşluğunu gösterin. Yüke ait özel bilgileri kadraja almayın.",
+      "handoff": "Filo sorumlusundan aracı teslim alabilecek kişinin kim olduğunu ve aracın tam konumunu öğrenin.",
+      "contact": "Yüreğir’de saha kapısını veya en yakın kavşağı söyleyin. Sürücü aracın dışında bekliyorsa dönüş yapılacak numarayı verin.",
+      "quote": "Araç boyutu, yük durumu ve bulunduğu zemin yerinde yardım ya da taşıma seçeneğinin görüşülmesinde önem taşır.",
+      "checklist": [
+        "Kasa tipi",
+        "Yük durumu",
+        "Saha veya yol erişimi"
+      ]
     }
   },
   {
@@ -606,6 +1432,20 @@
     "status": "active",
     "overrides": {
       "description": "Yüreğir’de motosikletin zincir ve aktarma bakımı için sesin kalkışta mı sabit hızda mı duyulduğunu ve son bakım tarihini yazın."
+    },
+    "fieldGuide": {
+      "title": "Aktarma sesi için bakım kaydı",
+      "home": "Zincir bölgesinden geldiğini düşündüğünüz sesi yalnız tarif edin. Sesi ilk fark ettiğiniz kullanım koşulu ile son zincir bakımının tarihi inceleme için ayrı ipuçlarıdır.",
+      "triage": "Ses kalkışta mı yoksa sabit hızda mı duyuldu? Motoru sehpa üzerinde çalıştırıp sesi yeniden üretmeye çalışmayın.",
+      "photo": "Motor kapalı ve park hâlindeyken dış taraftan genel görünüm yeterli. Zincire dokunmayın.",
+      "handoff": "Son kullanıcıdan yağlama veya ayar işinin ne zaman yapıldığını ve sesin ondan önce başlayıp başlamadığını öğrenin.",
+      "contact": "Yüreğir’de motorun bulunduğu mahalleyi ve güvenli sürüş konusunda tereddüt olup olmadığını bildirin.",
+      "quote": "Aktarma kontrolüyle değişim gerektiren parçaları ayrı görüşün. Modeli ve bilinen bakım kaydını teklife ekleyin.",
+      "checklist": [
+        "Sesin duyulduğu koşul",
+        "Son zincir bakımı",
+        "Model ve kilometre"
+      ]
     }
   },
   {
@@ -616,6 +1456,20 @@
     "status": "active",
     "overrides": {
       "description": "Yüreğir’de motosikletiniz yağış sonrasında düzensiz çalışıyorsa ilk belirtiyi ve hangi koşulda ortaya çıktığını paylaşın."
+    },
+    "fieldGuide": {
+      "title": "Yağış sonrası düzensiz çalışmayı aktarmak",
+      "home": "Yağıştan sonra bir belirti görmek sebebin kesin olarak su olduğunu göstermez. İlk teklemenin ne zaman olduğu ve motorun o sıradaki durumu daha işe yarar bilgilerdir.",
+      "triage": "Park sonrası ilk çalıştırmada mı, sürüş sırasında mı fark edildi? Motoru ıslatarak veya yeniden çalıştırarak deneme yapmayın.",
+      "photo": "Dışarıdan görülen bir uyarı veya park koşulu paylaşılabilir. Elektrik bağlantılarını açmak gerekmez.",
+      "handoff": "Son sürücüyle yağışın, parkın ve ilk belirtinin sırasını netleştirin.",
+      "contact": "Yüreğir mahallesini ve motorun güvenle park edilip edilmediğini yazın. Belirtiyi kronolojik bir cümleyle aktarın.",
+      "quote": "Yağış sonrası gözlem için teknik görüşme isterken bilinen bakım geçmişini ekleyin. İncelemeden parça adı vermek zorunda değilsiniz.",
+      "checklist": [
+        "Yağış ve park sırası",
+        "İlk belirti",
+        "Önceki benzer olay"
+      ]
     }
   },
   {
@@ -626,6 +1480,20 @@
     "status": "active",
     "overrides": {
       "description": "Yüreğir’de depodan servise araç taşınacaksa sahanın girişini, zemin durumunu ve aracın tekerleklerinin dönüp dönmediğini bildirin."
+    },
+    "fieldGuide": {
+      "title": "Depo sahasından servise nakil",
+      "home": "Yüreğir’de depo sahasındaki bir aracı servise gönderecekseniz zeminin sert mi gevşek mi olduğunu bildirin. Alış pinini saha girişinden ayrı tarif edin.",
+      "triage": "Tekerlerin döndüğünü önceden biliyor musunuz? Emin değilseniz belirsiz olduğunu söyleyin. Aracı denemek için itmeyin.",
+      "photo": "Depo sahasında izin verilen bir yerden zeminle yaklaşma yolunu gösterin. Sevkiyat evrakını kadrajdan çıkarın.",
+      "handoff": "Saha sorumlusundan kapı giriş saatini, servisten de teslim kabul saatini teyit edin.",
+      "contact": "Yüreğir’de tır girişi ile ziyaretçi girişi ayrıysa çekicinin kabul edileceği kapıyı verin.",
+      "quote": "Araç tipi, bilinen hareket kısıtı ve zemin durumu ekipman görüşmesini etkiler. Taşınacak mesafeyi ikinci adresle belirtin.",
+      "checklist": [
+        "Zemin türü",
+        "Tekerlerin bilinen durumu",
+        "Kapı ve servis saatleri"
+      ]
     }
   },
   {
@@ -636,6 +1504,20 @@
     "status": "active",
     "overrides": {
       "description": "Yüreğir’de motosikletle yol yardım isterken yakınınızdaki kavşağı ve motorun güvenli biçimde beklediği noktayı belirtin."
+    },
+    "fieldGuide": {
+      "title": "Kavşak yakınında güvenli bekleme noktası",
+      "home": "Yüreğir’de kavşak adı tek başına motorun hangi çıkışta olduğunu anlatmayabilir. Geçtiğiniz son dönüşle beklediğiniz güvenli yeri ekleyin.",
+      "triage": "Motor kavşak öncesinde mi sonrasında mı kaldı? Konumu doğrulamak için yola geri yürümeyin; son gördüğünüz işareti söyleyin.",
+      "photo": "Güvenli konumunuzdan görünen bir işletme girişi veya tabela yönü anlatmaya yardımcı olabilir. İnsanların görüntüsünü paylaşmayın.",
+      "handoff": "Konumu bir yakınınız iletiyorsa motorla sürücünün aynı yerde bekleyip beklemediğini sorun.",
+      "contact": "Yüreğir’de mahalle ve kavşak çıkışını bildirin. Sürücü başka yerde bekliyorsa dönüş yapılacak numarayı ekleyin.",
+      "quote": "Bulunduğu yerden alım mı yoksa belirli bir servise nakil mi gerektiğini yazın. Model ve bilinen teker durumu görüşmeye eklenebilir.",
+      "checklist": [
+        "Kavşak çıkışı",
+        "Güvenli bekleme",
+        "Hedef servis"
+      ]
     }
   }
 ]

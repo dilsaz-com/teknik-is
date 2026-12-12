@@ -31,8 +31,8 @@ for (const [host, site] of sites) {
   const dir = '/_sites/' + id + '/';
   const primary = domain === site.hubDomain;
   for (const page of pages.filter(p => primary || p.type !== 'article')) asset(dir + pageFile(page.path), Buffer.from(render(site,page)));
-  asset(dir + 'robots.txt', Buffer.from(robots(site.hubDomain)));
-  if (primary) asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain,pages.filter(p=>isIndexable(site,p)).map(p=>p.path))));
+  asset(dir + 'robots.txt', Buffer.from(robots(domain)));
+  asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain,pages.filter(p=>isIndexable(site,p)).map(p=>p.path))));
 }
 const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
 const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';

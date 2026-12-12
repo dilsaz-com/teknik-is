@@ -18,7 +18,7 @@ export function publicationPages(site) {
 }
 
 export function isIndexable(site, page) {
-  return site.publication.domain === site.hubDomain && ['home','article','coverage'].includes(page.type);
+  return page.type !== 'article' || site.publication.domain === site.hubDomain;
 }
 
 export function pageFile(path) {

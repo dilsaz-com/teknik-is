@@ -50,3 +50,37 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     result.textContent = 'Gönderim onayı alınamadı. Mesajınız formda duruyor; tekrar deneyebilirsiniz.';
   } finally { button.disabled = false; }
 });
+
+const copyCard = document.querySelector('[data-copy-card]');
+if (copyCard && navigator.clipboard?.writeText) {
+  copyCard.hidden = false;
+  copyCard.addEventListener('click',async () => {
+    const status = document.querySelector('[data-copy-status]');
+    try {
+      await navigator.clipboard.writeText(document.querySelector('[data-share-card]').textContent);
+      status.textContent = 'Hizmet kartı kopyalandı.';
+    } catch {
+      status.textContent = 'Kartın metnini seçerek kopyalayabilirsiniz.';
+    }
+  });
+}
+const transfer = document.querySelector('[data-transfer-notes]');
+if (transfer && inquiry) {
+  const message = inquiry.elements.namedItem('message');
+  if (!message.matches(':disabled')) {
+    transfer.hidden = false;
+    transfer.addEventListener('click',() => {
+      const status = document.querySelector('[data-note-status]');
+      const lines = [...document.querySelectorAll('[data-note-label]')]
+        .filter(field => field.value.trim())
+        .map(field => field.dataset.noteLabel + ' — ' + field.value.trim());
+      const addition = lines.filter(line => !message.value.split('\n').includes(line)).join('\n');
+      if (!lines.length) { status.textContent = 'Aktarmak için en az bir not yazın.'; return; }
+      const draft = [message.value,addition].filter(Boolean).join('\n');
+      if (draft.length > message.maxLength) { status.textContent = 'Formdaki metni kısaltıp yeniden deneyin.'; return; }
+      message.value = draft;
+      status.textContent = 'Notlarınız teklif formunda. Göndermeden önce düzenleyebilirsiniz.';
+      message.focus();
+    });
+  }
+}
