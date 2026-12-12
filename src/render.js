@@ -37,7 +37,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   const isForm = page.type === 'contact' || page.type === 'quote';
   const quote = page.type === 'quote' || campaign;
   const headline = coverage ? s.name + ' hizmet bölgeleri' : campaign ? (campaignCopy?.title ?? (s.name + ' için hizmet seçenekleri')) : article ? t(article.title) : isForm ? (quote ? 'Teklif iste' : 'İletişim') : serviceTitle;
-  const description = coverage ? coverageLabel + ' için bölgenizi seçin. Talebinizi hazırlarken gereken bilgileri görün ve doğrudan bölgenizin formundan teklif isteyin.' : campaign ? (campaignCopy?.intro ?? t(o.description ?? s.description)) : article ? t(article.intro) : isForm
+  const description = coverage ? coverageLabel + ' için ' + s.name.toLocaleLowerCase('tr') + ' talebinizi bölgenize iletin. ' + t(s.guide[0].text) : campaign ? (campaignCopy?.intro ?? t(o.description ?? s.description)) : article ? t(article.intro) : isForm
     ? (quote ? s.name + ' için işin ayrıntılarını paylaşın. Teklif görüşmesinde kullanılacak bilgileri tek formda iletin.'
              : s.name + ' hakkında soru sormak veya talebinizi görüşmek için arayın, WhatsApp’tan yazın ya da mesaj bırakın.')
     : t(o.description ?? s.description);

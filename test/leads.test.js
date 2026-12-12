@@ -90,3 +90,19 @@ test('Yalnız ana hizmet, bölge seçimi ve ortak rehberler site haritasına gir
     }
   }
 });
+
+test('Aramaya açık sayfaların her biri kendi başlığını ve açıklamasını taşır', () => {
+  const titles = new Set(), descriptions = new Set();
+  for (const [host, site] of buildSites(readCatalog())) {
+    if (host !== site.publication.domain) continue;
+    for (const page of publicationPages(site).filter(item => isIndexable(site,item))) {
+      const html = render(site,page);
+      const title = html.match(/<title>([^<]+)<\/title>/)[1];
+      const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
+      assert.ok(!titles.has(title),host+page.path);
+      assert.ok(!descriptions.has(description),host+page.path);
+      titles.add(title);
+      descriptions.add(description);
+    }
+  }
+});
