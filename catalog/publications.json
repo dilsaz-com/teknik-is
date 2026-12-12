@@ -1,59 +1,73 @@
 [
   {
     "id": "sihhi-tesisat-adana",
-    "domain": "sihhi-tesisat.dilsaz.com",
+    "domain": "sihhi-tesisat.rainix.top",
     "service": "sihhi-tesisat",
     "region": "adana-merkez",
-    "aliases": [],
+    "aliases": [
+      "sihhi-tesisat.dilsaz.com"
+    ],
     "status": "active"
   },
   {
     "id": "elektrik-ustasi-adana",
-    "domain": "elektrik-ustasi.dilsaz.com",
+    "domain": "elektrik-ustasi.rainix.top",
     "service": "elektrik-ustasi",
     "region": "adana-merkez",
-    "aliases": [],
+    "aliases": [
+      "elektrik-ustasi.dilsaz.com"
+    ],
     "status": "active"
   },
   {
     "id": "yol-yardim-adana",
-    "domain": "yol-yardim.dilsaz.com",
+    "domain": "yol-yardim.rainix.top",
     "service": "yol-yardim",
     "region": "adana-merkez",
-    "aliases": [],
+    "aliases": [
+      "yol-yardim.dilsaz.com"
+    ],
     "status": "active"
   },
   {
     "id": "motosiklet-tamircisi-adana",
-    "domain": "motosiklet-tamircisi.dilsaz.com",
+    "domain": "motosiklet-tamircisi.rainix.top",
     "service": "motosiklet-tamircisi",
     "region": "adana-merkez",
-    "aliases": [],
+    "aliases": [
+      "motosiklet-tamircisi.dilsaz.com"
+    ],
     "status": "active"
   },
   {
     "id": "motosiklet-yardim-adana",
-    "domain": "motosiklet-yardim.dilsaz.com",
+    "domain": "motosiklet-yardim.rainix.top",
     "service": "motosiklet-yardim",
     "region": "adana-merkez",
-    "aliases": [],
+    "aliases": [
+      "motosiklet-yardim.dilsaz.com"
+    ],
     "status": "active"
   },
   {
     "id": "cekici-adana",
-    "domain": "cekici.dilsaz.com",
+    "domain": "cekici.rainix.top",
     "service": "cekici",
     "region": "adana-merkez",
-    "aliases": [],
+    "aliases": [
+      "cekici.dilsaz.com"
+    ],
     "status": "active"
   },
   {
     "id": "motosiklet-yol-yardim-adana",
-    "domain": "motosiklet-yol-yardim.dilsaz.com",
+    "domain": "motosiklet-yol-yardim.rainix.top",
     "service": "motosiklet-yol-yardim",
     "region": "adana-merkez",
     "aliases": [
-      "motorsiklet-yol-yardim.dilsaz.com"
+      "motosiklet-yol-yardim.dilsaz.com",
+      "motorsiklet-yol-yardim.dilsaz.com",
+      "motorsiklet-yol-yardim.rainix.top"
     ],
     "status": "active"
   }

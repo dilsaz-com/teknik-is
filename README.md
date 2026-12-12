@@ -1,6 +1,6 @@
 # Dilsaz teknik hizmet siteleri
 
-Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Yayındaki yedi ana adres Adana merkez içindir. Başlangıçtaki sekizinci adres, motosiklet yol yardımının yazım alternatifidir.
+Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana merkez için yedi hizmet, `rainix.top` alt alan adlarında yayınlanır. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresi ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi, sayfa yolunu ve sorgu parametrelerini koruyarak ilgili hizmetin yeni adresine 308 ile yönlenir.
 
 ## Yerelde çalıştırma
 
@@ -17,7 +17,7 @@ npm run preview -- cekici-adana
 Üretim davranışını yerelde kontrol etmek için `npm start` çalıştırın. Başka bir terminalden gerçek `Host` başlığı ile deneyin.
 
 ```sh
-curl -sS -H 'Host: cekici.dilsaz.com' 'http://127.0.0.1:8080/?utm_source=google&gclid=ornek'
+curl -sS -H 'Host: cekici.rainix.top' 'http://127.0.0.1:8080/?utm_source=google&gclid=ornek'
 curl -I -H 'Host: motorsiklet-yol-yardim.dilsaz.com' 'http://127.0.0.1:8080/?utm_medium=cpc&fbclid=ornek'
 curl -I -H 'Host: bilinmeyen.example.net' http://127.0.0.1:8080/
 ```
@@ -75,7 +75,7 @@ Aşağıdaki kayıtlar doküman ve test örneğidir. `example.net` dokümantasyo
 }
 ```
 
-Ardından `publications.json` dizisine `{"id":"gider-adana","domain":"gider.dilsaz.com","service":"gider-acma","region":"adana-merkez","status":"draft"}` ekleyin. `npm run preview -- gider-adana` ile hizmete özel sayfayı görüntüleyin.
+Ardından `publications.json` dizisine `{"id":"gider-adana","domain":"gider.rainix.top","service":"gider-acma","region":"adana-merkez","status":"draft"}` ekleyin. `npm run preview -- gider-adana` ile hizmete özel sayfayı görüntüleyin.
 
 ### Başka bir alan adı veya alternatif adres ekleme
 
@@ -101,7 +101,7 @@ Sadece ilgili yayın kaydına ihtiyacınız olan alanlarla `overrides` ekleyin. 
 
 ## Cloudflare üzerinde yayın
 
-Üretim Worker’ı **teknik-is** adını taşır. Yedi Adana yayını ve alternatif adres **Custom Domains** ile aynı Worker’a bağlanır. HTML, görseller, yazı tipleri, robots.txt ve sitemap.xml birlikte sürümlenir. Ziyaretçinin sayfayı açması için GitHub’a erişmesi gerekmez. Sunucu tarafında ziyaretçi kaydı tutulmadığından depolama birimi gerekmez.
+Üretim Worker’ı **teknik-is** adını taşır. Yedi Adana yayını ve dokuz yönlendirme adresi **Custom Domains** ile aynı Worker’a bağlanır. HTML, görseller, yazı tipleri, robots.txt ve sitemap.xml birlikte sürümlenir. Ziyaretçinin sayfayı açması için GitHub’a erişmesi gerekmez. Sunucu tarafında ziyaretçi kaydı tutulmadığından depolama birimi gerekmez.
 
 ```sh
 npm run build:cloudflare

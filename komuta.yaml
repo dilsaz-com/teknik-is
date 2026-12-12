@@ -41,19 +41,35 @@ services:
     autoDeploy:
       enabled: true
 domains:
+  - hostname: sihhi-tesisat.rainix.top
+    service: teknik-is
   - hostname: sihhi-tesisat.dilsaz.com
+    service: teknik-is
+  - hostname: elektrik-ustasi.rainix.top
     service: teknik-is
   - hostname: elektrik-ustasi.dilsaz.com
     service: teknik-is
+  - hostname: yol-yardim.rainix.top
+    service: teknik-is
   - hostname: yol-yardim.dilsaz.com
+    service: teknik-is
+  - hostname: motosiklet-tamircisi.rainix.top
     service: teknik-is
   - hostname: motosiklet-tamircisi.dilsaz.com
     service: teknik-is
+  - hostname: motosiklet-yardim.rainix.top
+    service: teknik-is
   - hostname: motosiklet-yardim.dilsaz.com
     service: teknik-is
+  - hostname: cekici.rainix.top
+    service: teknik-is
   - hostname: cekici.dilsaz.com
+    service: teknik-is
+  - hostname: motosiklet-yol-yardim.rainix.top
     service: teknik-is
   - hostname: motosiklet-yol-yardim.dilsaz.com
     service: teknik-is
   - hostname: motorsiklet-yol-yardim.dilsaz.com
+    service: teknik-is
+  - hostname: motorsiklet-yol-yardim.rainix.top
     service: teknik-is

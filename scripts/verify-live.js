@@ -20,9 +20,12 @@ async function verify(host, site) {
   const base = 'https://' + host + '/';
   const canonical = 'https://' + p.domain + '/';
   if (host !== p.domain) {
-    const redirect = await get(base + query);
-    assert.equal(redirect.status,308);
-    assert.equal(redirect.headers.get('Location'),canonical + query);
+    for (const {path} of sitePages(s)) {
+      const redirect = await get(new URL(path + query, base));
+      assert.equal(redirect.status,308,host + path);
+      assert.equal(redirect.headers.get('Location'),new URL(path + query,canonical).href);
+      await redirect.body?.cancel();
+    }
     return '308 · yol ve reklam parametreleri korundu';
   }
   const [mobile, bot, robots, sitemap] = await Promise.all([
