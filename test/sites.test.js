@@ -78,6 +78,8 @@ test('Her aktif yayın sunucudan SEO, yapılandırılmış veri, görsel ve ilet
     assert.equal(ld.areaServed.name,place);
     assert.equal(ld.provider.name,c.business.name);
     assert.equal(ld.provider.telephone,'+' + digits(c.business.phone));
+    assert.ok(body.includes('href="tel:+' + digits(c.business.phone) + '"'));
+    assert.ok(body.includes('https://wa.me/' + digits(c.business.whatsappPhone ?? c.business.phone) + '?text='));
     assert.equal((await get(p.domain, new URL(ld.image).pathname)).status,200);
     assert.ok((await get(p.domain,'/robots.txt')).body.includes(base+'sitemap.xml'));
     assert.ok((await get(p.domain,'/sitemap.xml')).body.includes('<loc>'+base+'</loc>'));

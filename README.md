@@ -28,7 +28,7 @@ Sırasıyla HTML, doğru yazımlı HTTPS adresine sorguyu koruyan `308` ve `404`
 
 | Dosya | Düzenlenecek bilgiler |
 | --- | --- |
-| `catalog/business.json` | İşletmenin görünen adı ve ülke kodlu ortak telefon. |
+| `catalog/business.json` | İşletmenin görünen adı, çağrı merkezi ve WhatsApp numaraları. |
 | `catalog/services.json` | Hizmet kimliği, ad, başlık, açıklama, görsel ve alternatif metni, tema rengi, talep bilgileri, SSS ve WhatsApp şablonu. |
 | `catalog/regions.json` | Benzersiz bölge kimliği, şehir ve isteğe bağlı ilçe veya bölge adı (`area`). |
 | `catalog/publications.json` | Yayın kimliği, tam ana alan adı, hizmet ve bölge kimlikleri, `aliases`, `status` ve isteğe bağlı `overrides`. |
@@ -97,7 +97,7 @@ Sadece ilgili yayın kaydına ihtiyacınız olan alanlarla `overrides` ekleyin. 
 
 ### Ortak numarayı değiştirme
 
-`business.json` içindeki `phone` değerini ülke koduyla güncelleyin. Örneğin `+90 542 531 88 56` değeri bütün yayınlarda `tel:+905425318856` ve `https://wa.me/905425318856` üretir. WhatsApp bağlantısına yayının hazır mesajı eklenir. İşletme adını aynı dosyanın `name` alanında değiştirebilirsiniz.
+`business.json` içinde `phone` çağrı merkezini, `whatsappPhone` WhatsApp hattını belirler. İki numarayı da ülke koduyla girin. Türkiye numaraları ziyaretçiye ulusal biçimde gösterilir. WhatsApp bağlantısı yayının hazır mesajını içerir ve `whatsappPhone` alanı yoksa `phone` değerini kullanır. İşletme adını aynı dosyanın `name` alanında değiştirebilirsiniz.
 
 ## Cloudflare üzerinde yayın
 

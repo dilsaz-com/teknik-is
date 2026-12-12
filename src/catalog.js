@@ -48,8 +48,12 @@ export function validateCatalog(catalog) {
   };
   const business = catalog.business ?? {};
   required(business, ['name', 'phone'], 'business');
-  if (!/^\+[1-9][\d ]+$/.test(business.phone) || !/^\d{7,15}$/.test(digits(String(business.phone))))
-    fail('business.phone', 'ülke kodlu telefon bekleniyor (+90 …)');
+  for (const field of ['phone', 'whatsappPhone']) {
+    const number = business[field];
+    if (field === 'whatsappPhone' && number === undefined) continue;
+    if (!filled(number) || !/^\+[1-9][\d ]+$/.test(number) || !/^\d{7,15}$/.test(digits(number)))
+      fail('business.' + field, 'ülke kodlu telefon bekleniyor (+90 …)');
+  }
   const services = index('services'), regions = index('regions'), publications = index('publications');
   for (const s of services.values()) {
     required(s, ['name','headline','description','image','imageAlt','color','guideTitle','whatsapp'], s.id);

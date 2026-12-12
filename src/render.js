@@ -32,7 +32,10 @@ export function render(site, page = {type:'home', path:'/'}) {
   const title = (isForm ? s.name + ' – ' + headline : headline) + ' | ' + region + ' · ' + b.name;
   const img = o.image ?? s.image, alt = o.imageAlt ?? s.imageAlt;
   const phone = digits(b.phone), tel = 'tel:+' + phone;
-  const whatsapp = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(t(o.whatsapp ?? s.whatsapp));
+  const displayPhone = /^90\d{10}$/.test(phone)
+    ? phone.replace(/^90(\d{3})(\d{3})(\d{2})(\d{2})$/, '0 ($1) $2 $3 $4')
+    : b.phone;
+  const whatsapp = 'https://wa.me/' + digits(b.whatsappPhone ?? b.phone) + '?text=' + encodeURIComponent(t(o.whatsapp ?? s.whatsapp));
   const actions = '<a class="button primary" data-contact="phone_click" href="' + tel + '">' + icon('phone') + 'Hemen ara</a><a class="button secondary" data-contact="whatsapp_click" href="' + escape(whatsapp) + '">' + icon('chat') + 'WhatsApp’tan yaz</a>';
   const serviceData = {
     '@context':'https://schema.org', '@type':'Service', '@id':url+'#hizmet', url,
@@ -50,7 +53,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   const stories = links ? `<section class="stories" id="rehber"><div class="wrap"><div class="section-label"><b></b> Hizmet rehberi</div><h2>${article ? 'İlgili rehberler' : h(s.name) + ' hakkında'}</h2><div class="story-grid">${links}</div></div></section>` : '';
   const breadcrumb = `<div class="crumb"><a href="/">${escape(s.name)}</a><span aria-hidden="true">/</span>${article ? h(article.label) : escape(headline)}</div>`;
   const contactStrip = `<section class="contact-strip"><div class="wrap"><div><span>${escape(region)}</span><h2>İşinizi tarif edin.</h2></div><a class="button" href="/teklif-iste/">Teklif iste ${icon('arrow')}</a><a href="/iletisim/">İletişim</a></div></section>`;
-  const side = `<aside class="contact-side"><div class="section-label"><b></b> Doğrudan ulaşın</div><h2>${escape(b.phone)}</h2><p>${escape(s.name)} · ${escape(region)}</p><div class="actions" id="hero-actions">${actions}</div><hr><h3>${h(s.guideTitle)}</h3><ul>${s.guide.map(g=>`<li>${h(g.text)}</li>`).join('')}</ul></aside>`;
+  const side = `<aside class="contact-side"><div class="section-label"><b></b> Doğrudan ulaşın</div><h2>${escape(displayPhone)}</h2><p>${escape(s.name)} · ${escape(region)}</p><div class="actions" id="hero-actions">${actions}</div><hr><h3>${h(s.guideTitle)}</h3><ul>${s.guide.map(g=>`<li>${h(g.text)}</li>`).join('')}</ul></aside>`;
   const formPage = () => `<div class="wrap inner-head">${breadcrumb}<div class="location">${icon('pin')}${escape(region)}</div><h1>${escape(headline)}</h1><p>${escape(description)}</p></div>
     <section class="wrap inquiry-grid">${side}<form class="inquiry" action="${page.path}" method="post" data-inquiry>
     <h2>${quote ? 'Teklif talebiniz' : 'Mesaj bırakın'}</h2><p>${quote ? 'Yanıt verebilmemiz için size ulaşabileceğimiz bilgiyi ekleyin.' : 'Sorunuz bu hizmeti sunan ekibe e-posta ile iletilir.'}</p>
@@ -81,7 +84,7 @@ export function render(site, page = {type:'home', path:'/'}) {
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <header><div class="wrap top"><div class="masthead">${brand(b.name)}<span>${escape(s.name)}</span></div>
 <nav aria-label="Ana menü"><a href="/#rehber">Hizmet rehberi</a><a href="/iletisim/" ${page.type==='contact'?'aria-current="page"':''}>İletişim</a><a class="nav-quote" href="/teklif-iste/" ${quote?'aria-current="page"':''}>Teklif iste ${icon('arrow')}</a></nav>
-<a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(b.phone)}</a></div></header>
+<a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(displayPhone)}</a></div></header>
 <main id="icerik">${isForm ? formPage() : article ? articlePage() : `<section class="hero"><div class="hero-grid wrap"><div class="hero-copy">
 <h1><span class="location">${icon('pin')}${escape(region)}</span> <span class="headline">${escape(headline)}</span></h1>
 <p class="intro">${escape(description)}</p><div class="actions" id="hero-actions">${actions}</div>
@@ -90,7 +93,7 @@ export function render(site, page = {type:'home', path:'/'}) {
 ${stories}<section class="guide wrap" id="hizmet"><div class="section-label"><b></b> Talep bilgileri</div><h2>${h(s.guideTitle)}</h2>
 <div class="cards">${s.guide.map((g,i)=>`<article><span class="card-symbol">${icon(['pin','message','chat'][i%3])}</span><h3>${h(g.title)}</h3><p>${h(g.text)}</p></article>`).join('')}</div></section>
 <section class="faq" id="sorular"><div class="wrap faq-grid"><h2>Sık sorulanlar</h2><div>${s.faq.map(f=>`<details><summary>${h(f.question)}${icon('plus')}</summary><p>${h(f.answer)}</p></details>`).join('')}</div></div></section>
-${contactStrip}`}</main><footer><div class="wrap foot">${brand(b.name)}<span>${escape(region)} · ${escape(s.name)}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(b.phone)}</a></div></footer>
+${contactStrip}`}</main><footer><div class="wrap foot">${brand(b.name)}<span>${escape(region)} · ${escape(s.name)}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a></div></footer>
 <aside class="dock" aria-label="Hızlı iletişim"><div class="wrap dock-inner"><span>${escape(s.name)} <small>${escape(region)}</small></span><div class="actions">${actions}</div></div></aside>
 </body></html>`;
 }

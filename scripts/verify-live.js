@@ -41,7 +41,7 @@ async function verify(host, site) {
     assert.equal(data.areaServed?.name,location);
     assert.ok(html.includes('href="tel:+' + digits(b.phone) + '"'),'telefon');
     const wa = new URL(html.match(/href="(https:\/\/wa\.me\/[^"]+)"/)?.[1]);
-    assert.equal(wa.pathname,'/' + digits(b.phone));
+    assert.equal(wa.pathname,'/' + digits(b.whatsappPhone ?? b.phone));
     assert.equal(wa.searchParams.get('text'),expand(p.overrides?.whatsapp ?? s.whatsapp,s,r));
   }
   assert.ok(robots.includes('Sitemap: ' + canonical + 'sitemap.xml'),'robots.txt');
