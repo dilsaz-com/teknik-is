@@ -1,6 +1,7 @@
 [
   {
     "id": "sihhi-tesisat",
+    "brand": "Tesisat Rnx",
     "name": "Sıhhi tesisat",
     "headline": "Sıhhi tesisat desteği",
     "description": "Su kaçağı, musluk veya gider sorununuzu anlatın. Tesisatın bulunduğu noktayı ve gördüğünüz belirtiyi paylaşarak başlayabilirsiniz.",
@@ -105,6 +106,7 @@
   },
   {
     "id": "elektrik-ustasi",
+    "brand": "Elektrik RnX",
     "name": "Elektrik ustası",
     "headline": "Elektrik ustası desteği",
     "description": "Aydınlatma, priz veya sigorta sorunları için iletişime geçin. Hangi bölümlerin etkilendiğini anlatarak destek talebinizi iletin.",
@@ -209,6 +211,7 @@
   },
   {
     "id": "yol-yardim",
+    "brand": "Yol Yardım RnX",
     "name": "Otomobil yol yardımı",
     "headline": "Otomobil yol yardımı",
     "description": "Otomobilinizle yolda kaldıysanız konumunuzu ve aracın durumunu paylaşın. İhtiyacınıza uygun yardım seçeneğini görüşelim.",
@@ -313,6 +316,7 @@
   },
   {
     "id": "motosiklet-tamircisi",
+    "brand": "Moto Servis RnX",
     "name": "Motosiklet bakım ve onarımı",
     "headline": "Motosiklet bakım ve onarımı",
     "description": "Motosikletinizin bakım ihtiyacını veya arıza belirtisini anlatın. Marka ve model bilgisiyle size uygun bakım ya da onarım talebini görüşelim.",
@@ -417,6 +421,7 @@
   },
   {
     "id": "motosiklet-yardim",
+    "brand": "Moto Destek RnX",
     "name": "Motosiklet teknik desteği",
     "headline": "Motosiklet teknik desteği",
     "description": "Motosikletinizdeki arızayı nasıl tarif edeceğinizden emin olamadığınızda yazın. Belirtileri birlikte netleştirip sonraki adımı görüşelim.",
@@ -521,6 +526,7 @@
   },
   {
     "id": "cekici",
+    "brand": "Çekici RnX",
     "name": "Çekici ve araç taşıma",
     "headline": "Çekici ve araç taşıma",
     "description": "Aracınızın alınacağı konumu ve gideceği yeri paylaşın. Araç tipine ve bulunduğu koşullara göre taşıma talebinizi görüşelim.",
@@ -625,6 +631,7 @@
   },
   {
     "id": "motosiklet-yol-yardim",
+    "brand": "Moto Yol Yardım RnX",
     "name": "Motosiklet yol yardımı",
     "headline": "Motosiklet yol yardımı",
     "description": "Motosikletinizle yolda kaldıysanız bulunduğunuz konumu gönderin. Motosikletin durumu ve yol koşulları üzerinden yardım talebinizi görüşelim.",

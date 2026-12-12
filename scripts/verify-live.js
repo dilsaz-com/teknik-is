@@ -34,7 +34,7 @@ async function verify(host, site) {
   const name = expand(p.overrides?.title ?? s.headline, s, r);
   const location = regionName(r);
   for (const html of [mobile,bot]) {
-    assert.ok(html.includes('<title>' + escape(name + ' | ' + location + ' · ' + b.name) + '</title>'),'title');
+    assert.ok(html.includes('<title>' + escape(name + ' | ' + location + ' · ' + (s.brand ?? b.name)) + '</title>'),'title');
     assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'),'canonical');
     assert.ok(html.includes('property="og:url" content="' + canonical + '"'),'og:url');
     assert.match(html, /name="description" content="[^"]+"/);
@@ -42,6 +42,8 @@ async function verify(host, site) {
     assert.ok(heading.includes(escape(location)) && heading.includes(escape(name)),'H1');
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] || '{}');
     assert.equal(data.areaServed?.name,location);
+    assert.equal(data.brand?.name,s.brand ?? b.name);
+    assert.equal(data.provider?.name,b.name);
     assert.ok(html.includes('href="tel:+' + digits(b.phone) + '"'),'telefon');
     const wa = new URL(html.match(/href="(https:\/\/wa\.me\/[^"]+)"/)?.[1]);
     assert.equal(wa.pathname,'/' + digits(b.whatsappPhone ?? b.phone));
@@ -57,6 +59,7 @@ async function verify(host, site) {
     const html = await page(url,'Googlebot');
     assert.ok(html.includes('rel="canonical" href="'+url+'"'),'canonical: '+url);
     assert.ok(html.includes('property="og:url" content="'+url+'"'),'og:url: '+url);
+    assert.ok(html.includes('property="og:site_name" content="'+escape(s.brand ?? b.name)+'"'),'marka: '+url);
     if (item.article) assert.ok(html.includes(escape(expand(item.article.title,s,r))),'rehber başlığı');
     else assert.ok(html.includes('action="'+item.path+'" method="post"'),'talep formu');
   }

@@ -57,6 +57,7 @@ export function validateCatalog(catalog) {
   const services = index('services'), regions = index('regions'), publications = index('publications');
   for (const s of services.values()) {
     required(s, ['name','headline','description','image','imageAlt','color','guideTitle','whatsapp'], s.id);
+    if (s.brand !== undefined && !filled(s.brand)) fail(s.id, 'brand dolu metin olmalı');
     checkImage(s.image, s.id);
     if (!/^#[0-9a-f]{6}$/i.test(s.color)) fail(s.id, 'renk #RRGGBB biçiminde olmalı');
     checkTemplate(s.whatsapp, s.id, true);

@@ -1,4 +1,4 @@
-# Dilsaz teknik hizmet siteleri
+# Rainix teknik hizmet siteleri
 
 Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana merkez için yedi hizmet, `rainix.top` alt alan adlarında yayınlanır. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresi ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi, sayfa yolunu ve sorgu parametrelerini koruyarak ilgili hizmetin yeni adresine 308 ile yönlenir.
 
@@ -29,7 +29,7 @@ Sırasıyla HTML, doğru yazımlı HTTPS adresine sorguyu koruyan `308` ve `404`
 | Dosya | Düzenlenecek bilgiler |
 | --- | --- |
 | `catalog/business.json` | İşletmenin görünen adı, çağrı merkezi ve WhatsApp numaraları. |
-| `catalog/services.json` | Hizmet kimliği, ad, başlık, açıklama, görsel ve alternatif metni, tema rengi, talep bilgileri, SSS ve WhatsApp şablonu. |
+| `catalog/services.json` | Hizmet kimliği, hizmet adı, hizmet markası (`brand`), başlık, açıklama, görsel ve alternatif metni, tema rengi, talep bilgileri, SSS ve WhatsApp şablonu. |
 | `catalog/regions.json` | Benzersiz bölge kimliği, şehir ve isteğe bağlı ilçe veya bölge adı (`area`). |
 | `catalog/publications.json` | Yayın kimliği, tam ana alan adı, hizmet ve bölge kimlikleri, `aliases`, `status` ve isteğe bağlı `overrides`. |
 
