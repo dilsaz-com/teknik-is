@@ -73,3 +73,115 @@ domains:
     service: teknik-is
   - hostname: motorsiklet-yol-yardim.rainix.top
     service: teknik-is
+  - hostname: mersin-sihhi-tesisat.rainix.top
+    service: teknik-is
+  - hostname: mersin-elektrik-ustasi.rainix.top
+    service: teknik-is
+  - hostname: mersin-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: mersin-motosiklet-tamircisi.rainix.top
+    service: teknik-is
+  - hostname: mersin-motosiklet-yardim.rainix.top
+    service: teknik-is
+  - hostname: mersin-cekici.rainix.top
+    service: teknik-is
+  - hostname: mersin-motosiklet-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: ceyhan-sihhi-tesisat.rainix.top
+    service: teknik-is
+  - hostname: ceyhan-elektrik-ustasi.rainix.top
+    service: teknik-is
+  - hostname: ceyhan-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: ceyhan-motosiklet-tamircisi.rainix.top
+    service: teknik-is
+  - hostname: ceyhan-motosiklet-yardim.rainix.top
+    service: teknik-is
+  - hostname: ceyhan-cekici.rainix.top
+    service: teknik-is
+  - hostname: ceyhan-motosiklet-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: yenice-sihhi-tesisat.rainix.top
+    service: teknik-is
+  - hostname: yenice-elektrik-ustasi.rainix.top
+    service: teknik-is
+  - hostname: yenice-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: yenice-motosiklet-tamircisi.rainix.top
+    service: teknik-is
+  - hostname: yenice-motosiklet-yardim.rainix.top
+    service: teknik-is
+  - hostname: yenice-cekici.rainix.top
+    service: teknik-is
+  - hostname: yenice-motosiklet-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: tarsus-sihhi-tesisat.rainix.top
+    service: teknik-is
+  - hostname: tarsus-elektrik-ustasi.rainix.top
+    service: teknik-is
+  - hostname: tarsus-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: tarsus-motosiklet-tamircisi.rainix.top
+    service: teknik-is
+  - hostname: tarsus-motosiklet-yardim.rainix.top
+    service: teknik-is
+  - hostname: tarsus-cekici.rainix.top
+    service: teknik-is
+  - hostname: tarsus-motosiklet-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: mezitli-sihhi-tesisat.rainix.top
+    service: teknik-is
+  - hostname: mezitli-elektrik-ustasi.rainix.top
+    service: teknik-is
+  - hostname: mezitli-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: mezitli-motosiklet-tamircisi.rainix.top
+    service: teknik-is
+  - hostname: mezitli-motosiklet-yardim.rainix.top
+    service: teknik-is
+  - hostname: mezitli-cekici.rainix.top
+    service: teknik-is
+  - hostname: mezitli-motosiklet-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: seyhan-sihhi-tesisat.rainix.top
+    service: teknik-is
+  - hostname: seyhan-elektrik-ustasi.rainix.top
+    service: teknik-is
+  - hostname: seyhan-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: seyhan-motosiklet-tamircisi.rainix.top
+    service: teknik-is
+  - hostname: seyhan-motosiklet-yardim.rainix.top
+    service: teknik-is
+  - hostname: seyhan-cekici.rainix.top
+    service: teknik-is
+  - hostname: seyhan-motosiklet-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: cukurova-sihhi-tesisat.rainix.top
+    service: teknik-is
+  - hostname: cukurova-elektrik-ustasi.rainix.top
+    service: teknik-is
+  - hostname: cukurova-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: cukurova-motosiklet-tamircisi.rainix.top
+    service: teknik-is
+  - hostname: cukurova-motosiklet-yardim.rainix.top
+    service: teknik-is
+  - hostname: cukurova-cekici.rainix.top
+    service: teknik-is
+  - hostname: cukurova-motosiklet-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: yuregir-sihhi-tesisat.rainix.top
+    service: teknik-is
+  - hostname: yuregir-elektrik-ustasi.rainix.top
+    service: teknik-is
+  - hostname: yuregir-yol-yardim.rainix.top
+    service: teknik-is
+  - hostname: yuregir-motosiklet-tamircisi.rainix.top
+    service: teknik-is
+  - hostname: yuregir-motosiklet-yardim.rainix.top
+    service: teknik-is
+  - hostname: yuregir-cekici.rainix.top
+    service: teknik-is
+  - hostname: yuregir-motosiklet-yol-yardim.rainix.top
+    service: teknik-is

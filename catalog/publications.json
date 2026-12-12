@@ -70,5 +70,565 @@
       "motorsiklet-yol-yardim.rainix.top"
     ],
     "status": "active"
+  },
+  {
+    "id": "mersin-sihhi-tesisat",
+    "domain": "mersin-sihhi-tesisat.rainix.top",
+    "service": "sihhi-tesisat",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin’de dairenizde su basıncı düştüyse sıcak ve soğuk suyu ayrı ayrı tarif edin. Etkilenen muslukları ve ilçenizi yazın."
+    }
+  },
+  {
+    "id": "mersin-elektrik-ustasi",
+    "domain": "mersin-elektrik-ustasi.rainix.top",
+    "service": "elektrik-ustasi",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin’de evinizde elektrik kesildiyse ortak alanlarda ışık olup olmadığını belirtin. Tam adres ve etkilenen odalar görüşmeyi kolaylaştırır."
+    }
+  },
+  {
+    "id": "mersin-yol-yardim",
+    "domain": "mersin-yol-yardim.rainix.top",
+    "service": "yol-yardim",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin’de duran otomobiliniz için bulunduğunuz ilçe, yolun adı ve en yakın dönüş noktasını paylaşın. Marş sesini tarif edin."
+    }
+  },
+  {
+    "id": "mersin-motosiklet-tamircisi",
+    "domain": "mersin-motosiklet-tamircisi.rainix.top",
+    "service": "motosiklet-tamircisi",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin’de motosikletiniz için bakım planlarken son bakımın kilometresini, model yılını ve hangi gün motoru bırakabileceğinizi yazın."
+    }
+  },
+  {
+    "id": "mersin-motosiklet-yardim",
+    "domain": "mersin-motosiklet-yardim.rainix.top",
+    "service": "motosiklet-yardim",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin’de sürüş sırasında gördüğünüz uyarı lambasını renk ve simgesiyle tarif edin. Motoru güvenle durdurduktan sonra ekran fotoğrafı paylaşabilirsiniz."
+    }
+  },
+  {
+    "id": "mersin-cekici",
+    "domain": "mersin-cekici.rainix.top",
+    "service": "cekici",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin içinde araç taşımak için alım ve teslim ilçelerini ayrı yazın. Aracın otoparkta mı yoksa yol kenarında mı olduğunu belirtin."
+    }
+  },
+  {
+    "id": "mersin-motosiklet-yol-yardim",
+    "domain": "mersin-motosiklet-yol-yardim.rainix.top",
+    "service": "motosiklet-yol-yardim",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin’de motosikletiniz yolda kaldıysa konum pinine ek olarak bulvarı ve gidiş yönünü yazın. Motorun elle hareket ettirilebilmesi taşıma planını etkiler."
+    }
+  },
+  {
+    "id": "ceyhan-sihhi-tesisat",
+    "domain": "ceyhan-sihhi-tesisat.rainix.top",
+    "service": "sihhi-tesisat",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Ceyhan’da bahçe hattında kaçak şüpheniz varsa ıslaklığın sayaçla bina arasında mı, bina içinde mi olduğunu tarif edin."
+    }
+  },
+  {
+    "id": "ceyhan-elektrik-ustasi",
+    "domain": "ceyhan-elektrik-ustasi.rainix.top",
+    "service": "elektrik-ustasi",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Ceyhan’da dükkânın yalnız bir bölümünde prizler çalışmıyorsa etkilenen cihaz ve bölümleri listeleyin. Pano kapağını açmadan gözleminizi aktarın."
+    }
+  },
+  {
+    "id": "ceyhan-yol-yardim",
+    "domain": "ceyhan-yol-yardim.rainix.top",
+    "service": "yol-yardim",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Ceyhan bağlantı yolunda araç çalışmıyorsa hangi kavşağı geçtiğinizi, yönünüzü ve araçtaki uyarıyı bildirin."
+    }
+  },
+  {
+    "id": "ceyhan-motosiklet-tamircisi",
+    "domain": "ceyhan-motosiklet-tamircisi.rainix.top",
+    "service": "motosiklet-tamircisi",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Ceyhan’da işe gidiş gelişte kullandığınız motosiklet için bakım isterken günlük mesafeyi ve en son değişen parçaları paylaşın."
+    }
+  },
+  {
+    "id": "ceyhan-motosiklet-yardim",
+    "domain": "ceyhan-motosiklet-yardim.rainix.top",
+    "service": "motosiklet-yardim",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Ceyhan’da motosikletiniz ısınınca stop ediyorsa bunun kaç dakikalık sürüşten sonra olduğunu ve tekrar çalışıp çalışmadığını yazın."
+    }
+  },
+  {
+    "id": "ceyhan-cekici",
+    "domain": "ceyhan-cekici.rainix.top",
+    "service": "cekici",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Ceyhan’da aracı bir iş yeri sahasından aldıracaksanız kapı adını, yükleme alanını ve teslim edilecek servisi belirtin."
+    }
+  },
+  {
+    "id": "ceyhan-motosiklet-yol-yardim",
+    "domain": "ceyhan-motosiklet-yol-yardim.rainix.top",
+    "service": "motosiklet-yol-yardim",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Ceyhan yakınında motosiklet zincirinde sorun yaşadıysanız motoru durdurup güvenli konumdan yol yönünü ve taşıma ihtiyacını paylaşın."
+    }
+  },
+  {
+    "id": "yenice-sihhi-tesisat",
+    "domain": "yenice-sihhi-tesisat.rainix.top",
+    "service": "sihhi-tesisat",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Yenice’de bir evin dış musluğunda sızıntı varsa suyun bağlantıdan mı yoksa musluk ucundan mı geldiğini ve vananın yerini tarif edin."
+    }
+  },
+  {
+    "id": "yenice-elektrik-ustasi",
+    "domain": "yenice-elektrik-ustasi.rainix.top",
+    "service": "elektrik-ustasi",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Yenice’de depoda aydınlatma kesildiyse hangi bölümün karanlık kaldığını ve diğer devrelerde enerji olup olmadığını güvenli bir yerden bildirin."
+    }
+  },
+  {
+    "id": "yenice-yol-yardim",
+    "domain": "yenice-yol-yardim.rainix.top",
+    "service": "yol-yardim",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Yenice’de aracınız yol kenarında kaldıysa Tarsus ya da Adana yönünü ve en yakın giriş yolunu yazın. Belirtiyi tek cümlede anlatın."
+    }
+  },
+  {
+    "id": "yenice-motosiklet-tamircisi",
+    "domain": "yenice-motosiklet-tamircisi.rainix.top",
+    "service": "motosiklet-tamircisi",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Yenice’de motosikletinizin lastik veya fren kontrolünü planlıyorsanız modelini, kilometresini ve sorunu hangi hızlarda hissettiğinizi belirtin."
+    }
+  },
+  {
+    "id": "yenice-motosiklet-yardim",
+    "domain": "yenice-motosiklet-yardim.rainix.top",
+    "service": "motosiklet-yardim",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Yenice’de motosikletin göstergesi açılıyor ancak marş dönmüyorsa duyduğunuz sesi ve göstergedeki değişimi tarif edin."
+    }
+  },
+  {
+    "id": "yenice-cekici",
+    "domain": "yenice-cekici.rainix.top",
+    "service": "cekici",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Yenice’de araç taşıma talebine bahçe veya depo girişinin genişliğini, alım pinini ve teslim noktasını ekleyin."
+    }
+  },
+  {
+    "id": "yenice-motosiklet-yol-yardim",
+    "domain": "yenice-motosiklet-yol-yardim.rainix.top",
+    "service": "motosiklet-yol-yardim",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Yenice’de motosiklet lastiği sürüşe elvermiyorsa yolun hangi tarafında beklediğinizi ve motorun düz zeminde olup olmadığını yazın."
+    }
+  },
+  {
+    "id": "tarsus-sihhi-tesisat",
+    "domain": "tarsus-sihhi-tesisat.rainix.top",
+    "service": "sihhi-tesisat",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus’ta mutfak gideri yavaş boşalıyorsa lavaboyla birlikte başka giderlerin de etkilenip etkilenmediğini yazın."
+    }
+  },
+  {
+    "id": "tarsus-elektrik-ustasi",
+    "domain": "tarsus-elektrik-ustasi.rainix.top",
+    "service": "elektrik-ustasi",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus’ta bir cihazı açınca sigorta atıyorsa cihazın adını ve hangi bölümün elektriğinin kesildiğini paylaşın. Cihazı yeniden denemeniz gerekmez."
+    }
+  },
+  {
+    "id": "tarsus-yol-yardim",
+    "domain": "tarsus-yol-yardim.rainix.top",
+    "service": "yol-yardim",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus’ta park yerinden çıkarken aracınız çalışmadıysa park katını, yakıt türünü ve gösterge panelindeki uyarıyı bildirin."
+    }
+  },
+  {
+    "id": "tarsus-motosiklet-tamircisi",
+    "domain": "tarsus-motosiklet-tamircisi.rainix.top",
+    "service": "motosiklet-tamircisi",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus’ta ikinci el bir motosiklet için ilk bakım talebinde son servis kaydını ve geçmişi bilinmeyen işlemleri ayrı yazın."
+    }
+  },
+  {
+    "id": "tarsus-motosiklet-yardim",
+    "domain": "tarsus-motosiklet-yardim.rainix.top",
+    "service": "motosiklet-yardim",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus’ta motosikletinizden yeni bir ses geliyorsa rölantide mi hareket hâlinde mi duyulduğunu ve yaklaşık ne zaman başladığını aktarın."
+    }
+  },
+  {
+    "id": "tarsus-cekici",
+    "domain": "tarsus-cekici.rainix.top",
+    "service": "cekici",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus’ta dar bir sokaktan çekici çağırırken aracın yönünü, girişteki dönüşü ve hangi sokaktan yaklaşılabildiğini yazın."
+    }
+  },
+  {
+    "id": "tarsus-motosiklet-yol-yardim",
+    "domain": "tarsus-motosiklet-yol-yardim.rainix.top",
+    "service": "motosiklet-yol-yardim",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus’ta motosikletinizi servise götürmeniz gerekiyorsa motorun modeliyle birlikte anahtarın ve gidon kilidinin durumunu bildirin."
+    }
+  },
+  {
+    "id": "mezitli-sihhi-tesisat",
+    "domain": "mezitli-sihhi-tesisat.rainix.top",
+    "service": "sihhi-tesisat",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mezitli’de apartman dairesinde tavandan damlama görüyorsanız hangi odada olduğunu, sürekli mi aralıklı mı aktığını ve blok bilgisini yazın."
+    }
+  },
+  {
+    "id": "mezitli-elektrik-ustasi",
+    "domain": "mezitli-elektrik-ustasi.rainix.top",
+    "service": "elektrik-ustasi",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mezitli’de balkonda veya ortak girişte aydınlatma sorunu varsa tesisatın daireye mi ortak alana mı ait olduğunu görüşmede belirtin."
+    }
+  },
+  {
+    "id": "mezitli-yol-yardim",
+    "domain": "mezitli-yol-yardim.rainix.top",
+    "service": "yol-yardim",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mezitli’de arıza yapan otomobil sitenin kapalı otoparkındaysa katı, giriş yüksekliğini ve aracın önündeki alanı paylaşın."
+    }
+  },
+  {
+    "id": "mezitli-motosiklet-tamircisi",
+    "domain": "mezitli-motosiklet-tamircisi.rainix.top",
+    "service": "motosiklet-tamircisi",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mezitli’de scooter bakımı için motorun modelini ve son kayış kontrolünün bilinen tarihini iletin. Kalkışta titreşim varsa ekleyin."
+    }
+  },
+  {
+    "id": "mezitli-motosiklet-yardim",
+    "domain": "mezitli-motosiklet-yardim.rainix.top",
+    "service": "motosiklet-yardim",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mezitli’de motosikletiniz bekledikten sonra zor çalışıyorsa park süresini, marş davranışını ve varsa gösterge uyarısını yazın."
+    }
+  },
+  {
+    "id": "mezitli-cekici",
+    "domain": "mezitli-cekici.rainix.top",
+    "service": "cekici",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mezitli’de site otoparkından araç alımı için bariyere ulaşılacak kapıyı ve otopark yüksekliğini bildirerek çekici talep edebilirsiniz."
+    }
+  },
+  {
+    "id": "mezitli-motosiklet-yol-yardim",
+    "domain": "mezitli-motosiklet-yol-yardim.rainix.top",
+    "service": "motosiklet-yol-yardim",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mezitli’de sahil tarafında motosikletiniz kaldıysa yaya yoluna en yakın araç girişini ve taşıma için buluşabileceğiniz noktayı belirtin."
+    }
+  },
+  {
+    "id": "seyhan-sihhi-tesisat",
+    "domain": "seyhan-sihhi-tesisat.rainix.top",
+    "service": "sihhi-tesisat",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Seyhan’da bir iş hanında gider taşması varsa işletmenin katını ve komşu bölümlerde aynı sorunun görülüp görülmediğini bildirin."
+    }
+  },
+  {
+    "id": "seyhan-elektrik-ustasi",
+    "domain": "seyhan-elektrik-ustasi.rainix.top",
+    "service": "elektrik-ustasi",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Seyhan’da dükkânınızın tabelası veya vitrin aydınlatması çalışmıyorsa içerideki prizlerin durumunu ve arızanın başlama saatini yazın."
+    }
+  },
+  {
+    "id": "seyhan-yol-yardim",
+    "domain": "seyhan-yol-yardim.rainix.top",
+    "service": "yol-yardim",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Seyhan’da tek yönlü bir sokakta araç çalışmıyorsa sokak adını ve araca hangi caddeden ulaşılabildiğini paylaşın."
+    }
+  },
+  {
+    "id": "seyhan-motosiklet-tamircisi",
+    "domain": "seyhan-motosiklet-tamircisi.rainix.top",
+    "service": "motosiklet-tamircisi",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Seyhan’da yoğun kullanılan bir kurye motosikleti için bakım isterken günlük kilometreyi, dur-kalk kullanımını ve uygun bırakma saatini yazın."
+    }
+  },
+  {
+    "id": "seyhan-motosiklet-yardim",
+    "domain": "seyhan-motosiklet-yardim.rainix.top",
+    "service": "motosiklet-yardim",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Seyhan’da trafikte motosikletinizin hararet uyarısı yandıysa güvenli yerde durduktan sonra uyarının ne zaman çıktığını tarif edin."
+    }
+  },
+  {
+    "id": "seyhan-cekici",
+    "domain": "seyhan-cekici.rainix.top",
+    "service": "cekici",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Seyhan’da işlek bir caddeden araç aldıracaksanız şeridi, araç önündeki boşluğu ve teslim edilecek servisin girişini belirtin."
+    }
+  },
+  {
+    "id": "seyhan-motosiklet-yol-yardim",
+    "domain": "seyhan-motosiklet-yol-yardim.rainix.top",
+    "service": "motosiklet-yol-yardim",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Seyhan’da motosiklet hareket edemiyorsa kaldığı sokakla birlikte en yakın araçla erişilebilir noktayı ve motorun ağırlık sınıfını paylaşın."
+    }
+  },
+  {
+    "id": "cukurova-sihhi-tesisat",
+    "domain": "cukurova-sihhi-tesisat.rainix.top",
+    "service": "sihhi-tesisat",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Çukurova’da yüksek katlı bir binada basınç düşüyorsa bulunduğunuz katı ve diğer dairelerde benzer durum olup olmadığını belirtin."
+    }
+  },
+  {
+    "id": "cukurova-elektrik-ustasi",
+    "domain": "cukurova-elektrik-ustasi.rainix.top",
+    "service": "elektrik-ustasi",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Çukurova’da dairenin klima hattında kesinti yaşanıyorsa cihazı çalıştırmadan gördüğünüz uyarıyı ve diğer odaların durumunu yazın."
+    }
+  },
+  {
+    "id": "cukurova-yol-yardim",
+    "domain": "cukurova-yol-yardim.rainix.top",
+    "service": "yol-yardim",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Çukurova’da bir bulvar üzerinde otomobiliniz kaldıysa en yakın dönüşü ve hangi yönde olduğunuzu paylaşın. Güvenli bir yerden arayın."
+    }
+  },
+  {
+    "id": "cukurova-motosiklet-tamircisi",
+    "domain": "cukurova-motosiklet-tamircisi.rainix.top",
+    "service": "motosiklet-tamircisi",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Çukurova’da hafta sonu kullanılan motosiklet için bakım talebinde parkta kaldığı süreyi, kilometreyi ve ilk çalıştırma davranışını yazın."
+    }
+  },
+  {
+    "id": "cukurova-motosiklet-yardim",
+    "domain": "cukurova-motosiklet-yardim.rainix.top",
+    "service": "motosiklet-yardim",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Çukurova’da yokuşta motosikletiniz çekiş kaybediyorsa yük durumunu ve gösterge uyarısını aktarın. Sorunu yeniden denemeniz gerekmez."
+    }
+  },
+  {
+    "id": "cukurova-cekici",
+    "domain": "cukurova-cekici.rainix.top",
+    "service": "cekici",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Çukurova’da rampalı otoparktan araç taşıma talebinde rampa eğimini, tavan yüksekliğini ve aracın bulunduğu katı bildirin."
+    }
+  },
+  {
+    "id": "cukurova-motosiklet-yol-yardim",
+    "domain": "cukurova-motosiklet-yol-yardim.rainix.top",
+    "service": "motosiklet-yol-yardim",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Çukurova’da motosiklet bir site içinde kaldıysa aracın girebildiği kapıyı ve park yerine kadar rampa veya basamak olup olmadığını belirtin."
+    }
+  },
+  {
+    "id": "yuregir-sihhi-tesisat",
+    "domain": "yuregir-sihhi-tesisat.rainix.top",
+    "service": "sihhi-tesisat",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Yüreğir’de bahçeli bir evde rögar veya gider sorunu yaşanıyorsa taşmanın dışarıda mı ev içinde mi olduğunu ve erişim alanını bildirin."
+    }
+  },
+  {
+    "id": "yuregir-elektrik-ustasi",
+    "domain": "yuregir-elektrik-ustasi.rainix.top",
+    "service": "elektrik-ustasi",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Yüreğir’de atölyenin bir bölümünde elektrik yoksa etkilenen makineleri ve aydınlatmayı ayrı tarif edin. Elektrikli panoya müdahale etmeyin."
+    }
+  },
+  {
+    "id": "yuregir-yol-yardim",
+    "domain": "yuregir-yol-yardim.rainix.top",
+    "service": "yol-yardim",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Yüreğir’de servis aracınız çalışmıyorsa araç tipini ve yük durumunu aktarın. Yol kenarındaysa emniyetli buluşma noktasını ekleyin."
+    }
+  },
+  {
+    "id": "yuregir-motosiklet-tamircisi",
+    "domain": "yuregir-motosiklet-tamircisi.rainix.top",
+    "service": "motosiklet-tamircisi",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Yüreğir’de motosikletin zincir ve aktarma bakımı için sesin kalkışta mı sabit hızda mı duyulduğunu ve son bakım tarihini yazın."
+    }
+  },
+  {
+    "id": "yuregir-motosiklet-yardim",
+    "domain": "yuregir-motosiklet-yardim.rainix.top",
+    "service": "motosiklet-yardim",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Yüreğir’de motosikletiniz yağış sonrasında düzensiz çalışıyorsa ilk belirtiyi ve hangi koşulda ortaya çıktığını paylaşın."
+    }
+  },
+  {
+    "id": "yuregir-cekici",
+    "domain": "yuregir-cekici.rainix.top",
+    "service": "cekici",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Yüreğir’de depodan servise araç taşınacaksa sahanın girişini, zemin durumunu ve aracın tekerleklerinin dönüp dönmediğini bildirin."
+    }
+  },
+  {
+    "id": "yuregir-motosiklet-yol-yardim",
+    "domain": "yuregir-motosiklet-yol-yardim.rainix.top",
+    "service": "motosiklet-yol-yardim",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Yüreğir’de motosikletle yol yardım isterken yakınınızdaki kavşağı ve motorun güvenli biçimde beklediği noktayı belirtin."
+    }
   }
 ]

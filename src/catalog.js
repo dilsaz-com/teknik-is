@@ -58,6 +58,9 @@ export function validateCatalog(catalog) {
   for (const s of services.values()) {
     required(s, ['name','headline','description','image','imageAlt','color','guideTitle','whatsapp'], s.id);
     if (s.brand !== undefined && !filled(s.brand)) fail(s.id, 'brand dolu metin olmalı');
+    if (s.campaigns !== undefined) {
+      for (const channel of ['google','instagram','facebook']) required(s.campaigns[channel] ?? {}, ['title','intro'], s.id + '.' + channel);
+    }
     checkImage(s.image, s.id);
     if (!/^#[0-9a-f]{6}$/i.test(s.color)) fail(s.id, 'renk #RRGGBB biçiminde olmalı');
     checkTemplate(s.whatsapp, s.id, true);

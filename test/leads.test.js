@@ -68,10 +68,17 @@ test('Her sayfa kendi canonical adresiyle site haritasında yer alır ve ana say
   const sites=buildSites(readCatalog());
   for(const [host, s] of sites){
     if(host!==s.publication.domain) continue;
-    const pages=sitePages(s.service), home=render(s), map=sitemap(host,pages.map(p=>p.path));
+    const pages=sitePages(s.service), home=render(s), map=sitemap(host,pages.filter(p=>p.type !== 'campaign').map(p=>p.path));
     for(const p of pages){
       const html=render(s,p), url='https://'+host+p.path;
       assert.ok(html.includes('rel="canonical" href="'+url+'"'));
+      if (p.type === 'campaign') {
+        assert.ok(!map.includes('<loc>'+url+'</loc>'));
+        assert.ok(html.includes('noindex,follow'));
+        assert.ok(html.includes('/teklif-iste/?kaynak='+p.channel));
+        assert.ok(html.includes(s.region.city));
+        continue;
+      }
       assert.ok(map.includes('<loc>'+url+'</loc>'));
       if(p.path!=='/') assert.ok(home.includes('href="'+p.path+'"'));
       if(p.type==='article') for(const part of p.article.sections) assert.ok(html.includes(part.heading));

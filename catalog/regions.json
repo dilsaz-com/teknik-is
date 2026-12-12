@@ -3,5 +3,52 @@
     "id": "adana-merkez",
     "city": "Adana",
     "area": "merkez"
+  },
+  {
+    "id": "mersin",
+    "city": "Mersin",
+    "locationNote": "Mersin genelinde ilçe ve mahalleyi birlikte yazın. Adres sahil yolundaysa kara tarafını veya deniz tarafını, araç içinse seyir yönünü belirtin."
+  },
+  {
+    "id": "ceyhan",
+    "city": "Adana",
+    "locationNote": "Ceyhan merkezde mahalle ve cadde, ilçe dışındaki bir noktada ise bağlantı yolunun adı ve en yakın kavşak işe yarar. Konum pinini erişilebilen girişten paylaşın.",
+    "area": "Ceyhan"
+  },
+  {
+    "id": "yenice",
+    "city": "Mersin",
+    "locationNote": "Yenice için adresi Mersin, Tarsus, Yenice sırasıyla yazın. İstasyon çevresinde veya bir iş yeri sahasında buluşulacaksa girişin hangi sokakta olduğunu da belirtin.",
+    "area": "Tarsus Yenice"
+  },
+  {
+    "id": "tarsus",
+    "city": "Mersin",
+    "locationNote": "Tarsus merkezde sokak adı ve bina girişi, mahalleler arasındaki yollarda ise ayrıldığınız ana yol ile son kavşak adresi netleştirir.",
+    "area": "Tarsus"
+  },
+  {
+    "id": "mezitli",
+    "city": "Mersin",
+    "locationNote": "Mezitli’de site adresi verirken blok ve araç girişinin bulunduğu caddeyi belirtin. Sahil yönündeki buluşmalarda konumu aracın bulunduğu yol tarafından gönderin.",
+    "area": "Mezitli"
+  },
+  {
+    "id": "seyhan",
+    "city": "Adana",
+    "locationNote": "Seyhan’da iş hanı, pasaj veya apartman adreslerinde caddeye açılan giriş önemlidir. Konum pininin yanında bina adını, katı ya da araç için uygun yaklaşma yönünü paylaşın.",
+    "area": "Seyhan"
+  },
+  {
+    "id": "cukurova",
+    "city": "Adana",
+    "locationNote": "Çukurova’da çok girişli sitelerde blok ile güvenlik kapısının adını birlikte yazın. Bulvar üzerindeki bir konum için en yakın dönüş ve seyir yönü yaklaşımı kolaylaştırır.",
+    "area": "Çukurova"
+  },
+  {
+    "id": "yuregir",
+    "city": "Adana",
+    "locationNote": "Yüreğir’de bir işletme, depo veya konut için konumu giriş kapısından paylaşın. Ana yol üzerindeyseniz mahalle adıyla beraber yol yönünü ve son kavşağı yazın.",
+    "area": "Yüreğir"
   }
 ]

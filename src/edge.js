@@ -25,6 +25,7 @@ export function createWorker(routes, publicPaths) {
         url.pathname += '/';
         return Response.redirect(url.href, 308);
       }
+      const source = url.searchParams.get('kaynak');
       const form = paths.includes(url.pathname) && isLeadPage(url.pathname);
       if (request.method === 'POST' && form) return submitLead(request, site, env);
       if (!['GET','HEAD'].includes(request.method))
@@ -45,7 +46,7 @@ export function createWorker(routes, publicPaths) {
       if (form && asset.ok) {
         headers.set('Cache-Control','no-store');
         for (const key of ['etag','content-length','content-encoding','last-modified']) headers.delete(key);
-        const body = request.method === 'HEAD' ? null : applyMailState(await asset.text(),env);
+        const body = request.method === 'HEAD' ? null : applyMailState(await asset.text(),env,source);
         return new Response(body,{status:asset.status,headers});
       }
       return new Response(asset.body, {status:asset.status, headers});

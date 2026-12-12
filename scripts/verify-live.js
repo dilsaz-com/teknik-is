@@ -54,6 +54,13 @@ async function verify(host, site) {
   const pages = sitePages(s);
   for (const item of pages.filter(page => page.path !== '/')) {
     const url = new URL(item.path,base).href;
+    if (item.type === 'campaign') {
+      const html = await page(url + query);
+      assert.ok(html.includes('rel="canonical" href="'+url+'"') && html.includes('noindex,follow'),url);
+      assert.ok(html.includes('/teklif-iste/?kaynak='+item.channel) && html.includes(escape(location)),url);
+      assert.ok(html.includes('href="tel:+'+digits(b.phone)+'"') && html.includes('https://wa.me/'+digits(b.whatsappPhone ?? b.phone)),url);
+      continue;
+    }
     assert.ok(sitemap.includes('<loc>'+url+'</loc>'),'site haritasında eksik: '+url);
     assert.ok(bot.includes('href="'+item.path+'"'),'ana sayfada bağlantı eksik: '+url);
     const html = await page(url,'Googlebot');
@@ -73,7 +80,12 @@ async function verify(host, site) {
   await image.body?.cancel();
   return '200 · ' + pages.length + ' sayfa, SEO, görsel ve iletişim doğrulandı';
 }
-const results = await Promise.allSettled([...sites].map(([host,site])=>verify(host,site)));
+const entries = [...sites];
+const results = [];
+for (let offset = 0; offset < entries.length; offset += 6) {
+  const batch = entries.slice(offset,offset + 6);
+  results.push(...await Promise.allSettled(batch.map(([host,site])=>verify(host,site))));
+}
 for (const [i,host] of [...sites.keys()].entries()) {
   const result=results[i];
   console.log(host, result.status === 'fulfilled' ? result.value : String(result.reason));

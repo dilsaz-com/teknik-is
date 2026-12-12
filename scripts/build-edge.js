@@ -31,7 +31,7 @@ for (const [host, site] of sites) {
   const dir = '/_sites/' + id + '/';
   for (const page of pages) asset(dir + pageFile(page.path), Buffer.from(render(site,page)));
   asset(dir + 'robots.txt', Buffer.from(robots(domain)));
-  asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain,paths)));
+  asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain,pages.filter(p=>p.type !== 'campaign').map(p=>p.path))));
 }
 const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
 const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';

@@ -102,7 +102,21 @@
     "quoteFields": [
       "Tesisatın bulunduğu bölüm",
       "Sorun ne zaman görülüyor?"
-    ]
+    ],
+    "campaigns": {
+      "google": {
+        "title": "Tesisatçıyla görüşün",
+        "intro": "Su kaçağı, basınç ve gider sorununu bulunduğunuz noktadan anlatın. Ne zaman başladığını bilmek ilk görüşmeye yardımcı olur."
+      },
+      "instagram": {
+        "title": "Kaçağın görüldüğü yeri gösterin",
+        "intro": "Bir genel görünüm ve ıslanan bölgenin yakın çekimi, sorunun yerini anlatmayı kolaylaştırır."
+      },
+      "facebook": {
+        "title": "Tesisat işi için teklif alın",
+        "intro": "Mevcut parçanın tamiri, değişimi veya gider kontrolü için yapılmasını istediğiniz işi tarif edin."
+      }
+    }
   },
   {
     "id": "elektrik-ustasi",
@@ -207,7 +221,21 @@
     "quoteFields": [
       "Etkilenen oda veya cihaz",
       "Son gözlemlediğiniz belirti"
-    ]
+    ],
+    "campaigns": {
+      "google": {
+        "title": "Elektrik arızasını bildirin",
+        "intro": "Hangi odada enerji olduğunu ve hangi aydınlatma ya da priz grubunun etkilendiğini iletin."
+      },
+      "instagram": {
+        "title": "Yanıp sönen ışığı tarif edin",
+        "intro": "Güvenli mesafeden ışığın yerini paylaşın. Açık iletkene, prize veya panonun içine dokunmayın."
+      },
+      "facebook": {
+        "title": "Elektrik işi için kapsamı belirleyin",
+        "intro": "Yeni priz, aydınlatma değişimi veya arıza kontrolü için adetleri ve kullanılacak alanları listeleyin."
+      }
+    }
   },
   {
     "id": "yol-yardim",
@@ -312,7 +340,21 @@
     "quoteFields": [
       "Araç marka ve modeli",
       "Bulunduğunuz yol veya otopark"
-    ]
+    ],
+    "campaigns": {
+      "google": {
+        "title": "Aracınız yolda mı kaldı?",
+        "intro": "Araç tipi, yol yönü ve en yakın kavşakla başlayın. Bulunduğunuz yer güvenliyse hangi belirtiyi gördüğünüzü anlatın."
+      },
+      "instagram": {
+        "title": "Bulunduğunuz noktayı paylaşın",
+        "intro": "Güvenli yere geçtikten sonra konum pini ve gidiş yönünü gönderin. Gösterge uyarısı varsa metnini de ekleyin."
+      },
+      "facebook": {
+        "title": "Yol yardımı seçeneklerini görüşün",
+        "intro": "Marş, lastik veya güç kaybı belirtisini yazın. Aracın yerinde değerlendirilmesi ve taşıma seçenekleri görüşmede netleşir."
+      }
+    }
   },
   {
     "id": "motosiklet-tamircisi",
@@ -417,7 +459,21 @@
     "quoteFields": [
       "Motosiklet marka ve modeli",
       "Kilometre veya son bakım"
-    ]
+    ],
+    "campaigns": {
+      "google": {
+        "title": "Motosiklet bakımını görüşün",
+        "intro": "Modeli, kilometreyi ve son servis tarihini paylaşın. Bakım kapsamı ve uygun zaman için ekiple görüşün."
+      },
+      "instagram": {
+        "title": "Motosikletinizin belirtisini gösterin",
+        "intro": "Park hâlindeyken göstergeyi veya sorun gördüğünüz bölümü fotoğraflayın. Eşlik eden ses ya da titreşimi yazın."
+      },
+      "facebook": {
+        "title": "Bakım ve onarım için teklif alın",
+        "intro": "Düzenli bakım kalemleriyle yeni fark ettiğiniz sorunları ayrı yazın. Daha önce değişen parçaları ekleyin."
+      }
+    }
   },
   {
     "id": "motosiklet-yardim",
@@ -522,7 +578,21 @@
     "quoteFields": [
       "Motosiklet marka ve modeli",
       "Gösterge uyarısı veya belirti"
-    ]
+    ],
+    "campaigns": {
+      "google": {
+        "title": "Motosiklet arızası için destek alın",
+        "intro": "Uyarının rengini, motorun çalışıp çalışmadığını ve sorunun hangi aşamada başladığını paylaşın."
+      },
+      "instagram": {
+        "title": "Gösterge simgesini paylaşın",
+        "intro": "Güvenli bir yerde durduktan sonra ekranın fotoğrafını ve motosikletin modelini gönderin."
+      },
+      "facebook": {
+        "title": "Motosikletiniz için teknik görüş isteyin",
+        "intro": "İlk belirtiyi, son bakımı ve arızanın tekrar ettiği koşulları tek mesajda bir araya getirin."
+      }
+    }
   },
   {
     "id": "cekici",
@@ -627,7 +697,21 @@
     "quoteFields": [
       "Aracın alınacağı yer",
       "Aracın götürüleceği yer"
-    ]
+    ],
+    "campaigns": {
+      "google": {
+        "title": "Çekici talebi oluşturun",
+        "intro": "Alım noktasını, araç tipini ve teslim edilecek yeri paylaşın. Kapalı otopark varsa giriş yüksekliğini ekleyin."
+      },
+      "instagram": {
+        "title": "Aracın erişim noktasını gösterin",
+        "intro": "Güvenli bir konumdan giriş ve manevra alanını paylaşın. Alım ve teslim pinlerini ayrı gönderin."
+      },
+      "facebook": {
+        "title": "Araç taşıma için teklif alın",
+        "intro": "Güzergâhı, aracın hareket durumunu ve almak istediğiniz tarihi belirterek taşıma kapsamını görüşebilirsiniz."
+      }
+    }
   },
   {
     "id": "motosiklet-yol-yardim",
@@ -732,6 +816,20 @@
     "quoteFields": [
       "Motosiklet marka ve modeli",
       "Yol adı ve seyir yönü"
-    ]
+    ],
+    "campaigns": {
+      "google": {
+        "title": "Motosiklet yol yardımı isteyin",
+        "intro": "Yolda kaldığınız noktayı ve motosikletin dik konumda, elle hareket ettirilip ettirilemediğini bildirin."
+      },
+      "instagram": {
+        "title": "Motosikletin konumunu gönderin",
+        "intro": "Taşıma aracının yanaşabileceği yeri işaretleyin. Güvenli noktadan model ve lastik durumunu ekleyin."
+      },
+      "facebook": {
+        "title": "Motosiklet taşımasını planlayın",
+        "intro": "Alım noktası, motorun modeli ve teslim edilecek servisle birlikte beklediğiniz zamanı paylaşın."
+      }
+    }
   }
 ]

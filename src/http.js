@@ -57,10 +57,10 @@ export function makeServer(sites, previewDomain) {
       return send(405, 'Yöntem desteklenmiyor.', undefined, {Allow:form ? 'GET, HEAD, POST' : 'GET, HEAD'});
     if (page) {
       const html = render(site,page);
-      return send(200,form ? applyMailState(html,env) : html,'text/html; charset=utf-8',form ? {'Cache-Control':'no-store'} : {});
+      return send(200,form ? applyMailState(html,env,new URL(target,url).searchParams.get('kaynak')) : html,'text/html; charset=utf-8',form ? {'Cache-Control':'no-store'} : {});
     }
     if (path === '/robots.txt') return send(200, previewDomain ? 'User-agent: *\nDisallow: /\n' : robots(site.publication.domain));
-    if (path === '/sitemap.xml') return send(200, sitemap(site.publication.domain,pages.map(item=>item.path)), 'application/xml; charset=utf-8');
+    if (path === '/sitemap.xml') return send(200, sitemap(site.publication.domain,pages.filter(p=>p.type !== 'campaign').map(p=>p.path)), 'application/xml; charset=utf-8');
     const asset = assets.get(path);
     if (asset) return send(200, asset.body, asset.type);
     return send(404, 'Sayfa bulunamadı.');

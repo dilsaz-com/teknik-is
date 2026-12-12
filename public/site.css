@@ -85,3 +85,23 @@ footer{padding:32px 0 110px}.foot{flex-wrap:wrap}.foot>span,.dock small{color:va
 @media(max-width:700px){.top{height:auto;min-height:85px;display:grid;grid-template-columns:1fr auto;gap:4px;padding:7px 0 5px}.top nav{display:flex;grid-column:1 / -1;grid-row:2;justify-content:space-between;margin:0;gap:10px;border-top:1px solid var(--rule);padding-top:4px}.top nav a{font-size:.78rem}.nav-quote{padding:4px 9px}.top .head-phone{grid-row:1;grid-column:2}.hero-grid{padding-block:26px}.story-grid,.reading-grid,.inquiry-grid{grid-template-columns:1fr}.story-card{border-right:0;border-bottom:1px solid var(--rule)}.inner-head{padding-block:17px 24px}.crumb{margin-bottom:19px}.inquiry{order:-1}.field-grid{grid-template-columns:1fr;gap:0}.contact-strip>.wrap{gap:15px}.reading-grid,.inquiry-grid{margin-bottom:34px}.reading p{font-size:1rem}.intro{line-height:1.48}.contact-strip .wrap>div{width:100%}}
 .reading .example{border-left:4px solid var(--accent);padding:20px;background:var(--paper);border-top:0}.example h2{font-size:1.55rem}.example blockquote{margin:12px 0 18px;color:var(--muted);line-height:1.65}.reading-side .button{margin-bottom:4px}
 @media(max-width:460px){.masthead .brand{font-size:clamp(1.12rem,5vw,1.42rem);gap:5px}.masthead .brand-icon{display:none}.brand-copy small{font-size:.66rem}}
+
+.local-note{padding-block:32px;border-bottom:1px solid var(--rule)}
+.local-note h2,.campaign-details h2{font-size:clamp(1.7rem,3vw,2.8rem)}
+.local-note p,.campaign-details p{max-width:68ch;margin:.8rem 0;color:var(--muted)}
+.campaign-hero{background:#e8ece6;border-bottom:1px solid var(--rule)}
+.campaign-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(24px,5vw,70px);padding-block:clamp(24px,5vw,70px)}
+.campaign-copy h1{margin:14px 0;font:700 clamp(2.6rem,6vw,5.8rem)/.98 'Barlow Condensed',sans-serif;letter-spacing:-.025em;max-width:19ch}
+.campaign-grid>img{width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:5px}
+.campaign-copy .actions{margin-top:24px;flex-wrap:wrap}
+.campaign-google,.campaign-landingpage{background:linear-gradient(125deg,#152221,color-mix(in srgb,var(--accent) 38%,#182222));color:#fff}
+.campaign-google .intro,.campaign-landingpage .intro,.campaign-google .location,.campaign-landingpage .location{color:#ebeee9}
+.campaign-instagram{background:color-mix(in srgb,var(--accent) 10%,#fff)}
+.campaign-instagram .campaign-grid>img{grid-area:1 / 1;aspect-ratio:1.2}
+.campaign-facebook .campaign-grid>img{border-radius:36px 4px 36px 4px}
+.campaign-details{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,70px);padding-block:48px}
+.campaign-example{background:#fff;padding:clamp(20px,3vw,36px);border-top:4px solid var(--accent)}
+.campaign-example blockquote,.campaign-example ul{margin:16px 0 22px}.campaign-example ul{padding-left:20px}
+[data-region="ceyhan"] .hero-grid .visual,[data-region="mezitli"] .hero-grid .visual,[data-region="seyhan"] .hero-grid .visual{grid-column:1;grid-row:1}
+[data-region="tarsus"] .hero-photo,[data-region="cukurova"] .hero-photo{border-radius:42px 4px 42px 4px}
+@media(max-width:700px){.campaign-grid,.campaign-details{grid-template-columns:1fr}.campaign-instagram .campaign-grid>img{grid-area:auto}.campaign-grid>img{max-height:250px}.campaign-details{padding-block:28px}[data-region] .hero-grid .visual{grid-column:auto;grid-row:auto}}

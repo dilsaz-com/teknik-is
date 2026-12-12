@@ -6,7 +6,12 @@ const maxBytes = 16384;
 export const isLeadPage = path => formPaths.has(path);
 export const mailReady = env => Boolean(env.RESEND_API_KEY?.trim() && emailPattern.test(env.LEAD_TO_EMAIL || '') && emailPattern.test(env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL || ''));
 
-export function applyMailState(html, env) {
+const campaignSources = new Set(['google','instagram','facebook','landingpage']);
+
+export function applyMailState(html, env, source) {
+  if (campaignSources.has(source)) {
+    html = html.replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields><input type="hidden" name="kaynak" value="'+source+'">');
+  }
   if (mailReady(env)) return html.replace('<!--mail-availability-->','');
   return html.replace('<!--mail-availability-->', '<div class="notice" role="status">' + unavailable + '</div>')
     .replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields disabled>');
@@ -75,6 +80,7 @@ export async function submitLead(request, site, env, send = fetch) {
   }
   const kind = quote ? 'Teklif talebi' : 'İletişim mesajı';
   const text = [kind, 'Yayın: '+site.domain, 'Hizmet: '+site.serviceName, 'Bölge: '+site.regionName,
+    ...(campaignSources.has(get('kaynak')) ? ['Açılış sayfası: '+get('kaynak')] : []),
     '', 'Ad: '+name, 'Geri dönüş: '+contact,
     ...(quote ? ['Talep bölgesi: '+area, ...details.filter(d=>d.value).map(d=>d.label+': '+d.value)] : []), '', message].join('\n');
   const payload = {from:env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL, to:[env.LEAD_TO_EMAIL],

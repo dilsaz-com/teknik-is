@@ -1,6 +1,6 @@
 # Rainix teknik hizmet siteleri
 
-Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana merkez için yedi hizmet, `rainix.top` alt alan adlarında yayınlanır. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresi ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi, sayfa yolunu ve sorgu parametrelerini koruyarak ilgili hizmetin yeni adresine 308 ile yönlenir.
+Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin bölgelerindeki yedi hizmet, `rainix.top` alt alan adlarında yayınlanır. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresi ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi, sayfa yolunu ve sorgu parametrelerini koruyarak ilgili hizmetin yeni adresine 308 ile yönlenir.
 
 ## Yerelde çalıştırma
 
@@ -101,7 +101,7 @@ Sadece ilgili yayın kaydına ihtiyacınız olan alanlarla `overrides` ekleyin. 
 
 ## Cloudflare üzerinde yayın
 
-Üretim Worker’ı **teknik-is** adını taşır. Yedi Adana yayını ve dokuz yönlendirme adresi **Custom Domains** ile aynı Worker’a bağlanır. HTML, görseller, yazı tipleri, robots.txt ve sitemap.xml birlikte sürümlenir. Ziyaretçinin sayfayı açması için GitHub’a erişmesi gerekmez. Sunucu tarafında ziyaretçi kaydı tutulmadığından depolama birimi gerekmez.
+Üretim Worker’ı **teknik-is** adını taşır. Bölgesel yayınlar ve eski adresler **Custom Domains** ile aynı Worker’a bağlanır. HTML, görseller, yazı tipleri, robots.txt ve sitemap.xml birlikte sürümlenir. Ziyaretçinin sayfayı açması için GitHub’a erişmesi gerekmez. Sunucu tarafında ziyaretçi kaydı tutulmadığından depolama birimi gerekmez.
 
 ```sh
 npm run build:cloudflare
@@ -142,3 +142,7 @@ Formları etkinleştirmek için **Cloudflare → Workers & Pages → teknik-is �
 Anahtar veya alıcı eksikse sayfalar telefon ve WhatsApp seçeneklerini gösterir, form gönderimi kapalı olur. Başarılı gönderim yanıtı, Resend talebi kabul edip bir ileti kimliği döndürdüğünde verilir. Gelen kutusuna nihai teslim durumu Resend’in **Emails** ekranından görülebilir. Ziyaretçi bir e-posta adresi verdiyse yanıt adresi olarak eklenir. Mesaj içeriği ve iletişim bilgisi analitik olayına eklenmez. Aynı gönderim Resend’in idempotency süresince yinelenmez. Worker üzerinde aynı IP için dakikada beş gönderim sınırı uygulanır.
 
 Yerel önizlemede gerçek e-posta gönderimi kapalıdır. Node sunucusundan gönderim denemek için aynı değişkenleri çalıştıran süreçte tanımlayıp `npm start` kullanın. Anahtarları depoya kaydetmeyin. Dağıtım betiği üretimdeki metin ve Secret bağlamalarını korur.
+
+## Bölgesel reklam adresleri
+
+[Reklam adresleri CSV dosyasında](reklam-adresleri.csv) her bölge ve hizmet için ana sayfa ile dört kampanya adresi bulunur. Google, Instagram ve Facebook sütunları UTM etiketlerini içerir. Kampanya sayfaları kendi kanalına uygun iletişim seçenekleri sunar. Teklif isteğine veya iletişim formuna geçildiğinde açılış sayfasının adı talep e-postasına eklenir. Organik site haritası hizmet, rehber ve form sayfalarını listeler. Reklam sayfaları taramaya açıktır ve `noindex,follow` kullanır.
