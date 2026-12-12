@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {buildSites, digits, expand, readCatalog, regionName} from '../src/catalog.js';
 import {escape} from '../src/render.js';
-import {sitePages} from '../src/pages.js';
+import {publicationPages,isIndexable} from '../src/pages.js';
 
 const query = '?utm_source=google&utm_medium=cpc&gclid=A%2BB&wbraid=ornek&gbraid=ornek&fbclid=C%26D';
 const sites = buildSites(readCatalog());
@@ -21,7 +21,7 @@ async function verify(host, site) {
   const canonical = 'https://' + p.domain + '/';
   if (host !== p.domain) {
     const status = host.endsWith('.dilsaz.com') && p.domain.endsWith('.rainix.top') ? 301 : 308;
-    for (const {path} of sitePages(s)) {
+    for (const {path} of publicationPages(site)) {
       const redirect = await get(new URL(path + query, base));
       assert.equal(redirect.status,status,host + path);
       assert.equal(redirect.headers.get('Location'),new URL(path + query,canonical).href);
@@ -29,8 +29,8 @@ async function verify(host, site) {
     }
     return status + ' · yol ve reklam parametreleri korundu';
   }
-  const [mobile, bot, robots, sitemap] = await Promise.all([
-    page(base+query), page(base,'Googlebot'), page(base+'robots.txt'), page(base+'sitemap.xml')
+  const [mobile, bot, robots] = await Promise.all([
+    page(base+query), page(base,'Googlebot'), page(base+'robots.txt')
   ]);
   const name = expand(p.overrides?.title ?? s.headline, s, r);
   const location = regionName(r);
@@ -50,26 +50,42 @@ async function verify(host, site) {
     assert.equal(wa.pathname,'/' + digits(b.whatsappPhone ?? b.phone));
     assert.equal(wa.searchParams.get('text'),expand(p.overrides?.whatsapp ?? s.whatsapp,s,r));
   }
-  assert.ok(robots.includes('Sitemap: ' + canonical + 'sitemap.xml'),'robots.txt');
-  assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'),'sitemap.xml');
-  const pages = sitePages(s);
+  const primary = site.hubDomain === p.domain;
+  const sitemapUrl = 'https://' + site.hubDomain + '/sitemap.xml';
+  assert.ok(robots.includes('Sitemap: ' + sitemapUrl), 'robots.txt');
+  for (const html of [mobile,bot]) assert.equal(html.includes('noindex,follow'), !primary, 'ana sayfa robots');
+  const sitemapResponse = await get(base+'sitemap.xml');
+  assert.equal(sitemapResponse.status,primary ? 200 : 301);
+  if (!primary) assert.equal(sitemapResponse.headers.get('location'),sitemapUrl);
+  const sitemap = await sitemapResponse.text();
+  const pages = publicationPages(site);
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
+  assert.deepEqual(locs,pages.filter(item=>isIndexable(site,item)).map(item=>new URL(item.path,base).href));
   for (const item of pages.filter(page => page.path !== '/')) {
     const url = new URL(item.path,base).href;
-    if (item.type === 'campaign') {
-      const html = await page(url + query);
-      assert.ok(html.includes('rel="canonical" href="'+url+'"') && html.includes('noindex,follow'),url);
-      assert.ok(html.includes('/teklif-iste/?kaynak='+item.channel) && html.includes(escape(location)),url);
-      assert.ok(html.includes('href="tel:+'+digits(b.phone)+'"') && html.includes('https://wa.me/'+digits(b.whatsappPhone ?? b.phone)),url);
+    if (item.type === 'article' && !primary) {
+      const target = 'https://'+site.hubDomain+item.path;
+      const redirect = await get(url+query,'Googlebot');
+      assert.equal(redirect.status,301,url);
+      assert.equal(redirect.headers.get('location'),target+query,url);
+      assert.ok(bot.includes('href="'+target+'"'),url);
+      await redirect.body?.cancel();
       continue;
     }
-    assert.ok(sitemap.includes('<loc>'+url+'</loc>'),'site haritasında eksik: '+url);
-    assert.ok(bot.includes('href="'+item.path+'"'),'ana sayfada bağlantı eksik: '+url);
-    const html = await page(url,'Googlebot');
-    assert.ok(html.includes('rel="canonical" href="'+url+'"'),'canonical: '+url);
-    assert.ok(html.includes('property="og:url" content="'+url+'"'),'og:url: '+url);
-    assert.ok(html.includes('property="og:site_name" content="'+escape(s.brand ?? b.name)+'"'),'marka: '+url);
-    if (item.article) assert.ok(html.includes(escape(expand(item.article.title,s,r))),'rehber başlığı');
-    else assert.ok(html.includes('action="'+item.path+'" method="post"'),'talep formu');
+    const html = await page(url+query,item.type==='campaign' ? 'AdsBot-Google-Mobile' : 'Googlebot');
+    assert.ok(html.includes('rel="canonical" href="'+url+'"'),url);
+    assert.equal(html.includes('noindex,follow'),!isIndexable(site,item),url);
+    assert.ok(html.includes('property="og:url" content="'+url+'"'),url);
+    if (item.type === 'coverage') {
+      for (const loc of site.locations) assert.ok(html.includes('href="https://'+loc.domain+'/teklif-iste/"'),url);
+    } else if (item.type === 'article') {
+      assert.ok(html.includes(escape(expand(item.article.title,s,r))),url);
+    } else {
+      const action = item.type === 'campaign' ? '/teklif-iste/?kaynak='+item.channel : item.path;
+      assert.ok(html.includes('action="'+action+'" method="post"'),url);
+      assert.ok(html.includes('href="tel:+'+digits(b.phone)+'"') && html.includes('https://wa.me/'+digits(b.whatsappPhone ?? b.phone)),url);
+      if (item.channel) assert.ok(html.includes('name="kaynak" value="'+item.channel+'"'),url);
+    }
   }
   const css = await get(base+'site.css');
   assert.equal(css.status,200);

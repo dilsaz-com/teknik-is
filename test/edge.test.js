@@ -49,3 +49,19 @@ test('Eski Dilsaz adresi tek adımda Rainix sayfasına taşınır', async () => 
     }
   }
 });
+
+test('Bölge rehberi tek sıçramada ana kaynağa gider ve reklam formu bölgesinde kalır', async () => {
+  const guide = '/rehber/otopark/';
+  const site = {...mersin, hubDomain:adana.domain, paths:['/',guide,'/google/','/teklif-iste/']};
+  const app = createWorker(new Map([[site.domain,site]]),new Set());
+  const run = (path, options) => app.fetch(new Request('https://' + site.domain + path, options),env);
+  for (const path of [guide, guide.slice(0,-1)]) {
+    const query = '?gclid=A%2BB&utm_content=x&utm_content=y';
+    const response = await run(path+query);
+    assert.equal(response.status,301);
+    assert.equal(response.headers.get('location'),'https://'+adana.domain+guide+query);
+  }
+  assert.equal((await run('/rehber/bilinmeyen/')).status,404);
+  assert.equal((await run('/google/')).headers.get('cache-control'),'no-store');
+  assert.equal((await run('/google/',{method:'POST'})).status,405);
+});

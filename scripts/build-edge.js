@@ -1,4 +1,4 @@
-import {sitePages, pageFile} from '../src/pages.js';
+import {publicationPages, isIndexable, pageFile} from '../src/pages.js';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -24,14 +24,15 @@ const sites = buildSites(readCatalog());
 const routes = [];
 for (const [host, site] of sites) {
   const {id, domain} = site.publication;
-  const pages = sitePages(site.service);
+  const pages = publicationPages(site);
   const paths = pages.map(page=>page.path);
-  routes.push([host, {...leadContext(site), paths}]);
+  routes.push([host, {...leadContext(site), hubDomain:site.hubDomain, paths}]);
   if (host !== domain) continue;
   const dir = '/_sites/' + id + '/';
-  for (const page of pages) asset(dir + pageFile(page.path), Buffer.from(render(site,page)));
-  asset(dir + 'robots.txt', Buffer.from(robots(domain)));
-  asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain,pages.filter(p=>p.type !== 'campaign').map(p=>p.path))));
+  const primary = domain === site.hubDomain;
+  for (const page of pages.filter(p => primary || p.type !== 'article')) asset(dir + pageFile(page.path), Buffer.from(render(site,page)));
+  asset(dir + 'robots.txt', Buffer.from(robots(site.hubDomain)));
+  if (primary) asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain,pages.filter(p=>isIndexable(site,p)).map(p=>p.path))));
 }
 const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
 const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';

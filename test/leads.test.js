@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {submitLead, applyMailState} from '../src/leads.js';
 import {buildSites, readCatalog, leadContext} from '../src/catalog.js';
 import {render} from '../src/render.js';
-import {sitePages} from '../src/pages.js';
+import {publicationPages,isIndexable} from '../src/pages.js';
 import {sitemap} from '../src/discovery.js';
 
 const site = {domain:'example.net', serviceName:'Çekici', regionName:'Adana merkez', quoteFields:['Alım noktası','Teslim noktası']};
@@ -64,26 +64,26 @@ test('Eksik ayar, geçersiz veri, kota ve sağlayıcı hatası başarı olarak b
   assert.deepEqual(log.mock.calls[0].arguments,['Resend delivery failed',{status:403,reason:'unverified_domain'}]);
 });
 
-test('Her sayfa kendi canonical adresiyle site haritasında yer alır ve ana sayfadan ulaşılır',()=>{
+test('Yalnız ana hizmet, bölge seçimi ve ortak rehberler site haritasına girer',()=>{
   const sites=buildSites(readCatalog());
-  for(const [host, s] of sites){
-    if(host!==s.publication.domain) continue;
-    const pages=sitePages(s.service), home=render(s), map=sitemap(host,pages.filter(p=>p.type !== 'campaign').map(p=>p.path));
+  for(const [host, site] of sites){
+    if(host!==site.publication.domain) continue;
+    const pages=publicationPages(site), home=render(site);
+    const map=sitemap(host,pages.filter(p=>isIndexable(site,p)).map(p=>p.path));
     for(const p of pages){
-      const html=render(s,p), url='https://'+host+p.path;
-      assert.ok(html.includes('rel="canonical" href="'+url+'"'));
-      if (p.type === 'campaign') {
-        assert.ok(!map.includes('<loc>'+url+'</loc>'));
-        assert.ok(html.includes('noindex,follow'));
-        assert.ok(html.includes('/teklif-iste/?kaynak='+p.channel));
-        assert.ok(html.includes(s.region.city));
+      if(p.type==='article' && site.hubDomain!==host){
+        assert.ok(home.includes('href="https://'+site.hubDomain+p.path+'"'));
         continue;
       }
-      assert.ok(map.includes('<loc>'+url+'</loc>'));
-      if(p.path!=='/') assert.ok(home.includes('href="'+p.path+'"'));
+      const html=render(site,p), url='https://'+host+p.path;
+      assert.ok(html.includes('rel="canonical" href="'+url+'"'));
+      assert.equal(map.includes('<loc>'+url+'</loc>'), isIndexable(site,p));
+      assert.equal(html.includes('noindex,follow'), !isIndexable(site,p));
       if(p.type==='article') for(const part of p.article.sections) assert.ok(html.includes(part.heading));
-      if(['contact','quote'].includes(p.type)) {
-        assert.ok(html.includes('action="'+p.path+'" method="post"'));
+      if(p.type==='coverage') for(const loc of site.locations) assert.ok(html.includes('href="https://'+loc.domain+'/teklif-iste/"'));
+      if(['contact','quote','campaign'].includes(p.type)) {
+        const action = p.type === 'campaign' ? '/teklif-iste/?kaynak='+p.channel : p.path;
+        assert.ok(html.includes('action="'+action+'" method="post"'));
         assert.ok(applyMailState(html,{}).includes('data-mail-fields disabled'));
         assert.ok(!applyMailState(html,env).includes('data-mail-fields disabled'));
       }

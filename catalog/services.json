@@ -116,7 +116,17 @@
         "title": "Tesisat işi için teklif alın",
         "intro": "Mevcut parçanın tamiri, değişimi veya gider kontrolü için yapılmasını istediğiniz işi tarif edin."
       }
-    }
+    },
+    "requestOptions": [
+      {
+        "title": "Su yalnız kullanım sırasında mı görünüyor?",
+        "text": "Evye boşalırken dolabın içi ıslanıyorsa suyun ilk göründüğü yeri ve hangi gider kullanılırken olduğunu yazın. Kullanım dışında da sürüyorsa bunu ayrıca belirtin."
+      },
+      {
+        "title": "Bir gider mi, birkaç gider mi etkileniyor?",
+        "text": "Bir lavaboda su beklemesiyle birden fazla giderden suyun geri gelmesi farklı durumlardır. Teklif isterken etkilenen odaları ve belirtinin ne zaman başladığını ekleyin."
+      }
+    ]
   },
   {
     "id": "elektrik-ustasi",
@@ -235,7 +245,17 @@
         "title": "Elektrik işi için kapsamı belirleyin",
         "intro": "Yeni priz, aydınlatma değişimi veya arıza kontrolü için adetleri ve kullanılacak alanları listeleyin."
       }
-    }
+    },
+    "requestOptions": [
+      {
+        "title": "Tek bir aydınlatma noktası mı etkilendi?",
+        "text": "Aynı odadaki diğer ışıkların ve prizlerin durumunu yazın. Ustanın ilk görüşme için ihtiyaç duyduğu bilgi çoğu zaman arızanın kapsamıdır."
+      },
+      {
+        "title": "Sorun bir cihaz kullanılırken mi oluşuyor?",
+        "text": "Daha önce fark ettiğiniz zamanlamayı ve hangi odaların etkilendiğini paylaşın. Arızayı tarif etmek için yeniden deneme yapmanız veya panoyu açmanız gerekmez."
+      }
+    ]
   },
   {
     "id": "yol-yardim",
@@ -354,7 +374,18 @@
         "title": "Yol yardımı seçeneklerini görüşün",
         "intro": "Marş, lastik veya güç kaybı belirtisini yazın. Aracın yerinde değerlendirilmesi ve taşıma seçenekleri görüşmede netleşir."
       }
-    }
+    },
+    "requestOptions": [
+      {
+        "title": "Araç bulunduğu yerde incelenecekse",
+        "text": "Aracın otomobil olduğunu, gözlemlediğiniz belirtiyi ve güvenli bir yerde park hâlinde olup olmadığını yazın. Yerinde yardımın uygunluğu görüşmede netleşir."
+      },
+      {
+        "title": "Aracın gideceği servis belliyse",
+        "text": "Taşıma talebinde alış ve teslim konumu birlikte gerekir. Araç katlı otoparktaysa kat ve giriş yüksekliğini de taşıma ekibine bildirin.",
+        "relatedService": "cekici"
+      }
+    ]
   },
   {
     "id": "motosiklet-tamircisi",
@@ -473,7 +504,18 @@
         "title": "Bakım ve onarım için teklif alın",
         "intro": "Düzenli bakım kalemleriyle yeni fark ettiğiniz sorunları ayrı yazın. Daha önce değişen parçaları ekleyin."
       }
-    }
+    },
+    "requestOptions": [
+      {
+        "title": "Periyodik bakım için",
+        "text": "Modeli, kilometreyi ve bilinen son bakım tarihini yazın. Elinizde servis kaydı varsa hangi kalemlerin daha önce yapıldığını belirtin."
+      },
+      {
+        "title": "Servise ulaşamayan motosiklet için",
+        "text": "Motosiklet yolda kaldıysa bakım randevusundan önce bulunduğu konumda yardım gerekebilir. Yol yardımı talebine konum ve yolun yönünü ekleyin.",
+        "relatedService": "motosiklet-yol-yardim"
+      }
+    ]
   },
   {
     "id": "motosiklet-yardim",
@@ -592,7 +634,18 @@
         "title": "Motosikletiniz için teknik görüş isteyin",
         "intro": "İlk belirtiyi, son bakımı ve arızanın tekrar ettiği koşulları tek mesajda bir araya getirin."
       }
-    }
+    },
+    "requestOptions": [
+      {
+        "title": "Arızayı tarif etmek için",
+        "text": "Uyarının kontağı açınca mı, motor çalışınca mı göründüğünü yazın. Servis görüşmesine hazırlık için ekrandaki simgeyi veya tam metni paylaşabilirsiniz."
+      },
+      {
+        "title": "Bakım veya onarım talebi açmak için",
+        "text": "Yapılacak iş belli olduğunda marka, model, kilometre ve bakım geçmişinizle motosiklet servisine başvurabilirsiniz.",
+        "relatedService": "motosiklet-tamircisi"
+      }
+    ]
   },
   {
     "id": "cekici",
@@ -711,7 +764,18 @@
         "title": "Araç taşıma için teklif alın",
         "intro": "Güzergâhı, aracın hareket durumunu ve almak istediğiniz tarihi belirterek taşıma kapsamını görüşebilirsiniz."
       }
-    }
+    },
+    "requestOptions": [
+      {
+        "title": "Servise götürülecek araç için",
+        "text": "Alış ve teslim noktalarını ayrı ayrı yazın. Araç hareket ettirilemiyorsa bunu görüşmenin başında belirtin. Teslim için servisle kararlaştırılmış bir saat varsa ekleyin."
+      },
+      {
+        "title": "Aracın taşınması gerekip gerekmediği belirsizse",
+        "text": "Öncelikle otomobilin bulunduğu yerde destek istiyorsanız konum ve belirtiyle yol yardımı talebi açabilirsiniz. Taşıma gerekiyorsa teslim noktası ayrıca görüşülür.",
+        "relatedService": "yol-yardim"
+      }
+    ]
   },
   {
     "id": "motosiklet-yol-yardim",
@@ -830,6 +894,17 @@
         "title": "Motosiklet taşımasını planlayın",
         "intro": "Alım noktası, motorun modeli ve teslim edilecek servisle birlikte beklediğiniz zamanı paylaşın."
       }
-    }
+    },
+    "requestOptions": [
+      {
+        "title": "Motosiklet yol üzerindeyse",
+        "text": "Güvenli bir yerden bulunduğunuz yolu, seyir yönünü ve en yakın kavşağı paylaşın. Motosikletin hareket edebilmesi veya tekerin kilitli olması yardım planını etkiler."
+      },
+      {
+        "title": "Motosiklet park hâlindeyse",
+        "text": "Konumda yardıma ihtiyacınız yoksa gözlemlediğiniz uyarıyı veya belirtiyi teknik destekle görüşebilirsiniz. Marka ve modeli eklemek ilk görüşmeyi kolaylaştırır.",
+        "relatedService": "motosiklet-yardim"
+      }
+    ]
   }
 ]

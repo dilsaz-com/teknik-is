@@ -8,6 +8,11 @@ export const mailReady = env => Boolean(env.RESEND_API_KEY?.trim() && emailPatte
 
 const campaignSources = new Set(['google','instagram','facebook','landingpage']);
 
+export function campaignSource(path) {
+  const channel = path.slice(1, -1);
+  return path.endsWith('/') && campaignSources.has(channel) ? channel : undefined;
+}
+
 export function applyMailState(html, env, source) {
   if (campaignSources.has(source)) {
     html = html.replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields><input type="hidden" name="kaynak" value="'+source+'">');

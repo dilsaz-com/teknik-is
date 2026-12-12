@@ -1,7 +1,7 @@
-import {domainRedirect} from './redirects.js';
+import {domainRedirect, sharedDestination} from './redirects.js';
 import {Readable} from 'node:stream';
-import {sitePages} from './pages.js';
-import {applyMailState,isLeadPage,submitLead} from './leads.js';
+import {publicationPages,isIndexable} from './pages.js';
+import {applyMailState,campaignSource,isLeadPage,submitLead} from './leads.js';
 import {createServer} from 'node:http';
 import {readdirSync, readFileSync} from 'node:fs';
 import {extname} from 'node:path';
@@ -35,9 +35,12 @@ export function makeServer(sites, previewDomain) {
     const target = req.url || '/';
     if (!target.startsWith('/') || target.startsWith('//') || /[\\\s#]/.test(target)) return send(400, 'Geçersiz istek.');
     const url = 'https://' + site.publication.domain;
-    const pages = sitePages(site.service);
+    const pages = publicationPages(site);
+    const paths = pages.map(page=>page.path);
+    const shared = sharedDestination(site.publication.domain, site.hubDomain, target, paths);
+    if (shared) return send(['GET','HEAD'].includes(req.method) ? 301 : 308, '', undefined, {Location:shared});
     if (!localPreview && host !== site.publication.domain) {
-      const {status,location} = domainRedirect(host,site.publication.domain,req.method,target,pages.map(page=>page.path));
+      const {status,location} = domainRedirect(host,site.publication.domain,req.method,target,paths);
       return send(status,'',undefined,{Location:location});
     }
     const path = target.split('?')[0];
@@ -61,10 +64,12 @@ export function makeServer(sites, previewDomain) {
       return send(405, 'Yöntem desteklenmiyor.', undefined, {Allow:form ? 'GET, HEAD, POST' : 'GET, HEAD'});
     if (page) {
       const html = render(site,page);
-      return send(200,form ? applyMailState(html,env,new URL(target,url).searchParams.get('kaynak')) : html,'text/html; charset=utf-8',form ? {'Cache-Control':'no-store'} : {});
+      const channel = campaignSource(path);
+      const withForm = form || channel;
+      return send(200,withForm ? applyMailState(html,env,channel ?? new URL(target,url).searchParams.get('kaynak')) : html,'text/html; charset=utf-8',withForm ? {'Cache-Control':'no-store'} : {});
     }
-    if (path === '/robots.txt') return send(200, previewDomain ? 'User-agent: *\nDisallow: /\n' : robots(site.publication.domain));
-    if (path === '/sitemap.xml') return send(200, sitemap(site.publication.domain,pages.filter(p=>p.type !== 'campaign').map(p=>p.path)), 'application/xml; charset=utf-8');
+    if (path === '/robots.txt') return send(200, previewDomain ? 'User-agent: *\nDisallow: /\n' : robots(site.hubDomain));
+    if (path === '/sitemap.xml') return send(200, sitemap(site.publication.domain,pages.filter(p=>isIndexable(site,p)).map(p=>p.path)), 'application/xml; charset=utf-8');
     const asset = assets.get(path);
     if (asset) return send(200, asset.body, asset.type);
     return send(404, 'Sayfa bulunamadı.');

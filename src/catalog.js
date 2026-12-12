@@ -61,6 +61,13 @@ export function validateCatalog(catalog) {
     if (s.campaigns !== undefined) {
       for (const channel of ['google','instagram','facebook']) required(s.campaigns[channel] ?? {}, ['title','intro'], s.id + '.' + channel);
     }
+    if (s.requestOptions !== undefined) {
+      if (!Array.isArray(s.requestOptions)) fail(s.id, 'requestOptions liste olmalı');
+      else for (const option of s.requestOptions) {
+        required(option ?? {}, ['title','text'], s.id + '.requestOptions');
+        if (option?.relatedService && !services.has(option.relatedService)) fail(s.id, 'ilgili hizmet bulunamadı');
+      }
+    }
     checkImage(s.image, s.id);
     if (!/^#[0-9a-f]{6}$/i.test(s.color)) fail(s.id, 'renk #RRGGBB biçiminde olmalı');
     checkTemplate(s.whatsapp, s.id, true);
@@ -91,7 +98,12 @@ export function validateCatalog(catalog) {
     if (r.area != null && !filled(r.area)) fail(r.id, 'area dolu metin olmalı veya atlanmalı');
   }
   const domains = new Map();
+  const hubs = new Set();
   for (const p of publications.values()) {
+    if (p.serviceHub && p.status === 'active') {
+      if (hubs.has(p.service)) fail(p.id, 'hizmet için birden fazla ana yayın');
+      hubs.add(p.service);
+    }
     if (!services.has(p.service)) fail(p.id, 'hizmet bulunamadı: ' + p.service);
     if (!regions.has(p.region)) fail(p.id, 'bölge bulunamadı: ' + p.region);
     if (!['active','draft'].includes(p.status)) fail(p.id, 'durum active veya draft olmalı');
@@ -117,11 +129,25 @@ export function validateCatalog(catalog) {
 export function buildSites(raw, previewId) {
   const c = validateCatalog(raw);
   const sites = new Map();
+  const active = c.publications.filter(p => p.status === 'active');
+  const hubs = new Map(active.filter(p => p.serviceHub).map(p => [p.service, p.domain]));
+  const directory = new Map(c.services.filter(s => hubs.has(s.id)).map(s => [s.id, {name:s.name, domain:hubs.get(s.id)}]));
+  const coverage = new Map();
+  for (const p of active) {
+    if (!hubs.has(p.service)) continue;
+    const service = c.services.find(s => s.id === p.service);
+    const region = c.regions.find(r => r.id === p.region);
+    const locations = coverage.get(p.service) ?? [];
+    locations.push({domain:p.domain, city:region.city, label:regionName(region), note:region.locationNote,
+      description:expand(p.overrides?.description ?? service.description, service, region)});
+    coverage.set(p.service, locations);
+  }
   for (const p of c.publications) {
     if (previewId ? p.id !== previewId : p.status !== 'active') continue;
     const service = c.services.find(s => s.id === p.service);
     const region = c.regions.find(r => r.id === p.region);
-    const site = { publication: p, service, region, business: c.business };
+    const site = { publication: p, service, region, business: c.business,
+      directory, hubDomain:hubs.get(p.service) ?? p.domain, locations:coverage.get(p.service) ?? [] };
     for (const host of [p.domain, ...(p.aliases ?? [])]) sites.set(host, site);
   }
   return sites;

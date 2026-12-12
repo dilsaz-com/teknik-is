@@ -105,3 +105,12 @@ footer{padding:32px 0 110px}.foot{flex-wrap:wrap}.foot>span,.dock small{color:va
 [data-region="ceyhan"] .hero-grid .visual,[data-region="mezitli"] .hero-grid .visual,[data-region="seyhan"] .hero-grid .visual{grid-column:1;grid-row:1}
 [data-region="tarsus"] .hero-photo,[data-region="cukurova"] .hero-photo{border-radius:42px 4px 42px 4px}
 @media(max-width:700px){.campaign-grid,.campaign-details{grid-template-columns:1fr}.campaign-instagram .campaign-grid>img{grid-area:auto}.campaign-grid>img{max-height:250px}.campaign-details{padding-block:28px}[data-region] .hero-grid .visual{grid-column:auto;grid-row:auto}}
+
+.coverage {padding-bottom:3rem}
+.coverage section + section {margin-top:2rem}
+.coverage-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;margin-top:1rem}
+.coverage-grid article {display:flex;flex-direction:column;gap:.75rem;background:white;border:1px solid var(--rule);padding:1.3rem;border-radius:6px}
+.coverage-grid h3 {font-size:1.5rem}
+.coverage-grid .text-link {margin-top:auto}
+.campaign-form {padding-bottom:3rem}
+.campaign-form .inquiry {max-width:50rem;margin-inline:auto;scroll-margin-top:5rem}

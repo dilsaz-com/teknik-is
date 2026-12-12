@@ -129,7 +129,7 @@ Telefon ve WhatsApp tıklamalarında tarayıcı `window.dataLayer` dizisine sır
 
 ## Çok sayfalı hizmet siteleri ve e-posta talepleri
 
-Her yayının ana sayfası, `/iletisim/`, `/teklif-iste/` ve hizmetin `articles` kayıtlarından üretilen `/rehber/<slug>/` adresleri vardır. Her sayfa kendi canonical adresini, başlığını ve paylaşım bilgisini üretir. Yalnız ilgili yayının sayfaları o alan adının site haritasına girer. Yeni bir rehber eklemek için `catalog/services.json` içinde ilgili hizmetin `articles` dizisine benzersiz `slug`, `label`, `title`, `intro`, `sections` (her öğede `heading` ve `text`) ve isteğe bağlı `example` ekleyin. `quoteFields` aynı hizmetin teklif formundaki ek soruları belirler.
+Her hizmetin bir aktif yayını katalogda `serviceHub: true` ile seçilir. Bu yayının ana sayfası, `/bolgeler/` ve hizmet rehberleri organik site haritasında yer alır. Bölge seçimi dokuz konumun her biri için talep bilgisi ve doğrudan teklif bağlantısı sunar. Bölgesel rehber adresleri ve site haritaları ilgili ana yayına 301 ile yönlenir. Bölgesel ana sayfalar, iletişim ve teklif formları ile kampanya sayfaları taranabilir ve `noindex,follow` kullanır. Yeni bir rehber eklemek için `catalog/services.json` içinde ilgili hizmetin `articles` dizisine benzersiz `slug`, `label`, `title`, `intro`, `sections` (her öğede `heading` ve `text`) ve isteğe bağlı `example` ekleyin. `quoteFields` aynı hizmetin teklif formundaki ek soruları belirler.
 
 Formları etkinleştirmek için **Cloudflare → Workers & Pages → teknik-is → Settings → Variables and Secrets** altında üretim ortamına aşağıdaki değerleri ekleyin. Cloudflare değişikliği kaydederken **Deploy** sunuyorsa uygulayın.
 
@@ -145,4 +145,4 @@ Yerel önizlemede gerçek e-posta gönderimi kapalıdır. Node sunucusundan gön
 
 ## Bölgesel reklam adresleri
 
-[Reklam adresleri CSV dosyasında](reklam-adresleri.csv) her bölge ve hizmet için ana sayfa ile dört kampanya adresi bulunur. Google, Instagram ve Facebook sütunları UTM etiketlerini içerir. Kampanya sayfaları kendi kanalına uygun iletişim seçenekleri sunar. Teklif isteğine veya iletişim formuna geçildiğinde açılış sayfasının adı talep e-postasına eklenir. Organik site haritası hizmet, rehber ve form sayfalarını listeler. Reklam sayfaları taramaya açıktır ve `noindex,follow` kullanır.
+[Reklam adresleri CSV dosyasında](reklam-adresleri.csv) her bölge ve hizmet için ana sayfa ile dört kampanya adresi bulunur. Google, Instagram ve Facebook sütunları UTM etiketlerini içerir. Kampanya sayfaları kendi kanalına uygun iletişim seçenekleri sunar. Teklif isteğine veya iletişim formuna geçildiğinde açılış sayfasının adı talep e-postasına eklenir. Ziyaretçiler açılış sayfasındaki teklif formunu doğrudan kullanabilir. Reklam sayfaları taramaya açıktır ve `noindex,follow` kullanır.

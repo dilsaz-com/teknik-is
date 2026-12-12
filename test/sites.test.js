@@ -81,8 +81,19 @@ test('Her aktif yayın sunucudan SEO, yapılandırılmış veri, görsel ve ilet
     assert.ok(body.includes('href="tel:+' + digits(c.business.phone) + '"'));
     assert.ok(body.includes('https://wa.me/' + digits(c.business.whatsappPhone ?? c.business.phone) + '?text='));
     assert.equal((await get(p.domain, new URL(ld.image).pathname)).status,200);
-    assert.ok((await get(p.domain,'/robots.txt')).body.includes(base+'sitemap.xml'));
-    assert.ok((await get(p.domain,'/sitemap.xml')).body.includes('<loc>'+base+'</loc>'));
+    const primary = c.publications.find(item => item.service === p.service && item.serviceHub);
+    const mapUrl = 'https://' + primary.domain + '/sitemap.xml';
+    assert.ok((await get(p.domain,'/robots.txt')).body.includes(mapUrl));
+    const map = await get(p.domain,'/sitemap.xml');
+    if (p.serviceHub) {
+      assert.equal(map.status,200);
+      assert.ok(map.body.includes('<loc>'+base+'</loc>'));
+      assert.ok(map.body.includes(base+'bolgeler/'));
+    } else {
+      assert.equal(map.status,301);
+      assert.equal(map.headers.location,mapUrl);
+      assert.match(body,/noindex,follow/);
+    }
   }
 });
 

@@ -44,7 +44,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     if (response.ok && data.ok) {
       inquiry.reset();
       window.dataLayer.push({event:'generate_lead',campaign_channel:channel || undefined,publication_id:document.body.dataset.publication,
-        service_id:document.body.dataset.service,region_id:document.body.dataset.region,form_type:location.pathname});
+        service_id:document.body.dataset.service,region_id:document.body.dataset.region,form_type:new URL(inquiry.action).pathname});
     }
   } catch {
     result.textContent = 'Gönderim onayı alınamadı. Mesajınız formda duruyor; tekrar deneyebilirsiniz.';

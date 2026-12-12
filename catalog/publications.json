@@ -4,6 +4,7 @@
     "domain": "sihhi-tesisat.rainix.top",
     "service": "sihhi-tesisat",
     "region": "adana-merkez",
+    "serviceHub": true,
     "aliases": [
       "sihhi-tesisat.dilsaz.com"
     ],
@@ -14,6 +15,7 @@
     "domain": "elektrik-ustasi.rainix.top",
     "service": "elektrik-ustasi",
     "region": "adana-merkez",
+    "serviceHub": true,
     "aliases": [
       "elektrik-ustasi.dilsaz.com"
     ],
@@ -24,6 +26,7 @@
     "domain": "yol-yardim.rainix.top",
     "service": "yol-yardim",
     "region": "adana-merkez",
+    "serviceHub": true,
     "aliases": [
       "yol-yardim.dilsaz.com"
     ],
@@ -34,6 +37,7 @@
     "domain": "motosiklet-tamircisi.rainix.top",
     "service": "motosiklet-tamircisi",
     "region": "adana-merkez",
+    "serviceHub": true,
     "aliases": [
       "motosiklet-tamircisi.dilsaz.com"
     ],
@@ -44,6 +48,7 @@
     "domain": "motosiklet-yardim.rainix.top",
     "service": "motosiklet-yardim",
     "region": "adana-merkez",
+    "serviceHub": true,
     "aliases": [
       "motosiklet-yardim.dilsaz.com"
     ],
@@ -54,6 +59,7 @@
     "domain": "cekici.rainix.top",
     "service": "cekici",
     "region": "adana-merkez",
+    "serviceHub": true,
     "aliases": [
       "cekici.dilsaz.com"
     ],
@@ -64,6 +70,7 @@
     "domain": "motosiklet-yol-yardim.rainix.top",
     "service": "motosiklet-yol-yardim",
     "region": "adana-merkez",
+    "serviceHub": true,
     "aliases": [
       "motosiklet-yol-yardim.dilsaz.com",
       "motorsiklet-yol-yardim.dilsaz.com",
