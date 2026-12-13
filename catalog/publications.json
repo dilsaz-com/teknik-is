@@ -1519,5 +1519,222 @@
         "Hedef servis"
       ]
     }
+  },
+  {
+    "id": "guvenlik-kamerasi-adana",
+    "domain": "guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "adana-merkez",
+    "serviceHub": true,
+    "status": "active",
+    "overrides": {
+      "description": "Ev veya iş yerinizde yeni güvenlik kamerası montajı, mevcut sistemin bakımı ya da kayıt arızasının onarımı için Adana merkezde talep oluşturun."
+    },
+    "fieldGuide": {
+      "title": "İlk kurulumda giriş görüntüsünün planlanması",
+      "home": "Bir girişte kapı açıldığında yüzler gölgede kalabilir. Kameradan görmeyi beklediğiniz alanı ve kapıya gün ışığının hangi taraftan geldiğini keşif görüşmesinde tarif edin.",
+      "triage": "Yeni bir giriş kamerası mı istiyorsunuz, yoksa mevcut kamerada kapı açılınca görüntü mü kararıyor? İkinci durumda günün hangi saatinde fark ettiğinizi söyleyin.",
+      "photo": "Kapıyı içeriden gösteren, kadrajda kimsenin bulunmadığı bir fotoğraf ışık yönünü anlatır. Bina numarası ve komşu daire kapılarını kadraj dışında bırakın.",
+      "handoff": "Kurulumu talep eden kişiyle giriş alanından sorumlu kişi farklıysa, kameranın kapsaması istenen alanı görüşmeden önce birlikte belirleyin.",
+      "contact": "Adana merkezde ilçe ve mahalleyi yazın. Kapının dışarıya mı yoksa kapalı bir koridora mı açıldığını ekleyin.",
+      "quote": "Yeni kurulumda kamera sayısı, kablolama ve kayıt cihazını ayrı kalemler halinde isteyebilirsiniz. Mevcut bir sistem varsa hangi parçaların kullanılabileceği keşifte değerlendirilebilir.",
+      "checklist": [
+        "Girişin kullanım amacı",
+        "Gün ışığının geliş yönü",
+        "Mevcut kayıt cihazı"
+      ]
+    }
+  },
+  {
+    "id": "mersin-guvenlik-kamerasi",
+    "domain": "mersin-guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin’de güvenlik kamerası montajı, dış ortam kameralarının bakımı ve bulanık görüntü gibi arızaların incelenmesi için ilçe ve mahallenizi iletin."
+    },
+    "fieldGuide": {
+      "title": "Dış ortam kamerasında bulanık görüntü",
+      "home": "Görüntü özellikle yağmurdan sonra bulanıklaşıyorsa gündüz ve gece görünümünü ayrı tarif edin. Yalnızca gece görülen parlama ile gün boyu süren bulanıklığın bakım ihtiyacı farklı olabilir.",
+      "triage": "Bulanıklık yağmur dindikten sonra da devam ediyor mu? Kamerayı yerinden indirmeden, normal kullanım ekranında gözlediğiniz değişimi aktarabilirsiniz.",
+      "photo": "Gövde güvenle görülebiliyorsa yerden bir fotoğraf yeterlidir. Görüşme için kamerayı açmanız, kapağı silmeniz veya kayıt görüntüsünü paylaşmanız gerekmez.",
+      "handoff": "Sistemi düzenli kullanan kişiden son net görüntünün ne zaman görüldüğünü ve başka bir kamerada aynı durumun yaşanıp yaşanmadığını öğrenin.",
+      "contact": "Mersin’de ilçe ve mahalleyle birlikte kameranın saçak altında mı yoksa doğrudan yağış alan bir yüzeyde mi olduğunu belirtin.",
+      "quote": "Bakım teklifinde dış gövde ve sızdırmazlık kontrolünü, erişim ekipmanı ihtiyacını ve kontrol sonrasında önerilebilecek parça değişimini ayrı sorun.",
+      "checklist": [
+        "Bulanıklığın başladığı zaman",
+        "Yağışla ilişkisi",
+        "Kameranın bulunduğu yükseklik"
+      ]
+    }
+  },
+  {
+    "id": "ceyhan-guvenlik-kamerasi",
+    "domain": "ceyhan-guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Ceyhan’da bina ve iş yeri için güvenlik kamerası kurdurabilir, mevcut sistemde bakım veya arıza incelemesi isteyebilirsiniz. Ayrı binalar arasındaki bağlantıyı keşifte görüşün."
+    },
+    "fieldGuide": {
+      "title": "İki ayrı yapı için kamera bağlantısı",
+      "home": "Bir iş yerinin ana binası ile ek deposuna kamera kurulacaksa iki noktayı birlikte planlayın. Binaların ayrı elektrik ve ağ altyapıları olması kurulacak bağlantının kapsamını değiştirir.",
+      "triage": "İki yapıda da çalışan bir kamera sistemi var mı, yoksa ikinci yapı ilk kez mi eklenecek? Kayıtların tek ekranda izlenmesini istiyorsanız bunu belirtin.",
+      "photo": "Kişiler veya mevcut izleme ekranları görünmeden, iki yapının dış görünüşünü yerden çekebilirsiniz. Olası kablo güzergâhı keşif sırasında belirlenir.",
+      "handoff": "İki yapının anahtarı farklı kişilerdeyse her iki alana da girilebilecek bir keşif saati belirleyin.",
+      "contact": "Ceyhan’daki mahalleyi ve keşifte görülecek yapı sayısını yazın. Karşılama kapısı ile ekipmanın kurulacağı binayı ayrı tarif edin.",
+      "quote": "Teklif için yapılar arasındaki yaklaşık mesafeyi, biliniyorsa mevcut boru hattını ve canlı görüntünün hangi binadan izleneceğini belirtin. Ölçüler keşifte netleşir.",
+      "checklist": [
+        "Yapı sayısı",
+        "Yaklaşık mesafe",
+        "İzleme noktası"
+      ]
+    }
+  },
+  {
+    "id": "yenice-guvenlik-kamerasi",
+    "domain": "yenice-guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus Yenice’de kamera montajı, periyodik bakım ve kayıt cihazı onarımı için görüşün. Kayıt saatindeki sapmayı veya kesintiden sonra başlayan sorunu tarif edin."
+    },
+    "fieldGuide": {
+      "title": "Kayıt saatinin gerçek saatten sapması",
+      "home": "Kayıt oynatmada saat ileri veya geri görünüyorsa farkın bütün kanallarda aynı olup olmadığına bakın. Özellikle elektrik kesintisi sonrasında fark edilen sapmayı bildirirken gerçek saati de not edin.",
+      "triage": "Sorun yalnız kamera görüntüsünün üzerindeki yazıda mı, kayıt arama ekranında da var mı? Karşılaştırma için iki saati not etmeniz yeterli.",
+      "photo": "Ekranın fotoğrafı yerine tarih ve saat farkını metinle verebilirsiniz. Fotoğraf gerekiyorsa yalnız saat bölümünü gösterin.",
+      "handoff": "Vardiya değişiminde bilgi aktarılacaksa örneği “gerçek saat” ve “kayıtta görülen saat” şeklinde iki satır halinde yazın.",
+      "contact": "Adresi Mersin, Tarsus, Yenice olarak belirtin. Görüşmeye bir saat örneği ile son elektrik kesintisinin bilinen tarihini ekleyin.",
+      "quote": "Kayıt cihazının saat ayarı, kesinti sonrasında ayarların korunması ve kameraların zaman uyumu ayrı kontrollerdir. Hangi belirtinin tekrar ettiğini bildirin.",
+      "checklist": [
+        "Gerçek saat",
+        "Kayıtta görülen saat",
+        "Son bilinen elektrik kesintisi"
+      ]
+    }
+  },
+  {
+    "id": "tarsus-guvenlik-kamerasi",
+    "domain": "tarsus-guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Tarsus’ta güvenlik kamerası kurulumu, bakım ve onarımı için görüşün. Tadilat sırasında kurulacak kameralar için kablo geçişlerini duvar kapanmadan planlayın."
+    },
+    "fieldGuide": {
+      "title": "Tadilat sırasında kamera montajı",
+      "home": "Tavan veya duvar kaplaması yenileniyorsa kamera noktaları ile kayıt cihazının yerini kaplama kapanmadan görüşmek ikinci bir inşaat işini önleyebilir. Henüz karar verilmemiş noktaları keşif listesinde açık bırakın.",
+      "triage": "Montaj için boş borular hazır mı, yoksa kablo geçişleri tadilat ekibiyle birlikte mi belirlenecek? İşin hangi aşamada olduğunu yazın.",
+      "photo": "Çekim yapılacaksa yalnızca tamamlanmamış yüzeyi ve mevcut boru çıkışını gösterin. Tesisatı fotoğraf için açmayın.",
+      "handoff": "Tadilat sorumlusundan kaplamanın kapanacağı günü ve keşif sırasında yerinde bulunabilecek kişiyi öğrenin.",
+      "contact": "Tarsus’taki mahalleyi, bina tipini ve tadilat takvimini iletin. Kesinleşen tarihle tahmini bitiş tarihini ayrı yazın.",
+      "quote": "Önce altyapı, sonra kamera montajı yapılacaksa teklifte iki ziyaretin kapsamını sorun. Yeni kablo geçişlerinin ve yüzey onarımının kimin işine dahil olduğunu netleştirin.",
+      "checklist": [
+        "Tadilatın aşaması",
+        "Hazır boru çıkışları",
+        "Kaplamanın kapanacağı tarih"
+      ]
+    }
+  },
+  {
+    "id": "mezitli-guvenlik-kamerasi",
+    "domain": "mezitli-guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mezitli’de apartman ve site ortak alanlarında kamera montajı, bakımı ve onarımı için talep bırakın. Keşif yapılacak blok ve girişleri belirtin."
+    },
+    "fieldGuide": {
+      "title": "Birden fazla blokta kamera kapsamı",
+      "home": "Bir sitede benzer görünen blok girişlerinin ışığı ve kapı düzeni farklı olabilir. Her blok için kurulacak yeni kameralarla bakıma girecek mevcut kameraları ayrı listeleyin.",
+      "triage": "Yalnızca bir blokta mı işlem yapılacak, yoksa ortak otopark girişi de kapsama girecek mi? Talebi ileten yönetimin belirlediği alanları sayın.",
+      "photo": "Ortak girişin yerleşimini boşken ve izinli bir noktadan gösterebilirsiniz. Daire içlerini, kapı isimliklerini ve plaka bilgilerini paylaşmayın.",
+      "handoff": "Blok sorumluları, keşif sırasında hangi ortak alanların açılacağını ve kamera kapsamına kimin onay vereceğini kendi aralarında netleştirebilir.",
+      "contact": "Mezitli’de site adını ve ilgili blokları belirtin. Ziyaretçi girişinin farklı bir caddede olması halinde karşılama noktasını ekleyin.",
+      "quote": "Teklif karşılaştırırken blok başına kamera ve montaj adetlerini, ortak kayıt ünitesini ve teslimde yöneticiye verilecek kullanım bilgisini ayrı inceleyin.",
+      "checklist": [
+        "İşlem yapılacak bloklar",
+        "Yeni ve mevcut kamera adetleri",
+        "Yönetimle görüşme saati"
+      ]
+    }
+  },
+  {
+    "id": "seyhan-guvenlik-kamerasi",
+    "domain": "seyhan-guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Seyhan’da dükkân, ofis ve konutlar için kamera montajı, bakımı ve arıza onarımı talep edin. Canlı görüntü varken geçmiş kayıt açılamıyorsa aranan tarih aralığını belirtin."
+    },
+    "fieldGuide": {
+      "title": "Canlı görüntü var, eski kayıt bulunamıyor",
+      "home": "Monitörde görüntü olması önceki günün kaydının tutulduğunu göstermez. Aradığınız tarih aralığını ve aynı cihazda daha yakın bir tarihin açılıp açılmadığını not edin.",
+      "triage": "Sorun bütün kameraların geçmişinde mi görülüyor, yoksa yalnızca tek kanalda mı? Önemli bir kayıt aranıyorsa diski biçimlendirmeden teknik destek isteyin.",
+      "photo": "Aramada çıkan uyarıyı metin olarak yazabilirsiniz. Kayıt görüntüleri, kullanıcı adları ve şifreler teklif için gerekli değildir.",
+      "handoff": "İş yeri sorumlusuna hangi tarih ve saat aralığının incelenmesi gerektiğini iletin. Mevcut kayıtların korunması öncelikliyse bunu baştan söyleyin.",
+      "contact": "Seyhan’da iş hanı veya pasaj içindeki bir dükkân için bina girişini ve ziyarete uygun saati bildirin.",
+      "quote": "Bakım veya onarım teklifinde kayıt planı kontrolünü ve depolama birimi incelemesini ayrı sorun. Yeni disk gerekirse kapasite ve değişim bedeli ayrıca görüşülebilir.",
+      "checklist": [
+        "Aranan zaman aralığı",
+        "Etkilenen kanal sayısı",
+        "Kayıt arama uyarısı"
+      ]
+    }
+  },
+  {
+    "id": "cukurova-guvenlik-kamerasi",
+    "domain": "cukurova-guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Çukurova’da güvenlik kamerası taktırmak, mevcut kameraların bakımını yaptırmak veya gece görüntüsü arızasını inceletmek için randevu talebi iletin."
+    },
+    "fieldGuide": {
+      "title": "Otopark kamerasında gece parlaması",
+      "home": "Gündüz net görünen bir otopark girişinde gece yakındaki duvardan veya camdan yansıma oluşabilir. Sorun yalnız araç farları kadraja girdiğinde yaşanıyorsa bu ayrıntı incelemeyi kolaylaştırır.",
+      "triage": "Beyaz alan araç geçmeyen zamanlarda da ekranda kalıyor mu? Kameranın yönünü değiştirmeden gördüğünüz farkı anlatın.",
+      "photo": "Sorunu anlatmak için plaka veya yüz içeren gece kaydı göndermeniz gerekmez. Yakındaki aydınlatmanın ve kameranın konumunu kelimelerle tarif edebilirsiniz.",
+      "handoff": "Apartman yöneticisinden otopark aydınlatma saatlerinin veya yakın zamanda değişen bir armatürün olup olmadığını öğrenin.",
+      "contact": "Çukurova’da ilgili blok ile otopark girişini belirtin. Gündüz keşfi yapılacaksa gece gözleminizi yazılı olarak bırakabilirsiniz.",
+      "quote": "Montaj açısı, yakın yüzeylerden yansıma ve ortam aydınlatmasının kontrolünü görüşün. Farklı bir kamera önerilirse mevcut cihazla yapılabilecek ayarı da sorun.",
+      "checklist": [
+        "Parlama zamanı",
+        "Yakındaki ışık kaynağı",
+        "Gündüz görüntüsünün durumu"
+      ]
+    }
+  },
+  {
+    "id": "yuregir-guvenlik-kamerasi",
+    "domain": "yuregir-guvenlik-kamerasi.rainix.top",
+    "service": "guvenlik-kamerasi",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Yüreğir’de depo, iş yeri veya konut için kamera montajı ve onarımının yanında planlı bakım da isteyebilirsiniz. Kontrol edilecek kameraları ve çalışma saatlerini bildirin."
+    },
+    "fieldGuide": {
+      "title": "Çalışan bir tesiste planlı kamera bakımı",
+      "home": "Bir depoda veya atölyede bakım yapılırken yük kabulü ve araç hareketleri sürebilir. Erişim gerektiren kamera noktalarını iş akışına göre sıraya koymak bakımı planlamaya yardımcı olur.",
+      "triage": "Talep rutin kontrol mü, yoksa görüntüsü aralıklı kesilen bir kamera da var mı? Servis listesinde arızalı kanalları ayrı belirtin.",
+      "photo": "Kameraya merdivenle ulaşmaya çalışmadan, montaj yüksekliğini yaklaşık olarak aktarın. Varsa cihaz modelini bakım belgesinden okuyabilirsiniz.",
+      "handoff": "Bakım günü için saha sorumlusu ile kayıt ekranını kontrol etmeye yetkili kişiyi belirleyin. Ekibe teslim edilecek iş listesine ilgili kanalların adlarını yazın.",
+      "contact": "Yüreğir’deki mahalle ile saha girişini belirtin. Araç trafiğinin yoğun olduğu bir işletmede ziyaret için uygun zaman aralığını ekleyin.",
+      "quote": "Planlı bakım için kamera sayısını, yüksekteki noktaları ve kayıt kontrolü isteğinizi verin. Olası parça değişimlerinin hangi aşamada onaya sunulacağını görüşün.",
+      "checklist": [
+        "Kontrol edilecek kamera sayısı",
+        "Çalışma için uygun saat",
+        "Bilinen arızalı kanallar"
+      ]
+    }
   }
 ]

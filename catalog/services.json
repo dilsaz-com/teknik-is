@@ -906,5 +906,150 @@
         "relatedService": "motosiklet-yardim"
       }
     ]
+  },
+  {
+    "id": "guvenlik-kamerasi",
+    "brand": "Kamera RnX",
+    "name": "Güvenlik kamerası",
+    "headline": "Güvenlik kamerası montajı, bakımı ve onarımı",
+    "description": "Eviniz, apartmanınız veya iş yeriniz için kamera montajı planlayın. Kurulu sistemde görüntü kaybı, kayıt kesintisi veya bakım ihtiyacı için talep bırakın.",
+    "image": "/images/guvenlik-kamerasi.webp",
+    "imageAlt": "Dış duvara monte edilmiş güvenlik kamerasının açısını ayarlayan teknisyen",
+    "color": "#24546b",
+    "guideTitle": "Kamera sistemi için neye ihtiyacınız var?",
+    "guide": [
+      {
+        "title": "Yeni kamera montajı",
+        "text": "Kendi alanınızda görmek istediğiniz girişi, tezgâhı veya otopark bölümünü tarif edin. Gece aydınlatmasını ve varsa mevcut kablo hattını ekleyin."
+      },
+      {
+        "title": "Periyodik bakım",
+        "text": "Kamera sayısını ve son kontrolden sonra fark ettiğiniz değişiklikleri yazın. Gece bulanıklığı, saat farkı ve geriye dönük kayıttaki boşluklar ayrı ayrı incelenebilir."
+      },
+      {
+        "title": "Arıza ve onarım",
+        "text": "Sorunun hangi kamerada başladığını ve canlı görüntü ile eski kayıtlardan hangisine erişebildiğinizi belirtin. Ekrandaki kısa uyarı metnini yazmanız yeterli."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Montaj teklifinde hangi kalemleri sorabilirim?",
+        "answer": "Kamera ve kayıt cihazının yanı sıra depolama diski, kablo, bağlantı kutuları, montaj işçiliği ve teslimde yapılacak denemelerin teklife dâhil olup olmadığını sorabilirsiniz. Elinizde kullanmak istediğiniz cihazlar varsa modellerini belirtin."
+      },
+      {
+        "question": "Kameralar canlı gösterirken eski kayıt neden bulunamayabilir?",
+        "answer": "Aranan cihazın tarih ve saati, kayıt takvimi ve diskin durumu incelenir. Hangi kamerada, yaklaşık hangi gün ve saatin eksik olduğunu not edin. Saklamak istediğiniz bir kayıt varsa bakım veya parça değişimi görüşmesinde bunu önceden belirtin."
+      },
+      {
+        "question": "Bakım talebi açarken ne paylaşmalıyım?",
+        "answer": "Kamera adedi, kullanım alanı ve oluşan belirti yeterlidir. Örneğin görüntünün sadece gece ışıklar yanınca buğulandığını yazabilirsiniz. Kamera hesabınızın şifresini veya kişilerin göründüğü bir kaydı forma eklemeniz gerekmez."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için destek istiyorum. Talebim (montaj, bakım veya onarım): … Kullanım alanı: …",
+    "articles": [
+      {
+        "slug": "kamera-montaji",
+        "label": "Kamera montajı",
+        "title": "Güvenlik kamerası montajı nasıl planlanır?",
+        "intro": "Bir dükkân girişinde gelen kişiyi görebilmek ile rafların genel görünümünü izlemek farklı kamera yerleşimleri gerektirir. Montaj teklifini, her noktada neyi görmek istediğinizi anlatarak başlatabilirsiniz.",
+        "sections": [
+          {
+            "heading": "Gündüz ve akşam görüşünü tarif edin",
+            "text": "Kapı açıldığında arkadan güneş vuruyor mu? Akşam tabela veya vitrin ışığı cama yansıyor mu? Her kamera noktası için bakılacak alanı ve o saatteki ışığı not edin. Kadrajı kendi kullanım alanınızla sınırlandıracak yönü ekip ile yerinde değerlendirin."
+          },
+          {
+            "heading": "Kablo güzergâhını ve kayıt yerini görüşün",
+            "text": "Kayıt cihazının duracağı bölümle kameralar arasında asma tavan, kat geçişi veya dış cephe varsa belirtin. Mevcut hattı kullanmak istiyorsanız uçlarının nerede olduğunu tarif edin. Cihaz uyumu, hat durumu ve dışarıdaki bağlantıların korunması keşif sırasında kontrol edilebilir."
+          },
+          {
+            "heading": "Teslimde yapacağınız denemeleri kararlaştırın",
+            "text": "Her kameranın adını ve gördüğü yeri ekranda birlikte kontrol edin. Canlı görüntünün yanında kısa bir kaydı tarihe göre bulup oynatmayı deneyin. Teklifte cihaz modeli, depolama kapasitesi, kablo, montaj ve kullanıcıya gösterilecek işlemlerin nasıl yer aldığını sorun."
+          }
+        ],
+        "example": "Dükkân girişini ve kasa önünü görmek istiyoruz. Giriş öğleden sonra karşıdan ışık alıyor. Kayıt cihazı arka odada durabilir. İki nokta için cihaz ve montaj kalemlerini içeren teklif rica ederim."
+      },
+      {
+        "slug": "kamera-bakimi",
+        "label": "Kamera bakımı",
+        "title": "Kamera bakımında görüntü ve kayıt nasıl kontrol edilir?",
+        "intro": "Ekranda o an görüntü olması, geçmişteki bir saatin kaydına erişilebildiğini tek başına göstermez. Bakım görüşmesinde canlı görüntüyü, gece görüşünü ve kayıt oynatmayı ayrı başlıklar hâlinde ele alabilirsiniz.",
+        "sections": [
+          {
+            "heading": "Her kamera için örnek bir kayıt seçin",
+            "text": "Yetkili olduğunuz kayıt ekranında, çalışması beklenen bir saatten kısa bir bölüm açın. Ekrandaki tarih ve saati, seçilen kameranın adını ve kaydın açılıp açılmadığını not edin. Hareketle kayıt yapan sistemlerde boş görünen zamanların kayıt planıyla uyumu ayrıca kontrol edilir."
+          },
+          {
+            "heading": "Gece görüntüsünü de değerlendirin",
+            "text": "Gündüz net görünen bir kapı, gece aydınlatma açılınca beyaz bir parlamanın arkasında kalabilir. Hangi kamerada, yaklaşık hangi saatte ve hangi ışık yanarken değişim gördüğünüzü yazın. Teknik ekip bu bilgiyle lens kapağını, dış muhafazayı ve bakış açısını kontrol edebilir."
+          },
+          {
+            "heading": "Sonraki bakım için iz bırakın",
+            "text": "Kontrol edilen kameraları, örnek kayıtların zamanını, bulunan sorunları ve yapılan işlemleri tek bir listede isteyin. Bir sonraki kontrol aralığını iç mekân veya açık saha kullanımı, tozlanma ve daha önce görülen kesintilere göre görüşün."
+          }
+        ],
+        "example": "Depoda altı kamera var. Giriş kamerası gündüz net, gece kapı aydınlatması yanınca görüntü parlıyor. Kanalların kayıt saatlerini ve arşivden oynatmayı da bakım sırasında kontrol ettirmek istiyoruz."
+      },
+      {
+        "slug": "kamera-ariza-onarimi",
+        "label": "Kamera arızası ve onarımı",
+        "title": "Kamera görüntüsü veya kaydı kesildiğinde ne bildirmeli?",
+        "intro": "Tek bir kamerada siyah ekran, kayıt cihazına bağlı ekranda görüntü kaybı ve yalnızca telefondaki izleme sorunu farklı ipuçları verir. Arızayı hangi ekranda gördüğünüzü belirterek servis talebini netleştirebilirsiniz.",
+        "sections": [
+          {
+            "heading": "Etkilenen kanalı ve ekranı ayırın",
+            "text": "Yetkili olduğunuz ekranda diğer kameralar çalışıyor mu? Aynı kameranın canlı görüntüsü kayıt cihazına bağlı ekranda var, telefonda yok mu? Ekranda görünen uyarıyı ve sorunun ilk fark edildiği zamanı yazın. Sistemi sökmeden yapılan bu gözlem servis görüşmesi için yeterlidir."
+          },
+          {
+            "heading": "Son çalıştığı zamanı not edin",
+            "text": "Bildiğiniz son düzgün görüntünün yaklaşık gün ve saatini paylaşın. Kesinti elektrik kesilmesinden, tadilattan veya cihazın yerinin değişmesinden sonra fark edildiyse sırayı anlatın. İncelenmesini istediğiniz eski kayıt varsa zamanı not edip işlemden önce ekibe bildirin."
+          },
+          {
+            "heading": "Onarım sonucunu aynı noktada kontrol edin",
+            "text": "Kablo, besleme, kamera ya da kayıt cihazı için önerilen işlemi ve gerekiyorsa parça bedelini ayrı sorun. İş bitiminde şikâyeti gördüğünüz kanalı açın. Yeni görüntünün kayda geçtiğini görmek için o andan kısa bir bölümü geriye sarıp oynatın."
+          }
+        ],
+        "example": "Dört kameradan yalnız arka kapı kanalında dün öğleden sonra görüntü kesildi. Diğer üç kanal çalışıyor. Arka kapının önceki güne ait kaydı açılıyor. Kontrol ve onarım için görüşmek istiyorum."
+      }
+    ],
+    "quoteFields": [
+      "İstenen işlem ve kamera sayısı",
+      "Kurulum alanı veya görülen arıza"
+    ],
+    "campaigns": {
+      "google": {
+        "label": "Montaj veya servis seçimi",
+        "title": "Kamera montajı veya servis talebi oluşturun",
+        "intro": "Yeni kurulum için izlenecek alanı, bakım ve onarım için etkilenen kamerayı seçerek başlayın. Mevcut sistemin durumu ilk görüşmede ele alınır."
+      },
+      "instagram": {
+        "label": "Fotoğraf hazırlığı",
+        "title": "Kamera montaj noktasını fotoğrafla tarif edin",
+        "intro": "Girişin ışığını ve kameranın monte edilmesini düşündüğünüz yüzeyi anlatın. Bir fotoğraf ekleyecekseniz yüzleri, plakaları ve özel iç mekânları kadraj dışında tutun."
+      },
+      "facebook": {
+        "label": "Hizmet kartını paylaş",
+        "title": "Kamera servis bilgisini paylaşın",
+        "intro": "Kamera montajı, bakım veya onarım talebinizi karşılayacak apartman yöneticisi ya da iş yeri sorumlusuyla bölge bağlantısını paylaşın."
+      },
+      "landingpage": {
+        "label": "Görüşme notlarını hazırla",
+        "title": "Kamera servisi için görüşme notlarınızı hazırlayın",
+        "intro": "Kurulum alanını, mevcut kamera sayısını ve kontrol edilmesini istediğiniz noktaları not edip teklif formuna aktarın."
+      }
+    },
+    "requestOptions": [
+      {
+        "title": "Yeni kurulum mu planlıyorsunuz?",
+        "text": "İzlenmesini istediğiniz kendi alanınızı, gece ışık durumunu ve kayıt cihazına ayrılan yeri belirtin. Kamera sayısı veya model henüz belli olmasa da keşif talebi açabilirsiniz."
+      },
+      {
+        "title": "Kurulu sistem için bakım mı gerekiyor?",
+        "text": "Yaklaşık kamera sayısını, iç ya da dış mekân kullanımını ve son kontrolde sorun görülen noktaları yazın. Kayıt süresi, tarih ayarı veya gece görüntüsü gibi özellikle kontrol edilmesini istediğiniz konuları ekleyin."
+      },
+      {
+        "title": "Görüntüde veya geçmiş kayıtta arıza mı var?",
+        "text": "Sorunun bir kanalda mı tüm kameralarda mı görüldüğünü ve canlı görüntü ile kayıt ekranından hangisinin etkilendiğini belirtin. Marka veya model elinizde varsa ekleyebilirsiniz."
+      }
+    ]
   }
 ]

@@ -1,6 +1,6 @@
 # Rainix teknik hizmet siteleri
 
-Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin bölgelerindeki yedi hizmet, `rainix.top` alt alan adlarında yayınlanır. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresinde sayfa ziyaretleri (GET ve HEAD) ilgili Rainix sayfasına 301 ile yönlenir. Sorgu parametreleri korunur. POST gibi diğer istekler ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi 308 kullanır.
+Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin’deki dokuz bölgenin her birinde güvenlik kamerası montajı, bakımı ve onarımı dahil sekiz hizmet ayrı `rainix.top` alt alan adlarında sunulur. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresinde sayfa ziyaretleri (GET ve HEAD) ilgili Rainix sayfasına 301 ile yönlenir. Sorgu parametreleri korunur. POST gibi diğer istekler ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi 308 kullanır.
 
 ## Yerelde çalıştırma
 
@@ -127,7 +127,7 @@ Cloudflare **Workers & Pages** GitHub uygulamasına `dilsaz-com/teknik-is` depos
 
 ## Google Ads ve GA4 kurulumu
 
-Cloudflare’da **Workers & Pages → teknik-is → Settings → Variables and Secrets** bölümünde üretim ortamına aşağıdaki **Text** değerlerini ekleyip **Deploy** ile kaydedin. Ayarlar 63 hizmet alt alanına birlikte uygulanır. Ölçüm kodu kimlikleri çalışma anında okur. Boş kurulumda Google etiketi yüklenmez. Yerel önizleme üretim etiketlerini kapatır.
+Cloudflare’da **Workers & Pages → teknik-is → Settings → Variables and Secrets** bölümünde üretim ortamına aşağıdaki **Text** değerlerini ekleyip **Deploy** ile kaydedin. Ayarlar 72 hizmet alt alanına birlikte uygulanır. Ölçüm kodu kimlikleri çalışma anında okur. Boş kurulumda Google etiketi yüklenmez. Yerel önizleme üretim etiketlerini kapatır.
 
 | Cloudflare değişkeni | Google hesabından alınacak değer |
 | --- | --- |

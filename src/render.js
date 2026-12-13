@@ -35,7 +35,7 @@ export function render(site, page = {type:'home', path:'/'}) {
     headline = s.name + ' hizmet bölgeleri';
     description = coverageLabel + ' için ' + s.name.toLocaleLowerCase('tr') + ' talebinizi bölgenize iletin. ' + t(s.guide[0].text);
   } else if (campaign) {
-    headline = guide ? guideTools[channel].title : (campaignCopy?.title ?? s.name + ' için hizmet seçenekleri');
+    headline = guide && !campaignCopy?.label ? guideTools[channel].title : (campaignCopy?.title ?? s.name + ' için hizmet seçenekleri');
     description = guide ? toolIntro(guide,channel) : (campaignCopy?.intro ?? description);
   } else if (article) {
     headline = t(article.title);
@@ -121,7 +121,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   const localHome = () => `<section class="wrap local-note field-case"><h2>${escape(guide.title)}</h2><p>${escape(guide.home)}</p>
     <h3>${escape(region)} için konum tarifi</h3><p>${escape(locationNote)}</p>
     <a class="text-link" href="https://www.openstreetmap.org/search?query=${encodeURIComponent([r.area === 'merkez' ? '' : r.area,r.city,'Türkiye'].filter(Boolean).join(', '))}">Bölgeyi haritada aç</a></section>
-    <section class="wrap local-note"><h2>Talebinizi nasıl iletmek istersiniz?</h2><div class="resource-list">${Object.entries(guideTools).map(([id,tool])=>`<a href="/${id}/">${escape(tool.label)} ${icon('arrow')}</a>`).join('')}</div></section>
+    <section class="wrap local-note"><h2>Talebinizi nasıl iletmek istersiniz?</h2><div class="resource-list">${Object.entries(guideTools).map(([id,tool])=>`<a href="/${id}/">${escape(s.campaigns?.[id]?.label ?? tool.label)} ${icon('arrow')}</a>`).join('')}</div></section>
     ${p.serviceHub ? `<section class="wrap local-note"><h2>Diğer hizmet bölgeleri</h2><a class="text-link" href="${areaUrl}">${escape(coverageLabel)} için bölgenizi seçin</a></section>` : ''}
     <details class="wrap local-note service-directory"><summary>${escape(region)} için diğer Rainix hizmetleri</summary>
     <div class="resource-list">${site.regionalServices.filter(item=>item.id!==s.id).map(item=>`<a href="https://${item.domain}/">${escape(item.name)}</a>`).join('')}</div></details>
