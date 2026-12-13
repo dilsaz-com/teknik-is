@@ -39,7 +39,7 @@ test('Anonim artışlar, tekil teslim ve yönetici raporu birlikte çalışır',
   }};
   const env = {METRICS_DB:db,METRICS_ADMIN_SHA256:digest};
   for (const key of ['page_view','page_view','consent_close','phone_click','whatsapp_click','consent_accept'])
-    assert.equal((await worker.fetch(request(key+'/'),env)).status,204);
+    assert.equal((await worker.fetch(request(key+'/',{body:new Uint8Array(0)}),env)).status,204);
   for (const id of ['a','a','b']) await countDelivery(db,domain,'/teklif-iste/',id);
   const count = key=>sqlite.prepare('SELECT total FROM daily_counts WHERE event=?').get(key).total;
   assert.equal(count('generate_lead'),2);

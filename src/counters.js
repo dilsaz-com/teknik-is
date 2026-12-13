@@ -17,8 +17,19 @@ export async function countEvent(request,site,env) {
   const url = new URL(request.url);
   if (request.headers.get('Origin') !== url.origin || request.headers.get('X-Rainix-Event') !== '1') return response(403);
   const match = /^([a-z_]+)(\/.*)$/.exec(url.pathname.slice(counterPrefix.length));
-  if (request.body || url.search || !match || !browserEvents.has(match[1]) || !site.paths.includes(match[2])) return response(400);
+  if (url.search || !match || !browserEvents.has(match[1]) || !site.paths.includes(match[2])) return response(400);
   if (site.hubDomain !== site.domain && match[2].startsWith('/rehber/')) return response(400);
+  // Workers may expose a readable stream even when the browser sent zero bytes.
+  if (request.body) {
+    const reader = request.body.getReader();
+    try {
+      for (;;) {
+        const {value,done} = await reader.read();
+        if (done) break;
+        if (value.byteLength) { await reader.cancel(); return response(400); }
+      }
+    } finally { reader.releaseLock(); }
+  }
   if (!env.METRICS_DB) return response(503);
   if (env.EVENT_LIMIT) {
     const result = await env.EVENT_LIMIT.limit({key:request.headers.get('CF-Connecting-IP') || 'local'});
