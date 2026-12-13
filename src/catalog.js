@@ -163,7 +163,15 @@ export function buildSites(raw, previewId) {
   return sites;
 }
 
+export function contactLinks(site, sharedPage = false) {
+  const {publication, service, region, business} = site;
+  const message = sharedPage ? 'Merhaba, ' + service.name + ' için bilgi almak istiyorum. Bulunduğum bölge: …'
+    : expand(publication.overrides?.whatsapp ?? service.whatsapp,service,region);
+  return {tel:'tel:+' + digits(business.phone),
+    whatsapp:'https://wa.me/' + digits(business.whatsappPhone ?? business.phone) + '?text=' + encodeURIComponent(message)};
+}
+
 export function leadContext(site) {
-  return {id:site.publication.id, domain:site.publication.domain, serviceName:site.service.name,
+  return {id:site.publication.id, domain:site.publication.domain, contact:contactLinks(site), serviceName:site.service.name,
     regionName:regionName(site.region), quoteFields:(site.service.quoteFields ?? []).map(label=>expand(label,site.service,site.region))};
 }

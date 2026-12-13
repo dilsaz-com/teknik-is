@@ -107,3 +107,23 @@ test('Aramaya açık sayfaların her biri kendi başlığını ve açıklamasın
     }
   }
 });
+
+test('Bölge dışından da okunan rehber ve dizinlerde iki doğrudan iletişim bağlantısı bulunur', async () => {
+  const sites = buildSites(readCatalog());
+  const hub = [...sites.values()].find(site => site.publication.serviceHub);
+  const routes = publicationPages(hub);
+  const contact = leadContext(hub);
+  const response = await submitLead(request('/iletisim/',{name:''},{Accept:'text/html'}),contact,{});
+  assert.equal(response.status,422);
+  const pages = [await response.text(), ...routes.map(route => render(hub,route))];
+  for (const html of pages) {
+    const bars = [...html.matchAll(/<aside class="dock"[^>]*>(.*?)<\/aside>/gs)];
+    assert.equal(bars.length,1);
+    assert.ok(bars[0][1].includes('href="'+contact.contact.tel+'"'));
+    assert.ok(bars[0][1].includes(contact.contact.whatsapp.split('?')[0]+'?'));
+  }
+  for (const route of routes.filter(route => ['article','coverage'].includes(route.type))) {
+    const bar = render(hub,route).split('<aside class="dock"')[1];
+    assert.ok(!bar.includes(contact.contact.whatsapp));
+  }
+});

@@ -1,3 +1,5 @@
+import {contactBar} from './ui.js';
+
 const formPaths = new Set(['/iletisim/', '/teklif-iste/']);
 const unavailable = 'E-posta formu şu anda kullanılamıyor. Talebinizi telefon veya WhatsApp ile iletebilirsiniz.';
 const emailPattern = /^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$/;
@@ -22,7 +24,7 @@ export function applyMailState(html, env, source) {
     .replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields disabled>');
 }
 
-function feedback(request, status, message) {
+function feedback(request, status, message, contact) {
   const headers = {'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
   if (status === 429) headers['Retry-After'] = '60';
   if (request.headers.get('Accept')?.includes('application/json'))
@@ -30,7 +32,7 @@ function feedback(request, status, message) {
   const path = new URL(request.url).pathname;
   const back = isLeadPage(path) ? path : '/iletisim/';
   headers['Content-Type'] = 'text/html; charset=utf-8';
-  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Talep durumu</title><link rel="stylesheet" href="/site.css"></head><body><main class="wrap inner-head"><h1>Talep durumu</h1><p>${message}</p><p><a class="text-link" href="${back}">Forma dön</a> · <a href="/">Ana sayfa</a></p></main></body></html>`, {status,headers});
+  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Talep durumu</title><link rel="stylesheet" href="/site.css"></head><body><main class="wrap inner-head"><h1>Talep durumu</h1><p>${message}</p><p><a class="text-link" href="${back}">Forma dön</a> · <a href="/">Ana sayfa</a></p></main>${contact ? contactBar(contact) : ''}</body></html>`, {status,headers});
 }
 
 async function readFields(request) {
@@ -60,7 +62,7 @@ function deliveryError(data) {
 }
 
 export async function submitLead(request, site, env, send = fetch) {
-  const reply = (code, message) => feedback(request,code,message);
+  const reply = (code, message) => feedback(request,code,message,site.contact);
   const url = new URL(request.url);
   if (!isLeadPage(url.pathname)) return reply(404,'Sayfa bulunamadı.');
   const origin = request.headers.get('Origin');

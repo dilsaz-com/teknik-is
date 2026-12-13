@@ -1,18 +1,9 @@
 import {fieldTool, guideTools, toolIntro} from './field-guide.js';
 import {isIndexable} from './pages.js';
-import { digits, expand, regionName } from './catalog.js';
+import { contactLinks, digits, expand, regionName } from './catalog.js';
 
-const chars = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
-export const escape = value => String(value).replace(/[&<>"']/g, c => chars[c]);
-const paths = {
-  phone: '<path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-4.6-2-1.8 2a13.2 13.2 0 0 1-7.6-7.6l2-1.8L7 3Z"/>',
-  chat: '<path d="M20.6 11.6a8.7 8.7 0 0 1-12.8 7.7L3 20.7l1.4-4.6a8.7 8.7 0 1 1 16.2-4.5Z"/><path d="M9 7.2c-.8.2-1 1.2-.6 2.5 1 3 3.3 5.2 6 5.4.9 0 1.4-.5 1.7-1.6l-2-1.1-.9.9c-1.4-.6-2.6-1.8-3.2-3.1l.8-.9-1-2.1Z" fill="currentColor" stroke-width=".6"/>',
-  pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/>',
-  arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
-  plus: '<path d="M5 12h14m-7-7v14"/>',
-  message: '<path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 9h8M8 13h5"/>'
-};
-const icon = name => '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[name] + '</svg>';
+import {contactActions, contactBar, escape, icon} from './ui.js';
+export {escape} from './ui.js';
 
 export function render(site, page = {type:'home', path:'/'}) {
   const { publication:p, service:s, region:r, business:b } = site;
@@ -58,12 +49,13 @@ export function render(site, page = {type:'home', path:'/'}) {
   const url = 'https://' + p.domain + page.path;
   const title = (isForm || (guide && campaign) ? s.name + ' – ' + headline : headline) + ' | ' + (sharedPage ? '' : region + ' · ') + brandName;
   const img = o.image ?? s.image, alt = o.imageAlt ?? s.imageAlt;
-  const phone = digits(b.phone), tel = 'tel:+' + phone;
+  const phone = digits(b.phone);
+  const contact = contactLinks(site,sharedPage);
+  const {tel, whatsapp} = contact;
   const displayPhone = /^90\d{10}$/.test(phone)
     ? phone.replace(/^90(\d{3})(\d{3})(\d{2})(\d{2})$/, '0 ($1) $2 $3 $4')
     : b.phone;
-  const whatsapp = 'https://wa.me/' + digits(b.whatsappPhone ?? b.phone) + '?text=' + encodeURIComponent(t(o.whatsapp ?? s.whatsapp));
-  const actions = '<a class="button primary" data-contact="phone_click" href="' + tel + '">' + icon('phone') + 'Hemen ara</a><a class="button secondary" data-contact="whatsapp_click" href="' + escape(whatsapp) + '">' + icon('chat') + 'WhatsApp’tan yaz</a>';
+  const actions = contactActions(contact);
   const serviceData = {
     '@context':'https://schema.org', '@type':'Service', '@id':url+'#hizmet', url,
     name:headline, serviceType:s.name, description, image:new URL(img,url).href,
@@ -82,7 +74,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   const stories = links ? `<section class="stories" id="rehber"><div class="wrap"><div class="section-label"><b></b> Hizmet rehberi</div><h2>${article ? 'İlgili rehberler' : h(s.name) + ' hakkında'}</h2><div class="story-grid">${links}</div></div></section>` : '';
   const breadcrumb = `<div class="crumb"><a href="/">${escape(s.name)}</a><span aria-hidden="true">/</span>${article ? h(article.label) : escape(headline)}</div>`;
   const contactStrip = `<section class="contact-strip"><div class="wrap"><div><span>${escape(region)}</span><h2>İşinizi tarif edin.</h2></div><a class="button" href="/teklif-iste/">Teklif iste ${icon('arrow')}</a><a href="/iletisim/">İletişim</a></div></section>`;
-  const side = `<aside class="contact-side"><div class="section-label"><b></b> Doğrudan ulaşın</div><h2>${escape(displayPhone)}</h2><p>${escape(s.name)} · ${escape(region)}</p>${r.locationNote ? '<p>'+escape(locationNote)+'</p>' : ''}<div class="actions" id="hero-actions">${actions}</div><hr>${guide && isForm ? `<h3>${escape(quote ? 'Teklifi etkileyen bilgiler' : 'Görüşmeye başlarken')}</h3><p>${escape(quote ? guide.title : guide.handoff)}</p><ul>${guide.checklist.map(item=>'<li>'+escape(item)+'</li>').join('')}</ul>` : `<h3>${h(s.guideTitle)}</h3><ul>${s.guide.map(g=>'<li>'+h(g.text)+'</li>').join('')}</ul>`}</aside>`;
+  const side = `<aside class="contact-side"><div class="section-label"><b></b> Doğrudan ulaşın</div><h2>${escape(displayPhone)}</h2><p>${escape(s.name)} · ${escape(region)}</p>${r.locationNote ? '<p>'+escape(locationNote)+'</p>' : ''}<div class="actions">${actions}</div><hr>${guide && isForm ? `<h3>${escape(quote ? 'Teklifi etkileyen bilgiler' : 'Görüşmeye başlarken')}</h3><p>${escape(quote ? guide.title : guide.handoff)}</p><ul>${guide.checklist.map(item=>'<li>'+escape(item)+'</li>').join('')}</ul>` : `<h3>${h(s.guideTitle)}</h3><ul>${s.guide.map(g=>'<li>'+h(g.text)+'</li>').join('')}</ul>`}</aside>`;
   const localHeading = `<h1 class="local-heading"><span class="location">${icon('pin')}${escape(region)} · ${escape(brandName)}</span>${escape(headline)}</h1>`;
   const formPage = () => `<div class="wrap inner-head">${breadcrumb}${localHeading}<p>${escape(description)}</p></div>
     <section class="wrap inquiry-grid">${side}${inquiryForm()}</section>`;
@@ -116,13 +108,13 @@ export function render(site, page = {type:'home', path:'/'}) {
     const waLink = `<a class="button secondary" data-contact="whatsapp_click" href="${escape(whatsapp)}">${icon('chat')} WhatsApp’tan yaz</a>`;
     const ctas = channel === 'google' ? callLink + quoteLink : channel === 'instagram' ? waLink + quoteLink : quoteLink + callLink;
     if (guide) return `<section class="campaign-hero campaign-${channel}"><div class="wrap campaign-grid"><div class="campaign-copy">${localHeading}
-      <p class="intro">${escape(description)}</p><div class="actions" id="hero-actions">${ctas}</div></div><img src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></section>
+      <p class="intro">${escape(description)}</p><div class="actions">${ctas}</div></div><img src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></section>
       ${fieldTool(site,channel,region,displayPhone,escape)}<div class="wrap campaign-form">${inquiryForm()}</div>`;
     const example = s.articles?.[0]?.example;
     const next = channel === 'instagram' && example
       ? `<div class="campaign-example"><h2>Mesajı nasıl yazabilirim?</h2><blockquote>${h(example)}</blockquote>${waLink}</div>`
       : `<div class="campaign-example"><h2>${h(s.guideTitle)}</h2><ul>${s.guide.map(g=>'<li>'+h(g.text)+'</li>').join('')}</ul>${waLink}</div>`;
-    return `<section class="campaign-hero campaign-${channel}"><div class="wrap campaign-grid"><div class="campaign-copy"><p class="location">${icon('pin')}${escape(region)} · ${escape(brandName)}</p><h1>${escape(headline)}</h1><p class="intro">${escape(description)}</p><div class="actions" id="hero-actions">${ctas}</div></div><img src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></section>
+    return `<section class="campaign-hero campaign-${channel}"><div class="wrap campaign-grid"><div class="campaign-copy"><p class="location">${icon('pin')}${escape(region)} · ${escape(brandName)}</p><h1>${escape(headline)}</h1><p class="intro">${escape(description)}</p><div class="actions">${ctas}</div></div><img src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></section>
       <section class="wrap campaign-details"><div><h2>${escape(region)} için iletişim</h2><p>${escape(locationNote)}</p>${channel !== 'landingpage' ? '<p>'+h(o.description ?? s.description)+'</p>' : ''}<a class="text-link" href="/iletisim/?kaynak=${channel}">İletişim seçenekleri ${icon('arrow')}</a></div>${next}</section><div class="wrap campaign-form">${inquiryForm()}</div>${requestOptions()}${stories}`;
   };
   const localHome = () => `<section class="wrap local-note field-case"><h2>${escape(guide.title)}</h2><p>${escape(guide.home)}</p>
@@ -135,13 +127,13 @@ export function render(site, page = {type:'home', path:'/'}) {
     <section class="wrap local-note" id="rehber"><h2>${escape(s.name)} rehberleri</h2><div class="resource-list">${(s.articles ?? []).map(item=>`<a href="${hub}/rehber/${item.slug}/">${h(item.title)} ${icon('arrow')}</a>`).join('')}</div></section>`;
   const schemaScript = data => '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g,'\\u003c') + '</script>';
   return `<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${isIndexable(site,page) ? '' : '<meta name="robots" content="noindex,follow">'}<title>${escape(title)}</title><meta name="description" content="${escape(meta)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="${escape(brandName)}">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(meta)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${escape(new URL(img,url).href)}"><meta property="og:image:alt" content="${escape(alt)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(meta)}"><meta name="twitter:image" content="${escape(new URL(img,url).href)}">
-<link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><noscript><style>.dock{display:block}</style></noscript>
+<link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
 <link rel="preload" href="/fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 ${schemaScript(structured)}${page.type === 'home' ? schemaScript(website) : ''}<script defer src="/site.js"></script></head>
 <body style="--accent:${s.color}" data-publication="${p.id}" data-service="${s.id}" data-region="${r.id}" data-channel="${channel ?? ''}">
@@ -151,13 +143,13 @@ ${schemaScript(structured)}${page.type === 'home' ? schemaScript(website) : ''}<
 <a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(displayPhone)}</a></div></header>
 <main id="icerik">${coverage ? areaPage() : campaign ? campaignPage() : isForm ? formPage() : article ? articlePage() : `<section class="hero"><div class="hero-grid wrap"><div class="hero-copy">
 <h1><span class="location">${icon('pin')}${escape(region)}</span> <span class="headline">${escape(headline)}</span></h1>
-<p class="intro">${escape(description)}</p><div class="actions" id="hero-actions">${actions}</div>
+<p class="intro">${escape(description)}</p><div class="actions">${actions}</div>
 <a class="jump" href="/teklif-iste/">Yazılı teklif iste ${icon('arrow')}</a></div>
 <div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"><div class="visual-foot" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section>
 ${guide ? localHome() : `${network && p.serviceHub ? `<section class="wrap local-note"><h2>Hangi bölgede hizmet gerekiyor?</h2><p>${escape(coverageLabel)} için ilçenizi seçerek ${escape(s.name.toLocaleLowerCase('tr'))} talebinizi iletebilirsiniz.</p><a class="text-link" href="${areaUrl}">Hizmet bölgelerini gör ${icon('arrow')}</a></section>` : localSection}${requestOptions()}${stories}<section class="guide wrap" id="hizmet"><div class="section-label"><b></b> Talep bilgileri</div><h2>${h(s.guideTitle)}</h2>
 <div class="cards">${s.guide.map((g,i)=>`<article><span class="card-symbol">${icon(['pin','message','chat'][i%3])}</span><h3>${h(g.title)}</h3><p>${h(g.text)}</p></article>`).join('')}</div></section>
 <section class="faq" id="sorular"><div class="wrap faq-grid"><h2>Sık sorulanlar</h2><div>${s.faq.map(f=>`<details><summary>${h(f.question)}${icon('plus')}</summary><p>${h(f.answer)}</p></details>`).join('')}</div></div></section>`}
 ${contactStrip}`}</main><footer><div class="wrap foot">${brand}<span>${escape(sharedPage ? coverageLabel : region)} · ${escape(s.name)}<br>Hizmet taleplerinizi ${escape(b.name)} alır.${network ? ' <a href="'+areaUrl+'">Tüm bölgeler</a>' : ''}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a></div></footer>
-${sharedPage ? '' : `<aside class="dock" aria-label="Hızlı iletişim"><div class="wrap dock-inner"><span>${escape(s.name)} <small>${escape(region)}</small></span><div class="actions">${actions}</div></div></aside>`}
+${contactBar(contact)}
 </body></html>`;
 }

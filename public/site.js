@@ -5,15 +5,6 @@ document.addEventListener('click', event => {
   const {publication, service, region} = document.body.dataset;
   window.dataLayer.push({ event: link.dataset.contact, campaign_channel: channel || undefined, publication_id: publication, service_id: service, region_id: region });
 });
-const buttons = document.getElementById('hero-actions');
-if (buttons && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    document.body.classList.toggle('show-dock', !entry.isIntersecting && entry.boundingClientRect.bottom < 0);
-  }).observe(buttons);
-} else {
-  document.body.classList.add('show-dock');
-}
-
 const incoming = new URLSearchParams(location.search);
 const channel = document.body.dataset.channel || incoming.get('kaynak');
 if (['google','instagram','facebook','landingpage'].includes(channel)) {
