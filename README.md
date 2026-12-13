@@ -125,7 +125,26 @@ Cloudflare **Workers & Pages** GitHub uygulamasına `dilsaz-com/teknik-is` depos
 
 `Dockerfile` ve `komuta.yaml` önceki Komuta kurulumu için depoda korunur. O yapılandırma mevcut `teknik-is` projesinde bir `dz-dev` servisine, HTTP 8080 portuna ve TCP sağlık kontrollerine göre düzenlenmiştir. Güncel reklam adreslerinin barındırması ve DNS bağlantıları Cloudflare Worker üzerindedir.
 
-Telefon ve WhatsApp tıklamalarında tarayıcı `window.dataLayer` dizisine sırasıyla `phone_click` ve `whatsapp_click` gönderir. Her olayda `publication_id`, `service_id` ve `region_id` bulunur. Etiket yöneticisinde bu adları özel olay tetikleyicisi olarak kullanabilirsiniz. Başlangıç sürümünde üçüncü taraf ölçüm betiği yoktur.
+## Google Ads ve GA4 kurulumu
+
+Cloudflare’da **Workers & Pages → teknik-is → Settings → Variables and Secrets** bölümünde üretim ortamına aşağıdaki **Text** değerlerini ekleyip **Deploy** ile kaydedin. Ayarlar 63 hizmet alt alanına birlikte uygulanır. Ölçüm kodu kimlikleri çalışma anında okur. Boş kurulumda Google etiketi yüklenmez. Yerel önizleme üretim etiketlerini kapatır.
+
+| Cloudflare değişkeni | Google hesabından alınacak değer |
+| --- | --- |
+| `GA4_MEASUREMENT_ID` | GA4 → Yönetici → Veri akışları → Web akışı → `G-…` ölçüm kimliği |
+| `GOOGLE_ADS_ID` | Google Ads → Hedefler → Dönüşümler → Web sitesi işlemi → Etiket kurulumu → `AW-…` dönüşüm kimliği |
+| `GOOGLE_ADS_PHONE_LABEL` | Telefon düğmesine tıklama işleminin etiketi |
+| `GOOGLE_ADS_WHATSAPP_LABEL` | İşletmeye WhatsApp’tan yazma işlemine ait etiket |
+| `GOOGLE_ADS_LEAD_LABEL` | Başarıyla iletilen iletişim ve teklif formları için dönüşüm etiketi |
+
+Ads etiket kurulumundaki `AW-…/etiket` değerinde eğik çizgiden sonraki bölüm, ilgili `LABEL` değişkenine girer. GA4 ve Ads ayrı ayrı etkinleştirilebilir. Google Ads’te otomatik etiketleme açıkken tıklama kimliklerini Google ekler. Yayındaki reklam hedefleri [reklam-adresleri.csv](reklam-adresleri.csv) dosyasındadır.
+
+GA4 sayfa açılışını `page_view`, arama düğmesini `phone_click`, işletmenin WhatsApp düğmesini `whatsapp_click`, Resend’in kabul ettiği formu `generate_lead` olarak alır. Telefon ve WhatsApp olayları tıklama sayar. Kartı başka bir kişiye paylaşmak dönüşüm tetiklemez. Formdaki ad, telefon, e-posta ve mesaj ölçüm olaylarına eklenmez. Formun anonim işlem kimliği, yinelenen teslimlerin Ads’te ayırt edilmesini sağlar.
+
+Hizmet ve bölge kırılımları için GA4’te olay kapsamlı `publication_id`, `service_id`, `region_id`, `page_type`, `campaign_channel`, `contact_placement` ve `form_type` özel boyutları tanımlanabilir. GA4’te `generate_lead` önemli etkinlik olarak işaretlenebilir. Aynı talep için Ads’e doğrudan dönüşüm ve GA4’ten içe aktarılan dönüşüm birlikte eklenirse teklif optimizasyonunda yalnız birini birincil seçin.
+
+Ziyaretçi bu hizmet sitesinde Analytics ve reklam ölçümüne ayrı izin verir. Tercih gelene kadar her iki kategori kapalıdır. Sayfanın altındaki **Çerez tercihleri** seçimi yeniden açar. Consent Mode v2 kullanılır, reklam kişiselleştirmesi kapalıdır. Kimlikler eklendikten sonra Tag Assistant ile hedef kimliği ve olayları, GA4 Gerçek Zamanlı raporunda da ziyaretleri kontrol edebilirsiniz.
+
 
 ## Çok sayfalı hizmet siteleri ve e-posta talepleri
 

@@ -1,3 +1,4 @@
+import {configPath, googleConfigScript} from './measurement.js';
 import {domainRedirect, sharedDestination} from './redirects.js';
 import {Readable} from 'node:stream';
 import {publicationPages,isIndexable} from './pages.js';
@@ -62,6 +63,7 @@ export function makeServer(sites, previewDomain) {
     }
     if (!['GET','HEAD'].includes(req.method))
       return send(405, 'Yöntem desteklenmiyor.', undefined, {Allow:form ? 'GET, HEAD, POST' : 'GET, HEAD'});
+    if (path === configPath) return send(200,googleConfigScript(env),'application/javascript; charset=utf-8',{'Cache-Control':'no-store'});
     if (page) {
       const html = render(site,page);
       const channel = campaignSource(path);

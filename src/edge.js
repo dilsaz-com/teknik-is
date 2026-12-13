@@ -1,3 +1,4 @@
+import {configPath, googleConfigScript} from './measurement.js';
 import {domainRedirect, sharedDestination} from './redirects.js';
 import {applyMailState, campaignSource, isLeadPage, submitLead} from './leads.js';
 
@@ -32,6 +33,10 @@ export function createWorker(routes, publicPaths) {
       if (request.method === 'POST' && form) return submitLead(request, site, env);
       if (!['GET','HEAD'].includes(request.method))
         return new Response(null, {status:405, headers:{Allow:form ? 'GET, HEAD, POST' : 'GET, HEAD'}});
+      if (url.pathname === configPath)
+        return new Response(request.method === 'HEAD' ? null : googleConfigScript(env), {headers:{
+          'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'
+        }});
       const document = documents.get(url.pathname) || (paths.includes(url.pathname) ?
         [url.pathname.slice(1) + 'index.html', 'text/html; charset=utf-8'] : null);
       if (!document && !publicPaths.has(url.pathname))

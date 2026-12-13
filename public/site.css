@@ -150,3 +150,14 @@ footer{padding:32px 0}.foot{flex-wrap:wrap}.foot>span{color:var(--muted);font-si
 .resource-list a:hover,.coverage-grid h3 a:hover{text-decoration:underline}
 .local-heading .location{display:flex;font:650 .9rem/1.4 'Barlow',sans-serif;letter-spacing:normal;margin-bottom:.65rem;align-items:center;gap:.4rem}
 .service-directory summary{cursor:pointer;font-weight:680}
+
+.preference-button{color:inherit;border:0;background:none;text-decoration:underline;font:inherit;cursor:pointer;padding:.4rem}
+.measurement-preferences{position:fixed;z-index:4;inset-inline-end:max(.7rem,env(safe-area-inset-right));bottom:var(--dock-space);width:min(29rem,calc(100% - 1.4rem));max-height:calc(100dvh - var(--dock-space) - 1rem);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--rule);border-radius:.5rem;box-shadow:0 4px 22px #18222225;padding:1rem}
+.measurement-preferences h2{font-size:1.5rem}
+.measurement-preferences p,.measurement-options{font-size:.9rem;margin:.5rem 0}
+.measurement-options label{display:flex;align-items:center;gap:.5rem;padding:.25rem 0}
+.measurement-options input{width:1.1rem;height:1.1rem}
+.measurement-buttons{display:flex;gap:.4rem;flex-wrap:wrap}
+.measurement-buttons button{min-height:44px;background:white;color:var(--ink);border:1px solid #a5ada7;border-radius:.35rem;padding:.45rem .65rem;font:600 .86rem/1.2 'DM Sans',sans-serif;cursor:pointer}
+.measurement-preferences [hidden],.measurement-preferences[hidden],.preference-button[hidden]{display:none}
+@media print{.measurement-preferences,.preference-button{display:none}}

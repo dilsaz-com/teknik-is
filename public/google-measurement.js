@@ -1,0 +1,150 @@
+(() => {
+  const config = window.rainixGoogleConfig;
+  const panel = document.querySelector('.measurement-preferences');
+  if (!panel || (!config?.ga4 && !config?.ads)) return;
+
+  const preferencesKey = 'rainix.measurement.v1', receiptKey = 'rainix.sent-leads.v1';
+  const settings = document.querySelector('[data-open-preferences]');
+  const analyticsBox = panel.querySelector('[name="analytics"]');
+  const adsBox = panel.querySelector('[name="ads"]');
+  const configured = new Set(), sent = new Set();
+  let loaded = false, viewed = false;
+  let choices = {analytics:false, ads:false};
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  function allowed(choice) {
+    return {analytics:Boolean(config.ga4 && choice?.analytics === true), ads:Boolean(config.ads && choice?.ads === true)};
+  }
+  function consent() {
+    return {
+      analytics_storage:choices.analytics ? 'granted' : 'denied',
+      ad_storage:choices.ads ? 'granted' : 'denied',
+      ad_user_data:choices.ads ? 'granted' : 'denied',
+      ad_personalization:'denied'
+    };
+  }
+  gtag('consent','default',consent());
+  gtag('set','ads_data_redaction',true);
+  function readStored(storageName,key) {
+    try { return JSON.parse(window[storageName].getItem(key)); } catch { return null; }
+  }
+  function storeValue(storageName,key,value) {
+    try { window[storageName].setItem(key,JSON.stringify(value)); }
+    catch { /* Keep the in-memory choice when storage is unavailable. */ }
+  }
+  const ids = readStored('sessionStorage',receiptKey);
+  if (Array.isArray(ids)) for (const id of ids.slice(-80)) sent.add(id);
+
+  function pageFields() {
+    const context = document.body.dataset;
+    const url = new URL(location.origin + location.pathname);
+    const incoming = new URLSearchParams(location.search);
+    const source = context.channel || incoming.get('kaynak');
+    const channel = ['google','instagram','facebook','landingpage'].includes(source) ? source : undefined;
+    const keys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id'];
+    if (choices.ads) keys.push('gclid','gbraid','wbraid','dclid','gad_source','gad_campaignid');
+    for (const key of keys) {
+      const value = incoming.get(key);
+      if (value && /^[\p{L}\p{N}_.+ ~-]{1,180}$/u.test(value)) url.searchParams.set(key,value);
+    }
+    let referrer = '';
+    try { referrer = new URL(document.referrer).origin; } catch { /* Direct visit. */ }
+    return {page_location:url.href,page_referrer:referrer,publication_id:context.publication,
+      service_id:context.service,region_id:context.region,page_type:context.pageType,campaign_channel:channel};
+  }
+  function configure(id, fields) {
+    if (!id || configured.has(id)) return;
+    configured.add(id);
+    gtag('config',id,{...fields,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+  function apply(choice) {
+    choices = allowed(choice);
+    if (config.ga4) window['ga-disable-'+config.ga4] = !choices.analytics;
+    if (!loaded && !choices.analytics && !choices.ads) return;
+    gtag('consent','update',consent());
+    const fields = pageFields();
+    gtag('set',{page_location:fields.page_location,page_referrer:fields.page_referrer,allow_ad_personalization_signals:false});
+    if (!loaded) {
+      loaded = true;
+      gtag('js',new Date());
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(choices.analytics ? config.ga4 : config.ads);
+      document.head.append(script);
+    }
+    if (choices.ads) configure(config.ads,fields);
+    if (choices.analytics) {
+      configure(config.ga4,fields);
+      if (!viewed) {
+        viewed = true;
+        gtag('event','page_view',{...fields,send_to:config.ga4});
+      }
+    }
+  }
+  function firstDelivery(target,receipt) {
+    if (!receipt) return true;
+    const key = target + '/' + receipt;
+    if (sent.has(key)) return false;
+    sent.add(key);
+    storeValue('sessionStorage',receiptKey,[...sent].slice(-80));
+    return true;
+  }
+  window.rainixGoogleEvent = (event,params,receipt) => {
+    if (!['phone_click','whatsapp_click','generate_lead'].includes(event) || (!choices.analytics && !choices.ads)) return;
+    if (event === 'generate_lead' && !/^[a-f0-9]{64}$/.test(receipt || '')) return;
+    const fields = {...pageFields(), ...params};
+    if (choices.analytics && firstDelivery(config.ga4,receipt))
+      gtag('event',event,{...fields,send_to:config.ga4});
+    const label = config.labels[event];
+    if (choices.ads && label) {
+      const target = config.ads+'/'+label;
+      if (firstDelivery(target,receipt))
+        gtag('event','conversion',{...fields,send_to:target,...(receipt ? {transaction_id:receipt} : {})});
+    }
+  };
+  function show() {
+    analyticsBox.checked = choices.analytics;
+    adsBox.checked = choices.ads;
+    panel.hidden = false;
+  }
+  if (!config.ga4 || !config.ads) {
+    panel.querySelector('p').textContent = config.ga4
+      ? 'Rainix, izninizle bu sitedeki ziyaretleri, iletişim tıklamalarını ve iletilen talepleri Google Analytics ile ölçer. Seçiminizi sayfanın altından değiştirebilirsiniz.'
+      : 'Rainix, izninizle reklamdan gelen iletişim tıklamalarını ve iletilen talepleri Google Ads ile ölçer. Seçiminizi sayfanın altından değiştirebilirsiniz.';
+    panel.querySelector('.measurement-options').hidden = true;
+    panel.querySelector('[data-choice="save"]').hidden = true;
+    panel.querySelector('[data-choice="accept"]').textContent = 'Kabul et';
+    panel.querySelector('[data-choice="reject"]').textContent = 'Reddet';
+  }
+  settings.hidden = false;
+  analyticsBox.parentElement.hidden = !config.ga4;
+  adsBox.parentElement.hidden = !config.ads;
+  settings.addEventListener('click',() => { show(); panel.querySelector('h2').focus(); });
+  panel.addEventListener('click',event => {
+    const button = event.target.closest('button[data-choice]');
+    if (!button) return;
+    const action = button.dataset.choice;
+    const choice = allowed({
+      analytics:action === 'accept' || (action === 'save' && analyticsBox.checked),
+      ads:action === 'accept' || (action === 'save' && adsBox.checked)
+    });
+    storeValue('localStorage',preferencesKey,choice);
+    apply(choice);
+    const restoreFocus = document.activeElement === button;
+    panel.hidden = true;
+    if (restoreFocus) settings.focus({preventScroll:true});
+  });
+  const saved = readStored('localStorage',preferencesKey);
+  if (typeof saved?.analytics === 'boolean' && typeof saved?.ads === 'boolean') apply(saved);
+  else show();
+  window.addEventListener('storage',event => {
+    if (event.key !== preferencesKey && event.key !== null) return;
+    try {
+      const next = JSON.parse(event.newValue);
+      apply(next);
+      if (next) panel.hidden = true;
+      else show();
+    } catch { apply(null); show(); }
+  });
+})();

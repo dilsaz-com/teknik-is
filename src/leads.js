@@ -1,4 +1,5 @@
-import {contactBar} from './ui.js';
+import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
+import {contactBar, escape} from './ui.js';
 
 const formPaths = new Set(['/iletisim/', '/teklif-iste/']);
 const unavailable = 'E-posta formu şu anda kullanılamıyor. Talebinizi telefon veya WhatsApp ile iletebilirsiniz.';
@@ -24,15 +25,15 @@ export function applyMailState(html, env, source) {
     .replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields disabled>');
 }
 
-function feedback(request, status, message, contact) {
+function feedback(request, status, message, site, receipt) {
   const headers = {'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
   if (status === 429) headers['Retry-After'] = '60';
   if (request.headers.get('Accept')?.includes('application/json'))
-    return Response.json({ok:status === 200, message},{status,headers});
+    return Response.json({ok:status === 200, message, ...(receipt ? {receipt} : {})},{status,headers});
   const path = new URL(request.url).pathname;
   const back = isLeadPage(path) ? path : '/iletisim/';
   headers['Content-Type'] = 'text/html; charset=utf-8';
-  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Talep durumu</title><link rel="stylesheet" href="/site.css"></head><body><main class="wrap inner-head"><h1>Talep durumu</h1><p>${message}</p><p><a class="text-link" href="${back}">Forma dön</a> · <a href="/">Ana sayfa</a></p></main>${contact ? contactBar(contact) : ''}</body></html>`, {status,headers});
+  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Talep durumu</title><link rel="stylesheet" href="/site.css">${measurementScripts}</head><body data-page-type="form_result" data-publication="${escape(site.id ?? '')}" data-service="${escape(site.serviceId ?? '')}" data-region="${escape(site.regionId ?? '')}" data-receipt="${receipt ?? ''}"><main class="wrap inner-head"><h1>Talep durumu</h1><p>${message}</p><p><a class="text-link" href="${back}">Forma dön</a> · <a href="/">Ana sayfa</a></p>${preferenceButton}</main>${preferencePanel}${site.contact ? contactBar(site.contact) : ''}</body></html>`, {status,headers});
 }
 
 async function readFields(request) {
@@ -62,7 +63,7 @@ function deliveryError(data) {
 }
 
 export async function submitLead(request, site, env, send = fetch) {
-  const reply = (code, message) => feedback(request,code,message,site.contact);
+  const reply = (code, message, receipt) => feedback(request,code,message,site,receipt);
   const url = new URL(request.url);
   if (!isLeadPage(url.pathname)) return reply(404,'Sayfa bulunamadı.');
   const origin = request.headers.get('Origin');
@@ -107,8 +108,12 @@ export async function submitLead(request, site, env, send = fetch) {
       },
       body,signal:AbortSignal.timeout(12000)});
     const data = await result.json().catch(() => null);
-    if (result.ok && data?.id)
-      return reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.');
+    if (result.ok && data?.id) {
+      // The provider returns the same message ID for a retried delivery.
+      const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rainix-lead:' + data.id));
+      const receipt = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+      return reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt);
+    }
     // Keep the provider's raw response and visitor data out of the logs.
     console.error('Resend delivery failed', {status:result.status, reason:deliveryError(data)});
   } catch (error) {

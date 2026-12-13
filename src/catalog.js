@@ -172,6 +172,6 @@ export function contactLinks(site, sharedPage = false) {
 }
 
 export function leadContext(site) {
-  return {id:site.publication.id, domain:site.publication.domain, contact:contactLinks(site), serviceName:site.service.name,
+  return {id:site.publication.id, domain:site.publication.domain, serviceId:site.service.id, regionId:site.region.id, contact:contactLinks(site), serviceName:site.service.name,
     regionName:regionName(site.region), quoteFields:(site.service.quoteFields ?? []).map(label=>expand(label,site.service,site.region))};
 }

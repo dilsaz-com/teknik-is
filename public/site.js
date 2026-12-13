@@ -1,23 +1,39 @@
 window.dataLayer = window.dataLayer || [];
-document.addEventListener('click', event => {
-  const link = event.target.closest?.('a[data-contact]');
-  if (!link) return;
-  const {publication, service, region} = document.body.dataset;
-  window.dataLayer.push({ event: link.dataset.contact, campaign_channel: channel || undefined, publication_id: publication, service_id: service, region_id: region });
-});
 const incoming = new URLSearchParams(location.search);
-const channel = document.body.dataset.channel || incoming.get('kaynak');
-if (['google','instagram','facebook','landingpage'].includes(channel)) {
+const source = document.body.dataset.channel || incoming.get('kaynak');
+const channel = ['google','instagram','facebook','landingpage'].includes(source) ? source : undefined;
+const attributionKeys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','gclid','gbraid','wbraid','dclid','gad_campaignid','gad_source','fbclid'];
+if (channel || attributionKeys.some(key=>incoming.has(key))) {
   for (const link of document.querySelectorAll('a[href^="/"]')) {
     const url = new URL(link.href);
     if (url.origin !== location.origin) continue;
-    url.searchParams.set('kaynak',channel);
-    for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','gbraid','wbraid','fbclid']) {
-      if (incoming.has(key)) url.searchParams.set(key,incoming.get(key));
+    if (channel) url.searchParams.set('kaynak',channel);
+    for (const key of attributionKeys) {
+      const value = incoming.get(key);
+      if (value && value.length <= 180) url.searchParams.set(key,value);
     }
     link.href = url.href;
   }
 }
+
+function measure(event,details,receipt) {
+  const {publication,service,region,pageType} = document.body.dataset;
+  const params = {publication_id:publication,service_id:service,region_id:region,
+    page_type:pageType,campaign_channel:channel,...details};
+  window.dataLayer.push({event,...params});
+  window.rainixGoogleEvent?.(event,params,receipt);
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]');
+  if (!link) return;
+  const name = link.protocol === 'tel:' ? 'phone_click' : link.dataset.contact;
+  if (!['phone_click','whatsapp_click'].includes(name)) return;
+  const section = link.closest('.dock,header,footer,main');
+  const placement = section?.classList.contains('dock') ? 'bottom_bar' : section?.tagName.toLowerCase();
+  measure(name,{contact_placement:placement});
+});
+if (document.body.dataset.receipt)
+  measure('generate_lead',{form_type:location.pathname},document.body.dataset.receipt);
 
 const inquiry = document.querySelector('[data-inquiry]');
 if (inquiry) inquiry.addEventListener('submit', async event => {
@@ -34,8 +50,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     result.textContent = data.message;
     if (response.ok && data.ok) {
       inquiry.reset();
-      window.dataLayer.push({event:'generate_lead',campaign_channel:channel || undefined,publication_id:document.body.dataset.publication,
-        service_id:document.body.dataset.service,region_id:document.body.dataset.region,form_type:new URL(inquiry.action).pathname});
+      measure('generate_lead',{form_type:new URL(inquiry.action).pathname},data.receipt);
     }
   } catch {
     result.textContent = 'Gönderim onayı alınamadı. Mesajınız formda duruyor; tekrar deneyebilirsiniz.';
