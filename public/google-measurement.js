@@ -106,7 +106,15 @@
         gtag('event','conversion',{...fields,send_to:target,...(receipt ? {transaction_id:receipt} : {})});
     }
   };
-  function show() {
+  const disclosure = panel.querySelector('.measurement-disclosure');
+  const details = panel.querySelector('#measurement-details');
+  function expand(open) {
+    details.hidden = !open;
+    disclosure.setAttribute('aria-expanded',String(open));
+  }
+  disclosure.addEventListener('click',() => expand(details.hidden));
+  function show(withDetails = false) {
+    expand(withDetails);
     analyticsBox.checked = choices.analytics;
     adsBox.checked = choices.ads;
     panel.hidden = false;
@@ -121,7 +129,7 @@
   settings.hidden = false;
   analyticsBox.parentElement.hidden = !config.ga4;
   adsBox.parentElement.hidden = !config.ads;
-  settings.addEventListener('click',() => { show(); panel.querySelector('h2').focus(); });
+  settings.addEventListener('click',() => { show(true); disclosure.focus({preventScroll:true}); });
   panel.addEventListener('click',event => {
     const button = event.target.closest('button[data-choice]');
     if (!button) return;
