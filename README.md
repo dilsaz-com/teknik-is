@@ -165,3 +165,9 @@ Yerel önizlemede gerçek e-posta gönderimi kapalıdır. Node sunucusundan gön
 ## Bölgesel reklam adresleri
 
 [Reklam adresleri CSV dosyasında](reklam-adresleri.csv) her bölge ve hizmet için ana sayfa ile dört kampanya adresi bulunur. Google, Instagram ve Facebook sütunları UTM etiketlerini içerir. Kampanya sayfaları kendi kanalına uygun iletişim seçenekleri sunar. Teklif isteğine veya iletişim formuna geçildiğinde açılış sayfasının adı talep e-postasına eklenir. Ziyaretçiler açılış sayfasındaki teklif formunu doğrudan kullanabilir. Organik site haritası kampanya adreslerinin parametresiz sürümünü içerir.
+
+### Anonim kullanım raporu
+
+Üretim Worker’ı, D1 `METRICS_DB` bağlantısında Türkiye gününe, katalog alan adına, sayfa yoluna ve olay adına göre sayaç tutar. Tarayıcı görüntülemeleri, telefon ve WhatsApp tıklamaları, tercih düğmeleri ve Resend’in kabul ettiği formlar sayılır. Tarayıcıdaki sayaç uç noktası çerez, reklam parametresi, ziyaretçi kimliği veya form alanı göndermez. Tekrar iletilen formlar için sağlayıcı teslim kimliğinin özeti ayrı tutulur. İki gün geçtikten sonra sonraki başarılı teslimde temizlenir.
+
+`https://cekici.rainix.top/admin/` tüm hizmet sitelerinin toplu raporudur. Kullanıcı adı `admin`, parola doğrulaması Worker secret `METRICS_ADMIN_SHA256` ile yapılır. Parolayı değiştirmek için yeni, rastgele bir parolanın UTF-8 SHA-256 özetini (64 küçük onaltılık karakter) bu secret’a yazın. Veritabanı ilk kurulumunda `migrations/0001-measurement.sql` uygulanır. Site ve dönem yönetim ekranından seçilebilir. “Tamam” yapılandırılmış Google ölçümünü açar. Çarpı veya “Paylaşmadan devam et” yalnızca Rainix sayaçlarını açık bırakır. Sayfanın altındaki çerez tercihleri bu seçimi yeniden açar.

@@ -1,3 +1,4 @@
+import {adminReport,countEvent,counterPrefix} from './counters.js';
 import {configPath, googleConfigScript} from './measurement.js';
 import {domainRedirect, sharedDestination} from './redirects.js';
 import {applyMailState, campaignSource, isLeadPage, submitLead} from './leads.js';
@@ -27,6 +28,8 @@ export function createWorker(routes, publicPaths) {
         url.pathname += '/';
         return Response.redirect(url.href, 308);
       }
+      if (url.pathname === '/admin/' || url.pathname === '/admin') return adminReport(request,env,routes);
+      if (url.pathname.startsWith(counterPrefix)) return countEvent(request,site,env);
       const campaign = campaignSource(url.pathname);
       const source = campaign ?? url.searchParams.get('kaynak');
       const form = paths.includes(url.pathname) && isLeadPage(url.pathname);

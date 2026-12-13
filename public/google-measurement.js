@@ -61,7 +61,10 @@
   function apply(choice) {
     choices = allowed(choice);
     if (config.ga4) window['ga-disable-'+config.ga4] = !choices.analytics;
-    if (!loaded && !choices.analytics && !choices.ads) return;
+    if (!choices.analytics && !choices.ads) {
+      if (loaded) location.reload();
+      return;
+    }
     gtag('consent','update',consent());
     const fields = pageFields();
     gtag('set',{page_location:fields.page_location,page_referrer:fields.page_referrer,allow_ad_personalization_signals:false});
@@ -110,12 +113,10 @@
   }
   if (!config.ga4 || !config.ads) {
     panel.querySelector('p').textContent = config.ga4
-      ? 'Rainix, izninizle bu sitedeki ziyaretleri, iletişim tıklamalarını ve iletilen talepleri Google Analytics ile ölçer. Seçiminizi sayfanın altından değiştirebilirsiniz.'
-      : 'Rainix, izninizle reklamdan gelen iletişim tıklamalarını ve iletilen talepleri Google Ads ile ölçer. Seçiminizi sayfanın altından değiştirebilirsiniz.';
+      ? 'Rainix, ziyaretleri, iletişim tıklamalarını ve iletilen form sayılarını kimlik bilgisi kaydetmeden sayar. Tamam ile sayfa, kampanya ve etkileşim bilgilerini Google Analytics ile paylaşmayı kabul edersiniz. Çarpı ile yalnızca anonim sayım sürer.'
+      : 'Rainix, ziyaretleri, iletişim tıklamalarını ve iletilen form sayılarını kimlik bilgisi kaydetmeden sayar. Tamam ile kampanya ve dönüşüm bilgilerini Google Ads ile paylaşmayı kabul edersiniz. Çarpı ile yalnızca anonim sayım sürer.';
     panel.querySelector('.measurement-options').hidden = true;
     panel.querySelector('[data-choice="save"]').hidden = true;
-    panel.querySelector('[data-choice="accept"]').textContent = 'Kabul et';
-    panel.querySelector('[data-choice="reject"]').textContent = 'Reddet';
   }
   settings.hidden = false;
   analyticsBox.parentElement.hidden = !config.ga4;
@@ -129,6 +130,7 @@
       analytics:action === 'accept' || (action === 'save' && analyticsBox.checked),
       ads:action === 'accept' || (action === 'save' && adsBox.checked)
     });
+    window.rainixCount?.({accept:'consent_accept',close:'consent_close',reject:'consent_reject',save:'consent_custom'}[action]);
     storeValue('localStorage',preferencesKey,choice);
     apply(choice);
     const restoreFocus = document.activeElement === button;

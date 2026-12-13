@@ -161,3 +161,6 @@ footer{padding:32px 0}.foot{flex-wrap:wrap}.foot>span{color:var(--muted);font-si
 .measurement-buttons button{min-height:44px;background:white;color:var(--ink);border:1px solid #a5ada7;border-radius:.35rem;padding:.45rem .65rem;font:600 .86rem/1.2 'DM Sans',sans-serif;cursor:pointer}
 .measurement-preferences [hidden],.measurement-preferences[hidden],.preference-button[hidden]{display:none}
 @media print{.measurement-preferences,.preference-button{display:none}}
+.measurement-preferences h2{padding-inline-end:2.6rem}
+.measurement-close{position:absolute;inset-block-start:.3rem;inset-inline-end:.3rem;width:44px;height:44px;font:1.7rem/1 system-ui;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.measurement-buttons button[data-choice="accept"]{color:#fff;background:#115d61;border-color:#115d61}

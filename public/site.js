@@ -1,4 +1,16 @@
-window.dataLayer = window.dataLayer || [];
+if (window.rainixLocalMetrics) {
+  window.rainixCount = event => {
+    fetch('/api/olcum/'+event+location.pathname,{
+      method:'POST', mode:'same-origin', credentials:'omit', referrerPolicy:'origin', keepalive:true,
+      headers:{'X-Rainix-Event':'1'}
+    }).catch(()=>{});
+  };
+  if (document.body.dataset.pageType !== 'form_result') {
+    const countView = () => window.rainixCount('page_view');
+    if (document.prerendering) document.addEventListener('prerenderingchange',countView,{once:true});
+    else countView();
+  }
+}
 const incoming = new URLSearchParams(location.search);
 const source = document.body.dataset.channel || incoming.get('kaynak');
 const channel = ['google','instagram','facebook','landingpage'].includes(source) ? source : undefined;
@@ -20,7 +32,7 @@ function measure(event,details,receipt) {
   const {publication,service,region,pageType} = document.body.dataset;
   const params = {publication_id:publication,service_id:service,region_id:region,
     page_type:pageType,campaign_channel:channel,...details};
-  window.dataLayer.push({event,...params});
+  if (event === 'phone_click' || event === 'whatsapp_click') window.rainixCount?.(event);
   window.rainixGoogleEvent?.(event,params,receipt);
 }
 document.addEventListener('click', event => {

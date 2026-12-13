@@ -1,3 +1,4 @@
+import {countDelivery} from './counters.js';
 import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {contactBar, escape} from './ui.js';
 
@@ -112,6 +113,8 @@ export async function submitLead(request, site, env, send = fetch) {
       // The provider returns the same message ID for a retried delivery.
       const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rainix-lead:' + data.id));
       const receipt = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+      try { await countDelivery(env.METRICS_DB,site.domain,url.pathname,receipt); }
+      catch { console.error('Rainix delivery counter unavailable'); }
       return reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt);
     }
     // Keep the provider's raw response and visitor data out of the logs.

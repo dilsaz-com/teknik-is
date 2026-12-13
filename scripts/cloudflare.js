@@ -12,8 +12,10 @@ export const metadata = {
   main_module:'worker.js',
   compatibility_date:'2026-12-09',
   keep_bindings:['secret_text','plain_text'],
-  bindings:[{type:'assets', name:'ASSETS'}, {type:'ratelimit',name:'LEAD_LIMIT',namespace_id:'701251',simple:{limit:5,period:60}}],
-  observability:{enabled:true, traces:{enabled:true, head_sampling_rate:0.01}},
+  bindings:[{type:'assets', name:'ASSETS'},
+    {type:'d1',name:'METRICS_DB',id:'5ca9f056-c1b6-4088-a883-cabdd728888a'},
+    {type:'ratelimit',name:'EVENT_LIMIT',namespace_id:'701252',simple:{limit:120,period:60}}, {type:'ratelimit',name:'LEAD_LIMIT',namespace_id:'701251',simple:{limit:5,period:60}}],
+  observability:{enabled:true, logs:{enabled:true, invocation_logs:false}, traces:{enabled:false}},
   assets:{config:{html_handling:'none', not_found_handling:'none', run_worker_first:true}}
 };
 
@@ -59,7 +61,7 @@ async function deploy() {
   const form = new FormData();
   const options = {...metadata, assets:{...metadata.assets, jwt}};
   form.append('metadata', new Blob([JSON.stringify(options)],{type:'application/json'}));
-  for (const name of ['worker.js','leads.js','redirects.js','ui.js','measurement.js'])
+  for (const name of ['worker.js','leads.js','redirects.js','ui.js','measurement.js','counters.js'])
     form.append(name, new Blob([readFileSync('dist/'+name)],{type:'application/javascript+module'}),name);
   const result = await api(account,path,token,'PUT',form);
   console.log('Cloudflare sürümü yayımlandı:', result.deployment_id || result.id);
