@@ -1962,7 +1962,7 @@
     "status": "active",
     "serviceHub": true,
     "overrides": {
-      "description": "Adana merkez için profil doğrama hizmeti. Günlük kullanım kanadı, eşik durumu ve kilit tercihiyle fiyat isteyin."
+      "description": "Kapı ve çerçeve imalatının yanında atölyeniz için özel ölçü çelik sehpa veya karkas da isteyebilirsiniz."
     },
     "fieldGuide": {
       "title": "Dükkân girişinde çift kanatlı kapı",
@@ -1986,7 +1986,7 @@
     "region": "mersin",
     "status": "active",
     "overrides": {
-      "description": "Mersin için profil doğrama hizmeti. Kasa ve kanadın durumu, boya isteği ve kullanım yoğunluğunu yazın."
+      "description": "Dış mekândaki demir kapı, ferforje veya korkulukta yeni imalat ve onarım için kullanım yerini ve yüzey durumunu belirtin."
     },
     "fieldGuide": {
       "title": "Dış kapıda yüzey koruması",
@@ -2010,20 +2010,20 @@
     "region": "ceyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Ceyhan için profil doğrama hizmeti. Yaklaşık açıklığı, eğimi ve içe veya dışa açılma isteğini iletin."
+      "description": "Bahçe kapısı ve yanında devam edecek ferforje paneller için geçişi, panel sayısını ve mevcut duvarı birlikte tarif edin."
     },
     "fieldGuide": {
-      "title": "Bahçe girişinde net araç geçişi",
-      "home": "Geniş bir girişte kapı kanadının açık konumu aracın dönüşünü daraltabilir. Kasa yanındaki duvar ve eğimli zemin de ölçüye dâhildir.",
-      "triage": "En geniş araç hangi taraftan dönerek giriş yapıyor?",
-      "photo": "Dışarıdan giriş doğrultusunu ve kanatların arkasında kalan alanı gösterin.",
-      "handoff": "Araç kullanan kişi manevra ihtiyacını, mülk sorumlusu montaj sınırını teyit edebilir.",
-      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde araç yaklaşımı bilgisini paylaşabilirsiniz. Araç kullanan kişi manevra ihtiyacını, mülk sorumlusu montaj sınırını teyit edebilir.",
-      "quote": "Yaklaşık açıklığı, eğimi ve içe veya dışa açılma isteğini iletin.",
+      "title": "Ferforje panel ile bahçe kapısının birleşimi",
+      "home": "Kapı ve yan paneller birlikte yenilenecekse araç geçişinde kalması gereken açıklık ile duvar üzerindeki bölümleri ayrı ölçmek gerekir. Mevcut bir motif korunacaksa keşifte örneğini gösterin.",
+      "triage": "Kapının yanındaki ferforje panellerden hangileri kalacak, hangileri yenilenecek?",
+      "photo": "Bahçe duvarının dönüşünü ve kapı kasasının birleştiği yeri dışarıdan tarif edin.",
+      "handoff": "Kapıyı kullanacak kişi geçiş ihtiyacını, mülk sorumlusu ise istenen modeli paylaşabilir.",
+      "contact": "Bahçe kapısı ve yanında devam edecek ferforje paneller için geçişi, panel sayısını ve mevcut duvarı birlikte tarif edin. Kapıyı kullanacak kişi geçiş ihtiyacını, mülk sorumlusu ise istenen modeli paylaşabilir.",
+      "quote": "Kapı açıklığını, panel adedini ve yüzey kaplama tercihini yazın.",
       "checklist": [
-        "Araç yaklaşımı",
-        "Zemin eğimi",
-        "Kanat yönü"
+        "Kapı açıklığı",
+        "Ferforje panel adedi",
+        "Kaplama tercihi"
       ]
     }
   },
@@ -2034,20 +2034,20 @@
     "region": "yenice",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus Yenice için profil doğrama hizmeti. Çerçeve adedi, dolgu türü ve bitmiş zemin bilgisiyle ölçü isteyin."
+      "description": "Depo bölmeleri, çelik parça ve çerçeveler için adedi, kullanılacak paneli ve varsa numuneyi paylaşın."
     },
     "fieldGuide": {
-      "title": "Depo bölmesi için profil çerçeve",
-      "home": "Depo içindeki sabit çerçevede panelin ne zaman takılacağı iş sırasını belirler. Paneli temin eden tarafla çerçeve ölçülerini aynı listeye alın.",
-      "triage": "Dolgu malzemesi hazır mı, çerçeveyle birlikte mi seçilecek?",
-      "photo": "Açıklıkları numaralandırıp her numara için karşıdan genel bir görünüm ekleyin.",
-      "handoff": "Panel tedarikçisine kabul edilen ölçü listesinin hangi revizyona ait olduğunu bildirin.",
-      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde açıklık adedi bilgisini paylaşabilirsiniz. Panel tedarikçisine kabul edilen ölçü listesinin hangi revizyona ait olduğunu bildirin.",
-      "quote": "Çerçeve adedi, dolgu türü ve bitmiş zemin bilgisiyle ölçü isteyin.",
+      "title": "Numuneye göre özel çelik çerçeve",
+      "home": "Depoda kullanılacak bir çerçevenin benzeri yeniden imal edilirken örneğin nereye oturduğu da önemlidir. İlk parçanın kabulünde kullanılacak karşılığı keşifte gösterin.",
+      "triage": "Bir numune mi çoğaltılacak, yoksa yeni kullanım için ölçüler değişecek mi?",
+      "photo": "Mevcut çerçevenin genel görünümünü ve panelin oturduğu tarafı tarif edin.",
+      "handoff": "Depo sorumlusu numuneyi, montajı yapacak kişi de karşılık gelen açıklık bilgisini hazırlayabilir.",
+      "contact": "Depo bölmeleri, çelik parça ve çerçeveler için adedi, kullanılacak paneli ve varsa numuneyi paylaşın. Depo sorumlusu numuneyi, montajı yapacak kişi de karşılık gelen açıklık bilgisini hazırlayabilir.",
+      "quote": "Çerçeve adedi, panel türü ve ilk parça onayının gerekip gerekmediğini bildirin.",
       "checklist": [
-        "Açıklık adedi",
-        "Dolgu malzemesi",
-        "Zemin bitişi"
+        "Numune durumu",
+        "İmalat adedi",
+        "Panel türü"
       ]
     }
   },
@@ -2058,20 +2058,20 @@
     "region": "tarsus",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus için profil doğrama hizmeti. Söküm durumu, imalat adedi ve son ölçü tarihi için ayrı kalem isteyin."
+      "description": "Tadilatta çelik merdiven, sahanlık, kapı veya çerçeve için bitmiş zemin kotunu ve montaj sırasını görüşün."
     },
     "fieldGuide": {
-      "title": "Tadilatta yeni kapı kasası",
-      "home": "Sıva ve döşeme tamamlanmadan alınan ölçü, bitmiş kapı açıklığından farklı olabilir. Eski kasa sökülecekse çevre kaplamasının durumu da görüşülür.",
-      "triage": "Duvar ve zemin kaplamaları tamamlandı mı, yoksa uygulama sürüyor mu?",
-      "photo": "Eşik ile yan duvar birleşimini ve eski kasanın bulunduğu yeri tarif edin.",
-      "handoff": "Tadilat ekibi bitiş tarihini ölçüyü alacak kişiyle paylaşabilir.",
-      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde eski kasa bilgisini paylaşabilirsiniz. Tadilat ekibi bitiş tarihini ölçüyü alacak kişiyle paylaşabilir.",
-      "quote": "Söküm durumu, imalat adedi ve son ölçü tarihi için ayrı kalem isteyin.",
+      "title": "Tadilatta metal merdiven ve sahanlık",
+      "home": "Bir ara kata yeni merdiven eklenirken sahanlığın açılan kapıyla ve bitmiş zeminle buluştuğu yer belirleyicidir. Keşifte merdivenin kullanılacağı yönü gösterin.",
+      "triage": "Yeni merdiven hangi iki seviyeyi bağlıyor ve üst sahanlıkta kapı var mı?",
+      "photo": "Kat planında başlangıç, bitiş ve kapı yönünü gösterin. Yerinde görüntüyü erişimi açık bir noktadan alın.",
+      "handoff": "Tadilat sorumlusu bitmiş döşeme bilgisi ile varsa güncel mimari çizimi keşif öncesi hazırlayabilir.",
+      "contact": "Tadilatta çelik merdiven, sahanlık, kapı veya çerçeve için bitmiş zemin kotunu ve montaj sırasını görüşün. Tadilat sorumlusu bitmiş döşeme bilgisi ile varsa güncel mimari çizimi keşif öncesi hazırlayabilir.",
+      "quote": "Metal merdivenin iç veya dış kullanımını, korkuluk ihtiyacını ve zemin bitiş zamanını paylaşın.",
       "checklist": [
-        "Eski kasa",
-        "Zemin bitiş tarihi",
-        "Yeni kapı adedi"
+        "Bağlanacak seviyeler",
+        "Kapı yönü",
+        "Korkuluk ihtiyacı"
       ]
     }
   },
@@ -2082,7 +2082,7 @@
     "region": "mezitli",
     "status": "active",
     "overrides": {
-      "description": "Mersin Mezitli için profil doğrama hizmeti. Blok, yaklaşık çıkma, kaplama beklentisi ve su tahliye yönüyle keşif isteyin."
+      "description": "Apartman ve site girişlerinde sundurma, korkuluk ve ferforje imalatı için blok ve ortak alanı belirtin."
     },
     "fieldGuide": {
       "title": "Site girişinde yaya sundurması",
@@ -2106,20 +2106,20 @@
     "region": "seyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Seyhan için profil doğrama hizmeti. Geçit açıklığını, sabit panel bölümlerini ve iş yerinin kapanabileceği zamanı iletin."
+      "description": "İş yerindeki demir doğrama, kaynak onarımı ve özel ölçü imalat için parçayı ve işletmenin açık kaldığı saatleri iletin."
     },
     "fieldGuide": {
-      "title": "Pasaj girişinde çerçeve yenileme",
-      "home": "Bir pasajda açılır kanat veya sabit panel komşu dükkânın girişine taşabilir. Ortak geçitte kalması gereken boşluğu yerinde gösterin.",
-      "triage": "Değişecek parça dükkân sınırında mı, ortak geçişte mi?",
-      "photo": "Zemin çizgisi ve yan açıklıkla birlikte çerçevenin yerini tarif edin.",
-      "handoff": "Pasaj yönetimi ile dükkân sorumlusu malzeme girişinin saatini birlikte belirleyebilir.",
-      "contact": "Adana Seyhan için keşif veya servis görüşmesinde ortak geçiş bilgisini paylaşabilirsiniz. Pasaj yönetimi ile dükkân sorumlusu malzeme girişinin saatini birlikte belirleyebilir.",
-      "quote": "Geçit açıklığını, sabit panel bölümlerini ve iş yerinin kapanabileceği zamanı iletin.",
+      "title": "İş yeri girişinde metal bağlantı onarımı",
+      "home": "Eski bir kasadaki hasar kanadın konumunu veya günlük geçişi etkileyebilir. Kaynak onarımı ile parça değişiminin kapsamı, bağlantının görevine ve yerinde incelemeye göre belirlenir.",
+      "triage": "Sorun sabit kasada mı, hareketli kanadın bağlantısında mı görülüyor?",
+      "photo": "Kapı hareket etmezken parçanın yerini ve görülen izi uzaktan tarif edin.",
+      "handoff": "İşletme sorumlusu ortak girişi kapatabileceği zamanı ve işi teslim alacak kişiyi bildirebilir.",
+      "contact": "İş yerindeki demir doğrama, kaynak onarımı ve özel ölçü imalat için parçayı ve işletmenin açık kaldığı saatleri iletin. İşletme sorumlusu ortak girişi kapatabileceği zamanı ve işi teslim alacak kişiyi bildirebilir.",
+      "quote": "Arızalı kısmı, kullanım saatini ve yerinde inceleme ihtiyacını yazın.",
       "checklist": [
-        "Ortak geçiş",
-        "Panel bölümleri",
-        "Montaj saati"
+        "Hasarlı bağlantı",
+        "Kullanım saatleri",
+        "Saha erişimi"
       ]
     }
   },
@@ -2130,7 +2130,7 @@
     "region": "cukurova",
     "status": "active",
     "overrides": {
-      "description": "Adana Çukurova için profil doğrama hizmeti. Kanat sayısı, açılma türü ve gözlenen belirtiyle profil onarımı için görüşün."
+      "description": "Otopark kapısı, merdiven korkuluğu veya mevcut metal aksamda onarım için bulunduğu bölümü ve sorunu anlatın."
     },
     "fieldGuide": {
       "title": "Otopark kapısında sürtme",
@@ -2154,7 +2154,7 @@
     "region": "yuregir",
     "status": "active",
     "overrides": {
-      "description": "Adana Yüreğir için profil doğrama hizmeti. Genişlik, net yükseklik ihtiyacı ve yağmur suyu çıkışı için keşif isteyin."
+      "description": "Depo ve iş yerleri için yükleme sundurması, özel çelik karkas veya metal bağlantı onarımını keşifte görüşün."
     },
     "fieldGuide": {
       "title": "Yükleme kapısı üzerinde sundurma",

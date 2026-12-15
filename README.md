@@ -1,6 +1,6 @@
 # Rainix teknik hizmet siteleri
 
-Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin’deki dokuz bölgenin her birinde çelik konstrüksiyon ve çatı, profil doğrama, borulama, kazan dairesi ve metal bakım dahil on üç hizmet ayrı `rainix.top` alt alan adlarında sunulur. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresinde sayfa ziyaretleri (GET ve HEAD) ilgili Rainix sayfasına 301 ile yönlenir. Sorgu parametreleri korunur. POST gibi diğer istekler ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi 308 kullanır.
+Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin’deki dokuz bölgenin her birinde çelik konstrüksiyon ve çatı, demir doğrama ve çelik imalat, borulama, kazan dairesi ve metal bakım dahil on üç hizmet ayrı `rainix.top` alt alan adlarında sunulur. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresinde sayfa ziyaretleri (GET ve HEAD) ilgili Rainix sayfasına 301 ile yönlenir. Sorgu parametreleri korunur. POST gibi diğer istekler ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi 308 kullanır.
 
 ## Yerelde çalıştırma
 

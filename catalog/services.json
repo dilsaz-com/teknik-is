@@ -1193,13 +1193,13 @@
   {
     "id": "profil-dograma",
     "brand": "Doğrama RnX",
-    "name": "Profil doğrama",
-    "headline": "Profil kapı, çerçeve ve sundurma imalatı",
-    "description": "Ölçüye göre metal profil kapı, sabit çerçeve ve sundurma için imalat, saha montajı veya mevcut doğramada onarım isteyin.",
+    "name": "Demir doğrama ve çelik imalat",
+    "headline": "Demir doğrama, çelik imalat ve kaynak onarımı",
+    "description": "Kapı, ferforje, korkuluk, metal merdiven, sundurma ve özel ölçü çelik parçalar için imalat, montaj veya onarım isteyin.",
     "image": "/images/profil-dograma.webp",
     "imageAlt": "Atölye girişinde koyu renkli iki kanatlı metal kapı",
     "color": "#705141",
-    "guideTitle": "Hangi doğrama için ölçü alınacak?",
+    "guideTitle": "Hangi demir veya çelik işi için görüşmek istiyorsunuz?",
     "guide": [
       {
         "title": "Profil kapı",
@@ -1212,6 +1212,18 @@
       {
         "title": "Sundurma",
         "text": "Korunacak giriş veya yükleme alanını ve yağmur suyunun akabileceği yönü anlatın. Bağlantı zemini ile taşıyıcı ihtiyacı yerinde değerlendirilir."
+      },
+      {
+        "title": "Ferforje ve korkuluk",
+        "text": "Bahçe, balkon veya merdiven için istenen modeli, korunacak bölümü ve mevcut yüzeyi tarif edin. Birden çok bölüm varsa her birini ayrı belirtin."
+      },
+      {
+        "title": "Metal merdiven ve sahanlık",
+        "text": "Birbirine bağlanacak katları, kullanım amacını ve kapıların konumunu yazın. Taşıyıcı düzen, korkuluk ve basamak kaplaması keşifte birlikte ele alınır."
+      },
+      {
+        "title": "Özel imalat ve kaynak onarımı",
+        "text": "Bir sehpa, karkas, braket ya da mevcut metal parçanın işlevini ve adedini belirtin. İşin atölyede mi sahada mı yapılabileceği inceleme sonrasında netleşir."
       }
     ],
     "faq": [
@@ -1226,9 +1238,17 @@
       {
         "question": "Sundurma için hangi bilgiler gerekir?",
         "answer": "Üstü korunacak alanı, cephe malzemesini ve geçişte gerekli net yüksekliği belirtin. Kaplama ve su tahliyesi ile taşıyıcı hesabı gerektiren ayrıntılar ayrıca değerlendirilir."
+      },
+      {
+        "question": "Çizimim yok. Özel ölçü bir parça için teklif isteyebilir miyim?",
+        "answer": "Evet. Parçanın neyi taşıdığını veya hangi parçaya bağlandığını, yaklaşık boyutlarını ve adedini yazabilirsiniz. Nihai ölçüyü kimin alacağı ve varsa proje gereği ilk görüşmede belirlenir."
+      },
+      {
+        "question": "Onarım mı yoksa yeni imalat mı gerekir?",
+        "answer": "Hasarın yeri, parçanın taşıyıcı görevi ve bağlantıların durumu birlikte incelenir. Yerinde incelemeden sonra kaynak onarımı, parça değişimi veya yeniden imalat için ayrı kapsamlar görüşülebilir."
       }
     ],
-    "whatsapp": "Merhaba, {region} bölgesinde {service} için görüşmek istiyorum. İşin yapılacağı alan: … İhtiyacım: …",
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için görüşmek istiyorum. İhtiyacım (yeni imalat, montaj veya onarım): … Parça ve kullanım yeri: …",
     "articles": [
       {
         "slug": "profil-kapi",
@@ -1280,32 +1300,100 @@
           }
         ],
         "example": "Personel girişinde yağmurda beklenen alanı kapatmak istiyoruz. Kapı dışa açılıyor. Mevcut iniş borusu sol yanda; keşifte değerlendirebiliriz."
+      },
+      {
+        "slug": "ferforje-ve-korkuluk",
+        "label": "Ferforje ve korkuluk",
+        "title": "Ferforje ve korkuluk teklifinde hangi ayrıntılar gerekir?",
+        "intro": "Bir bahçe paneli, balkon korkuluğu ve merdiven küpeştesi farklı ölçüler ve bağlantı yüzeyleri gerektirir. Kullanım yerini siparişin başında belirtin.",
+        "sections": [
+          {
+            "heading": "Bölümleri ve modeli ayırın",
+            "text": "Düz hatları, köşeleri, eğimli kolları ve kapıyla birleşen kısımları ayrı tarif edin. Mevcut bir motifin devamı isteniyorsa güvenli bir yerden çekilmiş genel görünüm veya model çizimi yardımcı olur."
+          },
+          {
+            "heading": "Yüzey ve teslim kapsamı",
+            "text": "Korkuluğun bağlanacağı yüzeyi ve varsa sökülecek eski parçayı bildirin. Güvenlikle ilgili ölçü ve bağlantılar projeye göre belirlenir. Boya, montaj ve bitiş işlerinin hangilerinin teklife girdiğini sorun."
+          }
+        ],
+        "example": "Bahçe duvarının üç bölümüne ferforje panel yaptırmak istiyoruz. Ortada mevcut bir kapı var. Motif uyumu, yerinde ölçü ve boyalı montaj için teklif rica ediyoruz."
+      },
+      {
+        "slug": "metal-merdiven",
+        "label": "Metal merdiven",
+        "title": "Metal merdiven ve sahanlık için keşif hazırlığı",
+        "intro": "Merdivenin başlangıç ve bitiş noktaları kadar bu noktalardaki kapılar ve yaya dolaşımı da yerleşimi etkiler.",
+        "sections": [
+          {
+            "heading": "Kullanım ve geçiş",
+            "text": "İç veya dış mekân kullanımını, bağlanacak katları ve merdivene hangi yönden yaklaşılacağını belirtin. Sahanlıkta açılan bir kapı veya taşınacak yük varsa bunu krokiye ekleyin."
+          },
+          {
+            "heading": "Proje ve montaj",
+            "text": "Kat farkı ve saha ölçüleri yerinde doğrulanır. Taşıyıcı hesap, basamak yüzeyi, korkuluk ve montaj erişimi kullanım amacına göre değerlendirilir. Çizim ve montaj sorumluluğunun teklifte açık olmasını isteyin."
+          }
+        ],
+        "example": "Atölyenin ara katına metal merdiven ve üstte sahanlık istiyoruz. Kapı sahanlığa açılıyor. Yerleşimi ve saha montajını birlikte görüşmek istiyoruz."
+      },
+      {
+        "slug": "kaynak-onarimi",
+        "label": "Kaynak onarımı",
+        "title": "Kırılan metal aksam için kaynak onarımı talebi",
+        "intro": "Servis görüşmesinde parçanın görevi, hasarın yeri ve çalışma ortamı belli olduğunda onarım ile değişim seçenekleri daha iyi değerlendirilebilir.",
+        "sections": [
+          {
+            "heading": "Hasarı tarif edin",
+            "text": "Menteşe kulağı, kasa bağlantısı veya sabit bir çerçeve gibi parçanın adını ve nerede kullanıldığını yazın. Çatlak bir taşıyıcıya yük vererek deneme yapmadan mevcut gözleminizi aktarın."
+          },
+          {
+            "heading": "Atölye veya yerinde çalışma",
+            "text": "Sökülebilen bir parçanın atölyeye taşınmasıyla sabit bir çerçeveye sahada müdahale edilmesi farklı hazırlıklar gerektirir. Saha izni, erişim ve teslim kontrolünü işletme sorumlusuyla görüşün."
+          }
+        ],
+        "example": "Mal kabul kapısındaki sabit metal bağlantıda çatlak görüldü. Alanın ne zaman teslim edilebileceğini bildirebiliriz. Onarım veya değişim için yerinde inceleme istiyoruz."
+      },
+      {
+        "slug": "ozel-olcu-celik-imalat",
+        "label": "Özel ölçü imalat",
+        "title": "Özel ölçü çelik parça siparişi nasıl tarif edilir?",
+        "intro": "Tek bir metal sehpa ile seri üretilecek bir çerçeve aynı çizimden başlasa da ölçü teyidi, yüzey işlemi ve teslim sırası farklı olabilir.",
+        "sections": [
+          {
+            "heading": "Referans parçayı tanımlayın",
+            "text": "Parçanın işlevini, temas ettiği diğer parçaları ve bilinen ölçüleri iletin. Bir numune varsa hangi özelliklerin korunacağını belirtin. Malzeme ve taşıma gereksinimi teknik değerlendirmede netleştirilir."
+          },
+          {
+            "heading": "Adet ve kabul",
+            "text": "Adedi, kaplamayı, montaj gereğini ve teslim yerini belirtin. Seri işlerde ilk parçanın nasıl kontrol edileceğini ve onay sonrası hangi adette devam edileceğini görüşün."
+          }
+        ],
+        "example": "Atölye için dört adet çelik sehpa istiyoruz. Bir numune mevcut. Ölçü teyidi, boyalı imalat ve teslimatın teklifte ayrı gösterilmesini rica ediyoruz."
       }
     ],
     "quoteFields": [
-      "Doğrama türü ve yaklaşık açıklık",
-      "Kaplama, açılma yönü veya mevcut sorun"
+      "İş kalemi, parça türü ve adet",
+      "Kullanım yeri, yaklaşık ölçü veya onarım ihtiyacı"
     ],
     "campaigns": {
       "google": {
-        "label": "Doğrama türünü seç",
-        "title": "Kapı, çerçeve veya sundurma talebi",
-        "intro": "Açıklığın kullanımını ve istediğiniz imalatı seçin."
+        "label": "İmalat veya onarımı seç",
+        "title": "Demir ve çelik işleri için talep türünü seçin",
+        "intro": "Yeni doğrama, özel ölçü çelik imalat veya mevcut parçanın onarımı için gereken işi seçin."
       },
       "instagram": {
-        "label": "Açıklığı tarif et",
-        "title": "Doğrama ölçüsünü fotoğrafla anlatın",
-        "intro": "Kapının iki yanını ve zemine yakın bitişi gösterebilen genel bir görünüm seçin."
+        "label": "Parçayı tarif et",
+        "title": "Metal parçayı veya montaj alanını fotoğrafla tarif edin",
+        "intro": "Parçanın genel görünümünü, bağlandığı yüzeyi ve kullanım yerini anlatın."
       },
       "facebook": {
         "label": "Ölçü randevusu",
-        "title": "Profil doğrama keşif bilgisini paylaşın",
+        "title": "Demir ve çelik işleri için keşif bilgisini paylaşın",
         "intro": "Ölçü sırasında kapıyı açacak kişiye ve saha sorumlusuna hizmet kartını iletin."
       },
       "landingpage": {
         "label": "İmalat notları",
-        "title": "Doğrama teklifi için ölçü ve kullanım notları",
-        "intro": "Günlük geçişi, istenen kaplamayı ve mevcut doğramanın durumunu not edin."
+        "title": "Demir ve çelik teklifi için görüşme notları",
+        "intro": "Parçanın ne işe yaradığını, adet ve ölçüyü, sahada montaj gerekip gerekmediğini görüşme için hazırlayın."
       }
     },
     "requestOptions": [
@@ -1322,9 +1410,35 @@
         "text": "Sundurmanın kullanım amacı, kapının açılma alanı ve yağmur suyunun çıkış noktasıyla birlikte değerlendirilir."
       },
       {
+        "title": "Ferforje ve korkuluk",
+        "text": "Bir bahçe paneli, balkon korkuluğu ve merdiven küpeştesi farklı ölçüler ve bağlantı yüzeyleri gerektirir. Kullanım yerini siparişin başında belirtin."
+      },
+      {
+        "title": "Metal merdiven",
+        "text": "Merdivenin başlangıç ve bitiş noktaları kadar bu noktalardaki kapılar ve yaya dolaşımı da yerleşimi etkiler."
+      },
+      {
+        "title": "Kaynak onarımı",
+        "text": "Servis görüşmesinde parçanın görevi, hasarın yeri ve çalışma ortamı belli olduğunda onarım ile değişim seçenekleri daha iyi değerlendirilebilir."
+      },
+      {
+        "title": "Özel ölçü imalat",
+        "text": "Tek bir metal sehpa ile seri üretilecek bir çerçeve aynı çizimden başlasa da ölçü teyidi, yüzey işlemi ve teslim sırası farklı olabilir."
+      },
+      {
         "title": "Taşıyıcı çelik çatı",
         "text": "Depo iskeleti veya ana çatı taşıyıcısı içeren işler için projeyi çelik konstrüksiyon ekibiyle görüşebilirsiniz.",
         "relatedService": "celik-konstruksiyon"
+      },
+      {
+        "title": "Boru montajı ve hat onarımı",
+        "text": "Tesisteki metal borunun yeni montajı veya yenilenmesi için hat türünü ve iki bağlantı noktasını borulama ekibine iletin.",
+        "relatedService": "endustriyel-borulama"
+      },
+      {
+        "title": "Fabrika ve şantiye bakımı",
+        "text": "Aynı duruşta birden fazla metal aksamın bakımı planlanıyorsa işleri ekipman ve saha bölümüne göre listeleyin.",
+        "relatedService": "endustriyel-bakim"
       }
     ]
   },
