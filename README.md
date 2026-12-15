@@ -1,6 +1,6 @@
 # Rainix teknik hizmet siteleri
 
-Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin’deki dokuz bölgenin her birinde güvenlik kamerası montajı, bakımı ve onarımı dahil sekiz hizmet ayrı `rainix.top` alt alan adlarında sunulur. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresinde sayfa ziyaretleri (GET ve HEAD) ilgili Rainix sayfasına 301 ile yönlenir. Sorgu parametreleri korunur. POST gibi diğer istekler ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi 308 kullanır.
+Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin’deki dokuz bölgenin her birinde çelik konstrüksiyon ve çatı, profil doğrama, borulama, kazan dairesi ve metal bakım dahil on üç hizmet ayrı `rainix.top` alt alan adlarında sunulur. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresinde sayfa ziyaretleri (GET ve HEAD) ilgili Rainix sayfasına 301 ile yönlenir. Sorgu parametreleri korunur. POST gibi diğer istekler ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi 308 kullanır.
 
 ## Yerelde çalıştırma
 
@@ -101,7 +101,7 @@ Sadece ilgili yayın kaydına ihtiyacınız olan alanlarla `overrides` ekleyin. 
 
 ## Cloudflare üzerinde yayın
 
-Üretim Worker’ı **teknik-is** adını taşır. Bölgesel yayınlar ve eski adresler **Custom Domains** ile aynı Worker’a bağlanır. HTML, görseller, yazı tipleri, robots.txt ve sitemap.xml birlikte sürümlenir. Ziyaretçinin sayfayı açması için GitHub’a erişmesi gerekmez. Sunucu tarafında ziyaretçi kaydı tutulmadığından depolama birimi gerekmez.
+Üretim Worker’ı **teknik-is** adını taşır. Bölgesel yayınlar ve eski adresler **Custom Domains** veya tam alan adına tanımlı **Workers Routes** ile aynı Worker’a bağlanır. HTML, görseller, yazı tipleri, robots.txt ve sitemap.xml birlikte sürümlenir. Ziyaretçinin sayfayı açması için GitHub’a erişmesi gerekmez. Anonim günlük kullanım sayaçları D1 bağlantısında tutulur.
 
 ```sh
 npm run build:cloudflare
@@ -114,7 +114,7 @@ npm run verify:live
 
 1. **Katalog** — Taslağı `npm run preview -- yayın-kimliği` ile açın. Gerçek alan adını girin, `status` değerini `active` yapın. Katalog değişikliklerini ve varsa yeni görseli `main` dalına kaydedin.
 2. **Dağıtım** — Workers Builds bağlıysa `main` güncellemesinin başarılı olmasını bekleyin. Elle dağıtmak için ortamda `CLOUDFLARE_ACCOUNT_ID` ve Workers Scripts Edit yetkili `CLOUDFLARE_API_TOKEN` tanımlıyken `npm run deploy:cloudflare` çalıştırın. Anahtarları Git’e eklemeyin.
-3. **Alan adı ve DNS** — Cloudflare’da **Workers & Pages → teknik-is → Settings → Domains & Routes → Add → Custom Domain** yolundan tam alan adını ekleyin. Her alternatif adres için tekrarlayın. Alana ait DNS bölgesi Cloudflare’da aktif olmalıdır. Custom Domain bağlantısı DNS kaydını yönetir. Mevcut bir kaydın üzerine yazma uyarısı çıkarsa kaydın hâlen hangi hizmete trafik taşıdığını kontrol edin.
+3. **Alan adı ve DNS** — Cloudflare’da **Workers & Pages → teknik-is → Settings → Domains & Routes → Add → Custom Domain** yolundan tam alan adını ekleyin. Her alternatif adres için tekrarlayın. Alana ait DNS bölgesi Cloudflare’da aktif olmalıdır. Custom Domain bağlantısı DNS kaydını yönetir. `rainix.top` bölgesindeki 100 Custom Domain kapasitesi dolduğunda, yeni hizmet için tam adresi kapsayan `<alan-adı>/*` rotasını `teknik-is` Worker’ına bağlayın. Bu Worker bütün yanıtları ürettiğinden, ilgili yeni adres için proxy etkin bir AAAA kaydı (`100::`) kullanılır. Mevcut bir kaydın üzerine yazma uyarısı çıkarsa kaydın hâlen hangi hizmete trafik taşıdığını kontrol edin.
 4. **HTTPS** — Sertifika etkinleştiğinde `npm run verify:live` ile ana ve alternatif adresleri doğrulayın. Reklamın nihai URL’sinde katalogdaki ana adresi kullanın.
 
 ### GitHub main dalından otomatik dağıtım
@@ -127,7 +127,7 @@ Cloudflare **Workers & Pages** GitHub uygulamasına `dilsaz-com/teknik-is` depos
 
 ## Google Ads ve GA4 kurulumu
 
-Cloudflare’da **Workers & Pages → teknik-is → Settings → Variables and Secrets** bölümünde üretim ortamına aşağıdaki **Text** değerlerini ekleyip **Deploy** ile kaydedin. Ayarlar 72 hizmet alt alanına birlikte uygulanır. Ölçüm kodu kimlikleri çalışma anında okur. Boş kurulumda Google etiketi yüklenmez. Yerel önizleme üretim etiketlerini kapatır.
+Cloudflare’da **Workers & Pages → teknik-is → Settings → Variables and Secrets** bölümünde üretim ortamına aşağıdaki **Text** değerlerini ekleyip **Deploy** ile kaydedin. Ayarlar 117 hizmet alt alanına birlikte uygulanır. Ölçüm kodu kimlikleri çalışma anında okur. Boş kurulumda Google etiketi yüklenmez. Yerel önizleme üretim etiketlerini kapatır.
 
 | Cloudflare değişkeni | Google hesabından alınacak değer |
 | --- | --- |

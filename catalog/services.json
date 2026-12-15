@@ -1051,5 +1051,695 @@
         "text": "Sorunun bir kanalda mı tüm kameralarda mı görüldüğünü ve canlı görüntü ile kayıt ekranından hangisinin etkilendiğini belirtin. Marka veya model elinizde varsa ekleyebilirsiniz."
       }
     ]
+  },
+  {
+    "id": "celik-konstruksiyon",
+    "brand": "Çelik RnX",
+    "name": "Çelik konstrüksiyon ve çatı",
+    "headline": "Çelik taşıyıcı ve çatı imalatı ile montajı",
+    "description": "Depo, atölye ve üretim alanlarında çelik iskelet, çatı taşıyıcısı ve kaplama işleri için keşif ve teklif talebi oluşturun.",
+    "image": "/images/celik-konstruksiyon.webp",
+    "imageAlt": "Bir sanayi yapısının açıkta görünen çelik kolonları ve çatı kirişleri",
+    "color": "#5b5142",
+    "guideTitle": "Çelik işinde hangi aşamadasınız?",
+    "guide": [
+      {
+        "title": "Yeni yapı iskeleti",
+        "text": "Yapının kullanımını, yaklaşık oturum alanını ve elinizdeki proje paftalarını belirtin. İmalat ve sahadaki montajı ayrı kalemler olarak görüşebilirsiniz."
+      },
+      {
+        "title": "Çatı ve kaplama",
+        "text": "Çatı taşıyıcısının mevcut olup olmadığını, istenen kaplama türünü ve yağmur suyunun nereye alınacağını anlatın. Keşif sırasında birleşim ve kenar detayları incelenir."
+      },
+      {
+        "title": "Mevcut yapıda değişiklik",
+        "text": "Yeni açıklık, eklenti veya kapatılacak bir alan varsa planda yerini işaretleyin. Mevcut taşıyıcıya etkisi proje sorumlusuyla değerlendirilir."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Metrekare ile kesin fiyat alınabilir mi?",
+        "answer": "Yaklaşık alan ilk görüşmeye yardımcı olur. Açıklıklar, yükler, kaplama, yüzey koruması, sevkiyat ve saha erişimi netleştikçe teklif karşılaştırılabilir hâle gelir."
+      },
+      {
+        "question": "Çatı kaplaması ve oluklar kapsama giriyor mu?",
+        "answer": "Talebinizde taşıyıcı, kaplama, yalıtım, mahya, kenar kapaması ve yağmur suyu işlerinden hangilerini istediğinizi işaretleyin. Teklifte her kalemin sınırı belirtilebilir."
+      },
+      {
+        "question": "Mevcut projeyi nasıl iletebilirim?",
+        "answer": "İlk talepte çizimin tarihini, revizyonunu ve hangi bölüm için geçerli olduğunu yazın. Güncel paftanın uygun kanaldan paylaşılmasını keşif görüşmesinde kararlaştırabilirsiniz."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için görüşmek istiyorum. İşin yapılacağı alan: … İhtiyacım: …",
+    "articles": [
+      {
+        "slug": "celik-yapi-kesfi",
+        "label": "Çelik yapı keşfi",
+        "title": "Çelik yapı keşfinde hangi bilgiler işe yarar?",
+        "intro": "Yeni bir depo veya atölye için keşif, kullanım ihtiyacının ve saha sınırının birlikte tarif edilmesiyle başlar.",
+        "sections": [
+          {
+            "heading": "Net kullanım alanı",
+            "text": "İçeride hareket edecek araçları, rafları ve kapı açıklıklarını belirtin. İstenen net iç yüksekliği tarif etmek, bağımsız bölümlerin nasıl kullanılacağını anlamaya yardımcı olur."
+          },
+          {
+            "heading": "Proje ve saha erişimi",
+            "text": "Varsa güncel proje ve revizyon tarihini paylaşın. Araç girişinin genişliği, malzeme indirme alanı ve çalışmaya devam edecek komşu bölümler montaj planında değerlendirilir."
+          }
+        ],
+        "example": "Atölyemize bitişik yeni bir depo düşünüyoruz. Forkliftin geçeceği kapı ve raf yerleşimi belli. Güncel planla birlikte keşif talep ediyoruz."
+      },
+      {
+        "slug": "cati-kaplama",
+        "label": "Çatı kaplaması",
+        "title": "Çelik çatı teklifinde kaplama ve su tahliyesi",
+        "intro": "Kaplamanın altında taşıyıcı bulunması, çatı kenarlarının ve yağmur suyu çıkışlarının kapsamını kendiliğinden belirlemez.",
+        "sections": [
+          {
+            "heading": "Kullanım koşulları",
+            "text": "Çatı altındaki bölümün ısıtılıp ısıtılmadığını, gün ışığı ihtiyacını ve içerideki faaliyetleri yazın. Mevcut çatı için zeminden fark edilen su izinin konumu ve yağışla ilişkisi yararlıdır."
+          },
+          {
+            "heading": "Kalemleri eşleştirin",
+            "text": "Teklifte kaplama, mahya, dere, oluk, iniş ve birleşim işlerini plan üzerinde karşılaştırın. Mevcut malzemenin sökümü ve sahadan taşınmasını ayrıca görüşün."
+          }
+        ],
+        "example": "Deponun yükleme tarafında yağmurdan sonra duvar üzerinde iz oluşuyor. Kaplama birleşiminin ve oluk çıkışının keşifte incelenmesini istiyoruz."
+      },
+      {
+        "slug": "montaj-teslimi",
+        "label": "Montaj ve teslim",
+        "title": "Çelik montajında saha sırası ve teslim dosyası",
+        "intro": "Faal bir işletmede malzeme sevki, montaj alanı ve işin kabulü birbirinden farklı zamanlarda planlanabilir.",
+        "sections": [
+          {
+            "heading": "Alanı aşamalara bölün",
+            "text": "Teslim alınabilecek malzeme boylarını, boşaltma noktasını ve açık kalacak servis yolunu saha sorumlusuyla belirleyin. Duruş gerektirecek işler için uygun aralığı teklif aşamasında görüşün."
+          },
+          {
+            "heading": "Teslim kalemlerini yazın",
+            "text": "Güncel uygulama çizimi, malzeme belgeleri, proje kapsamında istenen kontrol kayıtları ve kaplama bilgileri için sorumluları belirleyin. Eksikleri bölüm bazında kayda almak izlemeyi kolaylaştırır."
+          }
+        ],
+        "example": "Üretim hafta içi açık. Sevkiyat arka kapıdan yapılabiliyor. Montaj sırasını ve teslimde alacağımız belgeleri teklif içerisinde görmek istiyoruz."
+      }
+    ],
+    "quoteFields": [
+      "Yapı kullanımı ve yaklaşık alan",
+      "Mevcut proje, çatı veya taşıyıcı durumu"
+    ],
+    "campaigns": {
+      "google": {
+        "label": "İmalat kapsamını seç",
+        "title": "Çelik yapı ve çatı için kapsam seçimi",
+        "intro": "Yeni iskelet, çatı kaplaması veya mevcut yapıda değişiklik için kapsamı belirtin."
+      },
+      "instagram": {
+        "label": "Keşif görseli",
+        "title": "Çelik yapı keşfi için saha görünümü",
+        "intro": "Zemin seviyesinden genel alanı, sevkiyat girişini ve çalışma sınırını tarif edin."
+      },
+      "facebook": {
+        "label": "Saha kartı",
+        "title": "Çelik montajı için saha bilgisini paylaşın",
+        "intro": "Proje ve saha sorumlusuna bölgenin hizmet bağlantısını iletin."
+      },
+      "landingpage": {
+        "label": "Teklif notları",
+        "title": "Çelik imalat teklifi için hazırlık",
+        "intro": "Güncel çizimi, alanın kullanımını ve montaj takvimini görüşme öncesinde not edin."
+      }
+    },
+    "requestOptions": [
+      {
+        "title": "Çelik yapı keşfi",
+        "text": "Yeni bir depo veya atölye için keşif, kullanım ihtiyacının ve saha sınırının birlikte tarif edilmesiyle başlar."
+      },
+      {
+        "title": "Çatı kaplaması",
+        "text": "Kaplamanın altında taşıyıcı bulunması, çatı kenarlarının ve yağmur suyu çıkışlarının kapsamını kendiliğinden belirlemez."
+      },
+      {
+        "title": "Montaj ve teslim",
+        "text": "Faal bir işletmede malzeme sevki, montaj alanı ve işin kabulü birbirinden farklı zamanlarda planlanabilir."
+      },
+      {
+        "title": "Kapı veya giriş sundurması",
+        "text": "Kapı açıklığı, sabit çerçeve ve giriş sundurması için profil doğrama sayfasından ölçü talebi oluşturabilirsiniz.",
+        "relatedService": "profil-dograma"
+      }
+    ]
+  },
+  {
+    "id": "profil-dograma",
+    "brand": "Doğrama RnX",
+    "name": "Profil doğrama",
+    "headline": "Profil kapı, çerçeve ve sundurma imalatı",
+    "description": "Ölçüye göre metal profil kapı, sabit çerçeve ve sundurma için imalat, saha montajı veya mevcut doğramada onarım isteyin.",
+    "image": "/images/profil-dograma.webp",
+    "imageAlt": "Atölye girişinde koyu renkli iki kanatlı metal kapı",
+    "color": "#705141",
+    "guideTitle": "Hangi doğrama için ölçü alınacak?",
+    "guide": [
+      {
+        "title": "Profil kapı",
+        "text": "Tek veya çift kanadı, açılma yönünü ve girişten geçecek en geniş aracı belirtin. Kilit, kol ve kaplama tercihi keşif sırasında netleşebilir."
+      },
+      {
+        "title": "Metal çerçeve",
+        "text": "Çerçevenin içine gelecek paneli, mevcut açıklığı ve iki yüzün bitişini tarif edin. Cam veya panel temininin hangi tarafta olduğunu teklife ekletin."
+      },
+      {
+        "title": "Sundurma",
+        "text": "Korunacak giriş veya yükleme alanını ve yağmur suyunun akabileceği yönü anlatın. Bağlantı zemini ile taşıyıcı ihtiyacı yerinde değerlendirilir."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Kapı ölçüsü nasıl iletilmeli?",
+        "answer": "Yaklaşık açıklık ve kullanım amacı ilk görüşme için yeterlidir. Kasa, eşik ve döşeme bitişi nihai ölçüyü etkileyebileceğinden imalat ölçüsü yerinde teyit edilir."
+      },
+      {
+        "question": "Mevcut profil kapı onarılabilir mi?",
+        "answer": "Kanadın sürttüğü yer, kilidin karşılığa oturması ve mevcut kasanın durumu birlikte incelenir. Ayar, parça değişimi veya yeni doğrama seçenekleri bu değerlendirmeye göre görüşülür."
+      },
+      {
+        "question": "Sundurma için hangi bilgiler gerekir?",
+        "answer": "Üstü korunacak alanı, cephe malzemesini ve geçişte gerekli net yüksekliği belirtin. Kaplama ve su tahliyesi ile taşıyıcı hesabı gerektiren ayrıntılar ayrıca değerlendirilir."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için görüşmek istiyorum. İşin yapılacağı alan: … İhtiyacım: …",
+    "articles": [
+      {
+        "slug": "profil-kapi",
+        "label": "Profil kapı",
+        "title": "Profil kapıda net geçiş ve açılma yönü",
+        "intro": "Kapı kanadı açıkken kullanılabilen genişlik, duvarlar arasındaki kaba açıklıktan farklı olabilir.",
+        "sections": [
+          {
+            "heading": "Geçişi tarif edin",
+            "text": "Yaya, yük arabası veya araç kullanımını belirtin. Açılan kanadın önünde kaldırım, rampa ya da başka bir kapı varsa keşif notuna ekleyin."
+          },
+          {
+            "heading": "Teslimde deneyin",
+            "text": "Kilit, kol, durdurucu ve kapının açık konumda kapladığı yeri birlikte kontrol edin. Boya sistemi ve montaj sonrası rötuşların kapsamını siparişte belirtin."
+          }
+        ],
+        "example": "Depo girişinde iki kanatlı profil kapı istiyoruz. Palet arabası geçiyor ve iç tarafta rampa var. Ölçü ve açılma yönü için keşif rica ediyoruz."
+      },
+      {
+        "slug": "cerceve-imalati",
+        "label": "Çerçeve imalatı",
+        "title": "Panel veya bölme için metal çerçeve siparişi",
+        "intro": "Sabit bir çerçevede dolgu malzemesi ile bina açıklığının bitişi aynı siparişte buluşur.",
+        "sections": [
+          {
+            "heading": "Dolgunun kimden geleceğini belirleyin",
+            "text": "Panel, sac ya da camın mevcut olup olmadığını yazın. Kaplama kalınlığı, kenar bitişi ve değiştirilebilir olma isteği ölçü görüşmesinde değerlendirilir."
+          },
+          {
+            "heading": "Ölçü zamanını seçin",
+            "text": "Duvar kaplaması ve zemin henüz bitmediyse tamamlanma tarihini belirtin. Aynı görünen birden çok açıklık için her birine ayrı numara vermek imalat ile montajın eşleşmesini sağlar."
+          }
+        ],
+        "example": "Ofiste üç sabit bölme çerçevesi var. Panelleri biz temin edeceğiz. Son döşemeden sonra her açıklıktan ölçü alınmasını istiyoruz."
+      },
+      {
+        "slug": "sundurma-kesfi",
+        "label": "Sundurma keşfi",
+        "title": "Giriş sundurması için keşif nasıl hazırlanır?",
+        "intro": "Sundurmanın kullanım amacı, kapının açılma alanı ve yağmur suyunun çıkış noktasıyla birlikte değerlendirilir.",
+        "sections": [
+          {
+            "heading": "Korunacak alanı seçin",
+            "text": "Kapı eşiğini, bekleme yerini veya yük aktarım noktasını tarif edin. Altından geçen araçlar varsa gereken net geçişi keşifte kontrol ettirin."
+          },
+          {
+            "heading": "Cephe ve tahliyeyi görüşün",
+            "text": "Cephede mevcut kaplama, iniş borusu ve tabela bulunup bulunmadığını belirtin. Taşıyıcı çözüm, ankraj ve kaplama ayrıntıları mevcut yapıya göre projelendirilir."
+          }
+        ],
+        "example": "Personel girişinde yağmurda beklenen alanı kapatmak istiyoruz. Kapı dışa açılıyor. Mevcut iniş borusu sol yanda; keşifte değerlendirebiliriz."
+      }
+    ],
+    "quoteFields": [
+      "Doğrama türü ve yaklaşık açıklık",
+      "Kaplama, açılma yönü veya mevcut sorun"
+    ],
+    "campaigns": {
+      "google": {
+        "label": "Doğrama türünü seç",
+        "title": "Kapı, çerçeve veya sundurma talebi",
+        "intro": "Açıklığın kullanımını ve istediğiniz imalatı seçin."
+      },
+      "instagram": {
+        "label": "Açıklığı tarif et",
+        "title": "Doğrama ölçüsünü fotoğrafla anlatın",
+        "intro": "Kapının iki yanını ve zemine yakın bitişi gösterebilen genel bir görünüm seçin."
+      },
+      "facebook": {
+        "label": "Ölçü randevusu",
+        "title": "Profil doğrama keşif bilgisini paylaşın",
+        "intro": "Ölçü sırasında kapıyı açacak kişiye ve saha sorumlusuna hizmet kartını iletin."
+      },
+      "landingpage": {
+        "label": "İmalat notları",
+        "title": "Doğrama teklifi için ölçü ve kullanım notları",
+        "intro": "Günlük geçişi, istenen kaplamayı ve mevcut doğramanın durumunu not edin."
+      }
+    },
+    "requestOptions": [
+      {
+        "title": "Profil kapı",
+        "text": "Kapı kanadı açıkken kullanılabilen genişlik, duvarlar arasındaki kaba açıklıktan farklı olabilir."
+      },
+      {
+        "title": "Çerçeve imalatı",
+        "text": "Sabit bir çerçevede dolgu malzemesi ile bina açıklığının bitişi aynı siparişte buluşur."
+      },
+      {
+        "title": "Sundurma keşfi",
+        "text": "Sundurmanın kullanım amacı, kapının açılma alanı ve yağmur suyunun çıkış noktasıyla birlikte değerlendirilir."
+      },
+      {
+        "title": "Taşıyıcı çelik çatı",
+        "text": "Depo iskeleti veya ana çatı taşıyıcısı içeren işler için projeyi çelik konstrüksiyon ekibiyle görüşebilirsiniz.",
+        "relatedService": "celik-konstruksiyon"
+      }
+    ]
+  },
+  {
+    "id": "endustriyel-borulama",
+    "brand": "Boru RnX",
+    "name": "Boru montajı ve onarımı",
+    "headline": "Endüstriyel borulama, hat montajı ve onarımı",
+    "description": "Fabrika, şantiye ve iş yerlerinde yeni hat kurulumu, boru değişimi, bağlantı yenileme ve arıza incelemesi için kapsamlı teklif alın.",
+    "image": "/images/endustriyel-borulama.webp",
+    "imageAlt": "Bir üretim alanında flanşlı metal borular ve dirsek bağlantısı",
+    "color": "#365866",
+    "guideTitle": "Borulama talebini hangi iş tanımlar?",
+    "guide": [
+      {
+        "title": "Yeni hat",
+        "text": "Başlangıç ve bitiş ekipmanını, taşınan akışkanı ve hattın geçeceği bölümleri yazın. Malzeme seçimi ile işletme koşulları projede birlikte değerlendirilir."
+      },
+      {
+        "title": "Mevcut hatta değişiklik",
+        "text": "Uzayacak güzergâhı, değişecek makineyi veya erişimi zorlaşan bölümü belirtin. Yalıtım, askılar ve yeniden devreye alma kapsamı teklifte ayrıca gösterilebilir."
+      },
+      {
+        "title": "Onarım ve yenileme",
+        "text": "Etkilenen bölümün tesis içindeki adını, son normal çalışma zamanını ve arızanın üretime etkisini paylaşın. Müdahale için işletmenin duruş planı görüşülür."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Hangi hatlar için talep açabilirim?",
+        "answer": "Su, ısıtma ve soğutma, basınçlı hava, buhar, drenaj ve proses boruları için montaj veya onarım ihtiyacınızı iletebilirsiniz. Akışkan, çalışma koşulları, proje ve gerekiyorsa özel yetki gereklilikleri incelenerek iş kapsamı belirlenir."
+      },
+      {
+        "question": "Malzeme veya çap bilinmiyorsa ne yazmalıyım?",
+        "answer": "Hattın nereden nereye gittiğini ve hangi ekipmana hizmet verdiğini tarif edin. Varsa güncel çizim veya ekipman kaydı keşifte kullanılabilir. Çap ve malzeme için tahmin vermeniz gerekmez."
+      },
+      {
+        "question": "Teslimde hangi işler ayrıca sorulmalı?",
+        "answer": "Askı ve destekler, yalıtımın yenilenmesi, etiketleme, proje kapsamındaki testler, sökülen boruların taşınması ve işletmeye teslimin kim tarafından yapılacağı yazılı teklifte netleşebilir."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için görüşmek istiyorum. İşin yapılacağı alan: … İhtiyacım: …",
+    "articles": [
+      {
+        "slug": "yeni-hat-montaji",
+        "label": "Yeni hat montajı",
+        "title": "Yeni boru hattı için keşif bilgileri",
+        "intro": "Bir boru hattının iki ucu arasında kot farkı, servis yolları ve bakım için açık kalacak alanlar bulunabilir.",
+        "sections": [
+          {
+            "heading": "İki ucu aynı planda gösterin",
+            "text": "Besleme noktası ile kullanacak ekipmanın adını yazın. Birden fazla kol varsa kullanıma hangi sırayla alınacaklarını ve proje revizyonunu belirtin."
+          },
+          {
+            "heading": "Teklif sınırını sorun",
+            "text": "Boru, bağlantı elemanları, askılar, saha montajı, yüzey koruması ve gerekiyorsa yalıtımın ayrı kalemler hâlinde görülmesini isteyin. Projedeki kontrol ve teslim kayıtlarını siparişe ekleyin."
+          }
+        ],
+        "example": "Yeni makine için mevcut tesisattan bağlantı planlanıyor. İki nokta arasında sevkiyat yolu var. Hat güzergâhı ve destekler için keşif istiyoruz."
+      },
+      {
+        "slug": "boru-hatti-onarimi",
+        "label": "Hat onarımı",
+        "title": "Boru arızasında servis talebi nasıl tarif edilir?",
+        "intro": "İlk görüşmede hattın işletmedeki adı ve arızanın etkilediği bölüm doğru ekibin planlanmasına yardımcı olur.",
+        "sections": [
+          {
+            "heading": "Gözlemi kayıtla eşleştirin",
+            "text": "Kendi güvenli bulunduğunuz yerden görülen belirtiyi ve fark edildiği zamanı anlatın. Sıcak, basınçlı veya içeriği belirsiz hatta yaklaşmadan saha sorumlusunun bildirim yolunu kullanın."
+          },
+          {
+            "heading": "Duruş ve teslimi belirleyin",
+            "text": "Hattı güvenli durumda ekibe teslim edecek yetkiliyi ve üretim için uygun pencereyi bildirin. Onarım sonrası kontrolleri ve yeniden işletmeye alma sorumluluğunu işe başlamadan görüşün."
+          }
+        ],
+        "example": "Soğutma hattının paketleme bölümünde iz fark edildi. Bakım sorumlumuz hat etiketini ve duruş takvimini paylaşabilir. İnceleme talep ediyoruz."
+      },
+      {
+        "slug": "hat-yenileme",
+        "label": "Hat yenileme",
+        "title": "Üretim sürerken boru yenilemesinin planlanması",
+        "intro": "Birden fazla bölüm içeren yenilemelerde işin etaplara ayrılması, her bölümün ayrı teslim alınmasını kolaylaştırır.",
+        "sections": [
+          {
+            "heading": "Değişecek kısmı sınırlandırın",
+            "text": "Başlangıç ve bitiş noktalarını güncel plan üzerinde işaretleyin. Yerinde kalacak ekipman ile yeniden kullanılacak elemanları yazılı kapsamda teyit edin."
+          },
+          {
+            "heading": "Kontrol dosyasını tanımlayın",
+            "text": "Ölçüm ve test kayıtları, işlenen değişiklik çizimleri, malzeme belgeleri ve yeni hat etiketlerinin teslimini görüşün. Bir sonraki bakımda hangi bölümün yenilendiği bu dosyadan görülebilir."
+          }
+        ],
+        "example": "Atölye hattı üç bölümden oluşuyor. İlk iki bölüm hafta sonu durabiliyor. Ayrı etap ve teslim kalemleriyle teklif istiyoruz."
+      }
+    ],
+    "quoteFields": [
+      "Hat veya akışkan türü ve güzergâh",
+      "Yeni montaj, değişiklik veya arıza belirtisi"
+    ],
+    "campaigns": {
+      "google": {
+        "label": "Hat işini seç",
+        "title": "Borulama ve hat onarımı için talep türü",
+        "intro": "Yeni hat, güzergâh değişikliği veya arıza incelemesi seçin."
+      },
+      "instagram": {
+        "label": "Hat görünümü",
+        "title": "Boru hattının yerini görselle tarif edin",
+        "intro": "İşletmenin izin verdiği bir noktadan hat adı ve çevredeki sabit bir referansı tarif edin."
+      },
+      "facebook": {
+        "label": "Duruş koordinasyonu",
+        "title": "Borulama keşif bilgisini işletmeye iletin",
+        "intro": "Bakım ve üretim sorumlularına ortak hizmet kartını paylaşın."
+      },
+      "landingpage": {
+        "label": "Hat keşif notları",
+        "title": "Borulama teklifine hazırlık",
+        "intro": "İki uç nokta, işletme koşulları ve duruş aralığını görüşme için hazırlayın."
+      }
+    },
+    "requestOptions": [
+      {
+        "title": "Yeni hat montajı",
+        "text": "Bir boru hattının iki ucu arasında kot farkı, servis yolları ve bakım için açık kalacak alanlar bulunabilir."
+      },
+      {
+        "title": "Hat onarımı",
+        "text": "İlk görüşmede hattın işletmedeki adı ve arızanın etkilediği bölüm doğru ekibin planlanmasına yardımcı olur."
+      },
+      {
+        "title": "Hat yenileme",
+        "text": "Birden fazla bölüm içeren yenilemelerde işin etaplara ayrılması, her bölümün ayrı teslim alınmasını kolaylaştırır."
+      },
+      {
+        "title": "Konut içi sıhhi tesisat",
+        "text": "Talebiniz ev içindeki musluk, gider veya temiz su tesisatıyla ilgiliyse bölgenizin sıhhi tesisat sayfası üzerinden ulaşabilirsiniz.",
+        "relatedService": "sihhi-tesisat"
+      }
+    ]
+  },
+  {
+    "id": "kazan-dairesi",
+    "brand": "Kazan RnX",
+    "name": "Kazan dairesi kurulumu",
+    "headline": "Kazan dairesi kurulumu ve mekanik montaj",
+    "description": "Yeni kazan dairesi yerleşimi, kazan ve yardımcı ekipman montajı, kolektör bağlantıları ve mevcut dairenin yenilenmesi için keşif isteyin.",
+    "image": "/images/kazan-dairesi.webp",
+    "imageAlt": "Kazan dairesinde kazan gövdeleri ile mekanik tesisat bağlantıları",
+    "color": "#764d39",
+    "guideTitle": "Kazan dairenizde hangi çalışma gerekiyor?",
+    "guide": [
+      {
+        "title": "Yeni kurulum",
+        "text": "Bina veya tesisin kullanımını, mevcut mekanik projeyi ve kazan dairesine ayrılan yeri belirtin. Kazan, pompalar, kolektörler ve bağlantı işleri proje üzerinden listelenir."
+      },
+      {
+        "title": "Cihaz değişimi",
+        "text": "Mevcut cihazın proje veya envanter bilgisini ve yeni cihazın temin durumunu paylaşın. Söküm, taşıma, yerleştirme ve bağlantı kalemlerini ayrı görüşün."
+      },
+      {
+        "title": "Kolektör ve yardımcı ekipman",
+        "text": "Hangi devrelerin beslendiğini, pompa grubunu veya mevcut bağlantı ihtiyacını anlatın. Elektrik, otomasyon ve mekanik işlerde sorumluluk sınırları tanımlanır."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Kazan kapasitesi forma yazılmak zorunda mı?",
+        "answer": "Mevcut projede veya cihaz envanterinde biliniyorsa ekleyebilirsiniz. Kapasite seçimi bina veya proses ihtiyacı ve mühendislik hesabıyla belirlenir."
+      },
+      {
+        "question": "Yakıt bağlantısı ve ilk çalıştırma kime ait?",
+        "answer": "Mekanik montaj, yakıt hattı, baca, elektrik, otomasyon ve ilk çalıştırma farklı sorumluluklar içerebilir. Projeye, üreticiye ve gerekli yetkilere göre her kalemin kimin kapsamında olduğunu yazılı teyit edin."
+      },
+      {
+        "question": "Kazan dairesi çalışırken değişim planlanır mı?",
+        "answer": "İşletmenin sıcak su veya ısıtma ihtiyacını ve kesinti yapılabilecek zamanı bildirin. Etaplar, söküm ve işletmeye geri teslim planı keşifte değerlendirilir."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için görüşmek istiyorum. İşin yapılacağı alan: … İhtiyacım: …",
+    "articles": [
+      {
+        "slug": "yerlesim-ve-kesif",
+        "label": "Yerleşim keşfi",
+        "title": "Kazan dairesinde yerleşim ve taşıma keşfi",
+        "intro": "Cihazın son konumu kadar kapıdan bu konuma nasıl taşınacağı da montaj kapsamını belirler.",
+        "sections": [
+          {
+            "heading": "Girişten kaideye kadar",
+            "text": "Kapı, dönüş, merdiven, kot farkı ve mevcut ekipmanın kapladığı alanı projeden veya yer tarifinden aktarın. Cihaz ölçüsü ve taşıma ağırlığı için üretici belgesine başvurulur."
+          },
+          {
+            "heading": "Bakım erişimini görüşün",
+            "text": "Kapakların açılacağı yön, pompa ve kolektörlere erişim ile ileride ekipmanın sökülebilmesi yerleşimde değerlendirilir. Güncel proje ile sahadaki durumun birlikte incelenmesini isteyin."
+          }
+        ],
+        "example": "Yeni kazan bodrum kattaki mekanik odaya yerleştirilecek. Kapıdan sonra dar bir dönüş var. Cihaz listesini ve kat planını keşifte sunabiliriz."
+      },
+      {
+        "slug": "mekanik-montaj",
+        "label": "Mekanik montaj",
+        "title": "Kazan, pompa ve kolektör montajında iş sınırı",
+        "intro": "Kazanı yerine koymak ile bağlı devreleri çalıştırmaya hazır teslim etmek farklı teklif kalemleri içerir.",
+        "sections": [
+          {
+            "heading": "Ekipman listesini okuyun",
+            "text": "Kazan, pompalar, kolektörler ve projedeki yardımcı elemanlardan hangilerinin işveren tarafından sağlandığını belirtin. Bağlantı noktaları ile yalıtımın kapsamını saha ekibiyle eşleştirin."
+          },
+          {
+            "heading": "Diğer disiplinlerle teslimi ayırın",
+            "text": "Elektrik beslemesi, otomasyon, baca ve yakıt bağlantısı için görevli ekipleri proje sorumlusuna teyit ettirin. Testler ve ilk çalıştırma için gerekli yetkiler ve servis katılımı takvimde yer almalıdır."
+          }
+        ],
+        "example": "Kazan ve pompalar satın alındı. Kolektör imalatı, mekanik bağlantılar ve yalıtım için kalemleri ayrı bir teklif istiyoruz."
+      },
+      {
+        "slug": "yenileme-teslim",
+        "label": "Yenileme ve teslim",
+        "title": "Mevcut kazan dairesi yenilenirken kesinti ve kabul planı",
+        "intro": "Yenileme işinde hangi devrenin ne zaman hizmet dışı kalabileceği işletmeden öğrenilir.",
+        "sections": [
+          {
+            "heading": "Kullanıcıları ve zaman aralığını belirleyin",
+            "text": "Isıtma veya sıcak su alan bölümleri listeleyin. Eski cihazın çıkarılması, yeni montaj ve yetkili ilk çalıştırmanın hangi tarihlerde yapılabileceğini ayrı ayrı görüşün."
+          },
+          {
+            "heading": "Belgeleri takvime bağlayın",
+            "text": "Uygulama çizimi, ekipman listesi, kontrol kayıtları, üretici belgeleri ve işletmeye teslim tutanağını isteyin. Hangi kontrolün kim tarafından onaylanacağını önceden yazmak son gün belirsizliğini azaltır."
+          }
+        ],
+        "example": "Binamızda sıcak su kullanımının düşük olduğu günler belli. Cihaz değişimini, servis randevusunu ve teslim dosyasını birlikte planlamak istiyoruz."
+      }
+    ],
+    "quoteFields": [
+      "Bina veya tesis türü ve proje durumu",
+      "Yeni kurulum, cihaz değişimi veya kolektör işi"
+    ],
+    "campaigns": {
+      "google": {
+        "label": "Kurulum kapsamı",
+        "title": "Kazan dairesi montaj talebini tanımlayın",
+        "intro": "Yeni kurulum, mevcut cihaz değişimi veya yardımcı ekipman bağlantısını seçin."
+      },
+      "instagram": {
+        "label": "Yerleşim görünümü",
+        "title": "Kazan dairesinin erişimini tarif edin",
+        "intro": "Kapıyı, koridoru ve cihazın geçeceği alanı yerinden veya plandan anlatın."
+      },
+      "facebook": {
+        "label": "İşletme iletişimi",
+        "title": "Kazan dairesi keşfini yöneticinizle paylaşın",
+        "intro": "Bina yönetimi, mekanik proje sorumlusu ve işletme ekibine iletişim kartını iletin."
+      },
+      "landingpage": {
+        "label": "Montaj notları",
+        "title": "Kazan dairesi keşif notlarını hazırlayın",
+        "intro": "Cihaz listesi, proje revizyonu ve kesinti takvimini aynı talepte toplayın."
+      }
+    },
+    "requestOptions": [
+      {
+        "title": "Yerleşim keşfi",
+        "text": "Cihazın son konumu kadar kapıdan bu konuma nasıl taşınacağı da montaj kapsamını belirler."
+      },
+      {
+        "title": "Mekanik montaj",
+        "text": "Kazanı yerine koymak ile bağlı devreleri çalıştırmaya hazır teslim etmek farklı teklif kalemleri içerir."
+      },
+      {
+        "title": "Yenileme ve teslim",
+        "text": "Yenileme işinde hangi devrenin ne zaman hizmet dışı kalabileceği işletmeden öğrenilir."
+      },
+      {
+        "title": "Tesis içi dağıtım hattı",
+        "text": "Mekanik oda dışında bir makineye veya başka bir binaya uzanan hat için borulama keşfi talep edebilirsiniz.",
+        "relatedService": "endustriyel-borulama"
+      }
+    ]
+  },
+  {
+    "id": "endustriyel-bakim",
+    "brand": "Metal Bakım RnX",
+    "name": "Endüstriyel metal bakım",
+    "headline": "Fabrika, şantiye ve iş yerlerine metal teknik destek",
+    "description": "Sabit metal aksam, platform, muhafaza, saha doğraması ve yardımcı hatlar için bakım, onarım ve planlı duruş işleri talep edin.",
+    "image": "/images/endustriyel-bakim.webp",
+    "imageAlt": "Üretim sahasında bir konveyörün metal gövdesini inceleyen bakım çalışanı",
+    "color": "#496057",
+    "guideTitle": "Saha bakımını nasıl planlayalım?",
+    "guide": [
+      {
+        "title": "Tekil arıza",
+        "text": "Bölüm ve ekipman adını, gözlenen değişikliği ve iş akışına etkisini aktarın. Metal aksam onarımı ile gerekiyorsa ayrı borulama işi aynı keşif listesine alınabilir."
+      },
+      {
+        "title": "Planlı duruş",
+        "text": "Duruşta açılacak alanları, yapılacak işleri ve kabul sorumlusunu listeleyin. Malzeme hazırlığı, saha montajı ve teslim sırasını önceden görüşebilirsiniz."
+      },
+      {
+        "title": "Dönemsel bakım",
+        "text": "Sabit metal parçalar, kapaklar, taşıma arabaları, saha kapıları ve platformlar için kontrol edilecek noktaları belirleyin. Her ziyaretin sonunda açık işlerin listesini isteyin."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Şantiye ve işletmeler için hangi işler görüşülebilir?",
+        "answer": "Metal parça ve çerçeve onarımı, muhafaza ve platform bakımı, saha kapıları, yardımcı boru hatları ve küçük imalatlar için talep iletebilirsiniz. Kapsam ekipmanın işlevi ve işletme prosedürleriyle birlikte netleştirilir."
+      },
+      {
+        "question": "Aynı talepte birden fazla iş bildirilebilir mi?",
+        "answer": "Her kalem için bölüm, adet ve öncelik yazın. Üretimi durduran bir sorun ile bir sonraki duruşa kalabilecek imalatı ayırmak malzeme ve ekip planlamasına yardımcı olur."
+      },
+      {
+        "question": "Bakım sonunda nasıl bir kayıt istemeliyim?",
+        "answer": "Tamamlanan iş, kullanılan malzeme, kontrolü yapacak kişi ve açık kalan kalemleri içeren bir teslim listesi isteyin. Seri izlenen ekipman varsa işletmenin kendi kodu ile eşleştirin."
+      }
+    ],
+    "whatsapp": "Merhaba, {region} bölgesinde {service} için görüşmek istiyorum. İşin yapılacağı alan: … İhtiyacım: …",
+    "articles": [
+      {
+        "slug": "ariza-bildirimi",
+        "label": "Arıza bildirimi",
+        "title": "Metal aksam arızasını bakım ekibine anlatmak",
+        "intro": "Bakım ekibinin aynı parçayı bulabilmesi için işletmenin kullandığı bölüm ve ekipman adı ilk bilgidir.",
+        "sections": [
+          {
+            "heading": "Belirti ve etki",
+            "text": "Konumu, ilk fark edildiği vardiyayı ve işlemin hangi bölümünü etkilediğini yazın. Parçanın işlevini tarif edin. Hareketli ekipmanda gözlem ve inceleme işletmenin güvenli teslim düzeniyle planlanır."
+          },
+          {
+            "heading": "Onarım sınırı",
+            "text": "Yerinde düzeltme, parça imalatı veya değişim seçenekleri inceleme sonrası belirlenir. Yeniden çalışmaya izin verecek işletme sorumlusu ile hangi fonksiyonun kontrol edileceğini önceden görüşün."
+          }
+        ],
+        "example": "Paketleme alanındaki sabit muhafazanın bağlantısı gevşedi. Ekipman kodu mevcut. Bakım ekibi erişim ve güvenli teslim zamanını bildirebilir."
+      },
+      {
+        "slug": "planli-durus",
+        "label": "Planlı duruş",
+        "title": "Fabrika duruşunda metal işlerini sıralamak",
+        "intro": "Bir duruş penceresinin tamamı saha çalışmasına ayrılamayabilir. İş teslimi, temizlik ve yeniden devreye alma için de zaman gerekir.",
+        "sections": [
+          {
+            "heading": "İşleri bağımlılığına göre yazın",
+            "text": "Söküm gerektiren aksamı, imalat için önceden alınabilecek ölçüleri ve diğer ekibin bitirmesi gereken işleri ayrı gösterin. Malzemenin sahada hazır olacağı günü teyit edin."
+          },
+          {
+            "heading": "Alanı geri verirken",
+            "text": "Bitirilen kalemleri vardiya sorumlusuyla kayıt altına alın. Açık kalan bir işin sahibi, hedef tarihi ve saha üzerindeki etkisi ayrı satırda yer alabilir."
+          }
+        ],
+        "example": "Hafta sonu duruşunda iki platform kapağı ve bir hat desteği incelenecek. Ölçü alınabilen işleri duruştan önce görüşmek istiyoruz."
+      },
+      {
+        "slug": "saha-bakim-listesi",
+        "label": "Dönemsel saha bakımı",
+        "title": "Şantiye ve iş yerinde dönemsel metal bakım listesi",
+        "intro": "Küçük ama farklı noktalardaki işler, aynı adreste bile ayrı ulaşım ve teslim düzeni gerektirebilir.",
+        "sections": [
+          {
+            "heading": "Varlık listesi oluşturun",
+            "text": "Saha kapısı, sabit merdiven, platform, çerçeve ve koruyucu kapağı ayrı adlarla kaydedin. Kullanım sıklığını ve daha önce onarılan yeri not edin."
+          },
+          {
+            "heading": "Takip yöntemini seçin",
+            "text": "Kontrol sıklığı, bildirim kanalı ve malzeme onayı işletmeyle birlikte belirlenir. Bir sonraki ziyarette önceki işin durumunu kayıttan takip edebilirsiniz."
+          }
+        ],
+        "example": "Şantiyede üç blokta ortak kullanılan metal kapılar ve servis platformları var. Blok bazlı kontrol ve açık iş listesi için teklif istiyoruz."
+      }
+    ],
+    "quoteFields": [
+      "Tesis türü ve etkilenen metal aksam",
+      "Öncelik, duruş aralığı ve iş kalemleri"
+    ],
+    "campaigns": {
+      "google": {
+        "label": "Bakım türünü seç",
+        "title": "Saha metal bakımı için iş listesi oluşturun",
+        "intro": "Tekil arıza, planlı duruş veya dönemsel bakım ihtiyacını seçin."
+      },
+      "instagram": {
+        "label": "Parça görünümü",
+        "title": "Bakım yapılacak metal aksamı tarif edin",
+        "intro": "Ekipman kodunu ve sabit konumu işletmenin onayladığı görüntüyle eşleştirin."
+      },
+      "facebook": {
+        "label": "İş listesi paylaşımı",
+        "title": "Metal bakım talebini saha ekibine iletin",
+        "intro": "Vardiya ve bakım sorumlularına bölgenizdeki iletişim bilgisini gönderin."
+      },
+      "landingpage": {
+        "label": "Duruş notları",
+        "title": "Bakım görüşmesi için saha notları",
+        "intro": "İş önceliği, erişim izni ve malzeme durumunu teklif için hazırlayın."
+      }
+    },
+    "requestOptions": [
+      {
+        "title": "Arıza bildirimi",
+        "text": "Bakım ekibinin aynı parçayı bulabilmesi için işletmenin kullandığı bölüm ve ekipman adı ilk bilgidir."
+      },
+      {
+        "title": "Planlı duruş",
+        "text": "Bir duruş penceresinin tamamı saha çalışmasına ayrılamayabilir. İş teslimi, temizlik ve yeniden devreye alma için de zaman gerekir."
+      },
+      {
+        "title": "Dönemsel saha bakımı",
+        "text": "Küçük ama farklı noktalardaki işler, aynı adreste bile ayrı ulaşım ve teslim düzeni gerektirebilir."
+      },
+      {
+        "title": "Sahadaki boru montajı ve onarımı",
+        "text": "Bakım listesindeki asıl iş bir hat yenilemesi veya boru bağlantısıysa akışkan ve güzergâh bilgisini borulama ekibine iletebilirsiniz.",
+        "relatedService": "endustriyel-borulama"
+      }
+    ]
   }
 ]

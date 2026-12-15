@@ -1736,5 +1736,1090 @@
         "Bilinen arızalı kanallar"
       ]
     }
+  },
+  {
+    "id": "celik-konstruksiyon-adana",
+    "domain": "celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "adana-merkez",
+    "status": "active",
+    "serviceHub": true,
+    "overrides": {
+      "description": "Adana merkez için çelik konstrüksiyon ve çatı hizmeti. Net yükseklik ihtiyacı, yaklaşık alan ve kaplama isteğiyle keşif talep edin."
+    },
+    "fieldGuide": {
+      "title": "Depo içinde net yükseklik",
+      "home": "Depo için çizilen dış ölçü, rafın kullanabileceği net yüksekliği tek başına göstermez. Kapıdan raf sırasına kadar kesintisiz geçişi saha planına ekleyin.",
+      "triage": "Rafların konumu ve içeri giren en yüksek araç belli mi?",
+      "photo": "Zeminden çekilen genel görünümde kapı ve ilk raf aksının yerini gösterin.",
+      "handoff": "Depo yerleşimini bilen kişiyle güncel paftayı getirecek proje sorumlusunu eşleştirin.",
+      "contact": "Adana merkez için keşif veya servis görüşmesinde raf yerleşimi bilgisini paylaşabilirsiniz. Depo yerleşimini bilen kişiyle güncel paftayı getirecek proje sorumlusunu eşleştirin.",
+      "quote": "Net yükseklik ihtiyacı, yaklaşık alan ve kaplama isteğiyle keşif talep edin.",
+      "checklist": [
+        "Raf yerleşimi",
+        "Gerekli net yükseklik",
+        "Kapı konumu"
+      ]
+    }
+  },
+  {
+    "id": "mersin-celik-konstruksiyon",
+    "domain": "mersin-celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin için çelik konstrüksiyon ve çatı hizmeti. Kaplama, kenar kapaması, oluk ve iniş yenilemesini ayrı kalemlerle isteyin."
+    },
+    "fieldGuide": {
+      "title": "Çatı kenarında su tahliyesi",
+      "home": "Bir deponun çatısında kaplama değişirken oluğun mevcut inişe bağlanıp bağlanmayacağı da hesaba katılır. Duvar üzerindeki su izinin yeri ilk keşif için yararlıdır.",
+      "triage": "İz en çok hangi cephede ve hangi yağış koşulunda görülüyor?",
+      "photo": "Çatıya çıkmadan, yerde görülebilen iniş ağzını ve cephe izini tarif edin.",
+      "handoff": "Saha sorumlusu yağış sonrası gözlemi, kiracı ise açık kalacak yükleme kapısını aktarabilir.",
+      "contact": "Mersin için keşif veya servis görüşmesinde etkilenen cephe bilgisini paylaşabilirsiniz. Saha sorumlusu yağış sonrası gözlemi, kiracı ise açık kalacak yükleme kapısını aktarabilir.",
+      "quote": "Kaplama, kenar kapaması, oluk ve iniş yenilemesini ayrı kalemlerle isteyin.",
+      "checklist": [
+        "Etkilenen cephe",
+        "Mevcut iniş noktası",
+        "Açık kalacak kapı"
+      ]
+    }
+  },
+  {
+    "id": "ceyhan-celik-konstruksiyon",
+    "domain": "ceyhan-celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Ceyhan için çelik konstrüksiyon ve çatı hizmeti. Yaklaşık açıklık, istenen alt geçiş ve hizmette kalacak yükleme gözlerini belirtin."
+    },
+    "fieldGuide": {
+      "title": "İki bina arasındaki yükleme örtüsü",
+      "home": "Ayrı binaları örten bir yükleme çatısında kolon yerleri araçların yanaşma alanını etkiler. İki yapının kotu ve hareket alanı keşifte birlikte ele alınır.",
+      "triage": "Örtü yalnız bekleme alanını mı, aracın yanaştığı hattı da mı kapsayacak?",
+      "photo": "İki cephe arasındaki geçişi ve araçların dönüş yönünü zeminden gösterin.",
+      "handoff": "Yükleme sorumlusunun araç düzeniyle proje ekibinin kolon önerisini aynı görüşmede ele alın.",
+      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde binalar arası açıklık bilgisini paylaşabilirsiniz. Yükleme sorumlusunun araç düzeniyle proje ekibinin kolon önerisini aynı görüşmede ele alın.",
+      "quote": "Yaklaşık açıklık, istenen alt geçiş ve hizmette kalacak yükleme gözlerini belirtin.",
+      "checklist": [
+        "Binalar arası açıklık",
+        "Araç dönüş alanı",
+        "Alt geçiş ihtiyacı"
+      ]
+    }
+  },
+  {
+    "id": "yenice-celik-konstruksiyon",
+    "domain": "yenice-celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus Yenice için çelik konstrüksiyon ve çatı hizmeti. Sevkiyat saatleriyle boşaltma noktasını paylaşarak etaplı montaj teklifi alın."
+    },
+    "fieldGuide": {
+      "title": "Sevkiyat alanında etaplı montaj",
+      "home": "Paketleme veya sevkiyat devam ederken çelik parçaların nerede indirileceği çalışma alanını belirler. Montaj sırası günlük yükleme saatleriyle eşleştirilebilir.",
+      "triage": "Malzeme indirme alanı ile montaj sahası aynı vardiyada kullanılabiliyor mu?",
+      "photo": "Araç girişinden sahaya uzanan yolu ve kısıtlı dönüş noktasını tarif edin.",
+      "handoff": "Nakliye kabulündeki kişi ile saha izinlerini açan kişiye aynı tarihleri iletin.",
+      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde boşaltma noktası bilgisini paylaşabilirsiniz. Nakliye kabulündeki kişi ile saha izinlerini açan kişiye aynı tarihleri iletin.",
+      "quote": "Sevkiyat saatleriyle boşaltma noktasını paylaşarak etaplı montaj teklifi alın.",
+      "checklist": [
+        "Boşaltma noktası",
+        "Sevkiyat aralığı",
+        "Montaj etabı"
+      ]
+    }
+  },
+  {
+    "id": "tarsus-celik-konstruksiyon",
+    "domain": "tarsus-celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus için çelik konstrüksiyon ve çatı hizmeti. Ek bölümün kullanımını, yaklaşık alanını ve eski çatıyla birleşecek kenarı belirtin."
+    },
+    "fieldGuide": {
+      "title": "Atölyeye eklenecek çelik bölüm",
+      "home": "Yeni bölüm mevcut atölyeye bitiştiğinde cephe, kapı ve yağmur suyu birleşimleri önem kazanır. Keşifte hangi hattın korunacağı paftada işaretlenebilir.",
+      "triage": "Yeni ek, var olan kapıları veya dış tesisat güzergâhını etkiliyor mu?",
+      "photo": "Eklentinin iki bitiş köşesini ve mevcut yapıyla birleşim tarafını gösterin.",
+      "handoff": "Tadilat projesini yöneten kişi güncel sınırı, atölye sorumlusu kullanım ihtiyacını aktarabilir.",
+      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde ek bölümün alanı bilgisini paylaşabilirsiniz. Tadilat projesini yöneten kişi güncel sınırı, atölye sorumlusu kullanım ihtiyacını aktarabilir.",
+      "quote": "Ek bölümün kullanımını, yaklaşık alanını ve eski çatıyla birleşecek kenarı belirtin.",
+      "checklist": [
+        "Ek bölümün alanı",
+        "Mevcut çatı kenarı",
+        "Korunacak kapı"
+      ]
+    }
+  },
+  {
+    "id": "mezitli-celik-konstruksiyon",
+    "domain": "mezitli-celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Mezitli için çelik konstrüksiyon ve çatı hizmeti. Blok adı, kullanım alanı ve erişim saatlerine göre imalat ve montaj kalemlerini isteyin."
+    },
+    "fieldGuide": {
+      "title": "Çok bloklu sahada malzeme erişimi",
+      "home": "Birden fazla blok bulunan yerde ana kapının konumu, çelik parçaların hedef yapıya ulaşması için yeterli bilgi vermeyebilir. İç servis yolunu ve dönüşleri ayrıca tarif edin.",
+      "triage": "Hangi blokta çalışma var ve hangi servis yolu açık kalmalı?",
+      "photo": "Giriş ve hedef cepheyi ayrı karelerle, insanların görüntüsünü paylaşmadan tarif edin.",
+      "handoff": "Site yönetimine keşif gününü ve malzeme taşıyacak aracın giriş koşullarını iletin.",
+      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde hedef blok bilgisini paylaşabilirsiniz. Site yönetimine keşif gününü ve malzeme taşıyacak aracın giriş koşullarını iletin.",
+      "quote": "Blok adı, kullanım alanı ve erişim saatlerine göre imalat ve montaj kalemlerini isteyin.",
+      "checklist": [
+        "Hedef blok",
+        "Servis yolu",
+        "Erişim saatleri"
+      ]
+    }
+  },
+  {
+    "id": "seyhan-celik-konstruksiyon",
+    "domain": "seyhan-celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Seyhan için çelik konstrüksiyon ve çatı hizmeti. Etkilenen alan, mevcut kaplamanın bilinen türü ve söküm ihtiyacını teklif notuna ekleyin."
+    },
+    "fieldGuide": {
+      "title": "İşletme açıkken çatı kaplaması değişimi",
+      "home": "Mağaza veya atölye çalışmayı sürdürürken alt bölümün ne zaman boşaltılabileceği kaplama değişimini etkiler. İş etapları iç mekândaki kullanımla eşleştirilir.",
+      "triage": "Çatının altında gün boyu açık kalması gereken bir bölüm bulunuyor mu?",
+      "photo": "Yerden erişilen noktadan etkilenen cepheyi ve iç mekândaki su izini gösterebilirsiniz.",
+      "handoff": "Kiracı ve bina sorumlusu kapatılabilecek bölüm ile günleri birlikte teyit etsin.",
+      "contact": "Adana Seyhan için keşif veya servis görüşmesinde kapanabilecek bölüm bilgisini paylaşabilirsiniz. Kiracı ve bina sorumlusu kapatılabilecek bölüm ile günleri birlikte teyit etsin.",
+      "quote": "Etkilenen alan, mevcut kaplamanın bilinen türü ve söküm ihtiyacını teklif notuna ekleyin.",
+      "checklist": [
+        "Kapanabilecek bölüm",
+        "Kaplama türü",
+        "Söküm talebi"
+      ]
+    }
+  },
+  {
+    "id": "cukurova-celik-konstruksiyon",
+    "domain": "cukurova-celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Çukurova için çelik konstrüksiyon ve çatı hizmeti. Araç sırası, geçiş yüksekliği ve suyun aktarılacağı yönle keşif isteyin."
+    },
+    "fieldGuide": {
+      "title": "Otopark üstü çelik örtü",
+      "home": "Bir otopark örtüsünde kolon yerleşimi araç kapılarını ve manevrayı etkileyebilir. Park çizgileri ve yaya geçişi teklif öncesinde tarif edilebilir.",
+      "triage": "Üstü örtülecek sıralar ile yaya erişimi planda gösterilebiliyor mu?",
+      "photo": "Park sırasının iki ucunu ve giriş yönünü plakaları göstermeden tarif edin.",
+      "handoff": "Yönetim, geçici olarak boşaltılacak park yerlerini ve keşif irtibatını belirleyebilir.",
+      "contact": "Adana Çukurova için keşif veya servis görüşmesinde park sırası bilgisini paylaşabilirsiniz. Yönetim, geçici olarak boşaltılacak park yerlerini ve keşif irtibatını belirleyebilir.",
+      "quote": "Araç sırası, geçiş yüksekliği ve suyun aktarılacağı yönle keşif isteyin.",
+      "checklist": [
+        "Park sırası",
+        "Yaya geçişi",
+        "Tahliye yönü"
+      ]
+    }
+  },
+  {
+    "id": "yuregir-celik-konstruksiyon",
+    "domain": "yuregir-celik-konstruksiyon.rainix.top",
+    "service": "celik-konstruksiyon",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Yüreğir için çelik konstrüksiyon ve çatı hizmeti. Montaj sırası, malzeme istifi ve bölüm bazında teslim beklentisiyle teklif alın."
+    },
+    "fieldGuide": {
+      "title": "Vardiyalı tesiste çelik montaj sırası",
+      "home": "Üretim sahasında bir çatı veya iskelet montajı için ekipman güzergâhı ile malzeme istifi ayrı planlanır. Vardiya teslimi iş başlama saatini etkileyebilir.",
+      "triage": "Hangi bölümün güvenli şekilde teslimi başka bir ekibin işine bağlı?",
+      "photo": "Giriş, istif alanı ve montaj bölümünü mevcut saha planında işaretleyin.",
+      "handoff": "Vardiya amirinin alan teslim saatini montajı kabul edecek sorumluya bildirin.",
+      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde vardiya teslimi bilgisini paylaşabilirsiniz. Vardiya amirinin alan teslim saatini montajı kabul edecek sorumluya bildirin.",
+      "quote": "Montaj sırası, malzeme istifi ve bölüm bazında teslim beklentisiyle teklif alın.",
+      "checklist": [
+        "Vardiya teslimi",
+        "İstif alanı",
+        "Teslim sırası"
+      ]
+    }
+  },
+  {
+    "id": "profil-dograma-adana",
+    "domain": "profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "adana-merkez",
+    "status": "active",
+    "serviceHub": true,
+    "overrides": {
+      "description": "Adana merkez için profil doğrama hizmeti. Günlük kullanım kanadı, eşik durumu ve kilit tercihiyle fiyat isteyin."
+    },
+    "fieldGuide": {
+      "title": "Dükkân girişinde çift kanatlı kapı",
+      "home": "İki kanadın toplam genişliğiyle günlük kullanılan tek kanadın geçişi farklıdır. Mal kabulü sırasında ikinci kanadın açılacağı alanı da düşünün.",
+      "triage": "Yaya kullanımı ve malzeme girişi için ayrı geçiş genişlikleri gerekiyor mu?",
+      "photo": "Kapıyı kapalı konumda ve açılacağı yönü gösterecek biçimde dışarıdan tarif edin.",
+      "handoff": "Dükkân sorumlusu ile ölçü ekibi, teslimat yapılan saatleri ölçü öncesi paylaşabilir.",
+      "contact": "Adana merkez için keşif veya servis görüşmesinde kaba açıklık bilgisini paylaşabilirsiniz. Dükkân sorumlusu ile ölçü ekibi, teslimat yapılan saatleri ölçü öncesi paylaşabilir.",
+      "quote": "Günlük kullanım kanadı, eşik durumu ve kilit tercihiyle fiyat isteyin.",
+      "checklist": [
+        "Kaba açıklık",
+        "Günlük geçiş kanadı",
+        "Eşik durumu"
+      ]
+    }
+  },
+  {
+    "id": "mersin-profil-dograma",
+    "domain": "mersin-profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin için profil doğrama hizmeti. Kasa ve kanadın durumu, boya isteği ve kullanım yoğunluğunu yazın."
+    },
+    "fieldGuide": {
+      "title": "Dış kapıda yüzey koruması",
+      "home": "Dış ortamda kalan profillerin kaplaması, güneş ve su alan cepheye göre değerlendirilir. Eski kapıda görülen bozulmanın tek noktada mı yaygın mı olduğu incelenir.",
+      "triage": "Yüzey sorunu özellikle alt kayıtta mı, tüm kanatta mı görülüyor?",
+      "photo": "Boyanın kabardığı bölümü ve kapının genel yerleşimini ayrı tarif edin.",
+      "handoff": "Malik veya işletme sorumlusu onarım ile yeni imalat için karar verecek kişiyi belirlesin.",
+      "contact": "Mersin için keşif veya servis görüşmesinde etkilenen yüzey bilgisini paylaşabilirsiniz. Malik veya işletme sorumlusu onarım ile yeni imalat için karar verecek kişiyi belirlesin.",
+      "quote": "Kasa ve kanadın durumu, boya isteği ve kullanım yoğunluğunu yazın.",
+      "checklist": [
+        "Etkilenen yüzey",
+        "Kasanın durumu",
+        "Kaplama tercihi"
+      ]
+    }
+  },
+  {
+    "id": "ceyhan-profil-dograma",
+    "domain": "ceyhan-profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Ceyhan için profil doğrama hizmeti. Yaklaşık açıklığı, eğimi ve içe veya dışa açılma isteğini iletin."
+    },
+    "fieldGuide": {
+      "title": "Bahçe girişinde net araç geçişi",
+      "home": "Geniş bir girişte kapı kanadının açık konumu aracın dönüşünü daraltabilir. Kasa yanındaki duvar ve eğimli zemin de ölçüye dâhildir.",
+      "triage": "En geniş araç hangi taraftan dönerek giriş yapıyor?",
+      "photo": "Dışarıdan giriş doğrultusunu ve kanatların arkasında kalan alanı gösterin.",
+      "handoff": "Araç kullanan kişi manevra ihtiyacını, mülk sorumlusu montaj sınırını teyit edebilir.",
+      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde araç yaklaşımı bilgisini paylaşabilirsiniz. Araç kullanan kişi manevra ihtiyacını, mülk sorumlusu montaj sınırını teyit edebilir.",
+      "quote": "Yaklaşık açıklığı, eğimi ve içe veya dışa açılma isteğini iletin.",
+      "checklist": [
+        "Araç yaklaşımı",
+        "Zemin eğimi",
+        "Kanat yönü"
+      ]
+    }
+  },
+  {
+    "id": "yenice-profil-dograma",
+    "domain": "yenice-profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus Yenice için profil doğrama hizmeti. Çerçeve adedi, dolgu türü ve bitmiş zemin bilgisiyle ölçü isteyin."
+    },
+    "fieldGuide": {
+      "title": "Depo bölmesi için profil çerçeve",
+      "home": "Depo içindeki sabit çerçevede panelin ne zaman takılacağı iş sırasını belirler. Paneli temin eden tarafla çerçeve ölçülerini aynı listeye alın.",
+      "triage": "Dolgu malzemesi hazır mı, çerçeveyle birlikte mi seçilecek?",
+      "photo": "Açıklıkları numaralandırıp her numara için karşıdan genel bir görünüm ekleyin.",
+      "handoff": "Panel tedarikçisine kabul edilen ölçü listesinin hangi revizyona ait olduğunu bildirin.",
+      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde açıklık adedi bilgisini paylaşabilirsiniz. Panel tedarikçisine kabul edilen ölçü listesinin hangi revizyona ait olduğunu bildirin.",
+      "quote": "Çerçeve adedi, dolgu türü ve bitmiş zemin bilgisiyle ölçü isteyin.",
+      "checklist": [
+        "Açıklık adedi",
+        "Dolgu malzemesi",
+        "Zemin bitişi"
+      ]
+    }
+  },
+  {
+    "id": "tarsus-profil-dograma",
+    "domain": "tarsus-profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus için profil doğrama hizmeti. Söküm durumu, imalat adedi ve son ölçü tarihi için ayrı kalem isteyin."
+    },
+    "fieldGuide": {
+      "title": "Tadilatta yeni kapı kasası",
+      "home": "Sıva ve döşeme tamamlanmadan alınan ölçü, bitmiş kapı açıklığından farklı olabilir. Eski kasa sökülecekse çevre kaplamasının durumu da görüşülür.",
+      "triage": "Duvar ve zemin kaplamaları tamamlandı mı, yoksa uygulama sürüyor mu?",
+      "photo": "Eşik ile yan duvar birleşimini ve eski kasanın bulunduğu yeri tarif edin.",
+      "handoff": "Tadilat ekibi bitiş tarihini ölçüyü alacak kişiyle paylaşabilir.",
+      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde eski kasa bilgisini paylaşabilirsiniz. Tadilat ekibi bitiş tarihini ölçüyü alacak kişiyle paylaşabilir.",
+      "quote": "Söküm durumu, imalat adedi ve son ölçü tarihi için ayrı kalem isteyin.",
+      "checklist": [
+        "Eski kasa",
+        "Zemin bitiş tarihi",
+        "Yeni kapı adedi"
+      ]
+    }
+  },
+  {
+    "id": "mezitli-profil-dograma",
+    "domain": "mezitli-profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Mezitli için profil doğrama hizmeti. Blok, yaklaşık çıkma, kaplama beklentisi ve su tahliye yönüyle keşif isteyin."
+    },
+    "fieldGuide": {
+      "title": "Site girişinde yaya sundurması",
+      "home": "Bir blok girişinde sundurma kapının açılmasını, aydınlatmayı ve yağmur suyunun düştüğü yeri etkiler. Komşu blokla aynı ölçüye sahip olduğu varsayılmamalıdır.",
+      "triage": "Kapı kanadı dışa açılıyor mu ve giriş önünde hangi alan korunacak?",
+      "photo": "Giriş eşiği, cephe bitişi ve en yakın iniş borusunun konumunu gösterin.",
+      "handoff": "Yönetim hangi bloğun öncelikli olduğunu ve montajda kullanılacak giriş saatini bildirsin.",
+      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde blok girişi bilgisini paylaşabilirsiniz. Yönetim hangi bloğun öncelikli olduğunu ve montajda kullanılacak giriş saatini bildirsin.",
+      "quote": "Blok, yaklaşık çıkma, kaplama beklentisi ve su tahliye yönüyle keşif isteyin.",
+      "checklist": [
+        "Blok girişi",
+        "Korunacak alan",
+        "İniş borusu"
+      ]
+    }
+  },
+  {
+    "id": "seyhan-profil-dograma",
+    "domain": "seyhan-profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Seyhan için profil doğrama hizmeti. Geçit açıklığını, sabit panel bölümlerini ve iş yerinin kapanabileceği zamanı iletin."
+    },
+    "fieldGuide": {
+      "title": "Pasaj girişinde çerçeve yenileme",
+      "home": "Bir pasajda açılır kanat veya sabit panel komşu dükkânın girişine taşabilir. Ortak geçitte kalması gereken boşluğu yerinde gösterin.",
+      "triage": "Değişecek parça dükkân sınırında mı, ortak geçişte mi?",
+      "photo": "Zemin çizgisi ve yan açıklıkla birlikte çerçevenin yerini tarif edin.",
+      "handoff": "Pasaj yönetimi ile dükkân sorumlusu malzeme girişinin saatini birlikte belirleyebilir.",
+      "contact": "Adana Seyhan için keşif veya servis görüşmesinde ortak geçiş bilgisini paylaşabilirsiniz. Pasaj yönetimi ile dükkân sorumlusu malzeme girişinin saatini birlikte belirleyebilir.",
+      "quote": "Geçit açıklığını, sabit panel bölümlerini ve iş yerinin kapanabileceği zamanı iletin.",
+      "checklist": [
+        "Ortak geçiş",
+        "Panel bölümleri",
+        "Montaj saati"
+      ]
+    }
+  },
+  {
+    "id": "cukurova-profil-dograma",
+    "domain": "cukurova-profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Çukurova için profil doğrama hizmeti. Kanat sayısı, açılma türü ve gözlenen belirtiyle profil onarımı için görüşün."
+    },
+    "fieldGuide": {
+      "title": "Otopark kapısında sürtme",
+      "home": "Bir kanadın belli noktada zemine sürtmesi, kasa veya zemin durumuyla birlikte incelenir. Motorlu kapıda mekanik inceleme ile otomasyon servisi ayrı planlanabilir.",
+      "triage": "Sürtme açılmanın tamamında mı, yalnızca belirli bir noktada mı oluşuyor?",
+      "photo": "Kapı dururken zemindeki iz ile hareketsiz kasayı güvenli mesafeden tarif edin.",
+      "handoff": "Yönetim servis saatini kapıyı kullanacak araçlara önceden duyurabilir.",
+      "contact": "Adana Çukurova için keşif veya servis görüşmesinde kanat sayısı bilgisini paylaşabilirsiniz. Yönetim servis saatini kapıyı kullanacak araçlara önceden duyurabilir.",
+      "quote": "Kanat sayısı, açılma türü ve gözlenen belirtiyle profil onarımı için görüşün.",
+      "checklist": [
+        "Kanat sayısı",
+        "Sürtme noktası",
+        "Alternatif giriş"
+      ]
+    }
+  },
+  {
+    "id": "yuregir-profil-dograma",
+    "domain": "yuregir-profil-dograma.rainix.top",
+    "service": "profil-dograma",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Yüreğir için profil doğrama hizmeti. Genişlik, net yükseklik ihtiyacı ve yağmur suyu çıkışı için keşif isteyin."
+    },
+    "fieldGuide": {
+      "title": "Yükleme kapısı üzerinde sundurma",
+      "home": "Atölye yükleme girişindeki sundurmanın altında araç kapakları da hareket edebilir. Örtü genişliğiyle gerekli net geçiş yüksekliği farklı ihtiyaçlardır.",
+      "triage": "Yükleme yapan aracın en yüksek kullanılan noktası biliniyor mu?",
+      "photo": "Kapı üstünü ve yüklemenin yapıldığı tarafı araç hareketi dışından tarif edin.",
+      "handoff": "Depo sorumlusu uygun keşif saatini ve açık kalacak yanaşma tarafını iletsin.",
+      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde yükleme açıklığı bilgisini paylaşabilirsiniz. Depo sorumlusu uygun keşif saatini ve açık kalacak yanaşma tarafını iletsin.",
+      "quote": "Genişlik, net yükseklik ihtiyacı ve yağmur suyu çıkışı için keşif isteyin.",
+      "checklist": [
+        "Yükleme açıklığı",
+        "Net geçiş",
+        "Örtü kenarı"
+      ]
+    }
+  },
+  {
+    "id": "endustriyel-borulama-adana",
+    "domain": "endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "adana-merkez",
+    "status": "active",
+    "serviceHub": true,
+    "overrides": {
+      "description": "Adana merkez için boru montajı ve onarımı hizmeti. Akışkan, iki uç nokta ve ekipman teslim tarihiyle boru montajı talep edin."
+    },
+    "fieldGuide": {
+      "title": "Yeni makineye servis hattı",
+      "home": "Bir makine bağlantısında tesisatın mevcut son noktası ile yeni ekipmanın kabul noktası ayrı tarif edilir. Bu iki nokta arasında geçişi açık kalacak yolu belirtin.",
+      "triage": "Hat yeni makine için mi açılıyor, mevcut bağlantı mı taşınacak?",
+      "photo": "Eski hat etiketi ile yeni makinenin plandaki konumunu eşleştirin.",
+      "handoff": "Makine tedarikçisinin bağlantı dokümanını tesis bakım sorumlusuna iletin.",
+      "contact": "Adana merkez için keşif veya servis görüşmesinde akışkan türü bilgisini paylaşabilirsiniz. Makine tedarikçisinin bağlantı dokümanını tesis bakım sorumlusuna iletin.",
+      "quote": "Akışkan, iki uç nokta ve ekipman teslim tarihiyle boru montajı talep edin.",
+      "checklist": [
+        "Akışkan türü",
+        "Makine konumu",
+        "Teslim tarihi"
+      ]
+    }
+  },
+  {
+    "id": "mersin-endustriyel-borulama",
+    "domain": "mersin-endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin için boru montajı ve onarımı hizmeti. Boru incelemesi ve yalıtımın yenilenmesini ayrı kalemler olarak görüşün."
+    },
+    "fieldGuide": {
+      "title": "Soğutma hattında yalıtım yenilemesi",
+      "home": "Soğuk boru çevresindeki ıslaklık izolasyon veya hat durumu ile ilgili olabilir. Görülen yeri, çalışma zamanını ve komşu ekipmanı bildirmek keşfi kolaylaştırır.",
+      "triage": "İz hat çalışırken mi, durduktan sonra mı fark ediliyor?",
+      "photo": "Boruya temas etmeden etkilenen bölümün yerini ve görülen izin yayılımını tarif edin.",
+      "handoff": "İşletme sorumlusu hattın ne zaman incelemeye bırakılabileceğini bildirebilir.",
+      "contact": "Mersin için keşif veya servis görüşmesinde islaklığın yeri bilgisini paylaşabilirsiniz. İşletme sorumlusu hattın ne zaman incelemeye bırakılabileceğini bildirebilir.",
+      "quote": "Boru incelemesi ve yalıtımın yenilenmesini ayrı kalemler olarak görüşün.",
+      "checklist": [
+        "Islaklığın yeri",
+        "Hat kullanım saati",
+        "Yalıtım durumu"
+      ]
+    }
+  },
+  {
+    "id": "ceyhan-endustriyel-borulama",
+    "domain": "ceyhan-endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Ceyhan için boru montajı ve onarımı hizmeti. Hat kullanımı, bina arası yaklaşık mesafe ve güzergâh engelleriyle teklif isteyin."
+    },
+    "fieldGuide": {
+      "title": "Yapılar arasında boru geçişi",
+      "home": "İki yapı arasındaki hatta araç yolu, açık saha veya kot farkı bulunabilir. Güzergâh seçimi işin malzeme ve erişim kapsamını etkiler.",
+      "triage": "İki uç arasında kullanımda kalacak geçişler hangileri?",
+      "photo": "Tesis planında çıkış ve giriş noktalarını ve arada kalan yolu işaretleyin.",
+      "handoff": "İki binanın saha sorumluları çalışma ve teslim sınırını birlikte teyit edebilir.",
+      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde hat kullanım amacı bilgisini paylaşabilirsiniz. İki binanın saha sorumluları çalışma ve teslim sınırını birlikte teyit edebilir.",
+      "quote": "Hat kullanımı, bina arası yaklaşık mesafe ve güzergâh engelleriyle teklif isteyin.",
+      "checklist": [
+        "Hat kullanım amacı",
+        "Uç noktalar",
+        "Araç geçişi"
+      ]
+    }
+  },
+  {
+    "id": "yenice-endustriyel-borulama",
+    "domain": "yenice-endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus Yenice için boru montajı ve onarımı hizmeti. Hat güzergâhı, geçişteki araç yükü ve açık kalacak yükleme gözünü yazın."
+    },
+    "fieldGuide": {
+      "title": "Yükleme alanında drenaj hattı",
+      "home": "Depo veya yükleme bölümünde bir tahliye hattı planlanırken toplama noktası ile izin verilen çıkış birlikte ele alınır. Saha kotları keşifte belirlenir.",
+      "triage": "Toplanan su nereye aktarılıyor ve mevcut çıkış biliniyor mu?",
+      "photo": "Gözle görülen toplama yerini ve çıkışın plandaki bölümünü aktarın.",
+      "handoff": "Saha yetkilisi tahliye noktasının kullanım koşullarını keşif ekibiyle paylaşabilir.",
+      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde toplama noktası bilgisini paylaşabilirsiniz. Saha yetkilisi tahliye noktasının kullanım koşullarını keşif ekibiyle paylaşabilir.",
+      "quote": "Hat güzergâhı, geçişteki araç yükü ve açık kalacak yükleme gözünü yazın.",
+      "checklist": [
+        "Toplama noktası",
+        "İzinli çıkış",
+        "Geçiş kullanımı"
+      ]
+    }
+  },
+  {
+    "id": "tarsus-endustriyel-borulama",
+    "domain": "tarsus-endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus için boru montajı ve onarımı hizmeti. Taşınacak bölüm, akışkan ve eski hattın söküm durumunu belirtin."
+    },
+    "fieldGuide": {
+      "title": "Tadilatta hat güzergâhının taşınması",
+      "home": "Bir duvar veya makine yer değiştirince eski boru güzergâhı kullanıma engel olabilir. Yeni rotayı seçmeden önce bakım erişimi ve sökülecek kısım belirlenir.",
+      "triage": "Yeni yerleşim çizimi var mı, değişiklik hangi bölümde başlayacak?",
+      "photo": "Eski ve önerilen güzergâhı aynı kat planında iki ayrı çizgiyle gösterebilirsiniz.",
+      "handoff": "Tadilat ekibi duvar bitiş tarihini, işletme ekibi duruş aralığını iletsin.",
+      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde eski güzergâh bilgisini paylaşabilirsiniz. Tadilat ekibi duvar bitiş tarihini, işletme ekibi duruş aralığını iletsin.",
+      "quote": "Taşınacak bölüm, akışkan ve eski hattın söküm durumunu belirtin.",
+      "checklist": [
+        "Eski güzergâh",
+        "Yeni yerleşim",
+        "Duruş aralığı"
+      ]
+    }
+  },
+  {
+    "id": "mezitli-endustriyel-borulama",
+    "domain": "mezitli-endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Mezitli için boru montajı ve onarımı hizmeti. Hat yenileme, yalıtım ve bölüm bazında teslim beklentisini paylaşın."
+    },
+    "fieldGuide": {
+      "title": "Bloklar arası ısıtma dağıtımı",
+      "home": "Ortak bir merkezden beslenen bloklarda tek bölümün devre dışı kalması diğer kullanıcıları etkileyebilir. Talepte blok ve devre adını birlikte kullanın.",
+      "triage": "Sorun bir bloğun kolunda mı, ortak dağıtım bölümünde mi görülüyor?",
+      "photo": "Ortak tesisat planından ilgili bloğu ve mekanik oda girişini tarif edin.",
+      "handoff": "Yönetim kesintiden etkilenebilecek blokların irtibatlarını bir araya getirebilir.",
+      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde blok ve devre bilgisini paylaşabilirsiniz. Yönetim kesintiden etkilenebilecek blokların irtibatlarını bir araya getirebilir.",
+      "quote": "Hat yenileme, yalıtım ve bölüm bazında teslim beklentisini paylaşın.",
+      "checklist": [
+        "Blok ve devre",
+        "Yalıtım kapsamı",
+        "Kesinti zamanı"
+      ]
+    }
+  },
+  {
+    "id": "seyhan-endustriyel-borulama",
+    "domain": "seyhan-endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Seyhan için boru montajı ve onarımı hizmeti. Hat türü, etkilenen katlar ve mümkün olan çalışma saatlerini ekleyin."
+    },
+    "fieldGuide": {
+      "title": "İş hanında tesisat şaftına erişim",
+      "home": "Farklı işletmelerin kullandığı katlarda ortak hat için birden fazla kapının açılması gerekebilir. Keşifte hangi bölümlere giriş izni olduğu önceden belirlenir.",
+      "triage": "İncelenecek bölüm hangi katlar ve iş yerleri arasında?",
+      "photo": "Güvenli ortak alandan şaftın yeri ile kat planını tarif edin.",
+      "handoff": "Bina sorumlusu erişim izni olan işletmeleri ve anahtar teslimini koordine edebilir.",
+      "contact": "Adana Seyhan için keşif veya servis görüşmesinde etkilenen kat bilgisini paylaşabilirsiniz. Bina sorumlusu erişim izni olan işletmeleri ve anahtar teslimini koordine edebilir.",
+      "quote": "Hat türü, etkilenen katlar ve mümkün olan çalışma saatlerini ekleyin.",
+      "checklist": [
+        "Etkilenen kat",
+        "Şaft erişimi",
+        "İşletme saati"
+      ]
+    }
+  },
+  {
+    "id": "cukurova-endustriyel-borulama",
+    "domain": "cukurova-endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Çukurova için boru montajı ve onarımı hizmeti. Bağlantının yenilenmesi, destekler ve yalıtımı ayrı kalemlerle isteyin."
+    },
+    "fieldGuide": {
+      "title": "Mekanik odada pompa bağlantısının değişimi",
+      "home": "Yeni pompa ile mevcut hat arasındaki bağlantı sahada ek bir düzenleme gerektirebilir. Pompa modelinin ve proje bağlantı bilgisinin elde bulunması keşfi hızlandırır.",
+      "triage": "Pompa temin edildi mi, yoksa seçim hâlen proje aşamasında mı?",
+      "photo": "Mevcut ekipmanın yerini ve servis için bırakılacak alanı plandan gösterin.",
+      "handoff": "Pompa tedarikçisi ve mekanik sorumlu aynı bağlantı revizyonunu teyit etsin.",
+      "contact": "Adana Çukurova için keşif veya servis görüşmesinde pompa dokümanı bilgisini paylaşabilirsiniz. Pompa tedarikçisi ve mekanik sorumlu aynı bağlantı revizyonunu teyit etsin.",
+      "quote": "Bağlantının yenilenmesi, destekler ve yalıtımı ayrı kalemlerle isteyin.",
+      "checklist": [
+        "Pompa dokümanı",
+        "Bağlantı sınırı",
+        "Servis alanı"
+      ]
+    }
+  },
+  {
+    "id": "yuregir-endustriyel-borulama",
+    "domain": "yuregir-endustriyel-borulama.rainix.top",
+    "service": "endustriyel-borulama",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Yüreğir için boru montajı ve onarımı hizmeti. Arıza incelemesi, olası parça değişimi ve teslim kontrolleri için kapsam isteyin."
+    },
+    "fieldGuide": {
+      "title": "Üretim kolunda bölgesel hat onarımı",
+      "home": "Bir üretim kolundaki arıza tüm fabrikanın çalışmasını aynı şekilde etkilemeyebilir. Etkilenen makine grubunu ve varsa yedek çalışma düzenini işletme tanımlar.",
+      "triage": "İncelenecek kolun işletme etiketi ve güvenli teslim zamanı belli mi?",
+      "photo": "Basınçlı hatta yaklaşmadan şema üzerindeki kol adını ve gözlenen belirtiyi aktarın.",
+      "handoff": "Vardiya amiri ile bakım sorumlusu duruş başlangıcını ve onarım sonrası kabulü kararlaştırsın.",
+      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde hat etiketi bilgisini paylaşabilirsiniz. Vardiya amiri ile bakım sorumlusu duruş başlangıcını ve onarım sonrası kabulü kararlaştırsın.",
+      "quote": "Arıza incelemesi, olası parça değişimi ve teslim kontrolleri için kapsam isteyin.",
+      "checklist": [
+        "Hat etiketi",
+        "Etkilenen bölüm",
+        "Kabul sorumlusu"
+      ]
+    }
+  },
+  {
+    "id": "kazan-dairesi-adana",
+    "domain": "kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "adana-merkez",
+    "status": "active",
+    "serviceHub": true,
+    "overrides": {
+      "description": "Adana merkez için kazan dairesi kurulumu hizmeti. Taşıma ve yerleştirme ile mekanik bağlantı işlerini ayrı kalemlerle isteyin."
+    },
+    "fieldGuide": {
+      "title": "Bodrum kata cihaz taşıma",
+      "home": "Kazan dairesine erişim bir merdiven ve dar bir dönüş içeriyorsa üretici ölçüleriyle saha geçişinin karşılaştırılması gerekir. Oda kapısından önceki bölümü de yer tarifine ekleyin.",
+      "triage": "Cihaz seçildi mi, kapı ve koridor bilgisi güncel mi?",
+      "photo": "Yerleşim planında sokak girişinden kaideye uzanan hattı işaretleyin.",
+      "handoff": "Bina sorumlusu giriş izinlerini, tedarikçi cihaz ölçülerini keşif gününe hazırlayabilir.",
+      "contact": "Adana merkez için keşif veya servis görüşmesinde cihaz ölçü belgesi bilgisini paylaşabilirsiniz. Bina sorumlusu giriş izinlerini, tedarikçi cihaz ölçülerini keşif gününe hazırlayabilir.",
+      "quote": "Taşıma ve yerleştirme ile mekanik bağlantı işlerini ayrı kalemlerle isteyin.",
+      "checklist": [
+        "Cihaz ölçü belgesi",
+        "Dar dönüş",
+        "Kaide konumu"
+      ]
+    }
+  },
+  {
+    "id": "mersin-kazan-dairesi",
+    "domain": "mersin-kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin için kazan dairesi kurulumu hizmeti. Söküm, yeni cihaz montajı ve teslim sıralamasını içeren teklif isteyin."
+    },
+    "fieldGuide": {
+      "title": "Sıcak su hizmeti sürerken yenileme",
+      "home": "Ortak sıcak su kullanılan bir binada değişim günü kadar sistemin ne zaman geri verileceği de önemlidir. İşletme kullanımı azalan saatleri tarif edebilir.",
+      "triage": "Kesintiden hangi bölümler etkileniyor, kabul edilebilir süre belli mi?",
+      "photo": "Mekanik planda aktif devreleri ve yenilenecek ekipmanın yerini gösterin.",
+      "handoff": "Bina yönetimi ile ilk çalıştırmaya katılacak servis takvimi birlikte gözden geçirsin.",
+      "contact": "Mersin için keşif veya servis görüşmesinde sıcak su kullanımı bilgisini paylaşabilirsiniz. Bina yönetimi ile ilk çalıştırmaya katılacak servis takvimi birlikte gözden geçirsin.",
+      "quote": "Söküm, yeni cihaz montajı ve teslim sıralamasını içeren teklif isteyin.",
+      "checklist": [
+        "Sıcak su kullanımı",
+        "Kesinti penceresi",
+        "Servis randevusu"
+      ]
+    }
+  },
+  {
+    "id": "ceyhan-kazan-dairesi",
+    "domain": "ceyhan-kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Ceyhan için kazan dairesi kurulumu hizmeti. İşverence sağlanan ekipman ile yükleniciden beklenen imalatı ayrı listeleyin."
+    },
+    "fieldGuide": {
+      "title": "Yeni tesis için ekipman tedariki",
+      "home": "Bir tesisin kazan dairesinde cihazı, pompaları ve yardımcı ekipmanı farklı firmalar temin edebilir. Malzeme listesini tedarikçisine göre ayırmak kapsam belirsizliğini azaltır.",
+      "triage": "Hangi ekipman sipariş edildi, hangi kalemler montaj teklifine girecek?",
+      "photo": "Projedeki ekipman işaretlerini ve teslim alınacak odayı tarif edin.",
+      "handoff": "Satın alma sorumlusu terminleri mekanik saha ekibiyle eşleştirebilir.",
+      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde ekipman listesi bilgisini paylaşabilirsiniz. Satın alma sorumlusu terminleri mekanik saha ekibiyle eşleştirebilir.",
+      "quote": "İşverence sağlanan ekipman ile yükleniciden beklenen imalatı ayrı listeleyin.",
+      "checklist": [
+        "Ekipman listesi",
+        "Temin sorumlusu",
+        "Teslim haftası"
+      ]
+    }
+  },
+  {
+    "id": "yenice-kazan-dairesi",
+    "domain": "yenice-kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus Yenice için kazan dairesi kurulumu hizmeti. Cihaz teslim günü ve saha içi taşıma sınırıyla montaj teklifi isteyin."
+    },
+    "fieldGuide": {
+      "title": "Sevkiyat yolundan mekanik odaya erişim",
+      "home": "Kazan veya kolektör sevkiyatında saha girişi başka araçlarla ortak kullanılabilir. Boşaltma noktası ile cihazın bekletileceği alanı belirlemek gerekir.",
+      "triage": "Malzeme hangi zaman diliminde indirilebilir ve kapalı bekleme alanı var mı?",
+      "photo": "Saha planında araç girişini ve mekanik odanın kabul kapısını işaretleyin.",
+      "handoff": "Depo kabul birimi ile mekanik montaj sorumlusu sevkiyat sırasını kararlaştırabilir.",
+      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde boşaltma zamanı bilgisini paylaşabilirsiniz. Depo kabul birimi ile mekanik montaj sorumlusu sevkiyat sırasını kararlaştırabilir.",
+      "quote": "Cihaz teslim günü ve saha içi taşıma sınırıyla montaj teklifi isteyin.",
+      "checklist": [
+        "Boşaltma zamanı",
+        "Bekleme alanı",
+        "Oda girişi"
+      ]
+    }
+  },
+  {
+    "id": "tarsus-kazan-dairesi",
+    "domain": "tarsus-kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus için kazan dairesi kurulumu hizmeti. Devre sayısı, boru bağlantıları ve yalıtım için kapsamı ayrı isteyin."
+    },
+    "fieldGuide": {
+      "title": "Tadilatta kolektörün yer değiştirmesi",
+      "home": "Mekanik oda yeniden düzenlenirken kolektörün yeni yeri bağlı devrelerin güzergâhını etkiler. Devre isimleri ile proje revizyonunu birlikte kontrol ettirin.",
+      "triage": "Var olan kolektör mü taşınacak, yeni bir grup mu kurulacak?",
+      "photo": "Yerleşim çiziminde eski ve yeni konumu aynı devre adlarıyla gösterin.",
+      "handoff": "Tadilat koordinatörü diğer ekiplerin yerleşimi kesinleştirdiği tarihi paylaşabilir.",
+      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde devre sayısı bilgisini paylaşabilirsiniz. Tadilat koordinatörü diğer ekiplerin yerleşimi kesinleştirdiği tarihi paylaşabilir.",
+      "quote": "Devre sayısı, boru bağlantıları ve yalıtım için kapsamı ayrı isteyin.",
+      "checklist": [
+        "Devre sayısı",
+        "Yeni konum",
+        "Proje revizyonu"
+      ]
+    }
+  },
+  {
+    "id": "mezitli-kazan-dairesi",
+    "domain": "mezitli-kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Mezitli için kazan dairesi kurulumu hizmeti. Bloklara göre çalışma ve kabul sırası içeren teklif talep edin."
+    },
+    "fieldGuide": {
+      "title": "Birden fazla bloğu besleyen kazan dairesi",
+      "home": "Aynı merkezden ısı alan bloklarda yenileme aşamaları farklı kullanıcılara dokunur. Hangi hattın hangi bloğa gittiği teslim listesinde görünür olmalıdır.",
+      "triage": "Etaplı yenilemede ilk teslim alınacak blok belli mi?",
+      "photo": "Dağıtım şemasında blok isimlerini ve mekanik odayı işaretleyin.",
+      "handoff": "Site yönetimi blok sorumluları ile kesinti bildirimini planlayabilir.",
+      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde beslenen bloklar bilgisini paylaşabilirsiniz. Site yönetimi blok sorumluları ile kesinti bildirimini planlayabilir.",
+      "quote": "Bloklara göre çalışma ve kabul sırası içeren teklif talep edin.",
+      "checklist": [
+        "Beslenen bloklar",
+        "Etap sırası",
+        "Kabul tarihi"
+      ]
+    }
+  },
+  {
+    "id": "seyhan-kazan-dairesi",
+    "domain": "seyhan-kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Seyhan için kazan dairesi kurulumu hizmeti. Pompa temini, bağlantı uyarlaması ve kontrol sorumluluğunu kalemlere ayırın."
+    },
+    "fieldGuide": {
+      "title": "Ortak mekanik odada pompa grubu",
+      "home": "Bir iş hanının ortak alanında pompa değişimi, yanındaki kazan ve kolektörün bakım erişimini de etkileyebilir. Söküm güzergâhı yeni ekipmanın konumuyla birlikte görüşülür.",
+      "triage": "Yalnız pompa grubu mu, bağlı hatlar da mı yenilenecek?",
+      "photo": "Ekipman listesindeki pompa kodunu ve ilgili devrenin adını belirtin.",
+      "handoff": "İş hanı yönetimi ortak alanın açılacağı zamanı mekanik ekibe bildirebilir.",
+      "contact": "Adana Seyhan için keşif veya servis görüşmesinde pompa grubu bilgisini paylaşabilirsiniz. İş hanı yönetimi ortak alanın açılacağı zamanı mekanik ekibe bildirebilir.",
+      "quote": "Pompa temini, bağlantı uyarlaması ve kontrol sorumluluğunu kalemlere ayırın.",
+      "checklist": [
+        "Pompa grubu",
+        "Bağlı devre",
+        "Erişim zamanı"
+      ]
+    }
+  },
+  {
+    "id": "cukurova-kazan-dairesi",
+    "domain": "cukurova-kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Çukurova için kazan dairesi kurulumu hizmeti. Oda yerleşimi, bağlantı yönü ve planlanan servis alanıyla keşif isteyin."
+    },
+    "fieldGuide": {
+      "title": "Kazan dairesinde bakım mesafesi",
+      "home": "Teknik odaya yeni cihaz eklenirken bakım kapağının açılması ve parçaların ileride çıkarılması için yer gerekir. Bu ihtiyaç yerleşim planında görülmelidir.",
+      "triage": "Yeni ekipmanın yanında yerinde kalması gereken pano veya dolap var mı?",
+      "photo": "Oda planında servis için boş kalacak tarafları ve kapı yönünü gösterin.",
+      "handoff": "Mekanik proje sorumlusu üretici bakım ölçülerini yerleşimle karşılaştırabilir.",
+      "contact": "Adana Çukurova için keşif veya servis görüşmesinde oda yerleşimi bilgisini paylaşabilirsiniz. Mekanik proje sorumlusu üretici bakım ölçülerini yerleşimle karşılaştırabilir.",
+      "quote": "Oda yerleşimi, bağlantı yönü ve planlanan servis alanıyla keşif isteyin.",
+      "checklist": [
+        "Oda yerleşimi",
+        "Cihaz servis alanı",
+        "Kapı yönü"
+      ]
+    }
+  },
+  {
+    "id": "yuregir-kazan-dairesi",
+    "domain": "yuregir-kazan-dairesi.rainix.top",
+    "service": "kazan-dairesi",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Yüreğir için kazan dairesi kurulumu hizmeti. Montaj bitişi, kontrol kayıtları ve işletmeye teslim için aşamalı plan isteyin."
+    },
+    "fieldGuide": {
+      "title": "Fabrikada montaj ve devreye alma takvimi",
+      "home": "Üretim tesisinde mekanik montajın tamamlanması, işletmeye alma için gereken diğer işlerin de bittiği anlamına gelmez. Disiplinler arası teslim tarihleri ayrı izlenir.",
+      "triage": "Elektrik, otomasyon ve yetkili servis için sorumlular belirlendi mi?",
+      "photo": "Proje listesinden kurulacak ekipmanları ve montaj bölümünü tarif edin.",
+      "handoff": "Bakım müdürlüğü ile yetkili servis, kontrol dosyası ve ilk çalıştırma zamanını paylaşabilir.",
+      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde montaj bitişi bilgisini paylaşabilirsiniz. Bakım müdürlüğü ile yetkili servis, kontrol dosyası ve ilk çalıştırma zamanını paylaşabilir.",
+      "quote": "Montaj bitişi, kontrol kayıtları ve işletmeye teslim için aşamalı plan isteyin.",
+      "checklist": [
+        "Montaj bitişi",
+        "Kontrol kayıtları",
+        "İlk çalıştırma sorumlusu"
+      ]
+    }
+  },
+  {
+    "id": "endustriyel-bakim-adana",
+    "domain": "endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "adana-merkez",
+    "status": "active",
+    "serviceHub": true,
+    "overrides": {
+      "description": "Adana merkez için endüstriyel metal bakım hizmeti. Muhafaza adedi, etkilenen kısmı ve çalışmaya dönüş onayını belirtin."
+    },
+    "fieldGuide": {
+      "title": "Atölye içindeki sabit muhafazalar",
+      "home": "Birden fazla makinede benzer görünen muhafazaların bağlantı ve erişim ihtiyacı farklı olabilir. İşleri ekipman koduyla kaydetmek karışıklığı azaltır.",
+      "triage": "Hangi muhafazada hasar var ve işletme inceleme için alanı ne zaman teslim edebilir?",
+      "photo": "İzin verilen noktadan ekipman kodunu ve sabit muhafazanın konumunu aktarın.",
+      "handoff": "Makine sorumlusu güvenli teslimi, bakım sorumlusu yapılacak kontrolü koordine etsin.",
+      "contact": "Adana merkez için keşif veya servis görüşmesinde ekipman kodu bilgisini paylaşabilirsiniz. Makine sorumlusu güvenli teslimi, bakım sorumlusu yapılacak kontrolü koordine etsin.",
+      "quote": "Muhafaza adedi, etkilenen kısmı ve çalışmaya dönüş onayını belirtin.",
+      "checklist": [
+        "Ekipman kodu",
+        "Etkilenen muhafaza",
+        "Teslim aralığı"
+      ]
+    }
+  },
+  {
+    "id": "mersin-endustriyel-bakim",
+    "domain": "mersin-endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "mersin",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin için endüstriyel metal bakım hizmeti. Onarım, parça değişimi ve yüzey korumasını ayrı kalemler olarak isteyin."
+    },
+    "fieldGuide": {
+      "title": "Açık sahada metal aksamın korunması",
+      "home": "Hava koşullarına açık metal parçaların bakımında yüzeydeki bozulma ile işlev kaybı ayrı değerlendirilir. Aynı sahadaki parçaları kullanım ve bölüm bazında listeleyin.",
+      "triage": "Hangi aksam açılıp kapanıyor, hangisi yalnız sabit taşıyıcı veya kapama görevi görüyor?",
+      "photo": "Genel konumu ve yüzeydeki değişimi üretim alanına girmeden tarif edin.",
+      "handoff": "İşletme sorumlusu öncelikli bölümleri ve erişim saatlerini keşif öncesi iletebilir.",
+      "contact": "Mersin için keşif veya servis görüşmesinde aksam türü bilgisini paylaşabilirsiniz. İşletme sorumlusu öncelikli bölümleri ve erişim saatlerini keşif öncesi iletebilir.",
+      "quote": "Onarım, parça değişimi ve yüzey korumasını ayrı kalemler olarak isteyin.",
+      "checklist": [
+        "Aksam türü",
+        "Yüzey durumu",
+        "Öncelik sırası"
+      ]
+    }
+  },
+  {
+    "id": "ceyhan-endustriyel-bakim",
+    "domain": "ceyhan-endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "ceyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Ceyhan için endüstriyel metal bakım hizmeti. Söküm, taşıma, onarım ve yeniden montaj kalemlerini ayrı isteyin."
+    },
+    "fieldGuide": {
+      "title": "Şantiyede geçici servis sahası",
+      "home": "Şantiye etap değiştirdiğinde geçici geçişler, kapılar ve metal bölmeler yeni kullanım düzenine uymayabilir. Sökülecek ve tekrar kullanılacak parçaları ayırın.",
+      "triage": "İş geçici yer değişimi mi, kalıcı bir metal imalat mı gerektiriyor?",
+      "photo": "Güncel saha krokisinde eski ve yeni yerleşimi işaretleyebilirsiniz.",
+      "handoff": "Şantiye şefi teslim edilecek alanı, depo sorumlusu saklanacak parçaları belirleyebilir.",
+      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde şantiye etabı bilgisini paylaşabilirsiniz. Şantiye şefi teslim edilecek alanı, depo sorumlusu saklanacak parçaları belirleyebilir.",
+      "quote": "Söküm, taşıma, onarım ve yeniden montaj kalemlerini ayrı isteyin.",
+      "checklist": [
+        "Şantiye etabı",
+        "Yeniden kullanılacak parça",
+        "Yeni konum"
+      ]
+    }
+  },
+  {
+    "id": "yenice-endustriyel-bakim",
+    "domain": "yenice-endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "yenice",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus Yenice için endüstriyel metal bakım hizmeti. Kapak adedi, çerçeve durumu ve yeniden kullanıma teslim saatini yazın."
+    },
+    "fieldGuide": {
+      "title": "Yük kabul alanında metal kapak bakımı",
+      "home": "Yük kabul sahasında bir servis kapağı veya metal çerçeve onarılırken araç dolaşımı başka bir bölüme alınabilir. Alternatif giriş keşif için önemli bir bilgidir.",
+      "triage": "Arızalı bölüm açık bırakıldığında işletme hangi güzergâhı kullanabiliyor?",
+      "photo": "Hareketli araçlardan uzakta, kapağın yerini ve yanaşma yönünü tarif edin.",
+      "handoff": "Yük kabul sorumlusu geçişin kapanabileceği süreyi vardiya ekibine bildirebilir.",
+      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde kapak adedi bilgisini paylaşabilirsiniz. Yük kabul sorumlusu geçişin kapanabileceği süreyi vardiya ekibine bildirebilir.",
+      "quote": "Kapak adedi, çerçeve durumu ve yeniden kullanıma teslim saatini yazın.",
+      "checklist": [
+        "Kapak adedi",
+        "Alternatif rota",
+        "Teslim saati"
+      ]
+    }
+  },
+  {
+    "id": "tarsus-endustriyel-bakim",
+    "domain": "tarsus-endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "tarsus",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Tarsus için endüstriyel metal bakım hizmeti. Uyarlanacak parçaları ve yerinde ölçü alınacak zamanı listeleyin."
+    },
+    "fieldGuide": {
+      "title": "Atölye yerleşiminde metal parçaların uyarlanması",
+      "home": "Makine yeri değiştiğinde sabit çerçeveler ve mevcut metal kapamalar yeni yerleşimle uyuşmayabilir. Hangi parçanın korunacağına ölçüden önce karar verilir.",
+      "triage": "Eski parçalar tekrar kullanılacak mı, yoksa yeni imalat mı talep ediliyor?",
+      "photo": "Eski ve yeni bölüm adlarını yerleşim krokisi üzerinde belirtin.",
+      "handoff": "Üretim planlama ekibi taşınma tarihini, bakım ekibi kabul koşullarını aktarabilir.",
+      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde taşınan bölüm bilgisini paylaşabilirsiniz. Üretim planlama ekibi taşınma tarihini, bakım ekibi kabul koşullarını aktarabilir.",
+      "quote": "Uyarlanacak parçaları ve yerinde ölçü alınacak zamanı listeleyin.",
+      "checklist": [
+        "Taşınan bölüm",
+        "Korunacak parçalar",
+        "Ölçü günü"
+      ]
+    }
+  },
+  {
+    "id": "mezitli-endustriyel-bakim",
+    "domain": "mezitli-endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "mezitli",
+    "status": "active",
+    "overrides": {
+      "description": "Mersin Mezitli için endüstriyel metal bakım hizmeti. Blok bazında kontrol, onarım ile açık kalan işlerin raporunu isteyin."
+    },
+    "fieldGuide": {
+      "title": "Çok bloklu işletmede bakım turu",
+      "home": "Farklı bloklardaki kapak, çerçeve ve kapılarda tek ekibin aynı gün çalışabilmesi giriş izinlerine bağlıdır. Her kalemi blok adıyla eşleştirin.",
+      "triage": "Hangi işler ortak alanda, hangileri kiracının kullandığı bölümde?",
+      "photo": "Her blok için aynı referansla kısa bir yer tarifi ve etkilenen parçayı yazın.",
+      "handoff": "Yönetim erişim sırasını ve anahtar teslim edecek kişileri toplayabilir.",
+      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde blok listesi bilgisini paylaşabilirsiniz. Yönetim erişim sırasını ve anahtar teslim edecek kişileri toplayabilir.",
+      "quote": "Blok bazında kontrol, onarım ile açık kalan işlerin raporunu isteyin.",
+      "checklist": [
+        "Blok listesi",
+        "Giriş yetkisi",
+        "Öncelikli parça"
+      ]
+    }
+  },
+  {
+    "id": "seyhan-endustriyel-bakim",
+    "domain": "seyhan-endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "seyhan",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Seyhan için endüstriyel metal bakım hizmeti. Ölçü randevusu, ön imalat ve gece yapılacak işçilik için ayrı takvim isteyin."
+    },
+    "fieldGuide": {
+      "title": "İş yerinde mesai dışında bakım",
+      "home": "Müşteri kabul eden işletmede bakım işi için yalnız kapanıştan sonraki kısa zaman kullanılabilir. Malzeme hazırlığı ile sahadaki uygulamayı ayırmak süreyi planlamaya yardım eder.",
+      "triage": "Hangi işler için işletmenin kapanması, hangileri için yalnız yerinde ölçü gerekiyor?",
+      "photo": "Etkilenen metal aksamı ve malzeme girişini ortak alanı kapatmadan tarif edin.",
+      "handoff": "İşletmeyi kapatan kişi ile ertesi gün teslim alacak kişiyi aynı bilgilendirmeye ekleyin.",
+      "contact": "Adana Seyhan için keşif veya servis görüşmesinde kapanış saati bilgisini paylaşabilirsiniz. İşletmeyi kapatan kişi ile ertesi gün teslim alacak kişiyi aynı bilgilendirmeye ekleyin.",
+      "quote": "Ölçü randevusu, ön imalat ve gece yapılacak işçilik için ayrı takvim isteyin.",
+      "checklist": [
+        "Kapanış saati",
+        "Ön imalat ihtiyacı",
+        "Sabah teslimi"
+      ]
+    }
+  },
+  {
+    "id": "cukurova-endustriyel-bakim",
+    "domain": "cukurova-endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "cukurova",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Çukurova için endüstriyel metal bakım hizmeti. Yerinde inceleme, gereken parça imalatı ve kabul belgelerini görüşün."
+    },
+    "fieldGuide": {
+      "title": "Servis platformunda bakım planı",
+      "home": "Bir servis platformunun kapak, korkuluk ve erişim parçaları farklı iş kalemleridir. Gözlenen değişikliği tarif edip işletmenin kullanım kararını sorumlusuna bırakın.",
+      "triage": "İnceleme hangi bölümde gerekli ve güvenli erişimi kim düzenliyor?",
+      "photo": "Yalnızca izinli alandan platform kodunu veya projedeki yerini paylaşın.",
+      "handoff": "Tesis yönetimi alanın kullanımını düzenleyip inceleme ve kabul sorumlusunu belirleyebilir.",
+      "contact": "Adana Çukurova için keşif veya servis görüşmesinde platform kodu bilgisini paylaşabilirsiniz. Tesis yönetimi alanın kullanımını düzenleyip inceleme ve kabul sorumlusunu belirleyebilir.",
+      "quote": "Yerinde inceleme, gereken parça imalatı ve kabul belgelerini görüşün.",
+      "checklist": [
+        "Platform kodu",
+        "İnceleme noktası",
+        "Kabul koşulu"
+      ]
+    }
+  },
+  {
+    "id": "yuregir-endustriyel-bakim",
+    "domain": "yuregir-endustriyel-bakim.rainix.top",
+    "service": "endustriyel-bakim",
+    "region": "yuregir",
+    "status": "active",
+    "overrides": {
+      "description": "Adana Yüreğir için endüstriyel metal bakım hizmeti. Hazır malzeme, bekleyen ölçü ve başka ekibe bağlı işleri ayrı listeleyin."
+    },
+    "fieldGuide": {
+      "title": "Vardiya duruşunda toplu metal işleri",
+      "home": "Fabrika duruşunda bir boru desteği, ekipman çerçevesi ve koruyucu kapağın aynı listede olması her işi aynı ekibin teslim alacağı anlamına gelmez. İş sahiplerini kalem bazında yazın.",
+      "triage": "Duruşun başlaması için önce hangi ekiplerin alan teslimi gerekiyor?",
+      "photo": "İş numaralarını ve ilgili üretim bölümlerini tek bir planla aktarabilirsiniz.",
+      "handoff": "Vardiya amiri iş sırasını, kalite veya bakım sorumlusu kabul kriterini teyit etsin.",
+      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde duruş süresi bilgisini paylaşabilirsiniz. Vardiya amiri iş sırasını, kalite veya bakım sorumlusu kabul kriterini teyit etsin.",
+      "quote": "Hazır malzeme, bekleyen ölçü ve başka ekibe bağlı işleri ayrı listeleyin.",
+      "checklist": [
+        "Duruş süresi",
+        "Hazır malzeme",
+        "İş bağımlılıkları"
+      ]
+    }
   }
 ]
