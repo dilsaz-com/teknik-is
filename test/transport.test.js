@@ -135,7 +135,8 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   const quote=await (await call('fiyat',{from,to})).json();
   const payload={from,to,...quote,key:crypto.randomUUID(),phone:'05000000000',pickup:'Alış noktası',dropoff:'Bırakış noktası'};
   let state='open',invocations=0;
-  env.PAYMENTS={async order(input){invocations++;assert.equal(input.origin,origin);assert.equal(input.cardMinor,171000);return {state};}};
+  const receipts=[];
+  env.PAYMENTS={async sendReceipt(d){receipts.push(d);return true;},async order(input){invocations++;assert.equal(input.origin,origin);assert.equal(input.cardMinor,171000);return {state};}};
   assert.equal((await call('odeme',{...payload,price:1})).status,409);
   const status={key:payload.key};
   for(const action of ['kart','sonra','odeme'])assert.equal((await call(action,payload)).status,401);
@@ -150,8 +151,9 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   state='open';assert.equal((await (await call('kart',status)).json()).state,'open');
   assert.equal((await call('talep',payload)).status,409);
   assert.equal(env.METRICS_DB.prepare('SELECT count(*) AS n FROM transport_requests').first().n,0);
+  assert.equal(receipts.length,0);
   state='paid';const paid=await (await call('durum',status)).json();
-  assert.equal(paid.finalMinor,171000);assert.ok(paid.reference);
+  assert.equal(paid.finalMinor,171000);assert.match(paid.reference,/^[1-9]\d{5}$/);
   const retry=await (await call('sonra',status)).json();assert.equal(retry.reference,paid.reference);assert.equal(retry.state,'paid');
   const second=crypto.randomUUID();state='later';
   assert.equal((await call('odeme',{...payload,key:second,...await proof(env,'odeme')})).status,200);
@@ -160,6 +162,8 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   assert.equal(env.METRICS_DB.prepare('SELECT count(*) AS n FROM transport_requests').first().n,2);
   assert.equal((await call('durum',{key:crypto.randomUUID()})).status,404);
   assert.equal((await call('tarife',{})).status,404);
+  assert.notEqual(cash.reference,paid.reference);
+  assert.deepEqual(receipts,[paid,cash].map(r=>({phone:'905000000000',reference:r.reference,kind:'order'})));
 });
 
 test('Düzenleme eski bağlantıyı kapatır ve yalnız aynı telefona bir yeni ödeme izni verir',async()=>{
@@ -215,7 +219,7 @@ test('Süresi geçen düzenlemede doğrulama devredilmez',async()=>{
 });
 
 test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve ödeme bilgisi birlikte iletilir',async t=>{
-  const messages=[];
+  const messages=[],receipts=[];
   t.mock.method(globalThis,'fetch',async (url,options)=>{
     assert.equal(url,'https://api.resend.com/emails');
     messages.push(JSON.parse(options.body));
@@ -229,7 +233,7 @@ test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve �
   };
   const from=[36.9914,35.3213];
   for(const method of ['later','paid','callback']){
-    env.PAYMENTS={order:async()=>({state:method})};
+    env.PAYMENTS={order:async()=>({state:method}),sendReceipt:async d=>{receipts.push(d);return true;}};
     const to=method==='callback'?[36.812,34.641]:[37.0294,35.2542];
     const quote=await call('fiyat',{from,to});
     const data={...quote,from,to,key:crypto.randomUUID(),phone:'05000000000',pickup:'Cihaz konumu',dropoff:'Servis <B> & Otopark'};
@@ -243,6 +247,9 @@ test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve �
     const receipt=await call(action,input);
     await call(action,input);
     assert.equal(messages.length,before+1);
+    assert.equal(receipts.length,before+1);
+    assert.equal(receipts.at(-1).reference,receipt.reference);
+    assert.equal(receipts.at(-1).kind,method==='callback'?'callback':'order');
     const {html,text}=messages.at(-1);
     assert.ok(html.includes('Taşıma talebi #'+receipt.reference));
     assert.match(html,/Çınarlı Mahallesi.*Seyhan \/ Adana/);

@@ -1,3 +1,4 @@
+import {confirmReceipt,trackingFor,syncTowPartners} from './tracking.js';
 import {authenticated} from './counters.js';
 import {validLocation} from './locations.js';
 import {checkChallenge,codeError,sendChallenge,mobileNumber} from './transport-sms.js';
@@ -40,7 +41,7 @@ function siteOptions(routes){
 }
 async function partnerNotification(env,target,partner){
   if(!mailReady(env))return;
-  const subject='İş ortağı başvurusu #'+partner.id+' · '+target.name+' · '+target.region;
+  const subject='İş ortağı başvurusu #'+partner.reference+' · '+target.name+' · '+target.region;
   const text=[partner.name,'Doğrulanan telefon +'+partner.phone,partner.address,partner.schedule,
     'https://www.google.com/maps/search/?api=1&query='+partner.lat+'%2C'+partner.lon,'https://admin.rnxyardim.com/'].join('\n');
   const response=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
@@ -58,7 +59,9 @@ async function account(env,who,action,d,sites){
     return {jobs,claim:!!unclaimed,ref:ref?.code,sites};
   }
   if(action==='claim'){
-    const r=await run(db,"UPDATE ops_jobs SET verified=1 WHERE phone=? AND ref=? AND verified=0 AND stage!='arsiv'",phone,string(d.ref,20,4).toUpperCase());
+    const ref=string(d.ref,20,4).toUpperCase();
+    const r=await run(db,`UPDATE ops_jobs SET verified=1 WHERE phone=? AND verified=0 AND stage!='arsiv'
+      AND (ref=? OR source_key IN (SELECT subject FROM rnx_tracking WHERE prior=?))`,phone,ref,ref);
     if(!r.meta.changes)bad('Talep numarasını ve telefonunuzu kontrol edin.');
     return {ok:true};
   }
@@ -75,15 +78,20 @@ async function account(env,who,action,d,sites){
   if(action==='join'){
     const target=sites.find(s=>s.site===d.site);
     if(!target||!validLocation(d.coords))bad('Hizmetinizi ve konumu seçin.');
-    if(target.service==='cekici')await syncPartners(db);
+    if(target.service==='cekici')await syncTowPartners(db);
     const result=await one(db,`INSERT OR IGNORE INTO ops_partners(phone,name,service,address,lat,lon,region,schedule)
       VALUES(?,?,?,?,?,?,?,?) RETURNING *`,phone,string(d.name,100,3),target.service,string(d.address,240,1),...d.coords,target.region,string(d.schedule,160));
-    if(result)await partnerNotification(env,target,result).catch(()=>console.error('Partner email unavailable'));
-    return {duplicate:!result};
+    const entry=result||await one(db,'SELECT id FROM ops_partners WHERE phone=? AND service=?',phone,target.service);
+    const reference=await trackingFor(db,'partner:'+entry.id);
+    if(result){
+      await confirmReceipt(env,reference,phone,'partner');
+      await partnerNotification(env,target,{...result,reference}).catch(()=>console.error('Partner email unavailable'));
+    }
+    return {duplicate:!result,reference};
   }
   if(action==='team'){
-    await syncPartners(db);
-    const partners=await rows(db,`SELECT p.*,${withFile('p','p')} FROM ops_partners p WHERE phone=?`,phone);
+    await syncTowPartners(db);
+    const partners=await rows(db,`SELECT p.*,t.code AS reference,${withFile('p','p')} FROM ops_partners p LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id WHERE phone=?`,phone);
     const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.address END address,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.contact END contact,
@@ -122,10 +130,6 @@ async function account(env,who,action,d,sites){
     return {ok:true};
   }
   bad();
-}
-async function syncPartners(db){
-  await run(db,`INSERT OR IGNORE INTO ops_partners(phone,name,service,address,lat,lon,created)
-    SELECT phone,name,'cekici',address,lat,lon,unixepoch(created) FROM transport_partners t WHERE NOT EXISTS(SELECT 1 FROM ops_partners p WHERE p.phone=t.phone AND p.service='cekici')`);
 }
 function indexTargets(routes,kind){
   const targets=[];
@@ -191,12 +195,12 @@ async function adminAction(env,routes,action,d,sites){
   const db=env.METRICS_DB;
   if(action==='board'){
     await syncLegacy(db,routes);
-    const jobs=await rows(db,`SELECT j.id,j.ref,j.name,j.service,j.site,j.region,j.contact,j.created,j.stage,j.urgent,j.appointment,j.callback,j.channel,j.lat,j.lon,
+    const jobs=await rows(db,`SELECT j.id,j.ref,t.prior,t.sms_state,j.name,j.service,j.site,j.region,j.contact,j.created,j.stage,j.urgent,j.appointment,j.callback,j.channel,j.lat,j.lon,
       CASE WHEN live_time>unixepoch()-120 THEN live_lat END live_lat,CASE WHEN live_time>unixepoch()-120 THEN live_lon END live_lon,
       j.partner,j.revision,j.collected,j.amount,j.commission,j.settled,j.rating,j.published,j.notified,j.promo,${withFile('j','j')}
-      FROM ops_jobs j WHERE j.id<? ORDER BY j.id DESC LIMIT 201`,num(d.before||2147483647,2147483647));
-    const partners=await rows(db,`SELECT p.*,${withFile('p','p')},(SELECT avg(rating) FROM ops_jobs WHERE partner=p.id) score,
-      (SELECT count(*) FROM ops_jobs WHERE partner=p.id AND stage='bitti') total FROM ops_partners p ORDER BY p.id DESC`);
+      FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key WHERE j.id<? ORDER BY j.id DESC LIMIT 201`,num(d.before||2147483647,2147483647));
+    const partners=await rows(db,`SELECT p.*,t.code AS reference,t.sms_state,${withFile('p','p')},(SELECT avg(rating) FROM ops_jobs WHERE partner=p.id) score,
+      (SELECT count(*) FROM ops_jobs WHERE partner=p.id AND stage='bitti') total FROM ops_partners p LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id ORDER BY p.id DESC`);
     const totals=await one(db,`SELECT count(*) total,sum(stage='bitti') done,sum(stage IN ('yeni','arandi')) pending,
       sum(CASE WHEN collected THEN amount ELSE 0 END) revenue,
       sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled THEN amount-round(amount*commission/10000.0) ELSE 0 END) due FROM ops_jobs WHERE stage!='arsiv'`);
@@ -244,6 +248,7 @@ async function adminAction(env,routes,action,d,sites){
   if(!j)bad('Talep bulunamadı.',404);
   if(action==='detail'){
     const {upload_hash,source_key,...job}=j;
+    Object.assign(job,await one(db,'SELECT sms_state,prior FROM rnx_tracking WHERE subject=?',source_key));
     if(!job.live_time||job.live_time<=Date.now()/1000-120){job.live_lat=null;job.live_lon=null;}
     return {job,near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
   }
@@ -342,7 +347,8 @@ export async function operations(req,site,env,routes){
           event_source_url:url.origin+d.path,user_data:{client_ip_address:ip,client_user_agent:req.headers.get('User-Agent')}};
         if(d.name==='Purchase'){
           const order=await one(db,`SELECT o.request_key,o.final_minor FROM transport_orders o JOIN transport_requests t ON t.request_key=o.request_key
-            WHERE o.site=? AND 'T-'||t.id=? AND o.method IS NOT NULL`,site.domain,string(d.ref,32));
+            JOIN rnx_tracking x ON x.subject='tow:'||t.id
+            WHERE o.site=? AND x.code=? AND o.method IS NOT NULL`,site.domain,string(d.ref,32).replace(/^T-/,''));
           if(!order||d.id!==await hash('conversion:'+order.request_key))bad();
           event.custom_data={value:order.final_minor/100,currency:'TRY'};
         }else if(!await one(db,'SELECT 1 FROM counted_deliveries WHERE receipt=? AND expires>unixepoch()',d.id))bad();

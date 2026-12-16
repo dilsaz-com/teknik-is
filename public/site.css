@@ -247,3 +247,5 @@ footer{padding:32px 0}.foot{flex-wrap:wrap}.foot>span{color:var(--muted);font-si
 .inquiry input[type=file],.inquiry input[type=datetime-local]{max-width:100%;min-width:0}
 .form-result a{font-weight:700;color:var(--accent)}
 @media(max-width:600px){.account-links{font-size:.83rem;gap:.7rem}.inquiry input[type=datetime-local]{appearance:none}.extra-picks{gap:.6rem}}
+
+.form-result .tracking-number{display:block;font-size:1.25rem;letter-spacing:.035em;font-variant-numeric:tabular-nums;line-height:1.5;margin:.35rem 0;color:var(--accent,currentColor)}

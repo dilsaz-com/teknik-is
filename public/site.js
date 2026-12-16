@@ -99,14 +99,20 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     if (!data) {result.textContent='';return;}
     result.textContent = data.message;
     if (data.ok) {
+      if(/^[1-9]\d{5}$/.test(data.reference)&&data.message.includes('Takip no: '+data.reference)){
+        const [start,end]=data.message.split('Takip no: '+data.reference);
+        const number=document.createElement('strong');
+        number.className='tracking-number';number.textContent='Takip no: '+data.reference;
+        result.replaceChildren(start,number,end.replace(/^\. ?/,''));
+      }
       if(attachment){
         try{
           if(!data.reference)throw Error();
           const file=await preparePhoto(attachment);
           const response=await fetch('/api/merkez/upload',{method:'POST',headers:{'X-RNX-Upload':body.get('upload')},body:file});
           if(!response.ok)throw Error();
-          result.textContent+=' Dosyanız eklendi.';
-        }catch{result.textContent+=' Dosya eklenemedi. Dosyayı WhatsApp’tan talep numaranızla paylaşabilirsiniz.';}
+          result.append(' Dosyanız eklendi.');
+        }catch{result.append(' Dosya eklenemedi. Dosyayı WhatsApp’tan takip numaranızla paylaşabilirsiniz.');}
       }
       if(data.reference){
         const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/';a.textContent='Taleplerim →';
@@ -250,7 +256,7 @@ if(reviewBox)new IntersectionObserver(([entry],obs)=>{
 },{rootMargin:'300px'}).observe(reviewBox.parentElement);
 window.rnxOrder=r=>{
   if(!r.conversion||!r.finalMinor)return;
-  window.rainixGoogleEvent?.('purchase',{transaction_id:'T-'+r.reference,currency:'TRY',value:r.finalMinor/100},r.conversion);
+  window.rainixGoogleEvent?.('purchase',{transaction_id:String(r.reference),currency:'TRY',value:r.finalMinor/100},r.conversion);
 };
 if(window.rainixLocalMetrics&&window.PerformanceObserver){
   const values={};let cls=0,start=0,last=0;

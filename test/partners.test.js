@@ -16,10 +16,10 @@ const data={kind:'arac',name:'Örnek Kişi',phone:'05000000000',coords:[36.9914,
 const secret='local-only';
 const auth={Authorization:'Basic '+Buffer.from('admin:'+secret).toString('base64')};
 function setup(t){
-  const sms=[],mail=[];
+  const sms=[],mail=[],receipts=[];
   const env=localTransportEnv({RESEND_API_KEY:'mock',LEAD_TO_EMAIL:'system@example.invalid',RESEND_FROM_EMAIL:'partner@example.invalid',
     METRICS_ADMIN_SHA256:createHash('sha256').update(secret).digest('hex'),TRANSPORT_SMS_SECRET:'test-only-'.repeat(4),
-    PAYMENTS:{sendCode:async msg=>{sms.push(msg);return true;}}},true);
+    PAYMENTS:{sendReceipt:async data=>{receipts.push(data);return true;},sendCode:async msg=>{sms.push(msg);return true;}}},true);
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
     assert.equal(url,'https://api.resend.com/emails');
     mail.push({message:JSON.parse(opts.body),key:opts.headers['Idempotency-Key']});
@@ -38,7 +38,7 @@ function setup(t){
   const admin=(fields,headers=auth)=>transportAdmin(new Request(origin+'/admin/tasima/?basvurular=1',{
     headers:{Origin:origin,...headers},...(fields?{method:'POST',body:new URLSearchParams(fields)}:{})
   }),env);
-  return {env,sms,mail,post,apply,proof,admin};
+  return {env,sms,mail,post,apply,proof,admin,receipts};
 }
 
 test('36 yayın tek başvuru merkezine bağlanır ve reklamlar müşteri formlarından ayrıdır',()=>{
@@ -79,7 +79,7 @@ test('Müşteri ve iş ortağı kodları birbirinin yerine kullanılamaz',async 
 });
 
 test('Başvuru yalnız doğru SMS ve konumla yapılır. Aynı numaraya tek kayıt ve tek bildirim gider',async t=>{
-  const {env,sms,mail,post,apply,proof}=setup(t);
+  const {env,sms,mail,post,apply,proof,receipts}=setup(t);
   assert.equal((await apply(data)).status,401);
   assert.equal((await apply(data,{Origin:'https://other.example'})).status,403);
   assert.equal((await post('basvuru',data,{}, {...site,domain:'tarsus-cekici.rnxyardim.com'})).status,404);
@@ -93,10 +93,14 @@ test('Başvuru yalnız doğru SMS ve konumla yapılır. Aynı numaraya tek kayı
   const Cookie=replies[0].headers.get('Set-Cookie').split(';')[0];
   const answers=await Promise.all(replies.map(r=>r.json()));
   assert.equal(answers.filter(r=>r.duplicate).length,1);
-  assert.equal(answers.find(r=>!r.duplicate).reference,1);
+  const reference=answers.find(r=>!r.duplicate).reference;
+  assert.match(reference,/^[1-9]\d{5}$/);
+  assert.ok(answers.every(a=>a.reference===reference));
   const again={...data,kind:'firma',name:'Başka Firma',phone:'+90 (500) 000-00-00',source:'facebook'};
   assert.equal((await apply(again)).status,401);
-  assert.deepEqual(await (await apply(again,{Cookie})).json(),{duplicate:true});
+  assert.deepEqual(await (await apply(again,{Cookie})).json(),{duplicate:true,reference});
+  assert.deepEqual(receipts,[{kind:'partner',reference,phone:'905000000000'}]);
+  assert.ok(mail[0].message.subject.includes(reference));
   const rows=env.METRICS_DB.prepare('SELECT * FROM transport_partners').all().results;
   assert.equal(rows.length,1);assert.equal(rows[0].name,data.name);assert.equal(rows[0].notified,1);
   assert.equal(mail.length,1);assert.equal(sms.length,1);

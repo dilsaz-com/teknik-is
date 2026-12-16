@@ -51,9 +51,8 @@
       form.hidden=true;
       const title=result.querySelector('h2');
       title.textContent=data.duplicate?'Başvurunuz zaten kayıtlı':'Başvurunuz alındı';
-      result.querySelector('[data-reference]').textContent=data.duplicate?
-        'Bu telefon numarasıyla daha önce başvuru yaptınız. Yeniden başvurmanız gerekmiyor.':
-        'Başvuru no. '+data.reference;
+      result.querySelector('[data-reference]').textContent=(data.duplicate?
+        'Bu telefon numarasıyla daha önce başvuru yaptınız. Yeniden başvurmanız gerekmiyor. ':'')+'Takip no: '+data.reference;
       result.hidden=false;
       title.focus({preventScroll:true});result.scrollIntoView({block:'center'});
     }catch(error){

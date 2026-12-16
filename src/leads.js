@@ -1,4 +1,5 @@
 import {selectedPlace,transportServices} from './locations.js';
+import {confirmReceipt} from './tracking.js';
 import {saveInquiry,appointment,run} from './ops-data.js';
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,mobileHint} from './transport-sms.js';
 import {locationMail} from './transport-mail.js';
@@ -142,13 +143,16 @@ async function processLead(request,site,env,send,receipt) {
       job=await saveInquiry(env,site,{name,contact,area:mapped?'':area,location:pickup||servicePlace,
         message:[...fields,message].join('\n'),verified:mapped,slot,urgent,callback,promo,quantity:quote?quantity:null,upload,
         channel:get('kaynak'),consent:!!upload&&get('ai')==='1'});
+      if(site.serviceId&&env.METRICS_DB&&!job)throw Error('Missing receipt');
       if(job){
-        context.push('Talep no: '+job.ref);
+        await confirmReceipt(env,job.ref,job.phone,callback?'callback':'request');
+        context.push('Takip no: '+job.ref);
         if(job.amount)fields.push('Tahmini ücret: '+(job.amount/100).toLocaleString('tr-TR')+' TL');
       }
     }catch(e){
       if(e.publicStatus)return reply(e.publicStatus,e.message);
       console.error('Operations inbox unavailable');
+      return reply(503,'Talep kaydedilemedi. Lütfen tekrar deneyin.');
     }
   }
   if (!mapped && area) fields.unshift((servicePlace ? 'Adres tarifi: ' : 'Talep bölgesi: ')+area);
@@ -179,7 +183,7 @@ async function processLead(request,site,env,send,receipt) {
       try { await countDelivery(env.METRICS_DB,site.domain,url.pathname,receipt); }
       catch { console.error('Rainix delivery counter unavailable'); }
       if(job)try{await run(env.METRICS_DB,'UPDATE ops_jobs SET notified=1 WHERE id=?',job.id);}catch{}
-      return withMobileCookie(reply(200,'Talebiniz alındı.'+(job?' Talep no. '+job.ref:'')+' Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt,job?.ref),cookie);
+      return withMobileCookie(reply(200,'Talebiniz alındı.'+(job?' Takip no: '+job.ref+'.':'')+' Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt,job?.ref),cookie);
     }
     // Keep the provider's raw response and visitor data out of the logs.
     console.error('Resend delivery failed', {status:result.status, reason:deliveryError(data)});
@@ -187,6 +191,6 @@ async function processLead(request,site,env,send,receipt) {
     const reason = error?.name === 'TimeoutError' ? 'timeout' : 'request_failed';
     console.error('Resend delivery failed', {reason});
   }
-  if(job)return withMobileCookie(reply(200,'Talebiniz kaydedildi. Talep no. '+job.ref,undefined,job.ref),cookie);
+  if(job)return withMobileCookie(reply(200,'Talebiniz kaydedildi. Takip no: '+job.ref,undefined,job.ref),cookie);
   return reply(502,'Gönderim onayı alınamadı. Tekrar deneyebilir veya telefon ve WhatsApp ile ulaşabilirsiniz.');
 }

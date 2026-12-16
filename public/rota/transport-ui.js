@@ -338,7 +338,7 @@
     resetTrip();
     const callback=r.state==='callback',title=el('#trip-complete-title');
     title.textContent=callback?'Geri arama talebiniz alındı':'Siparişiniz alındı';
-    el('[data-trip-reference]').textContent=(callback?'Talep no: ':'Sipariş no: ')+r.reference;
+    el('[data-trip-reference]').textContent='Takip no: '+r.reference;
     el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
       r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';
     el('[data-total-value]').textContent=callback?'':amount(r.finalMinor/100);

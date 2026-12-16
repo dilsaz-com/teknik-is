@@ -7,7 +7,7 @@ export function localTransportEnv(config,preview) {
   const path=preview?':memory:':config.TRANSPORT_DB_PATH||'data/transport.sqlite';
   if(!preview)mkdirSync(dirname(path),{recursive:true});
   const sql=new DatabaseSync(path);
-  for(const name of ['0001-measurement','0002-transport','0003-transport-orders','0004-transport-sms','0005-transport-closed','0006-transport-partners','0007-operations'])
+  for(const name of ['0001-measurement','0002-transport','0003-transport-orders','0004-transport-sms','0005-transport-closed','0006-transport-partners','0007-operations','0008-tracking'])
     sql.exec(readFileSync(new URL('../migrations/'+name+'.sql',import.meta.url),'utf8'));
   function prepare(query,values=[]){
     const statement=sql.prepare(query);

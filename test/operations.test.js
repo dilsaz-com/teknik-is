@@ -168,3 +168,67 @@ test('İzinli fotoğraf değerlendirmesi ve 30 günlük erişim sınırı',async
   assert.equal((await call(controlHost,'/dosya?id=j1',null,'',{Authorization:auth})).status,404);
   assert.equal((await admin('board')).jobs[0].hasFile,0);
 });
+
+test('Her hizmet ve iş ortaklığında takip numarası tekildir. Aynı kayıt için SMS bir kere ayrılır',async t=>{
+  const {env,admin,login,call,lead,action,mail,db}=await setup(t);
+  const sms=[];
+  env.PAYMENTS.sendReceipt=async msg=>{sms.push(msg);return true;};
+  const [a,b]=await Promise.all([lead(),lead()]);
+  assert.match(a.reference,/^[1-9]\d{5}$/);
+  assert.equal(a.reference,b.reference);assert.ok(a.message.includes(a.reference));
+  assert.equal(sms.length,1);
+  assert.deepEqual(sms[0],{kind:'request',phone:'905000000000',reference:a.reference});
+  const contact=await (await call(host,'/iletisim/',new URLSearchParams({
+    name:'Örnek',contact:'+90 500 000 00 00',message:'Lütfen beni arayın.',callback:'1'}))).json();
+  assert.equal(sms[1].kind,'callback');assert.equal(sms[1].reference,contact.reference);
+  const email=await lead({contact:'sample@example.com'});
+  assert.equal(sms.length,2);
+  const token=await login('05000000000');
+  const application={name:'Firma',site:host,address:'Seyhan',coords:[36.992,35.325],schedule:'Gündüz'};
+  const team=await action('join',application,token);
+  const repeat=await action('join',application,token);
+  assert.ok(repeat.duplicate);assert.equal(repeat.reference,team.reference);
+  assert.equal(sms.length,3);assert.equal(sms[2].reference,team.reference);assert.equal(sms[2].kind,'partner');
+  const refs=[a,contact,email,team].map(r=>r.reference);
+  assert.equal(new Set(refs).size,4);
+  for(const ref of refs){
+    assert.match(ref,/^[1-9]\d{5}$/);
+    assert.ok(mail.some(m=>m.subject.includes(ref)||m.text.includes(ref)));
+  }
+  assert.equal((await action('team',{},token)).partners[0].reference,team.reference);
+  const board=await admin('board');assert.equal(board.partners[0].reference,team.reference);
+  assert.equal(board.jobs.find(j=>j.ref===email.reference).sms_state,'no_mobile');
+  assert.equal(board.jobs.find(j=>j.ref===a.reference).sms_state,'accepted');
+  assert.equal((await one(db,'SELECT count(*) n FROM rnx_tracking')).n,4);
+});
+test('SMS sonucu belirsiz kaldığında kayıt korunur. İstek tekrarı ikinci SMS göndermez',async t=>{
+  const {env,lead,admin}=await setup(t);
+  let n=0;
+  env.PAYMENTS.sendReceipt=async()=>{n++;throw Error('timeout');};
+  const a=await lead();const b=await lead();
+  assert.equal(a.reference,b.reference);assert.equal(n,1);
+  const job=(await admin('board')).jobs[0];
+  assert.equal(job.sms_state,'unknown');assert.equal(job.ref,a.reference);
+  for(let i=0;i<5;i++)await lead({message:'Kontrol istiyorum '+i});
+  assert.equal(n,5);
+  assert.equal((await admin('board')).jobs[0].sms_state,'limited');
+});
+test('Numara çakışması yeniden çekilir. Eski takip numarasıyla doğrulama çalışır ve eski kayda SMS gitmez',async t=>{
+  const {db,admin,login,action,env}=await setup(t);
+  const {trackingFor,confirmReceipt}=await import('../src/tracking.js');
+  const token=await login('05000000000');
+  db.prepare("INSERT INTO ops_jobs(source_key,ref,site,service,region,phone) VALUES('form:old','RNX-ABCDEF123456',?,'sihhi-tesisat','Seyhan','905000000000')").bind(host).run();
+  const migration=readFileSync('migrations/0008-tracking.sql','utf8').split(';').filter(x=>x.trim());
+  for(let i=0;i<2;i++)for(const sql of migration)db.prepare(sql).run();
+  let sent=false;
+  env.PAYMENTS.sendReceipt=async()=>{sent=true;return true;};
+  const job=(await admin('board')).jobs[0];
+  assert.match(job.ref,/^[1-9]\d{5}$/);assert.equal(job.prior,'RNX-ABCDEF123456');
+  await confirmReceipt(env,job.ref,'05000000000','request');assert.equal(sent,false);
+  await action('claim',{ref:job.prior},token);
+  assert.equal((await action('mine',{},token)).jobs[0].ref,job.ref);
+  const sequence=[Number(job.ref)-100000,Number(job.ref)===100123?456:123];
+  t.mock.method(crypto,'getRandomValues',bytes=>{bytes[0]=sequence.shift();return bytes;});
+  const next=await trackingFor(db,'form:new');
+  assert.notEqual(next,job.ref);assert.equal(sequence.length,0);
+});

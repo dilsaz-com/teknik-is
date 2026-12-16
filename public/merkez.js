@@ -8,6 +8,9 @@ const time=v=>new Date(v*1000).toLocaleString('tr-TR',{dateStyle:'short',timeSty
 const now=()=>Date.now()/1000;
 const state={yeni:'Yeni',arandi:'Arandı',plan:'Planlandı',teklif:'Ekibe iletildi',kabul:'Ekip kabul etti',yolda:'Yolda',sahada:'Hizmet yerinde',teyit:'Tamamlama onayı',bitti:'Tamamlandı',iptal:'İptal',arsiv:'Arşiv',onay:'Onaylı',bekle:'İncelemede',ret:'Reddedildi'};
 const channels={direct:'Doğrudan',google:'Google',instagram:'Instagram',facebook:'Facebook',landingpage:'Tanıtım'};
+const smsLabel=v=>({pending:'SMS bekliyor',sending:'SMS iletiliyor',accepted:'SMS sağlayıcı tarafından kabul edildi',
+  failed:'SMS gönderilemedi',unknown:'SMS sonucu belirsiz',limited:'SMS gönderim sınırı doldu',no_mobile:'Cep telefonu yok',
+  unavailable:'SMS bağlantısı kullanılamıyor',legacy:'Eski kayıt · SMS gönderilmedi'})[v]||'';
 const stage=k=>`<span class="status ${k}">${state[k]||'—'}</span>`;
 const btn=(key,label,id='',cls='')=>`<button type="button" class="${cls}" data-act="${key}" data-id="${escape(id)}">${escape(label)}</button>`;
 const options=(data,id)=>Object.entries(data).map(([k,v])=>`<option value="${escape(k)}" ${k===String(id)?'selected':''}>${escape(v)}</option>`).join('');
@@ -63,7 +66,7 @@ function table(jobs){
 }
 function filtered(){
   const q=search.toLocaleLowerCase('tr');
-  return data.jobs.filter(j=>(!filter||j.stage===filter)&&[j.ref,j.name,j.contact,j.region,service(j.service)].join(' ').toLocaleLowerCase('tr').includes(q));
+  return data.jobs.filter(j=>(!filter||j.stage===filter)&&[j.ref,j.prior,j.name,j.contact,j.region,service(j.service)].join(' ').toLocaleLowerCase('tr').includes(q));
 }
 function board(){
   const {jobs,totals:t,partners}=data;
@@ -76,7 +79,7 @@ function board(){
   }
   if(tab==='Ekipler'){
     screen.innerHTML=`<h2>İş ortakları</h2><p>Belge ve bilgileri inceleyip telefonla teyit ettikten sonra onaylayın.</p><div class="grid">${partners.map(p=>`<article class="box">
-      <div class="row"><h3>${escape(p.name)}</h3>${stage(p.status)}</div><p>${escape(service(p.service))} · +${escape(p.phone)}</p>
+      <div class="row"><h3>${escape(p.name)}</h3>${stage(p.status)}</div><p>Takip no: <strong>${escape(p.reference)}</strong> · ${smsLabel(p.sms_state)}</p><p>${escape(service(p.service))} · +${escape(p.phone)}</p>
       <p>${escape(p.address)} ${link(p.lat,p.lon)}</p><p>${escape(p.schedule)} · ${ready(p)?'Müsait':'Çevrimdışı'}</p>
       <p>${p.total} tamamlanan iş · ${p.score?Number(p.score).toFixed(1)+' / 5':'Henüz puan yok'} ${p.hasFile?file('p'+p.id):''}</p>
       <form class="row" data-form="approve" data-id="${p.id}"><select name="status" aria-label="Onay">${options({yeni:'Yeni',bekle:'İncelemede',onay:'Onayla',ret:'Reddet'},p.status)}</select><button>Kaydet</button></form></article>`).join('')||empty('Başvuru bekleniyor.')}</div>`;return;
@@ -99,6 +102,7 @@ async function detail(id){
     <h3>${escape(j.name)}</h3><p>${/^[+ 0-9()-]+$/.test(j.contact)?'<a href="tel:'+j.contact.replace(/[^+0-9]/g,'')+'">'+escape(j.contact)+'</a>':escape(j.contact)} · ${channels[j.channel]||'Doğrudan'}</p>
     <p class="call-brief"><b>Görüşme özeti</b><br>${escape([j.urgent?'Acil':null,j.callback?'Geri arama':null,service(j.service),j.region,j.appointment?.replace('T',' '),j.message?.split('\n').at(-1)?.slice(0,160)].filter(Boolean).join(' · '))}</p>
     <p>${escape(j.address)} ${link(j.lat,j.lon)}</p><p class="copy">${escape(j.message)}</p>
+    <p>${smsLabel(j.sms_state)}</p>
     <p>${j.notified?'Posta iletildi':'Panel kaydı'} ${data.jobs.find(r=>r.id===id)?.hasFile?file('j'+id):''}</p>
     ${j.ai_consent?btn('vision','Fotoğrafı değerlendir',id):''}<p id="summary">${escape(j.summary)}</p>
     <h3>${p?'Ekip · '+escape(p.name):'Müsait iş ortakları'}</h3>
@@ -159,7 +163,7 @@ function customer(){
   if(tab==='Arkadaşını davet et'){
     screen.innerHTML=`<section class="box"><h2>Davet bağlantınız</h2><p>Arkadaşınız bağlantınızı açarak başvurduğunda davet kodunuz eklenir. İndirim aktif kampanya koşullarına bağlıdır.</p>${data.ref?'<a href="https://wa.me/?text='+encodeURIComponent('RNX Yardım · https://rnxyardim.com/?davet='+data.ref)+'">WhatsApp ile paylaş ↗</a> · '+escape(data.ref):btn('invite','Bağlantı oluştur')}</section>`;return;
   }
-  const claim=data.claim?'<form class="box" data-form="claim">'+input('Talebinizi eklemek için form sonunda verilen numarayı girin','ref','','placeholder="RNX-…" required maxlength="20"')+'<button>Talebi doğrula</button></form>':'';
+  const claim=data.claim?'<form class="box" data-form="claim">'+input('Talebinizi eklemek için takip numaranızı girin','ref','','placeholder="6 haneli takip numarası" required maxlength="20"')+'<button>Talebi doğrula</button></form>':'';
   const pins=data.jobs.filter(j=>j.live_lat!=null);
   const wa='https://wa.me/905425318856?text=';
   screen.innerHTML=claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
@@ -187,7 +191,7 @@ function teamView(){
   }
   const {partners,jobs}=data;
   if(tab==='Profilim'){
-    screen.innerHTML='<div class="grid">'+partners.map(p=>`<article class="box"><div class="row"><h3>${escape(service(p.service))}</h3>${stage(p.status)}</div><p>${escape(p.name)} · ${escape(p.address)}</p>
+    screen.innerHTML='<div class="grid">'+partners.map(p=>`<article class="box"><div class="row"><h3>${escape(service(p.service))}</h3>${stage(p.status)}</div><p>Takip no: <strong>${escape(p.reference)}</strong></p><p>${escape(p.name)} · ${escape(p.address)}</p>
       ${p.status==='onay'?`<form data-form="availability" data-id="${p.id}">${input('Çalışma saatleri','schedule',p.schedule,'maxlength="160"')}${check('8 saat boyunca müsaitim','available',p.available&&p.active_until>now())}<button>Durumumu güncelle</button></form>`:
       p.hasFile?'Belge yüklendi.':p.status==='yeni'?`<form data-form="document" data-id="${p.id}"><label>Mesleki yeterlilik belgesi (isteğe bağlı)<input type="file" required accept=".pdf,image/jpeg,image/png" name="file"></label><p>En fazla 4 MB. Kimlik veya banka bilgisi eklemeyin. Belgeye 30 gün süreyle erişilebilir.</p><button>Belge yükle</button></form>`:''}</article>`).join('')+'</div>';return;
   }
@@ -312,7 +316,7 @@ async function save(f){
   else if(key==='document')await call(key,{},v.file,{'X-Partner':String(id)});
   else if(key==='join'){
     const r=await call(key,{...v,coords:JSON.parse(v.serviceCoords||'null'),address:v.serviceLabel});
-    tab='Profilim';await load();return inform(r.duplicate?'Bu hizmet için başvurunuz zaten kayıtlı.':'Başvurunuz alındı. İnceleme sonrasında sizi telefonla arayacağız.');
+    tab='Profilim';await load();return inform((r.duplicate?'Bu hizmet için başvurunuz zaten kayıtlı.':'Başvurunuz alındı. İnceleme sonrasında sizi telefonla arayacağız.')+' Takip no: '+r.reference);
   }else if(key==='review')await call(key,{...v,id,rating:+v.rating});
   else if(['inspect','approve','claim'].includes(key))await call(key,{...v,id});
   else return;

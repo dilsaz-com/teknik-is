@@ -2,6 +2,7 @@ import {transportServices,validLocation,partnerHost} from './locations.js';
 import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {transportOrder} from './transport-order.js';
+import {trackingFor,confirmReceipt} from './tracking.js';
 import {channelOf,importTransport,one,run} from './ops-data.js';
 import {mailReady,sendTransportReceipt} from './leads.js';
 import {verifyMobile,withMobileCookie,codeError,sendChallenge} from './transport-sms.js';
@@ -49,7 +50,7 @@ const receiptText=row=>row.price===null?'Talebiniz alındı. Fiyat için müşte
 async function deliver(row,site,env,origin) {
   if(row.notified||!mailReady(env))return;
   const created=new Date(row.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
-  const lines=['Taşıma talebi #'+row.id,'Talep zamanı: '+created+' (Türkiye)'];
+  const lines=['Taşıma talebi #'+row.reference,'Talep zamanı: '+created+' (Türkiye)'];
   if(row.metres===null)lines.push('Mesafe temsilci tarafından teyit edilecek.');
   else lines.push('Karayolu: '+(row.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km');
   if(row.paymentMethod){
@@ -94,11 +95,15 @@ export async function transportApi(request,site,env) {
       return json(response,status);
     }
     const notify=async row=>{
+      const reference=await trackingFor(env.METRICS_DB,'tow:'+row.id);
+      row={...row,reference};
+      await confirmReceipt(env,reference,row.phone,row.paymentMethod?'order':'callback');
       try{
         const attr=await one(env.METRICS_DB,'SELECT channel FROM ops_order_source WHERE request_key=?',row.request_key);
         await importTransport(env.METRICS_DB,site,row,attr?.channel||data.channel);
       }catch{console.error('Order sync pending');}
       try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}
+      return reference;
     };
     if(['durum','iptal','duzenle'].includes(action)||(['kart','sonra'].includes(action)&&data?.key&&Object.keys(data).length===1)){
       if(!validKey(data?.key))return error('Sipariş numarası geçersiz.',422);
@@ -134,7 +139,7 @@ export async function transportApi(request,site,env) {
     }
     if(row.site!==site.domain||row.phone!==data.phone.trim()||row.pickup_lat!==data.from[0]||row.pickup_lng!==data.from[1]||row.dropoff_lat!==data.to[0]||row.dropoff_lng!==data.to[1])
       return error('Bu numara başka bir talebe ait. Yeni talep başlatın.',409);
-    await notify(row);
-    return withMobileCookie(json({reference:row.id,message:receiptText(row)}),cookie);
+    const reference=await notify(row);
+    return withMobileCookie(json({reference,message:receiptText(row)}),cookie);
   }catch{return error('Sisteme şu anda ulaşılamıyor. Tekrar deneyin veya çağrı merkezini arayın.',503);}
 }

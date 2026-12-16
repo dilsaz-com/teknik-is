@@ -33,6 +33,7 @@ async function sign(env,...values){
 
 const cookieName='__Host-rainix-mobile';
 const lifetime=365*24*60*60;
+export const receiptRecipient=(env,phone)=>sign(env,'receipt-phone',phone);
 const browserProof=(site,number,expiry,nonce)=>['browser-v1',site.domain,number,expiry,nonce];
 
 // No number or SMS code is stored in the browser. The host and normalized number

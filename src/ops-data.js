@@ -1,9 +1,9 @@
+import {trackingFor,syncTowPartners} from './tracking.js';
 import {mobileNumber} from './transport-sms.js';
 
 export const rootHost='rnxyardim.com', controlHost='admin.'+rootHost;
 export const channelOf=s=>['google','instagram','facebook','landingpage'].includes(s)?s:'direct';
 export const uuid=()=>crypto.randomUUID().replaceAll('-','');
-export const reference=()=>'RNX-'+uuid().slice(0,12).toUpperCase();
 export function bad(message='Bilgileri kontrol edin.',status=422){throw Object.assign(Error(message),{publicStatus:status});}
 export async function hash(text){
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
@@ -69,7 +69,7 @@ export async function saveInquiry(env,site,data){
   const row=await one(db,`INSERT OR IGNORE INTO ops_jobs
     (source_key,ref,site,service,region,name,contact,phone,verified,address,lat,lon,message,channel,urgent,appointment,callback,amount,commission,promo,upload_hash,ai_consent)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *`,
-    key,reference(),site.domain,site.serviceId,site.regionName,name,contact,phone,+verified,address,location?.lat??null,location?.lon??null,
+    key,await trackingFor(db,key),site.domain,site.serviceId,site.regionName,name,contact,phone,+verified,address,location?.lat??null,location?.lon??null,
     message,channelOf(channel),+urgent,slot,+callback,rate?.amount??null,rate?.commission??0,promo,
     upload?await hash(upload):null,+consent);
   if(row)await autoAssign(db,row).catch(()=>{});
@@ -77,11 +77,12 @@ export async function saveInquiry(env,site,data){
 }
 export async function importTransport(db,site,row,channel,archive=false){
   const key='tow:'+row.id;
+  const reference=row.reference||await trackingFor(db,key,archive);
   const rate=await one(db,'SELECT commission FROM ops_rates WHERE site=?',site.domain);
   const added=await one(db,`INSERT OR IGNORE INTO ops_jobs
     (source_key,ref,created,site,service,region,name,contact,phone,verified,address,lat,lon,message,amount,collected,method,channel,stage,commission,notified)
     VALUES(?,?,unixepoch(?),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *`,
-    key,'T-'+row.id,row.created,site.domain,site.serviceId,site.regionName,'Taşıma müşterisi',row.phone,mobileNumber(row.phone),1,
+    key,reference,row.created,site.domain,site.serviceId,site.regionName,'Taşıma müşterisi',row.phone,mobileNumber(row.phone),1,
     row.pickup,row.pickup_lat,row.pickup_lng,'Bırakış: '+row.dropoff+' · '+row.dropoff_lat+', '+row.dropoff_lng+(row.metres?' · '+(row.metres/1000).toFixed(2)+' km':''),
     row.finalMinor??(row.price===null?null:row.price*100),+(row.paymentMethod==='paid'),row.paymentMethod||'',channelOf(channel),archive?'arsiv':'yeni',rate?.commission||0,row.notified??0);
   if(added&&!archive)await autoAssign(db,added);
@@ -94,6 +95,5 @@ export async function syncLegacy(db,sites){
     const site=sites.get(r.site);
     if(site)await importTransport(db,site,r,r.channel,true);
   }
-  await run(db,`INSERT OR IGNORE INTO ops_partners (phone,name,service,address,lat,lon,created)
-    SELECT phone,name,'cekici',address,lat,lon,unixepoch(created) FROM transport_partners t WHERE NOT EXISTS(SELECT 1 FROM ops_partners p WHERE p.phone=t.phone AND p.service='cekici')`);
+  await syncTowPartners(db);
 }

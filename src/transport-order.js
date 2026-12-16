@@ -69,6 +69,6 @@ export async function transportOrder(action,data,site,env,{quote,notify,request}
     db.prepare('UPDATE transport_orders SET method=?,final_minor=? WHERE request_key=? AND method IS NULL').bind(state.state,finalMinor,data.key)
   ]);
   const receipt=await db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
-  await notify({...receipt,paymentMethod:state.state,finalMinor});
-  return json({state:state.state,reference:receipt.id,finalMinor,summary,conversion:await hash('conversion:'+data.key)});
+  const reference=await notify({...receipt,paymentMethod:state.state,finalMinor});
+  return json({state:state.state,reference,finalMinor,summary,conversion:await hash('conversion:'+data.key)});
 }

@@ -15,7 +15,8 @@ export function createWorker(routes, publicPaths) {
     ['/sitemap.xml', ['sitemap.xml', 'application/xml; charset=utf-8']]
   ]);
   return {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
+      if(ctx?.waitUntil&&request.method==='POST')env={...env,waitForReceipt:promise=>ctx.waitUntil(promise)};
       const url = new URL(request.url);
       const host = url.hostname.toLowerCase().replace(/\.$/, '');
       const site = host===controlHost ? {domain:controlHost,paths:[]} : routes.get(host);
