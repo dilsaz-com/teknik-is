@@ -54,6 +54,10 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
   if (button.disabled) return;
   const result = inquiry.querySelector('.form-result');
   const pickup = inquiry.elements.namedItem('pickupCoords');
+  if (inquiry.querySelector('[data-quote-location][aria-busy="true"]')) {
+    result.textContent='Seçtiğiniz konumun adresi belirleniyor. Adres göründüğünde tekrar gönderin.';
+    return;
+  }
   if (pickup && !pickup.value) {
     result.textContent='Aracın bulunduğu yeri konumunuzla veya haritadan seçin.';
     inquiry.querySelector('[data-quote-gps]').focus();

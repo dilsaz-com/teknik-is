@@ -184,6 +184,8 @@ Adres araması müşterinin tarayıcısında yapılır. Yerel yol grafiği, kamu
 
 Yol ve adres verisini güncellemek için `osmium` Python paketiyle `python3 scripts/build-road-data.py mediterranean.osm.pbf TR.zip admin1CodesASCII.txt` çalıştırılır. Bölgesel OSM kaynağı ile GeoNames Türkiye yer adları ve il kodları kullanılır. Kaynak ve lisans bilgileri `public/rota/veri.txt` dosyasındadır.
 
+Konumdan adres bulmak için kullanılan mahalle, ilçe ve il sınırları ile adlandırılmış yolları aynı kaynaktan `python3 scripts/build-locations.py mediterranean.osm.pbf` komutuyla güncelleyin. Tarayıcı konum seçildikten sonra ilgili bölgenin dosyasını yükler. Yol adları yakınlık bilgisi verir. Rota hesabı ve ekibe iletilen harita bağlantısı kullanıcının seçtiği noktayı esas alır.
+
 Çekici ve yol yardım tekliflerinde müşteri iki konumu seçip telefonunu girerek güzergâh fiyatını görür. Sabit ücretli güzergâhlarda hizmet sonunda tam tutar veya kartla peşin ödemede %5 indirim geçerlidir. Tarife dışındaki güzergâhlar geri arama talebi olarak kaydedilir. Yönetim paneli tahsil edilen veya hizmet sonunda alınacak tutarı gösterir.
 
 Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını taşıma D1 veritabanına uygulayın. `PAYMENTS` hizmet bağlantısı `rainix-payment` Worker’ının `TowPayments` giriş noktasını kullanır. Ödeme projesinin taşıma şemasını ve giriş noktasını önce yayımlayın.

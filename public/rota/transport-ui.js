@@ -13,7 +13,6 @@
   const quoteKey=which=>which==='from'?'pickup':'dropoff';
   const quoteField=which=>quotePicker?.querySelector('[data-quote-stop="'+quoteKey(which)+'"]');
   const where=which=>which==='from'?'Alış':'Bırakış';
-  const coordsLabel=p=>p.map(n=>n.toFixed(5)).join(', ');
   const calc=el('[data-calculate]'),form=el('[data-transport-request]'),result=el('[data-request-status]');
   function setStatus(which,owner,text){
     const node=owner===quotePicker?quoteField(which)?.querySelector('[data-quote-status]'):field(which)?.querySelector('[data-picked]');
@@ -30,12 +29,25 @@
       className:'route-pin '+which,html:which==='from'?'A':'B',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map);
   }
   function sync(which){
+    const stop=stops[which],pending=Boolean(stops.from?.resolving||stops.to?.resolving);
+    let address=stop?.label||'';
+    if(stop?.resolving)address='Adres belirleniyor…';
+    if(stop?.unavailable)address='Konum seçildi. Adres bulunamadı, noktayı haritadan kontrol edebilirsiniz.';
+    if(calculator){
+      const point=field(which);
+      if(stop)point.querySelector('input').value=stop.unavailable?'':stop.label;
+      point.querySelector('[data-picked]').textContent=address;
+      el('[data-trip-'+which+']').textContent=address;
+      el('[data-buy]').disabled=pending||submitting;
+    }
     const part=quoteField(which);
     if(!part)return;
-    const stop=stops[which],prefix=quoteKey(which);
+    quotePicker.setAttribute('aria-busy',String(pending));
+    const prefix=quoteKey(which);
     part.querySelector('[name="'+prefix+'Coords"]').value=stop?JSON.stringify(stop.coords):'';
     part.querySelector('[name="'+prefix+'Label"]').value=stop?.label||'';
-    part.querySelector('[data-selection]').textContent=stop?stop.label+' · '+coordsLabel(stop.coords):'';
+    part.querySelector('[data-selection]').textContent=address;
+    part.querySelector('[data-selection]').setAttribute('aria-live','polite');
     part.querySelector('[data-quote-status]').textContent='';
     const clear=part.querySelector('[data-quote-clear]');if(clear)clear.hidden=!stop;
   }
@@ -55,36 +67,43 @@
         searchWorker.onmessage=({data})=>{const job=jobs.get(data.id);jobs.delete(data.id);job?.(data);};
         searchWorker.onerror=()=>{for(const job of jobs.values())job({error:true});jobs.clear();searchWorker.terminate();searchWorker=null;};
       }
-      const id=++sequence;jobs.set(id,done);searchWorker.postMessage({...data,id});
+      const id=++sequence;
+      const timeout=setTimeout(()=>{jobs.delete(id);done({error:true});},10000);
+      jobs.set(id,response=>{clearTimeout(timeout);done(response);});
+      searchWorker.postMessage({...data,id});
     }catch{done({error:true});}
   }
-  function select(which,coords,label,locateNearby=false){
+  function setStop(which,coords,label){
+    const stop={coords,label:label||'',resolving:!label};
+    stops[which]=stop;
+    marker(which);sync(which);
+    if(label)return;
+    lookup({near:coords},data=>{
+      if(stops[which]!==stop)return;
+      stop.resolving=false;
+      stop.unavailable=!data.nearby;
+      stop.label=data.nearby?.slice(0,240)||'Harita noktası';
+      sync(which);
+    });
+  }
+  function select(which,coords,label){
     if(submitting||locked)return false;
     const [lat,lon]=coords;
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<35.7||lat>42.2||lon<25.6||lon>45)return false;
-    const rev=++revisions[which];invalidate();
-    const p=coords.map(n=>Number(n.toFixed(6)));
-    stops[which]={coords:p,label:label||'Harita noktası'};
+    ++revisions[which];invalidate();
     const part=field(which);
     if(part){
-      part.querySelector('input').value=label||coordsLabel(p);
       part.querySelector('[data-matches]').replaceChildren();
       const searchPanel=part.querySelector('[data-address-search]');
       if(searchPanel){searchPanel.hidden=true;part.querySelector('[data-search-toggle]').setAttribute('aria-expanded','false');}
-      setStatus(which,calculator,where(which)+' noktası seçildi · '+(label?label+' · ':'')+coordsLabel(p));
     }
-    marker(which);sync(which);
-    if(locateNearby)lookup({near:p},data=>{
-      if(rev!==revisions[which]||!data.nearby)return;
-      stops[which].label=(data.nearby.slice(0,225)+' yakınında');
-      sync(which);
-    });
+    setStop(which,coords.map(n=>Number(n.toFixed(6))),label);
     return true;
   }
   const mapText=text=>{panel.querySelector('[data-map-prompt]').textContent=text;};
   function onMap(coords){
     if(submitting||locked)return;
-    if(!select(active,coords,null,true)){mapText('Türkiye içinde bir nokta seçin.');return;}
+    if(!select(active,coords)){mapText('Türkiye içinde bir nokta seçin.');return;}
     if(mapOwner===calculator&&active==='from'&&!stops.to){active='to';mapText('Şimdi aracın bırakılacağı noktaya dokunun.');}
     else{panel.hidden=true;if(mapOwner===calculator)status.textContent='Seçiminiz kaydedildi. İki nokta hazır olduğunda fiyatı hesaplayın.';
       else quoteField(active).querySelector('[data-quote-map]').focus({preventScroll:true});}
@@ -122,7 +141,7 @@
     const rev=++revisions.from;setStatus('from',owner,'Cihaz konumu bekleniyor…');
     navigator.geolocation.getCurrentPosition(p=>{
       if(rev!==revisions.from)return;
-      if(!select('from',[p.coords.latitude,p.coords.longitude],'Cihaz konumu',true)){
+      if(!select('from',[p.coords.latitude,p.coords.longitude])){
         setStatus('from',owner,'Türkiye içinde bir hizmet konumunu haritadan seçin.');return;
       }
       if(map&&!panel.hidden)map.setView(stops.from.coords,16);
@@ -191,9 +210,6 @@
     offer=q;el('[data-offer]').hidden=false;form.hidden=false;
     el('[data-buy]').textContent=q.kind==='fixed'?'Hizmeti satın al':'Geri arama talebi oluştur';
     el('[data-offer-title]').textContent=q.kind==='fixed'?'Taşıma fiyatınız · '+amount(q.price):'Temsilciden fiyat alın';
-    for(const which of ['from','to']){
-      const place=stops[which];el('[data-trip-'+which+']').textContent=place.label+' · '+coordsLabel(place.coords);
-    }
     const km=q.metres===null?'':'Karayoluyla yaklaşık '+(q.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km. ';
     el('[data-offer-note]').textContent=km+(q.kind==='fixed'?'Seçtiğiniz güzergâha uygulanan Rainix taşıma tarifesi.':q.kind==='long'?
       'Bu güzergâh için fiyatı müşteri temsilcimiz belirler. Talebinizi bırakın, sizi arayalım.':
@@ -232,7 +248,12 @@
   function renderOrder(r){
     const {state,summary}=r;
     if(summary){
-      stops.from={coords:summary.from,label:summary.pickup};stops.to={coords:summary.to,label:summary.dropoff};
+      for(const which of ['from','to']){
+        const coords=summary[which],label=summary[quoteKey(which)];
+        if(stops[which]?.coords.every((value,i)=>value===coords[i]))continue;
+        const legacy=label==='Cihaz konumu'||label==='Harita noktası'||label.endsWith(' yakınında');
+        setStop(which,coords,legacy?null:label);
+      }
       showOffer(summary);form.hidden=true;options.hidden=false;
     }
     check.hidden=true;later.hidden=false;card.hidden=false;card.firstChild.textContent=state==='failed'?'Kartla tekrar dene ':'Kartla şimdi öde ';
