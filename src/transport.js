@@ -45,13 +45,20 @@ function label(text){return typeof text==='string'&&text.trim().length>=1&&text.
 const receiptText=row=>row.price===null?'Talebiniz alındı. Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':'Taşıma talebiniz alındı. Planlama için sizinle iletişime geçilecek.';
 async function deliver(row,site,env,origin) {
   if(row.notified||!mailReady(env))return;
-  const place=(name,lat,lon)=>name+' ('+lat+', '+lon+')';
-  const lines=['Taşıma talebi #'+row.id,'Alış: '+place(row.pickup,row.pickup_lat,row.pickup_lng),
-    'Bırakış: '+place(row.dropoff,row.dropoff_lat,row.dropoff_lng),
-    row.metres!==null?'Karayolu: '+row.metres+' m':'Mesafe temsilci tarafından teyit edilecek.',
-    row.paymentMethod?(row.paymentMethod==='paid'?'Kartla tahsil edildi: ':'Hizmet sonunda tahsil edilecek: ')+money(row.finalMinor/100):row.price!==null?'Taşıma fiyatı: '+money(row.price):'Fiyat için müşteri geri aranacak.'];
+  const created=new Date(row.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
+  const lines=['Taşıma talebi #'+row.id,'Talep zamanı: '+created+' (Türkiye)'];
+  if(row.metres===null)lines.push('Mesafe temsilci tarafından teyit edilecek.');
+  else lines.push('Karayolu: '+(row.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km');
+  if(row.paymentMethod){
+    const payment=row.paymentMethod==='paid'?'Kartla tahsil edildi: ':'Hizmet sonunda tahsil edilecek: ';
+    lines.push(payment+money(row.finalMinor/100));
+  }else lines.push(row.price===null?'Fiyat için müşteri geri aranacak.':'Taşıma fiyatı: '+money(row.price));
   const req=new Request(origin+'/teklif-iste/',{method:'POST',headers:{Accept:'application/json'},
-    body:new URLSearchParams({name:'Taşıma müşterisi',contact:row.phone,area:site.regionName,message:lines.join('\n')})});
+    body:new URLSearchParams({
+      name:'Taşıma müşterisi',contact:row.phone,message:lines.join('\n'),
+      pickupLabel:row.pickup,pickupCoords:JSON.stringify([row.pickup_lat,row.pickup_lng]),
+      dropoffLabel:row.dropoff,dropoffCoords:JSON.stringify([row.dropoff_lat,row.dropoff_lng])
+    })});
   const res=await submitLead(req,site,{...env,LEAD_LIMIT:undefined});
   if(res.ok)await env.METRICS_DB.prepare('UPDATE transport_requests SET notified=1 WHERE id=?').bind(row.id).run();
 }

@@ -20,11 +20,13 @@ function loadAssets() {
     const type = types[extname(name)];
     if (type) assets.set('/' + name, {type, body:readFileSync(publicDir + name)});
   }
+  assets.set('/rota/address-details.js', {type:types['.js'],body:readFileSync(new URL('./address-details.js',import.meta.url))});
   return assets;
 }
 
 export function makeServer(sites, previewDomain) {
   const assets = loadAssets();
+  const ASSETS={fetch:async request=>new Response(assets.get(new URL(request.url).pathname)?.body)};
   let transportEnv;
   return createServer(async (req, res) => {
     const send = (status, body, type='text/plain; charset=utf-8', extra={}) => {
@@ -58,7 +60,7 @@ export function makeServer(sites, previewDomain) {
     if (path.startsWith(transportPath) || ['/admin','/admin/','/admin/tasima','/admin/tasima/'].includes(path)) {
       try {
         const {localTransportEnv}=await import('./transport-local.js');
-        transportEnv??=localTransportEnv(env,Boolean(previewDomain));
+        transportEnv??=localTransportEnv({...env,ASSETS},Boolean(previewDomain));
         const headers=new Headers(req.headers);
         if(localPreview && headers.get('origin')==='http://'+rawHost)headers.set('origin',url);
         const request=new Request(url+target,{method:req.method,headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Readable.toWeb(req),duplex:'half'})});
@@ -74,7 +76,7 @@ export function makeServer(sites, previewDomain) {
         const request = new Request(scheme + rawHost + target, {
           method:'POST', headers:req.headers, body:Readable.toWeb(req), duplex:'half'
         });
-        const result = await submitLead(request,leadContext(site),env);
+        const result = await submitLead(request,leadContext(site),{...env,ASSETS});
         return send(result.status,await result.text(),result.headers.get('content-type'),Object.fromEntries(result.headers));
       } catch { return send(400,'Form okunamadı.'); }
     }

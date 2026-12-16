@@ -20,6 +20,9 @@ const files = readdirSync(publicDir, {recursive:true, withFileTypes:true})
   .filter(entry => entry.isFile())
   .map(entry => '/' + relative(publicDir, join(entry.parentPath, entry.name)).split('\\').join('/'));
 for (const file of files) asset(file, readFileSync(publicDir + file));
+// Use the same local road and boundary matching in the browser and in dispatch emails.
+files.push('/rota/address-details.js');
+asset('/rota/address-details.js', readFileSync(new URL('../src/address-details.js',import.meta.url)));
 const sites = buildSites(readCatalog());
 const routes = [];
 for (const [host, site] of sites) {
@@ -37,7 +40,7 @@ for (const [host, site] of sites) {
 const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
 const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';
 writeFileSync(out + '/worker.js', handler + entry);
-for (const name of ['leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','road-network.js','locations.js']) {
+for (const name of ['leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','road-network.js','locations.js','address-details.js','transport-mail.js']) {
   writeFileSync(out + '/' + name, readFileSync(new URL('../src/' + name,import.meta.url)));
 }
 writeFileSync(out + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');

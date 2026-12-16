@@ -17,5 +17,5 @@ export function localTransportEnv(config,preview) {
   return {...config,METRICS_DB:{prepare,batch(items){
     sql.exec('BEGIN');try{const result=items.map(item=>item.run());sql.exec('COMMIT');return result;}
     catch(e){sql.exec('ROLLBACK');throw e;}
-  }},ASSETS:{fetch:async()=>new Response(readFileSync(publicDir+'/rota/yollar.bin.gz'))}};
+  }},ASSETS:config.ASSETS??{fetch:async request=>new Response(readFileSync(publicDir+new URL(request.url).pathname))}};
 }

@@ -12,5 +12,5 @@ export function selectedPlace(form,key) {
   try{point=JSON.parse(raw);}catch{return null;}
   if(!validLocation(point))return null;
   const [lat,lon]=point.map(n=>Number(n.toFixed(6)));
-  return (label?label+' · ':'')+'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;
+  return {label,lat,lon};
 }

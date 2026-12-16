@@ -63,7 +63,7 @@
   function lookup(data,done){
     try{
       if(!searchWorker){
-        searchWorker=new Worker('/rota/address-search.js');
+        searchWorker=new Worker('/rota/address-search.js',{type:'module'});
         searchWorker.onmessage=({data})=>{const job=jobs.get(data.id);jobs.delete(data.id);job?.(data);};
         searchWorker.onerror=()=>{for(const job of jobs.values())job({error:true});jobs.clear();searchWorker.terminate();searchWorker=null;};
       }

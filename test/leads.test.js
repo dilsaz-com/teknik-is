@@ -135,6 +135,10 @@ test('Yol yardım teklifinde seçilen konumlar doğrulanır ve e-postada harita 
     const mail=JSON.parse(opts.body);
     assert.match(mail.text,/Aracın bulunduğu yer: Cihaz konumu · https:\/\/www.openstreetmap.org\/\?mlat=36.9914&mlon=35.3213/);
     assert.ok(!mail.text.includes('Talep bölgesi:'));
+    assert.match(mail.html,/Alış noktasını haritada aç/);
+    assert.equal(mail.html.includes('Bırakış noktasını haritada aç'),expectDropoff);
+    assert.equal(mail.html.includes('Alıştan bırakışa yol tarifi'),expectDropoff);
+    assert.equal(mail.text.includes('maps/dir/'),expectDropoff);
     assert.equal(mail.text.includes('Bırakış noktası: Servis · https://www.openstreetmap.org/?mlat=37.0294&mlon=35.2542'),Boolean(expectDropoff));
     return Response.json({id:'local-test-id'});
   };

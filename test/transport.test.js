@@ -86,3 +86,46 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   assert.equal((await call('durum',{key:crypto.randomUUID()})).status,404);
   assert.equal((await call('tarife',{})).status,404);
 });
+
+test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve ödeme bilgisi birlikte iletilir',async t=>{
+  const messages=[];
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.equal(url,'https://api.resend.com/emails');
+    messages.push(JSON.parse(options.body));
+    return Response.json({id:'simulated-'+messages.length});
+  });
+  const env=localTransportEnv({RESEND_API_KEY:'test',LEAD_TO_EMAIL:'local@example.invalid'},true);
+  const call=async(action,body)=>{
+    const response=await transportApi(endpoint(action,body),site,env);
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  const from=[36.9914,35.3213];
+  for(const method of ['later','paid','callback']){
+    env.PAYMENTS={order:async()=>({state:method})};
+    const to=method==='callback'?[36.812,34.641]:[37.0294,35.2542];
+    const quote=await call('fiyat',{from,to});
+    const data={...quote,from,to,key:crypto.randomUUID(),phone:'05000000000',pickup:'Cihaz konumu',dropoff:'Servis <B> & Otopark'};
+    const action={later:'sonra',paid:'kart',callback:'talep'}[method];
+    const before=messages.length;
+    const receipt=await call(action,data);
+    await call(action,data);
+    assert.equal(messages.length,before+1);
+    const {html,text}=messages.at(-1);
+    assert.ok(html.includes('Taşıma talebi #'+receipt.reference));
+    assert.match(html,/Çınarlı Mahallesi.*Seyhan \/ Adana/);
+    assert.match(html,method==='callback'?/Akdeniz \/ Mersin/:/Bahçeşehir Mahallesi/);
+    assert.match(html,/Servis &lt;B&gt; &amp; Otopark/);
+    assert.match(html,/href="tel:\+905000000000"/);
+    assert.match(html,/Karayolu: [\d,]+ km/);
+    const payment={later:'Hizmet sonunda tahsil edilecek: 1.800 TL',paid:'Kartla tahsil edildi: 1.710 TL',callback:'Fiyat için müşteri geri aranacak.'};
+    assert.ok(html.includes(payment[method])&&text.includes(payment[method]));
+    const maps=[...html.matchAll(/href="(https:\/\/www\.google\.com\/maps\/[^"]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&')));
+    assert.equal(maps.length,3);
+    assert.equal(maps[0].searchParams.get('query'),from.join(','));
+    assert.equal(maps[1].searchParams.get('query'),to.join(','));
+    assert.equal(maps[2].searchParams.get('origin'),from.join(','));
+    assert.equal(maps[2].searchParams.get('destination'),to.join(','));
+    for(const map of maps)assert.ok(text.includes(map.href));
+  }
+});
