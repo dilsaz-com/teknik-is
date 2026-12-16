@@ -78,6 +78,11 @@ test('Her aktif yayın sunucudan SEO, yapılandırılmış veri, görsel ve ilet
     assert.equal(ld.areaServed.name,place);
     assert.equal(ld.provider.name,c.business.name);
     assert.equal(ld.provider.telephone,'+' + digits(c.business.phone));
+    const actions=body.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    assert.equal((actions.match(/<a /g) || []).length,2,p.domain);
+    assert.match(actions,/data-contact="phone_click"[^>]*href="tel:[^"]+"[^>]*>.*Hemen ara<\/a>/);
+    assert.match(actions,/data-contact="whatsapp_click"[^>]*href="https:\/\/wa\.me\/[^"]+"[^>]*>.*WhatsApp’tan yaz<\/a>/);
+    assert.doesNotMatch(body,/Beni (hemen|acil) arayın|\?ara=1/);
     assert.ok(body.includes('href="tel:+' + digits(c.business.phone) + '"'));
     assert.ok(body.includes('https://wa.me/' + digits(c.business.whatsappPhone ?? c.business.phone) + '?text='));
     assert.equal((await get(p.domain, new URL(ld.image).pathname)).status,200);
