@@ -1,0 +1,43 @@
+import {adminHost,authenticated,adminHeaders} from './counters.js';
+import {escape} from './ui.js';
+import {limitedBody,tariffSql,validTariff} from './transport.js';
+
+const path='/admin/tasima/';
+export async function transportAdmin(request,env) {
+  const url=new URL(request.url), headers={...adminHeaders,'Content-Type':'text/html; charset=utf-8'};
+  const respond=(body,status=200,extra={})=>new Response(request.method==='HEAD'?null:body,{status,headers:{...headers,...extra}});
+  if(url.hostname!==adminHost||url.pathname!==path)return respond(null,302,{Location:'https://'+adminHost+path});
+  if(!env.METRICS_ADMIN_SHA256||!env.METRICS_DB)return respond('Yönetim paneli yapılandırılmadı.',503);
+  if(!await authenticated(request,env.METRICS_ADMIN_SHA256))return respond(null,401,{'WWW-Authenticate':'Basic realm="Rainix raporu", charset="UTF-8"'});
+  const db=env.METRICS_DB;
+  if(request.method==='POST'){
+    if(request.headers.get('Origin')!==url.origin)return respond('Kaydı yönetim panelinden yapın.',403);
+    if(request.headers.get('Content-Type')?.split(';')[0]!=='application/x-www-form-urlencoded')return respond('Geçersiz biçim.',415);
+    const raw=await limitedBody(request,1024);if(raw===null)return respond('Form okunamadı.',400);
+    const fields=new URLSearchParams(raw);
+    const val=k=>/^\d{1,10}$/.test(fields.get(k)||'')?Number(fields.get(k)):NaN;
+    const t={first_km:val('first_km'),first_price:val('first_price'),second_km:val('second_km'),second_price:val('second_price')};
+    if(!validTariff(t))return respond('Pozitif tam sayı girin. İkinci sınır ilkinden büyük ve en fazla 5000 km olmalı. <a href="./">Tarifeye dön</a>',422);
+    const rs=await db.prepare('UPDATE transport_tariff SET first_km=?,first_price=?,second_km=?,second_price=?,revision=revision+1 WHERE id=1 AND revision=?')
+      .bind(t.first_km,t.first_price,t.second_km,t.second_price,val('revision')).run();
+    if(!rs.meta?.changes)return respond('Tarife başka bir oturumda değişti. <a href="./">Güncel tarifeyi aç</a>',409);
+    return respond(null,303,{Location:path+'?kaydedildi=1'});
+  }
+  if(!['GET','HEAD'].includes(request.method))return respond(null,405,{Allow:'GET, HEAD, POST'});
+  if(request.method==='HEAD')return respond(null);
+  const tariff=await db.prepare(tariffSql).first();
+  const before=Number(url.searchParams.get('once'))||Number.MAX_SAFE_INTEGER;
+  const {results}=await db.prepare('SELECT * FROM transport_requests WHERE id<? ORDER BY id DESC LIMIT 31').bind(before).all();
+  const fields=(key,value,max)=>'<input type="number" name="'+key+'" value="'+value+'" min="1" max="'+max+'" step="1" required>';
+  const place=(label,y,x)=>'<a rel="noreferrer" href="https://www.openstreetmap.org/?mlat='+y+'&amp;mlon='+x+'#map=17/'+y+'/'+x+'">'+escape(label)+'</a>';
+  return respond(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rainix · Taşıma tarifesi ve talepler</title><link rel="stylesheet" href="/admin.css"></head><body><main>
+    <p><a href="/admin/">Kullanım raporu</a></p><h1>Araç taşıma tarifesi</h1>
+    <p>Bu tarife tüm çekici ve yol yardım sitelerinde araç taşımasına uygulanır. Her dilimin üst kilometre sınırı fiyata dahildir.</p>
+    ${url.searchParams.get('kaydedildi')==='1'?'<p role="status">Tarife kaydedildi.</p>':''}
+    <form action="${path}" method="post"><input type="hidden" name="revision" value="${tariff.revision}">
+    ${[['first','Birinci'],['second','İkinci']].map(([key,title])=>`<fieldset><legend>${title} dilim</legend><label>Son kilometre${fields(key+'_km',tariff[key+'_km'],5000)}</label><label>Fiyat (TL)${fields(key+'_price',tariff[key+'_price'],10000000)}</label></fieldset>`).join('')}
+    <button>Tarifeyi kaydet</button></form><h2>Taşıma talepleri</h2>
+    <div class="table-wrap"><table><thead><tr><th>Talep</th><th>Site / zaman (Türkiye)</th><th>Telefon</th><th>Alış</th><th>Bırakış</th><th>Mesafe</th><th>Fiyat</th></tr></thead><tbody>
+    ${results.slice(0,30).map(r=>`<tr><th>#${r.id}</th><td>${escape(r.site)}<br>${new Date(r.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})}</td><td><a href="tel:${escape(r.phone.replace(/[^+\d]/g,''))}">${escape(r.phone)}</a></td><td>${place(r.pickup,r.pickup_lat,r.pickup_lng)}</td><td>${place(r.dropoff,r.dropoff_lat,r.dropoff_lng)}</td><td>${r.metres===null?'Temsilci teyidi':(r.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:4})+' km'}</td><td>${r.price===null?'Fiyat için geri arayın':r.price.toLocaleString('tr-TR')+' TL'}</td></tr>`).join('')||'<tr><td colspan="7">Henüz taşıma talebi yok.</td></tr>'}
+    </tbody></table></div>${results.length>30?'<a href="?once='+results[29].id+'">Önceki talepler</a>':''}</main></body></html>`);
+}

@@ -1,3 +1,5 @@
+import {transportApi,transportPath} from './transport.js';
+import {transportAdmin} from './transport-admin.js';
 import {adminReport,countEvent,counterPrefix} from './counters.js';
 import {configPath, googleConfigScript} from './measurement.js';
 import {domainRedirect, sharedDestination} from './redirects.js';
@@ -28,6 +30,8 @@ export function createWorker(routes, publicPaths) {
         url.pathname += '/';
         return Response.redirect(url.href, 308);
       }
+      if (url.pathname === '/admin/tasima/' || url.pathname === '/admin/tasima') return transportAdmin(request,env);
+      if (url.pathname.startsWith(transportPath)) return transportApi(request,site,env);
       if (url.pathname === '/admin/' || url.pathname === '/admin') return adminReport(request,env,routes);
       if (url.pathname.startsWith(counterPrefix)) return countEvent(request,site,env);
       const campaign = campaignSource(url.pathname);

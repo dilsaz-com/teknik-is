@@ -192,3 +192,4 @@ footer{padding:32px 0}.foot{flex-wrap:wrap}.foot>span{color:var(--muted);font-si
 .access-note h3{margin:0 0 .4rem;font:700 1.45rem/1.15 'Barlow Condensed',sans-serif}
 .access-note p{margin:0;color:var(--muted)}
 @media(max-width:700px){.service-profile{grid-template-columns:1fr}.case-facts{display:grid}.campaign-copy h1{max-width:100%;overflow-wrap:break-word}}
+.route-entry{display:inline-flex;align-items:center;gap:.4rem;margin:.85rem 0;font-weight:700;text-decoration:underline;text-underline-offset:.18em}

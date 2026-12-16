@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 const mediaTypes = {
   '.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp',
   '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2',
-  '.html':'text/html; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml'
+  '.gz':'application/octet-stream', '.html':'text/html; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml'
 };
 
 export const metadata = {
@@ -61,7 +61,7 @@ async function deploy() {
   const form = new FormData();
   const options = {...metadata, assets:{...metadata.assets, jwt}};
   form.append('metadata', new Blob([JSON.stringify(options)],{type:'application/json'}));
-  for (const name of ['worker.js','leads.js','redirects.js','ui.js','measurement.js','counters.js'])
+  for (const name of ['worker.js','leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','road-network.js'])
     form.append(name, new Blob([readFileSync('dist/'+name)],{type:'application/javascript+module'}),name);
   const result = await api(account,path,token,'PUT',form);
   console.log('Cloudflare sürümü yayımlandı:', result.deployment_id || result.id);

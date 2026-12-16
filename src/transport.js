@@ -1,0 +1,98 @@
+import {beyondBand,roadNetwork} from './road-network.js';
+import {mailReady,submitLead} from './leads.js';
+
+export const transportPath='/api/tasima/';
+export const transportServices=new Set(['cekici','yol-yardim','motosiklet-yol-yardim','motosiklet-yardim']);
+export const defaultTariff={first_km:20,first_price:1800,second_km:40,second_price:3900,revision:1};
+export const tariffSql='SELECT first_km,first_price,second_km,second_price,revision FROM transport_tariff WHERE id=1';
+export function priceFor(metres,t) {
+  if(!Number.isFinite(metres) || metres<0)return null;
+  if(metres<=t.first_km*1000)return t.first_price;
+  if(metres<=t.second_km*1000)return t.second_price;
+  return null;
+}
+export function validTariff(t) {
+  return Number.isInteger(t.first_km)&&t.first_km>=1&&Number.isInteger(t.second_km)&&t.second_km>t.first_km&&t.second_km<=5000&&
+    [t.first_price,t.second_price].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10000000);
+}
+export async function limitedBody(request,max=5000) {
+  if(!request.body || Number(request.headers.get('content-length'))>max)return null;
+  const reader=request.body.getReader(), decoder=new TextDecoder();let size=0,text='';
+  try{for(;;){const {done,value}=await reader.read();if(done)return text+decoder.decode();
+    size+=value.byteLength;if(size>max){await reader.cancel();return null;}text+=decoder.decode(value,{stream:true});}}
+  finally{reader.releaseLock();}
+}
+function point(p) {
+  return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=35.7&&p[0]<=42.2&&p[1]>=25.6&&p[1]<=45;
+}
+const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex','X-Content-Type-Options':'nosniff'};
+const json=(data,status=200)=>Response.json(data,{status,headers});
+const error=(message,status)=>json({message},status);
+const money=n=>n.toLocaleString('tr-TR')+' TL';
+export async function estimate(from,to,t,env,origin) {
+  const beyond=beyondBand(from,to,t.second_km);
+  let metres=null;
+  if(!beyond || !beyondBand(from,to,105)){
+    try {metres=(await roadNetwork(env,origin)).route(from,to);}
+    catch { /* Unavailable road data can still be referred to the call centre. */ }
+  }
+  const price=priceFor(metres,t);
+  const kind=price!==null?'fixed':beyond||metres!==null?'long':'manual';
+  return {metres,price,kind,revision:t.revision,limit:t.second_km};
+}
+function validKey(key){return typeof key==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key);}
+function label(text){return typeof text==='string'&&text.trim().length>=1&&text.length<=240&&!/[\u0000-\u001f]/.test(text);}
+const receiptText=row=>row.price===null?'Talebiniz alındı. Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':'Taşıma talebiniz alındı. Planlama için sizinle iletişime geçilecek.';
+async function deliver(row,site,env,origin) {
+  if(row.notified||!mailReady(env))return;
+  const place=(name,lat,lon)=>name+' ('+lat+', '+lon+')';
+  const lines=['Taşıma talebi #'+row.id,'Alış: '+place(row.pickup,row.pickup_lat,row.pickup_lng),
+    'Bırakış: '+place(row.dropoff,row.dropoff_lat,row.dropoff_lng),
+    row.metres!==null?'Karayolu: '+row.metres+' m':'Mesafe temsilci tarafından teyit edilecek.',
+    row.price!==null?'Taşıma fiyatı: '+money(row.price):'Fiyat için müşteri geri aranacak.'];
+  const req=new Request(origin+'/teklif-iste/',{method:'POST',headers:{Accept:'application/json'},
+    body:new URLSearchParams({name:'Taşıma müşterisi',contact:row.phone,area:site.regionName,message:lines.join('\n')})});
+  const res=await submitLead(req,site,{...env,LEAD_LIMIT:undefined});
+  if(res.ok)await env.METRICS_DB.prepare('UPDATE transport_requests SET notified=1 WHERE id=?').bind(row.id).run();
+}
+
+export async function transportApi(request,site,env) {
+  if(!transportServices.has(site.serviceId))return error('Sayfa bulunamadı.',404);
+  const url=new URL(request.url),action=url.pathname.slice(transportPath.length);
+  if(!['tarife','fiyat','talep'].includes(action))return error('Sayfa bulunamadı.',404);
+  if(request.method!==(action==='tarife'?'GET':'POST'))return error('İstek yöntemi geçersiz.',405);
+  if(!env.METRICS_DB)return error('Taşıma hizmetine şu anda telefonla ulaşabilirsiniz.',503);
+  try{
+    if(action==='tarife')return json(await env.METRICS_DB.prepare(tariffSql).first());
+    if(request.headers.get('Origin')!==url.origin)return error('Hizmetin kendi sayfasını kullanın.',403);
+    if(request.headers.get('Content-Type')?.split(';')[0]!=='application/json')return error('İstek biçimi geçersiz.',415);
+    const limiter=action==='talep'?env.LEAD_LIMIT:env.EVENT_LIMIT;
+    if(limiter && !(await limiter.limit({key:request.headers.get('CF-Connecting-IP')||'local'})).success)
+      return error('Çok sayıda istek geldi. Bir dakika sonra tekrar deneyin.',429);
+    const raw=await limitedBody(request);
+    if(raw===null)return error('İstek çok uzun.',413);
+    let data;try{data=JSON.parse(raw);}catch{return error('Konumlar okunamadı.',400);}
+    if(!point(data?.from)||!point(data?.to)||Math.hypot(data.from[0]-data.to[0],data.from[1]-data.to[1])<.00005)
+      return error('Türkiye içinde birbirinden farklı iki nokta seçin.',422);
+    const db=env.METRICS_DB;
+    const t=await db.prepare(tariffSql).first();
+    if(action==='fiyat')return json(await estimate(data.from,data.to,t,env,url.origin));
+    if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s()-]{7,24}$/.test(data.phone)||
+      !/^\d{10,15}$/.test(data.phone.replace(/\D/g,'')))return error('Alış ve bırakış noktalarını ve ulaşılabilir telefon numaranızı kontrol edin.',422);
+    const get=()=>db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
+    let row=await get();
+    if(!row){
+      const q=await estimate(data.from,data.to,t,env,url.origin);
+      if(data.revision!==q.revision||data.price!==q.price||data.kind!==q.kind)
+        return json({message:'Güncel değerlendirmeyi kontrol edip talebinizi tekrar onaylayın.',quote:q},409);
+      await db.prepare('INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=? ON CONFLICT(request_key) DO NOTHING')
+        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.kind,q.revision,q.revision).run();
+      row=await get();
+      if(!row)return error('Tarife güncellendi. Fiyatı yeniden hesaplayın.',409);
+    }
+    if(row.site!==site.domain||row.phone!==data.phone.trim()||row.pickup_lat!==data.from[0]||row.pickup_lng!==data.from[1]||row.dropoff_lat!==data.to[0]||row.dropoff_lng!==data.to[1])
+      return error('Bu numara başka bir talebe ait. Yeni talep başlatın.',409);
+    try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}
+    return json({reference:row.id,message:receiptText(row)});
+  }catch{return error('Sisteme şu anda ulaşılamıyor. Tekrar deneyin veya çağrı merkezini arayın.',503);}
+}

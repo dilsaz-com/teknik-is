@@ -1,0 +1,21 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,mkdirSync} from 'node:fs';
+import {dirname} from 'node:path';
+import {publicDir} from './catalog.js';
+
+export function localTransportEnv(config,preview) {
+  const path=preview?':memory:':config.TRANSPORT_DB_PATH||'data/transport.sqlite';
+  if(!preview)mkdirSync(dirname(path),{recursive:true});
+  const sql=new DatabaseSync(path);
+  for(const name of ['0001-measurement','0002-transport'])
+    sql.exec(readFileSync(new URL('../migrations/'+name+'.sql',import.meta.url),'utf8'));
+  function prepare(query,values=[]){
+    const statement=sql.prepare(query);
+    return {bind:(...args)=>prepare(query,args),first:()=>statement.get(...values),
+      all:()=>({results:statement.all(...values)}),run:()=>({meta:statement.run(...values)})};
+  }
+  return {...config,METRICS_DB:{prepare,batch(items){
+    sql.exec('BEGIN');try{const result=items.map(item=>item.run());sql.exec('COMMIT');return result;}
+    catch(e){sql.exec('ROLLBACK');throw e;}
+  }},ASSETS:{fetch:async()=>new Response(readFileSync(publicDir+'/rota/yollar.bin.gz'))}};
+}

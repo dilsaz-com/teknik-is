@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import { readCatalog,buildSites } from '../src/catalog.js';
+import {render} from '../src/render.js';
+import {defaultTariff,priceFor,validTariff,transportApi,transportServices} from '../src/transport.js';
+import {transportAdmin} from '../src/transport-admin.js';
+import {localTransportEnv} from '../src/transport-local.js';
+
+const host='cekici.rainix.top',origin='https://'+host;
+const site={domain:host,serviceId:'cekici',serviceName:'Çekici',regionName:'Adana',quoteFields:[]};
+const password='test-only',hash=createHash('sha256').update(password).digest('hex');
+const auth={Authorization:'Basic '+Buffer.from('admin:'+password).toString('base64')};
+const endpoint=(name,body)=>new Request(origin+'/api/tasima/'+name,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const admin=(opts={})=>new Request(origin+'/admin/tasima/',opts);
+test('Tam 20 ve 40 km dahil, bir desimetre fazlası sonraki dilimdedir',()=>{
+  assert.deepEqual([19999.9,20000,20000.1,40000,40000.1,null].map(n=>priceFor(n,defaultTariff)),[1800,1800,3900,3900,null,null]);
+  assert.ok(!validTariff({...defaultTariff,second_km:20}));
+});
+test('Taşıma hesaplayıcısı yalnız taşıma sunan 36 yayının teklif sayfasında yer alır',()=>{
+  let n=0;
+  for(const site of new Set(buildSites(readCatalog()).values())){
+    const allowed=transportServices.has(site.service.id);
+    assert.equal(render(site,{type:'quote',path:'/teklif-iste/'}).includes('data-transport-request'),allowed);
+    assert.equal(render(site).includes('href="/teklif-iste/#tasima"'),allowed);
+    if(allowed)n++;
+  }
+  assert.equal(n,36);
+});
+test('Yerel yol ağı, gerçek güzergâhlar, yönetilen tarife ve tekil geri arama talebi',async()=>{
+  const env=localTransportEnv({METRICS_ADMIN_SHA256:hash},true), call=(name,data)=>transportApi(endpoint(name,data),site,env);
+  const from=[36.9914,35.3213];const route=to=>({from,to});
+  const near=route([37.0294,35.2542]),mid=route([37.035,35.11]),far=route([36.812,34.641]);
+  const read=async data=>{const r=await call('fiyat',data);assert.equal(r.status,200);return r.json();};
+  const a=await read(near),b=await read(mid),c=await read(far);
+  assert.equal(a.price,1800);assert.ok(a.metres>8000&&a.metres<13000);
+  assert.equal(b.price,3900);assert.ok(b.metres>20000&&b.metres<=40000);
+  assert.equal(c.kind,'long');assert.equal(c.price,null);
+  assert.equal((await read(route([39.92,32.85]))).kind,'long');
+  const unreachable=await read({from:[36.46,34.5],to:[36.47,34.51]});
+  assert.equal(unreachable.kind,'manual');assert.equal(unreachable.price,null);
+  assert.equal((await call('fiyat',{from,to:from})).status,422);
+  assert.equal((await transportApi(endpoint('fiyat',near),{...site,serviceId:'sihhi-tesisat'},env)).status,404);
+  assert.equal((await transportAdmin(admin(),env)).status,401);
+  const edit=(fields,src=origin)=>transportAdmin(admin({method:'POST',headers:{...auth,Origin:src},body:new URLSearchParams(fields)}),env);
+  const config={first_km:'22',second_km:'55',first_price:'2100',second_price:'4400',revision:'1'};
+  assert.equal((await edit(config,'https://example.org')).status,403);
+  assert.equal((await edit({...config,second_km:'19'})).status,422);
+  assert.equal((await edit(config)).status,303);
+  assert.equal((await edit(config)).status,409);
+  const fresh=await read(near);assert.equal(fresh.price,2100);assert.equal(fresh.revision,2);
+  const req={...near,key:crypto.randomUUID(),kind:'fixed',revision:1,price:1800,phone:'05000000000',pickup:'Test alış',dropoff:'Test bırakış'};
+  assert.equal((await call('talep',req)).status,409);
+  assert.equal((await call('talep',{...req,revision:2,price:100})).status,409);
+  const long=await read(far);
+  const payload={...req,...far,kind:'long',revision:long.revision,price:null};
+  const saved=await (await call('talep',payload)).json();
+  assert.ok(saved.reference);assert.match(saved.message,/müşteri temsilcimiz/);
+  const retry=await (await call('talep',payload)).json();assert.equal(retry.reference,saved.reference);
+  const first=await call('talep',{...req,key:crypto.randomUUID(),revision:2,price:2100});assert.equal(first.status,200);
+  const rows=await env.METRICS_DB.prepare('SELECT * FROM transport_requests ORDER BY id').all();
+  assert.equal(rows.results.length,2);assert.equal(rows.results[0].price,null);assert.equal(rows.results[1].price,2100);
+  const page=await transportAdmin(admin({headers:auth}),env);
+  assert.match(await page.text(),/Fiyat için geri arayın/);
+});

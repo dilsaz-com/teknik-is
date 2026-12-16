@@ -1,3 +1,6 @@
+import {adminReport} from './counters.js';
+import {transportAdmin} from './transport-admin.js';
+import {transportApi,transportPath} from './transport.js';
 import {configPath, googleConfigScript} from './measurement.js';
 import {domainRedirect, sharedDestination} from './redirects.js';
 import {Readable} from 'node:stream';
@@ -10,7 +13,7 @@ import {publicDir,leadContext} from './catalog.js';
 import {render} from './render.js';
 import {robots, sitemap} from './discovery.js';
 
-const types = {'.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2'};
+const types = {'.gz':'application/octet-stream','.txt':'text/plain; charset=utf-8','.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2'};
 function loadAssets() {
   const assets = new Map();
   for (const name of readdirSync(publicDir, {recursive:true})) {
@@ -22,6 +25,7 @@ function loadAssets() {
 
 export function makeServer(sites, previewDomain) {
   const assets = loadAssets();
+  let transportEnv;
   return createServer(async (req, res) => {
     const send = (status, body, type='text/plain; charset=utf-8', extra={}) => {
       res.writeHead(status, {'Content-Type':type, 'X-Content-Type-Options':'nosniff', 'Cache-Control':'no-cache', ...extra});
@@ -51,6 +55,19 @@ export function makeServer(sites, previewDomain) {
       return send(308, '', undefined, {Location:path + '/' + target.slice(path.length)});
     const form = page && isLeadPage(path);
     const env = previewDomain ? {} : process.env;
+    if (path.startsWith(transportPath) || ['/admin','/admin/','/admin/tasima','/admin/tasima/'].includes(path)) {
+      try {
+        const {localTransportEnv}=await import('./transport-local.js');
+        transportEnv??=localTransportEnv(env,Boolean(previewDomain));
+        const headers=new Headers(req.headers);
+        if(localPreview && headers.get('origin')==='http://'+rawHost)headers.set('origin',url);
+        const request=new Request(url+target,{method:req.method,headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Readable.toWeb(req),duplex:'half'})});
+        const result=path.startsWith(transportPath)?await transportApi(request,leadContext(site),transportEnv):
+          path.startsWith('/admin/tasima')?await transportAdmin(request,transportEnv):
+          await adminReport(request,transportEnv,new Map([...sites].map(([host,s])=>[host,{domain:s.publication.domain}])));
+        return send(result.status,await result.text(),result.headers.get('Content-Type'),Object.fromEntries(result.headers));
+      }catch{return send(503,'Taşıma hizmeti şu anda kullanılamıyor.');}
+    }
     if (form && req.method === 'POST') {
       try {
         const scheme = req.headers.origin === 'https://' + rawHost ? 'https://' : 'http://';
