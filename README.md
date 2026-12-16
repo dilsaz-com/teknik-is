@@ -189,3 +189,11 @@ Konumdan adres bulmak için kullanılan mahalle, ilçe ve il sınırları ile ad
 Çekici ve yol yardım tekliflerinde müşteri iki konumu seçip telefonunu girerek güzergâh fiyatını görür. Sabit ücretli güzergâhlarda hizmet sonunda tam tutar veya kartla peşin ödemede %5 indirim geçerlidir. Tarife dışındaki güzergâhlar geri arama talebi olarak kaydedilir. Yönetim paneli tahsil edilen veya hizmet sonunda alınacak tutarı gösterir.
 
 Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını taşıma D1 veritabanına uygulayın. `PAYMENTS` hizmet bağlantısı `rainix-payment` Worker’ının `TowPayments` giriş noktasını kullanır. Ödeme projesinin taşıma şemasını ve giriş noktasını önce yayımlayın.
+
+### Taşıma için SMS doğrulaması
+
+Taşıma sitelerinde teklif ve kampanya formları, geri arama talebi ve ödeme seçeneklerine ilk geçiş Türkiye cep numarasına gelen altı haneli kodu gerektirir. Fiyat hesaplanırken ve genel iletişim formunda SMS gönderilmez. Ödemeye geçildiğinde sipariş kayıtlıdır. Aynı sipariş için sayfa yenileme, kartı tekrar deneme, ödeme yöntemini değiştirme ve banka sonucu kod gerektirmez. Güzergâhı veya telefonu değiştirmek yeni bir talep başlatır.
+
+Önce ödeme Worker’ında Organik gönderici başlığını, `ORGANIK_API_TOKEN` gizli değerini ve `TowPayments.sendCode` işlevini hazırlayın. `METRICS_DB` üzerinde `migrations/0004-transport-sms.sql` dosyasını uygulayın. `teknik-is` Worker’ına en az 32 rastgele bayttan üretilmiş ayrı bir `TRANSPORT_SMS_SECRET` gizli değeri ekleyin. Bu anahtar değiştiğinde bekleyen kodlar geçersiz olur.
+
+Kod 5 dakika geçerlidir. En fazla 5 denemeye izin verilir. Aynı numaraya yeni kod için 60 saniye beklenir. Saatte numara başına 5, IP başına 15 ve tüm taşıma sitelerinde dakikada toplam 40 gönderim sınırı vardır. Geçici doğrulama tablosunda telefon, IP ve kodun yalnız anahtarlı özetleri tutulur. Bir saatten eski kayıtlar sonraki kod isteğinde temizlenir. Testler yerel veritabanı ve sahte SMS sağlayıcısı ile çalışır.

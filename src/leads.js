@@ -1,4 +1,5 @@
 import {selectedPlace,transportServices} from './locations.js';
+import {checkChallenge,codeError,mobileNumber,mobileHint} from './transport-sms.js';
 import {transportMail} from './transport-mail.js';
 import {countDelivery} from './counters.js';
 import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
@@ -65,7 +66,16 @@ function deliveryError(data) {
   return known.includes(data?.name) ? data.name : 'unexpected_response';
 }
 
-export async function submitLead(request, site, env, send = fetch) {
+export function submitLead(request,site,env,send=fetch) {
+  return processLead(request,site,env,send,false);
+}
+
+// Called only for a persisted transport request. The browser cannot opt out of verification.
+export function sendTransportReceipt(request,site,env) {
+  return processLead(request,site,env,fetch,true);
+}
+
+async function processLead(request,site,env,send,receipt) {
   const reply = (code, message, receipt) => feedback(request,code,message,site,receipt);
   const url = new URL(request.url);
   if (!isLeadPage(url.pathname)) return reply(404,'Sayfa bulunamadı.');
@@ -78,7 +88,7 @@ export async function submitLead(request, site, env, send = fetch) {
   const get = name => (form.get(name) || '').trim();
   const name = get('name'), contact = get('contact'), message = get('message'), area = get('area');
   const quote = url.pathname === '/teklif-iste/';
-  const mapped = quote && transportServices.has(site.serviceId) && form.has('pickupCoords');
+  const mapped = quote && transportServices.has(site.serviceId);
   const pickup = mapped && selectedPlace(form,'pickup');
   const dropoff = mapped && selectedPlace(form,'dropoff');
   if (mapped && (!pickup || ((get('dropoffCoords') || get('dropoffLabel')) && !dropoff)))
@@ -90,7 +100,17 @@ export async function submitLead(request, site, env, send = fetch) {
       (quote && ((!mapped && (!area || area.length > 120)) || details.some(d=>d.value.length > 160))))
     return reply(422,'Adınızı, geçerli bir telefon veya e-posta adresini, mesajınızı ve istenen bölge bilgisini kontrol edin.');
   if (!mailReady(env)) return reply(503,unavailable);
-  if (env.LEAD_LIMIT) {
+  if (mapped && !receipt) {
+    if (!mobileNumber(contact)) return reply(422,mobileHint);
+    const proof={smsChallenge:get('smsChallenge'),smsCode:get('smsCode')};
+    const fields=[name,contact,message,pickup,dropoff,details,get('kaynak')];
+    try {
+      if (!await checkChallenge(env,site,'teklif',contact,proof,fields)) return reply(401,codeError);
+    } catch {
+      return reply(503,'Telefon doğrulanamadı. Biraz sonra tekrar deneyin.');
+    }
+  }
+  if (env.LEAD_LIMIT && !receipt) {
     const limit = await env.LEAD_LIMIT.limit({key:request.headers.get('CF-Connecting-IP') || 'local'});
     if (!limit.success) return reply(429,'Çok sayıda istek gönderildi. Bir dakika sonra tekrar deneyin.');
   }

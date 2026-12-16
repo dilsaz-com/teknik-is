@@ -65,17 +65,31 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
   }
   const body = new URLSearchParams(new FormData(inquiry));
   button.disabled = true;
-  result.textContent = 'Gönderiliyor…';
-  try {
+  result.textContent = '';
+  async function send(proof) {
+    if (proof) {
+      body.set('smsChallenge',proof.smsChallenge);
+      body.set('smsCode',proof.smsCode);
+    }
+    result.textContent = 'Gönderiliyor…';
     const response = await fetch(inquiry.action, {method:'POST',headers:{Accept:'application/json'},body});
     const data = await response.json();
+    if (!response.ok) {
+      result.textContent = '';
+      throw Object.assign(Error(data.message),{status:response.status});
+    }
+    return data;
+  }
+  try {
+    const data = pickup ? await window.rainixVerifyPhone(body.get('contact').trim(),'teklif',send) : await send();
+    if (!data) {result.textContent='';return;}
     result.textContent = data.message;
-    if (response.ok && data.ok) {
+    if (data.ok) {
       inquiry.reset();
       measure('generate_lead',{form_type:new URL(inquiry.action).pathname},data.receipt);
     }
-  } catch {
-    result.textContent = 'Gönderim onayı alınamadı. Mesajınız formda duruyor; tekrar deneyebilirsiniz.';
+  } catch (error) {
+    result.textContent = error instanceof TypeError ? 'Gönderim onayı alınamadı. Mesajınız formda duruyor; tekrar deneyebilirsiniz.' : error.message;
   } finally { button.disabled = false; }
 });
 

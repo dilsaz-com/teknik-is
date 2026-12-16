@@ -35,3 +35,17 @@
 [data-card-panel] iframe{width:100%;height:min(78vh,48rem);min-height:24rem;background:white;border:1px solid var(--rule);border-radius:.3rem}
 [data-card-panel] a{text-decoration:underline}.transport [data-calculate][aria-busy=true]::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.6em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:trip-search .8s linear infinite}
 @keyframes trip-search{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.transport [data-calculate][aria-busy=true]::before{animation:none}}
+
+.sms-dialog{width:min(25rem,calc(100% - 2rem));padding:clamp(1rem,4vw,1.6rem);border:0;border-top:4px solid var(--accent);border-radius:.5rem;color:var(--ink);box-shadow:0 12px 60px #14252030}
+.sms-dialog::backdrop{background:rgb(17 29 27 / 58%)}
+.sms-dialog h2{font-size:1.95rem;line-height:1.12}
+.sms-dialog p{font-size:.95rem;line-height:1.45;color:var(--muted);margin:.75rem 0}
+.sms-dialog label{font-size:.9rem;font-weight:650}
+.sms-dialog input{display:block;width:100%;margin-top:.25rem;padding:.6rem .3rem .6rem .65rem;font:650 1.55rem/1.2 'DM Sans',sans-serif;letter-spacing:.35em;text-align:center;border:1px solid #89928b;border-radius:.35rem}
+.sms-dialog input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sms-dialog button{font-family:inherit;cursor:pointer;min-height:44px}
+.sms-dialog .primary{width:100%}
+.sms-actions{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}
+.sms-actions button{padding:.4rem 0;color:var(--accent);background:none;border:none;font-size:.9rem;font-weight:650}
+.sms-dialog button:disabled{opacity:.65;cursor:default}
+.sms-dialog #sms-status[data-error]{color:#962e19}

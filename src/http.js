@@ -1,6 +1,6 @@
 import {adminReport} from './counters.js';
 import {transportAdmin} from './transport-admin.js';
-import {transportApi,transportPath} from './transport.js';
+import {transportApi,transportPath,transportServices} from './transport.js';
 import {configPath, googleConfigScript} from './measurement.js';
 import {domainRedirect, sharedDestination} from './redirects.js';
 import {Readable} from 'node:stream';
@@ -76,7 +76,11 @@ export function makeServer(sites, previewDomain) {
         const request = new Request(scheme + rawHost + target, {
           method:'POST', headers:req.headers, body:Readable.toWeb(req), duplex:'half'
         });
-        const result = await submitLead(request,leadContext(site),{...env,ASSETS});
+        if (path==='/teklif-iste/' && transportServices.has(site.service.id)) {
+          const {localTransportEnv}=await import('./transport-local.js');
+          transportEnv??=localTransportEnv({...env,ASSETS},Boolean(previewDomain));
+        }
+        const result = await submitLead(request,leadContext(site),transportEnv??env);
         return send(result.status,await result.text(),result.headers.get('content-type'),Object.fromEntries(result.headers));
       } catch { return send(400,'Form okunamadı.'); }
     }

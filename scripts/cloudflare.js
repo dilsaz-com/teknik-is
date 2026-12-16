@@ -62,7 +62,7 @@ async function deploy() {
   const form = new FormData();
   const options = {...metadata, assets:{...metadata.assets, jwt}};
   form.append('metadata', new Blob([JSON.stringify(options)],{type:'application/json'}));
-  for (const name of ['worker.js','leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','road-network.js','locations.js','address-details.js','transport-mail.js'])
+  for (const name of ['worker.js','leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','road-network.js','locations.js','address-details.js','transport-mail.js','transport-sms.js'])
     form.append(name, new Blob([readFileSync('dist/'+name)],{type:'application/javascript+module'}),name);
   const result = await api(account,path,token,'PUT',form);
   console.log('Cloudflare sürümü yayımlandı:', result.deployment_id || result.id);

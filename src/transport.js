@@ -1,7 +1,8 @@
 import {transportServices,validLocation} from './locations.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {transportOrder} from './transport-order.js';
-import {mailReady,submitLead} from './leads.js';
+import {mailReady,sendTransportReceipt} from './leads.js';
+import {checkChallenge,codeError,sendChallenge} from './transport-sms.js';
 
 export {transportServices};
 export const transportPath='/api/tasima/';
@@ -59,14 +60,14 @@ async function deliver(row,site,env,origin) {
       pickupLabel:row.pickup,pickupCoords:JSON.stringify([row.pickup_lat,row.pickup_lng]),
       dropoffLabel:row.dropoff,dropoffCoords:JSON.stringify([row.dropoff_lat,row.dropoff_lng])
     })});
-  const res=await submitLead(req,site,{...env,LEAD_LIMIT:undefined});
+  const res=await sendTransportReceipt(req,site,env);
   if(res.ok)await env.METRICS_DB.prepare('UPDATE transport_requests SET notified=1 WHERE id=?').bind(row.id).run();
 }
 
 export async function transportApi(request,site,env) {
   if(!transportServices.has(site.serviceId))return error('Sayfa bulunamadı.',404);
   const url=new URL(request.url),action=url.pathname.slice(transportPath.length);
-  if(!['fiyat','talep','kart','sonra','durum'].includes(action))return error('Sayfa bulunamadı.',404);
+  if(!['fiyat','sms','talep','odeme','kart','sonra','durum'].includes(action))return error('Sayfa bulunamadı.',404);
   if(request.method!=='POST')return error('İstek yöntemi geçersiz.',405);
   if(!env.METRICS_DB)return error('Taşıma hizmetine şu anda telefonla ulaşabilirsiniz.',503);
   try{
@@ -78,6 +79,11 @@ export async function transportApi(request,site,env) {
     const raw=await limitedBody(request);
     if(raw===null)return error('İstek çok uzun.',413);
     let data;try{data=JSON.parse(raw);}catch{return error('Konumlar okunamadı.',400);}
+    if(action==='sms'){
+      const ip=request.headers.get('CF-Connecting-IP')||'local';
+      const {status,...response}=await sendChallenge(data,site,ip,env);
+      return json(response,status);
+    }
     const notify=async row=>{try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}};
     if(action==='durum'||(['kart','sonra'].includes(action)&&data?.key&&Object.keys(data).length===1)){
       if(!validKey(data?.key))return error('Sipariş numarası geçersiz.',422);
@@ -88,9 +94,9 @@ export async function transportApi(request,site,env) {
     const db=env.METRICS_DB;
     const t=await db.prepare(tariffSql).first();
     if(action==='fiyat')return json(await estimate(data.from,data.to,t,env,url.origin));
-    if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s()-]{7,24}$/.test(data.phone)||
+    if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s().-]{7,24}$/.test(data.phone)||
       !/^\d{10,15}$/.test(data.phone.replace(/\D/g,'')))return error('Alış ve bırakış noktalarını ve ulaşılabilir telefon numaranızı kontrol edin.',422);
-    if(action==='kart'||action==='sonra')return await transportOrder(action,data,site,env,{notify,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
+    if(['odeme','kart','sonra'].includes(action))return await transportOrder(action,data,site,env,{notify,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
     if(await db.prepare('SELECT 1 FROM transport_orders WHERE request_key=?').bind(data.key).first())return error('Bu siparişin ödeme adımını kullanın.',409);
     const get=()=>db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
     let row=await get();
@@ -98,6 +104,8 @@ export async function transportApi(request,site,env) {
       const q=await estimate(data.from,data.to,t,env,url.origin);
       if(data.revision!==q.revision||data.price!==q.price||data.kind!==q.kind)
         return json({message:'Güncel değerlendirmeyi kontrol edip talebinizi tekrar onaylayın.',quote:q},409);
+      if(!await checkChallenge(env,site,'talep',data.phone,data,[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision]))
+        return error(codeError,401);
       await db.prepare('INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=? AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING')
         .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.kind,q.revision,q.revision,data.key).run();
       row=await get();

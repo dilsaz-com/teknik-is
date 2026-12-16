@@ -30,19 +30,33 @@ export function transportForm(region) {
     </div>
     <div class="route-stops">${point('from','Aracın alınacağı yer')}${point('to','Aracın bırakılacağı yer')}</div>
     <div data-map-slot>${mapPanel}</div>
-    <div class="route-contact"><label for="route-phone">Size ulaşabileceğimiz telefon</label>
+    <div class="route-contact"><label for="route-phone">Cep telefonunuz</label>
     <input type="tel" id="route-phone" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="05xx xxx xx xx">
     <p class="use-note">Sipariş veya geri arama talebi oluşturduğunuzda seçtiğiniz noktalar ve telefonunuz Rainix’e iletilir.</p>
     <button class="button primary" data-calculate type="button">En uygun fiyatı bul</button></div><p data-route-status role="status"></p>
     <div class="route-offer" data-offer hidden><h3 data-offer-title tabindex="-1"></h3>
     <dl class="trip-summary"><dt>Aracın alınacağı yer</dt><dd data-trip-from></dd><dt>Aracın bırakılacağı yer</dt><dd data-trip-to></dd></dl>
-    <p data-offer-note></p><form data-transport-request><button class="button primary" type="submit" data-buy>Hizmeti satın al</button></form>
+    <p data-offer-note></p><form data-transport-request><p class="use-note" data-sms-note></p><button class="button primary" type="submit" data-buy>Hizmeti satın al</button></form>
     <section data-payment-options hidden aria-label="Ödeme seçenekleri"><h4>Nasıl ödemek istersiniz?</h4>
     <div class="payment-choices"><button type="button" data-card>Kartla şimdi öde <strong data-card-total></strong><small>%5 indirimli</small></button>
     <button type="button" data-later>Hizmet sonunda öde <strong data-later-total></strong><small>Taşıma tamamlandığında tahsil edilir</small></button></div>
+    <button type="button" data-edit-trip hidden>Güzergâhı veya telefonu değiştir</button>
     <div data-card-panel hidden><h4>Güvenli kart ödemesi</h4><iframe title="Rainix güvenli kart ödeme formu" referrerpolicy="no-referrer" allow="payment"></iframe>
     <a data-bank-link target="_blank" rel="noopener noreferrer">Ödemeyi ayrı sekmede aç</a></div></section>
     <p data-request-status role="status"></p><button type="button" data-check hidden>Ödeme durumunu kontrol et</button></div>
     <noscript>Konum seçimi için JavaScript’i açabilir veya çağrı merkezini arayabilirsiniz.</noscript>
     <p class="route-credit">Harita ve yol verisi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> · Yer adları <a href="https://www.geonames.org/">GeoNames</a> · <a href="/rota/veri.txt">Veri ve lisanslar</a></p></section>`;
 }
+
+export const smsDialog=`<dialog class="sms-dialog" aria-labelledby="sms-title" aria-describedby="sms-description">
+  <form method="dialog">
+    <h2 id="sms-title">Telefonunuzu doğrulayın</h2>
+    <p id="sms-description"><strong data-sms-phone></strong> numarasına gelen 6 haneli kodu girin. Kod 5 dakika geçerlidir.</p>
+    <label for="sms-code">SMS doğrulama kodu</label>
+    <input id="sms-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="sms-status">
+    <p id="sms-status" role="status"></p>
+    <button class="button primary" type="submit">Doğrula</button>
+    <div class="sms-actions"><button type="button" data-sms-cancel>Geri dön</button>
+    <button type="button" data-sms-resend>Tekrar gönder</button></div>
+  </form>
+</dialog>`;

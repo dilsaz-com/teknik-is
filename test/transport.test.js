@@ -13,6 +13,17 @@ const password='test-only',hash=createHash('sha256').update(password).digest('he
 const auth={Authorization:'Basic '+Buffer.from('admin:'+password).toString('base64')};
 const endpoint=(name,body)=>new Request(origin+'/api/tasima/'+name,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
 const admin=(opts={})=>new Request(origin+'/admin/tasima/',opts);
+async function proof(env,purpose,phone='05000000000'){
+  env.TRANSPORT_SMS_SECRET='test-only-'.repeat(4);
+  env.PAYMENTS??={};
+  let message;
+  env.PAYMENTS.sendCode=async data=>{message=data;return true;};
+  const r=await transportApi(endpoint('sms',{phone,purpose}),site,env);
+  assert.equal(r.status,200);
+  assert.equal(message.purpose,purpose);
+  const {challenge}=await r.json();
+  return {smsChallenge:challenge,smsCode:message.code};
+}
 test('Tam 20 ve 40 km dahil, bir desimetre fazlası sonraki dilimdedir',()=>{
   assert.deepEqual([19999.9,20000,20000.1,40000,40000.1,null].map(n=>priceFor(n,defaultTariff)),[1800,1800,3900,3900,null,null]);
   assert.ok(!validTariff({...defaultTariff,second_km:20}));
@@ -54,10 +65,13 @@ test('Yerel yol ağı, gerçek güzergâhlar, yönetilen tarife ve tekil geri ar
   assert.equal((await call('talep',{...req,revision:2,price:100})).status,409);
   const long=await read(far);
   const payload={...req,...far,kind:'long',revision:long.revision,price:null};
+  assert.equal((await call('talep',payload)).status,401);
+  Object.assign(payload,await proof(env,'talep'));
   const saved=await (await call('talep',payload)).json();
   assert.ok(saved.reference);assert.match(saved.message,/müşteri temsilcimiz/);
   const retry=await (await call('talep',payload)).json();assert.equal(retry.reference,saved.reference);
-  const first=await call('talep',{...req,key:crypto.randomUUID(),revision:2,price:2100});assert.equal(first.status,200);
+  const phone='05000000001';
+  const first=await call('talep',{...req,key:crypto.randomUUID(),revision:2,price:2100,phone,...await proof(env,'talep',phone)});assert.equal(first.status,200);
   const rows=await env.METRICS_DB.prepare('SELECT * FROM transport_requests ORDER BY id').all();
   assert.equal(rows.results.length,2);assert.equal(rows.results[0].price,null);assert.equal(rows.results[1].price,2100);
   const page=await transportAdmin(admin({headers:auth}),env);
@@ -71,16 +85,26 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   const payload={from,to,...quote,key:crypto.randomUUID(),phone:'05000000000',pickup:'Alış noktası',dropoff:'Bırakış noktası'};
   let state='open',invocations=0;
   env.PAYMENTS={async order(input){invocations++;assert.equal(input.origin,origin);assert.equal(input.cardMinor,171000);return {state};}};
-  assert.equal((await call('kart',{...payload,price:1})).status,409);assert.equal(invocations,0);
-  assert.equal((await (await call('kart',payload)).json()).state,'open');
+  assert.equal((await call('odeme',{...payload,price:1})).status,409);
   const status={key:payload.key};
+  for(const action of ['kart','sonra','odeme'])assert.equal((await call(action,payload)).status,401);
+  assert.equal((await call('kart',status)).status,404);
+  const sms=await proof(env,'odeme');
+  assert.equal((await (await call('odeme',{...payload,...sms})).json()).state,'selecting');
+  assert.equal(invocations,0);
+  assert.equal((await call('odeme',{...payload,...sms,key:crypto.randomUUID()})).status,401);
+  env.METRICS_DB.prepare('DELETE FROM transport_sms').run();
+  assert.equal((await (await call('kart',status)).json()).state,'open');
+  state='failed';assert.equal((await (await call('durum',status)).json()).state,'failed');
+  state='open';assert.equal((await (await call('kart',status)).json()).state,'open');
   assert.equal((await call('talep',payload)).status,409);
   assert.equal(env.METRICS_DB.prepare('SELECT count(*) AS n FROM transport_requests').first().n,0);
   state='paid';const paid=await (await call('durum',status)).json();
   assert.equal(paid.finalMinor,171000);assert.ok(paid.reference);
   const retry=await (await call('sonra',status)).json();assert.equal(retry.reference,paid.reference);assert.equal(retry.state,'paid');
   const second=crypto.randomUUID();state='later';
-  const cash=await (await call('sonra',{...payload,key:second})).json();assert.equal(cash.finalMinor,180000);
+  assert.equal((await call('odeme',{...payload,key:second,...await proof(env,'odeme')})).status,200);
+  const cash=await (await call('sonra',{key:second})).json();assert.equal(cash.finalMinor,180000);
   assert.equal((await (await call('kart',{key:second})).json()).state,'later');
   assert.equal(env.METRICS_DB.prepare('SELECT count(*) AS n FROM transport_requests').first().n,2);
   assert.equal((await call('durum',{key:crypto.randomUUID()})).status,404);
@@ -108,8 +132,13 @@ test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve �
     const data={...quote,from,to,key:crypto.randomUUID(),phone:'05000000000',pickup:'Cihaz konumu',dropoff:'Servis <B> & Otopark'};
     const action={later:'sonra',paid:'kart',callback:'talep'}[method];
     const before=messages.length;
-    const receipt=await call(action,data);
-    await call(action,data);
+    const purpose=method==='callback'?'talep':'odeme';
+    env.METRICS_DB.prepare('UPDATE transport_sms SET created=created-61').run();
+    const verified={...data,...await proof(env,purpose)};
+    if(purpose==='odeme')await call('odeme',verified);
+    const input=purpose==='talep'?verified:{key:data.key};
+    const receipt=await call(action,input);
+    await call(action,input);
     assert.equal(messages.length,before+1);
     const {html,text}=messages.at(-1);
     assert.ok(html.includes('Taşıma talebi #'+receipt.reference));

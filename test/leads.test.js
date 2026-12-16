@@ -5,6 +5,8 @@ import {buildSites, readCatalog, leadContext} from '../src/catalog.js';
 import {render} from '../src/render.js';
 import {publicationPages,isIndexable} from '../src/pages.js';
 import {sitemap} from '../src/discovery.js';
+import {localTransportEnv} from '../src/transport-local.js';
+import {sendChallenge} from '../src/transport-sms.js';
 
 const site = {domain:'example.net', serviceName:'Çekici', regionName:'Adana merkez', quoteFields:['Alım noktası','Teslim noktası']};
 const env = {RESEND_API_KEY:'test-key', LEAD_TO_EMAIL:'alici@example.net', RESEND_FROM_EMAIL:'form@example.net'};
@@ -130,9 +132,18 @@ test('Bölge dışından da okunan rehber ve dizinlerde iki doğrudan iletişim 
 
 test('Yol yardım teklifinde seçilen konumlar doğrulanır ve e-postada harita bağlantısı olarak iletilir', async () => {
   const vehicle={...site,serviceId:'cekici'};
-  const data={name:'Örnek',contact:'ornek@example.org',message:'Araç için çekici gerekli.',pickupCoords:'[36.9914,35.3213]',pickupLabel:'Cihaz konumu'};
+  const data={name:'Örnek',contact:'05000000000',message:'Araç için çekici gerekli.',pickupCoords:'[36.9914,35.3213]',pickupLabel:'Cihaz konumu'};
+  let smsCode;
+  const local=localTransportEnv({...env,TRANSPORT_SMS_SECRET:'test-only-'.repeat(4),
+    PAYMENTS:{sendCode:async msg=>{smsCode=msg.code;return true;}}},true);
+  async function proof(contact){
+    const sms=await sendChallenge({phone:contact,purpose:'teklif'},vehicle,'local',local);
+    assert.equal(sms.status,200);
+    return {contact,smsCode,smsChallenge:sms.challenge};
+  }
   const send=async (_url,opts)=>{
     const mail=JSON.parse(opts.body);
+    assert.doesNotMatch(opts.body,/smsCode|smsChallenge/);
     assert.match(mail.text,/Aracın bulunduğu yer: Cihaz konumu · https:\/\/www.openstreetmap.org\/\?mlat=36.9914&mlon=35.3213/);
     assert.ok(!mail.text.includes('Talep bölgesi:'));
     assert.match(mail.html,/Alış noktasını haritada aç/);
@@ -143,9 +154,13 @@ test('Yol yardım teklifinde seçilen konumlar doğrulanır ve e-postada harita 
     return Response.json({id:'local-test-id'});
   };
   let expectDropoff=false;
-  assert.equal((await submitLead(request('/teklif-iste/',data),vehicle,env,send)).status,200);
+  assert.equal((await submitLead(request('/teklif-iste/',data),vehicle,local,()=>assert.fail())).status,401);
+  assert.equal((await submitLead(request('/teklif-iste/',values),vehicle,local,()=>assert.fail())).status,422);
+  const verified={...data,...await proof(data.contact)};
+  assert.equal((await submitLead(request('/teklif-iste/',verified),vehicle,local,send)).status,200);
+  assert.equal((await submitLead(request('/teklif-iste/',{...verified,message:'Başka bir talep'}),vehicle,local,()=>assert.fail())).status,401);
   expectDropoff=true;
-  assert.equal((await submitLead(request('/teklif-iste/',{...data,dropoffCoords:'[37.0294,35.2542]',dropoffLabel:'Servis'}),vehicle,env,send)).status,200);
+  assert.equal((await submitLead(request('/teklif-iste/',{...data,...await proof('05000000001'),dropoffCoords:'[37.0294,35.2542]',dropoffLabel:'Servis'}),vehicle,local,send)).status,200);
   for(const bad of [{pickupCoords:''},{pickupCoords:'[0,0]'},{dropoffCoords:'[45,12]'},{dropoffLabel:'Seçimsiz yer'},{pickupCoords:'["36.9914","35.3213"]'}]){
     assert.equal((await submitLead(request('/teklif-iste/',{...data,...bad}),vehicle,env,()=>assert.fail())).status,422);
   }
@@ -157,6 +172,8 @@ test('Taşıma teklif ve kampanya formlarında adresler konum seçimiyle alını
       const html=render(s,page);
       const mapped=['cekici','yol-yardim','motosiklet-yardim','motosiklet-yol-yardim'].includes(s.service.id);
       assert.equal(html.includes('data-quote-location'),mapped);
+      assert.equal(html.includes('id="sms-code"'),mapped);
+      assert.equal(html.includes('/rota/sms.js'),mapped);
       assert.equal(html.includes('name="area"'),!mapped);
       if(mapped){
         assert.equal((html.match(/id="route-map"/g)||[]).length,1);
