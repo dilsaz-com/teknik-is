@@ -10,13 +10,14 @@ export function googleConfigScript(env) {
   const labels = {};
   if (ads) {
     for (const [event,key] of Object.entries({
-      phone_click:'GOOGLE_ADS_PHONE_LABEL', whatsapp_click:'GOOGLE_ADS_WHATSAPP_LABEL', generate_lead:'GOOGLE_ADS_LEAD_LABEL'
+      phone_click:'GOOGLE_ADS_PHONE_LABEL', whatsapp_click:'GOOGLE_ADS_WHATSAPP_LABEL', generate_lead:'GOOGLE_ADS_LEAD_LABEL',purchase:'GOOGLE_ADS_PURCHASE_LABEL'
     })) {
       const label = valid(key,/^[A-Za-z0-9_-]{1,100}$/);
       if (label) labels[event] = label;
     }
   }
-  return 'window.rainixGoogleConfig=' + JSON.stringify({ga4,ads,labels}) + ';\n' +
+  const meta=valid('META_PIXEL_ID',/^\d{5,25}$/);
+  return 'window.rainixGoogleConfig=' + JSON.stringify({ga4,ads,labels,...(meta?{meta}:{})}) + ';\n' +
     (env.METRICS_DB ? 'window.rainixLocalMetrics=true;\n' : '');
 }
 

@@ -1,4 +1,5 @@
 import {selectedPlace,transportServices} from './locations.js';
+import {saveInquiry,appointment,run} from './ops-data.js';
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,mobileHint} from './transport-sms.js';
 import {locationMail} from './transport-mail.js';
 import {countDelivery} from './counters.js';
@@ -29,11 +30,11 @@ export function applyMailState(html, env, source) {
     .replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields disabled>');
 }
 
-function feedback(request, status, message, site, receipt) {
+function feedback(request, status, message, site, receipt,reference) {
   const headers = {'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
   if (status === 429) headers['Retry-After'] = '60';
   if (request.headers.get('Accept')?.includes('application/json'))
-    return Response.json({ok:status === 200, message, ...(receipt ? {receipt} : {})},{status,headers});
+    return Response.json({ok:status === 200, message, reference, ...(receipt ? {receipt} : {})},{status,headers});
   const path = new URL(request.url).pathname;
   const back = isLeadPage(path) ? path : '/iletisim/';
   headers['Content-Type'] = 'text/html; charset=utf-8';
@@ -76,7 +77,7 @@ export function sendTransportReceipt(request,site,env) {
 }
 
 async function processLead(request,site,env,send,receipt) {
-  const reply = (code, message, receipt) => feedback(request,code,message,site,receipt);
+  const reply = (code, message, receipt,ref) => feedback(request,code,message,site,receipt,ref);
   const url = new URL(request.url);
   if (!isLeadPage(url.pathname)) return reply(404,'Sayfa bulunamadı.');
   const origin = request.headers.get('Origin');
@@ -124,6 +125,32 @@ async function processLead(request,site,env,send,receipt) {
   const context = ['Yayın: '+site.domain, 'Hizmet: '+site.serviceName, 'Bölge: '+site.regionName];
   if (campaignSources.has(get('kaynak'))) context.push('Açılış sayfası: '+get('kaynak'));
   const fields = details.filter(d=>d.value).map(d=>d.label+': '+d.value);
+  let job;
+  if(!receipt){
+    try{
+      const slot=appointment(get('appointment')),urgent=get('urgent')==='1',callback=get('callback')==='1';
+      const promo=get('promo').toUpperCase(),quantity=Number(get('quantity')||1);
+      if(!/^[A-Z0-9_-]{0,24}$/.test(promo)||!Number.isInteger(quantity)||quantity<1||quantity>1000)return reply(422,'Kampanya kodunu veya miktarı kontrol edin.');
+      if(callback&&!phoneValid)return reply(422,'Geri arama için bir telefon numarası yazın.');
+      if(dropoff)fields.push('Bırakış: '+dropoff.label+' · '+dropoff.lat+', '+dropoff.lon);
+      if(urgent)fields.push('Öncelik: Acil');
+      if(callback)fields.push('Telefonla aranmak istiyor.');
+      if(slot)fields.push('Randevu tercihi: '+slot.replace('T',' '));
+      if(promo)fields.push('Kampanya kodu: '+promo);
+      if(quote&&get('quantity'))fields.push('Miktar: '+quantity);
+      const upload=/^[a-f0-9]{32}$/.test(get('upload'))?get('upload'):'';
+      job=await saveInquiry(env,site,{name,contact,area:mapped?'':area,location:pickup||servicePlace,
+        message:[...fields,message].join('\n'),verified:mapped,slot,urgent,callback,promo,quantity:quote?quantity:null,upload,
+        channel:get('kaynak'),consent:!!upload&&get('ai')==='1'});
+      if(job){
+        context.push('Talep no: '+job.ref);
+        if(job.amount)fields.push('Tahmini ücret: '+(job.amount/100).toLocaleString('tr-TR')+' TL');
+      }
+    }catch(e){
+      if(e.publicStatus)return reply(e.publicStatus,e.message);
+      console.error('Operations inbox unavailable');
+    }
+  }
   if (!mapped && area) fields.unshift((servicePlace ? 'Adres tarifi: ' : 'Talep bölgesi: ')+area);
   const content = mapped || servicePlace
     ? await locationMail({kind,context,name,contact,pickup,dropoff,servicePlace,details:fields,message},env,url.origin)
@@ -151,7 +178,8 @@ async function processLead(request,site,env,send,receipt) {
       const receipt = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
       try { await countDelivery(env.METRICS_DB,site.domain,url.pathname,receipt); }
       catch { console.error('Rainix delivery counter unavailable'); }
-      return withMobileCookie(reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt),cookie);
+      if(job)try{await run(env.METRICS_DB,'UPDATE ops_jobs SET notified=1 WHERE id=?',job.id);}catch{}
+      return withMobileCookie(reply(200,'Talebiniz alındı.'+(job?' Talep no. '+job.ref:'')+' Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt,job?.ref),cookie);
     }
     // Keep the provider's raw response and visitor data out of the logs.
     console.error('Resend delivery failed', {status:result.status, reason:deliveryError(data)});
@@ -159,5 +187,6 @@ async function processLead(request,site,env,send,receipt) {
     const reason = error?.name === 'TimeoutError' ? 'timeout' : 'request_failed';
     console.error('Resend delivery failed', {reason});
   }
+  if(job)return withMobileCookie(reply(200,'Talebiniz kaydedildi. Talep no. '+job.ref,undefined,job.ref),cookie);
   return reply(502,'Gönderim onayı alınamadı. Tekrar deneyebilir veya telefon ve WhatsApp ile ulaşabilirsiniz.');
 }

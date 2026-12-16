@@ -1,0 +1,34 @@
+{
+  "id": "/",
+  "start_url": "/",
+  "name": "RNX Yardım",
+  "short_name": "RNX Yardım",
+  "lang": "tr",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#11283c",
+  "icons": [
+    {
+      "src": "/rnx-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/rnx-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Taleplerim",
+      "url": "/taleplerim/"
+    },
+    {
+      "name": "İş ortağı paneli",
+      "url": "/is-ortagi/"
+    }
+  ]
+}

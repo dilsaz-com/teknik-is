@@ -177,3 +177,4 @@ html:has(.route-map-panel[open]){overflow:hidden}
 .sms-actions button{padding:.4rem 0;color:var(--accent);background:none;border:none;font-size:.9rem;font-weight:650}
 .sms-dialog button:disabled{opacity:.65;cursor:default}
 .sms-dialog #sms-status[data-error]{color:#962e19}
+.trip-guide{border-top:1px solid var(--rule);margin-top:.8rem}.trip-guide summary{font-size:1rem;color:var(--accent);padding:.85rem 0;cursor:pointer}.trip-guide p{margin-bottom:.6rem}

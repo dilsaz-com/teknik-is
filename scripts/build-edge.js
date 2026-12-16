@@ -25,27 +25,51 @@ for (const file of files) asset(file, readFileSync(publicDir + file));
 files.push('/rota/address-details.js');
 asset('/rota/address-details.js', readFileSync(new URL('../src/address-details.js',import.meta.url)));
 const sites = buildSites(readCatalog());
+const pagesForAudit=[];
+function audit(url,html){
+  const words=html.split(/<main[^>]*>/)[1]?.split('</main>')[0].replace(/<form[\s\S]*?<\/form>|<[^>]+>/g,' ')
+    .toLocaleLowerCase('tr').match(/[\p{L}\d]+/gu)||[];
+  const phrases=new Set(words.map((_,i)=>words.slice(i,i+5).join(' ')));
+  pagesForAudit.push({url,phrases});
+}
 const routes = portalHosts.map(host=>[host,portalRoute]);
 const portalDir='/_sites/'+portalRoute.id+'/';
 asset(portalDir+'index.html',Buffer.from(renderPortal(sites)));
+audit('https://'+portalRoute.domain+'/',renderPortal(sites));
 asset(portalDir+'robots.txt',Buffer.from(robots(portalRoute.domain)));
 asset(portalDir+'sitemap.xml',Buffer.from(sitemap(portalRoute.domain)));
 for (const [host, site] of sites) {
   const {id, domain} = site.publication;
   const pages = publicationPages(site);
   const paths = pages.map(page=>page.path);
-  routes.push([host, {...leadContext(site), hubDomain:site.hubDomain, paths}]);
+  routes.push([host, {...leadContext(site), hubDomain:site.hubDomain, indexPaths:pages.filter(p=>isIndexable(site,p)).map(p=>p.path), paths}]);
   if (host !== domain) continue;
   const dir = '/_sites/' + id + '/';
   const primary = domain === site.hubDomain;
-  for (const page of pages.filter(p => primary || p.type !== 'article')) asset(dir + pageFile(page.path), Buffer.from(render(site,page)));
+  for (const page of pages.filter(p => primary || p.type !== 'article')){
+    const html=render(site,page);
+    if(isIndexable(site,page))audit('https://'+domain+page.path,html);
+    asset(dir+pageFile(page.path),Buffer.from(html));
+  }
   asset(dir + 'robots.txt', Buffer.from(robots(domain)));
   asset(dir + 'sitemap.xml', Buffer.from(sitemap(domain,pages.filter(p=>isIndexable(site,p)).map(p=>p.path))));
 }
+const pairs=[];
+for(const [i,a] of pagesForAudit.entries())for(const b of pagesForAudit.slice(i+1)){
+  const small=Math.min(a.phrases.size,b.phrases.size),large=Math.max(a.phrases.size,b.phrases.size);
+  if(!small||small/large<.75)continue;
+  let common=0;
+  for(const phrase of a.phrases)if(b.phrases.has(phrase))common++;
+  const score=common/(small+large-common);
+  if(score>=.75)pairs.push({first:a.url,second:b.url,score:Number(score.toFixed(4))});
+}
+files.push('/seo-report.json');
+asset('/seo-report.json',Buffer.from(JSON.stringify({total:pagesForAudit.length,duplicates:pairs.filter(p=>p.score===1).length,
+  similar:pairs.filter(p=>p.score<1).length,pairs:pairs.sort((a,b)=>b.score-a.score)},null,2)));
 const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
 const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';
 writeFileSync(out + '/worker.js', handler + entry);
-for (const name of ['leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','road-network.js','locations.js','address-details.js','transport-mail.js','transport-sms.js','partners.js']) {
+for (const name of ['leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','road-network.js','locations.js','address-details.js','transport-mail.js','transport-sms.js','partners.js','ops-data.js','operations.js','ops-files.js','transport-form.js']) {
   writeFileSync(out + '/' + name, readFileSync(new URL('../src/' + name,import.meta.url)));
 }
 writeFileSync(out + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');

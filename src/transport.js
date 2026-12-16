@@ -2,6 +2,7 @@ import {transportServices,validLocation,partnerHost} from './locations.js';
 import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {transportOrder} from './transport-order.js';
+import {channelOf,importTransport,one,run} from './ops-data.js';
 import {mailReady,sendTransportReceipt} from './leads.js';
 import {verifyMobile,withMobileCookie,codeError,sendChallenge} from './transport-sms.js';
 
@@ -62,7 +63,10 @@ async function deliver(row,site,env,origin) {
       dropoffLabel:row.dropoff,dropoffCoords:JSON.stringify([row.dropoff_lat,row.dropoff_lng])
     })});
   const res=await sendTransportReceipt(req,site,env);
-  if(res.ok)await env.METRICS_DB.prepare('UPDATE transport_requests SET notified=1 WHERE id=?').bind(row.id).run();
+  if(res.ok){
+    await run(env.METRICS_DB,'UPDATE transport_requests SET notified=1 WHERE id=?',row.id);
+    await run(env.METRICS_DB,'UPDATE ops_jobs SET notified=1 WHERE source_key=?','tow:'+row.id);
+  }
 }
 
 export async function transportApi(request,site,env) {
@@ -84,11 +88,18 @@ export async function transportApi(request,site,env) {
       return error('Başvuru sayfasını kullanın.',404);
     if(action==='basvuru')return await applyPartner(request,site,env,data);
     if(action==='sms'){
+      if(data?.purpose==='giris')return error('Giriş ekranını kullanın.',404);
       const ip=request.headers.get('CF-Connecting-IP')||'local';
       const {status,...response}=await sendChallenge(data,site,ip,env,request);
       return json(response,status);
     }
-    const notify=async row=>{try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}};
+    const notify=async row=>{
+      try{
+        const attr=await one(env.METRICS_DB,'SELECT channel FROM ops_order_source WHERE request_key=?',row.request_key);
+        await importTransport(env.METRICS_DB,site,row,attr?.channel||data.channel);
+      }catch{console.error('Order sync pending');}
+      try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}
+    };
     if(['durum','iptal','duzenle'].includes(action)||(['kart','sonra'].includes(action)&&data?.key&&Object.keys(data).length===1)){
       if(!validKey(data?.key))return error('Sipariş numarası geçersiz.',422);
       return await transportOrder(action,data,site,env,{notify});
@@ -100,7 +111,13 @@ export async function transportApi(request,site,env) {
     if(action==='fiyat')return json(await estimate(data.from,data.to,t,env,url.origin));
     if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s().-]{7,24}$/.test(data.phone)||
       !/^\d{10,15}$/.test(data.phone.replace(/\D/g,'')))return error('Alış ve bırakış noktalarını ve ulaşılabilir telefon numaranızı kontrol edin.',422);
-    if(['odeme','kart','sonra'].includes(action))return await transportOrder(action,data,site,env,{notify,request,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
+    if(['odeme','kart','sonra'].includes(action)){
+      const response=await transportOrder(action,data,site,env,{notify,request,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
+      if(action==='odeme'&&response.ok&&data.channel)try{
+        await run(db,'INSERT OR IGNORE INTO ops_order_source VALUES(?,?)',data.key,channelOf(data.channel));
+      }catch{}
+      return response;
+    }
     if(await db.prepare('SELECT 1 FROM transport_orders WHERE request_key=?').bind(data.key).first())return error('Bu siparişin ödeme adımını kullanın.',409);
     const get=()=>db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
     let row=await get(),cookie;

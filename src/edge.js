@@ -1,4 +1,6 @@
 import {transportApi,transportPath} from './transport.js';
+import {operations} from './operations.js';
+import {controlHost,rootHost} from './ops-data.js';
 import {transportAdmin} from './transport-admin.js';
 import {adminReport,countEvent,counterPrefix} from './counters.js';
 import {configPath, googleConfigScript} from './measurement.js';
@@ -16,7 +18,7 @@ export function createWorker(routes, publicPaths) {
     async fetch(request, env) {
       const url = new URL(request.url);
       const host = url.hostname.toLowerCase().replace(/\.$/, '');
-      const site = routes.get(host);
+      const site = host===controlHost ? {domain:controlHost,paths:[]} : routes.get(host);
       if (!site) return new Response('Yayın bulunamadı.', {status:404});
 
       const paths = site.paths || ['/'];
@@ -33,6 +35,16 @@ export function createWorker(routes, publicPaths) {
         const {status,location} = domainRedirect(host,site.domain,request.method,url.pathname + url.search,paths);
         return Response.redirect(location,status);
       }
+      if(url.pathname==='/seo-report.json'){
+        if(host!==controlHost)return new Response(null,{status:404});
+        return operations(request,site,env,routes);
+      }
+      if(host===rootHost&&['/is-ortagi','/taleplerim'].includes(url.pathname)){
+        url.pathname+='/';return Response.redirect(url.href,308);
+      }
+      if(host===controlHost&&!publicPaths.has(url.pathname)||url.pathname.startsWith('/api/merkez/')||
+          host===rootHost&&['/is-ortagi/','/taleplerim/'].includes(url.pathname))
+        return operations(request,site,env,routes);
       if (!url.pathname.endsWith('/') && paths.includes(url.pathname + '/')) {
         url.pathname += '/';
         return Response.redirect(url.href, 308);

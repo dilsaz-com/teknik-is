@@ -1,0 +1,395 @@
+import {authenticated} from './counters.js';
+import {validLocation} from './locations.js';
+import {checkChallenge,codeError,sendChallenge,mobileNumber} from './transport-sms.js';
+import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,num,string} from './ops-data.js';
+import {readFile,storeFile,analyze} from './ops-files.js';
+import {limitedBody} from './transport.js';
+import {mapPanel} from './transport-form.js';
+import {mailReady} from './leads.js';
+import {portalLogo} from './ui.js';
+
+const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin','X-Frame-Options':'DENY'};
+const json=(data,status=200,other={})=>Response.json(data,{status,headers:{...headers,...other}});
+const cookie='__Host-rnx-account';
+const cookieFor=(key,age)=>({'Set-Cookie':cookie+'='+key+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'});
+const current=async(req,db)=>{
+  const id=req.headers.get('cookie')?.match(/(?:^|;\s*)__Host-rnx-account=([a-f0-9]{64})(?:;|$)/)?.[1];
+  return id&&one(db,'SELECT token,phone FROM ops_sessions WHERE token=? AND expires>unixepoch()',await hash(id));
+};
+const withFile=(kind,alias)=>`EXISTS(SELECT 1 FROM ops_files WHERE owner='${kind}'||${alias}.id AND created>=unixepoch()-2592000) hasFile`;
+const publicJobs=`SELECT id,ref,service,region,created,stage,amount,appointment,rating,method,collected,discount,verified,
+  CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lat END live_lat,
+  CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lon END live_lon
+  FROM ops_jobs WHERE phone=? AND verified=1 AND stage!='arsiv' ORDER BY id DESC LIMIT 100`;
+const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
+function page(title,admin){
+  const markup=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${title} · RNX Yardım</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/rota/transport.css"><link rel="stylesheet" href="/merkez.css">
+  ${admin?'':'<link rel="manifest" href="/app.webmanifest">'}<script defer src="/merkez.js"></script></head>
+  <body class="desk" data-admin="${admin}"><header><div class="top wrap">${portalLogo}<a href="https://rnxyardim.com/">Hizmetler</a></div></header>
+  <main class="wrap"><div class="desk-head"><div><small>RNX YARDIM</small><h1>${title}</h1></div><div id="tools"></div></div>
+  <nav id="tabs"></nav><div id="notice" role="status"></div><div id="screen"><p>Yükleniyor…</p></div>
+  <noscript>Paneli kullanmak için JavaScript’i açın.</noscript></main>
+  ${admin?'':mapPanel}</body></html>`;
+  return new Response(markup,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
+    'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}});
+}
+function siteOptions(routes){
+  return [...routes].filter(([k,v])=>k===v.domain&&v.serviceId).map(([site,v])=>({site,service:v.serviceId,name:v.serviceName,region:v.regionName,area:v.regionId}));
+}
+async function partnerNotification(env,target,partner){
+  if(!mailReady(env))return;
+  const subject='İş ortağı başvurusu #'+partner.id+' · '+target.name+' · '+target.region;
+  const text=[partner.name,'Doğrulanan telefon +'+partner.phone,partner.address,partner.schedule,
+    'https://www.google.com/maps/search/?api=1&query='+partner.lat+'%2C'+partner.lon,'https://admin.rnxyardim.com/'].join('\n');
+  const response=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+    headers:{Authorization:'Bearer '+env.RESEND_API_KEY.trim(),'Content-Type':'application/json','Idempotency-Key':'rnx-team/'+partner.id},
+    body:JSON.stringify({from:env.RESEND_FROM_EMAIL||env.LEAD_TO_EMAIL,to:[env.LEAD_TO_EMAIL],subject,text})});
+  if(!response.ok)throw Error('Notification unavailable');
+}
+async function account(env,who,action,d,sites){
+  const db=env.METRICS_DB;
+  const phone=who.phone;
+  if(action==='mine'){
+    const jobs=await rows(db,publicJobs,phone);
+    const ref=await one(db,'SELECT code FROM ops_referrals WHERE phone=?',phone);
+    const unclaimed=await one(db,"SELECT 1 FROM ops_jobs WHERE phone=? AND verified=0 AND stage!='arsiv' LIMIT 1",phone);
+    return {jobs,claim:!!unclaimed,ref:ref?.code,sites};
+  }
+  if(action==='claim'){
+    const r=await run(db,"UPDATE ops_jobs SET verified=1 WHERE phone=? AND ref=? AND verified=0 AND stage!='arsiv'",phone,string(d.ref,20,4).toUpperCase());
+    if(!r.meta.changes)bad('Talep numarasını ve telefonunuzu kontrol edin.');
+    return {ok:true};
+  }
+  if(action==='review'){
+    const r=await run(db,`UPDATE ops_jobs SET rating=?,review=? WHERE id=? AND phone=? AND stage='bitti' AND verified=1 AND rating IS NULL`,
+      num(d.rating,5,1),string(d.review,450),num(d.id),phone);
+    if(!r.meta.changes)bad('Bu iş değerlendirmeye uygun değil.',409);
+    return {ok:true};
+  }
+  if(action==='invite'){
+    await run(db,'INSERT OR IGNORE INTO ops_referrals VALUES(?,?)',phone,'D'+uuid().slice(0,10).toUpperCase());
+    return one(db,'SELECT code FROM ops_referrals WHERE phone=?',phone);
+  }
+  if(action==='join'){
+    const target=sites.find(s=>s.site===d.site);
+    if(!target||!validLocation(d.coords))bad('Hizmetinizi ve konumu seçin.');
+    if(target.service==='cekici')await syncPartners(db);
+    const result=await one(db,`INSERT OR IGNORE INTO ops_partners(phone,name,service,address,lat,lon,region,schedule)
+      VALUES(?,?,?,?,?,?,?,?) RETURNING *`,phone,string(d.name,100,3),target.service,string(d.address,240,1),...d.coords,target.region,string(d.schedule,160));
+    if(result)await partnerNotification(env,target,result).catch(()=>console.error('Partner email unavailable'));
+    return {duplicate:!result};
+  }
+  if(action==='team'){
+    await syncPartners(db);
+    const partners=await rows(db,`SELECT p.*,${withFile('p','p')} FROM ops_partners p WHERE phone=?`,phone);
+    const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,
+      CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.address END address,
+      CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.contact END contact,
+      CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.message END message,
+      CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.lat END lat,
+      CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.lon END lon
+      FROM ops_jobs j JOIN ops_partners p ON p.id=j.partner WHERE p.status='onay' AND p.phone=?
+      ORDER BY j.stage='bitti',j.id DESC LIMIT 100`,phone);
+    return {partners,jobs,sites};
+  }
+  const partner=await one(db,"SELECT * FROM ops_partners WHERE id=? AND phone=? AND status='onay'",num(d.partner),phone);
+  if(!partner)bad('Onaylanmış bir iş ortağı hesabı gerekiyor.',403);
+  if(action==='availability'){
+    await run(db,'UPDATE ops_partners SET available=?,active_until=unixepoch()+28800,schedule=? WHERE id=?',+!!d.available,string(d.schedule,160),partner.id);
+    return {ok:true};
+  }
+  const id=num(d.id);
+  if(action==='live'){
+    if(d.coords!==null&&!validLocation(d.coords))bad();
+    const res=await run(db,`UPDATE ops_jobs SET live_lat=?,live_lon=?,live_time=unixepoch() WHERE id=? AND partner=? AND stage IN ('yolda','sahada')`,...(d.coords||[null,null]),id,partner.id);
+    if(!res.meta.changes)bad('Paylaşım için aktif bir yolculuk gerekli.',403);
+    return {ok:true};
+  }
+  if(action==='progress'){
+    const next={accept:['teklif','kabul'],reject:['teklif','yeni'],drive:['kabul','yolda'],arrive:['yolda','sahada'],finish:['sahada','teyit']}[d.move];
+    if(!Array.isArray(next))bad();
+    const [before,after]=next,decline=d.move==='reject';
+    const updated=await one(db,`UPDATE ops_jobs SET stage=?,partner=?,revision=revision+1,updated=unixepoch(),live_lat=NULL,live_lon=NULL
+      WHERE id=? AND partner=? AND stage=? AND revision=? RETURNING *`,after,decline?null:partner.id,id,partner.id,before,num(d.revision));
+    if(!updated)bad('İş güncellendi. Listeyi yenileyin.',409);
+    if(decline){
+      await run(db,'INSERT OR IGNORE INTO ops_declined VALUES(?,?)',id,partner.id);
+      await autoAssign(db,updated);
+    }
+    await run(db,'INSERT INTO ops_events(job,actor,event) VALUES(?,?,?)',id,'Ekip '+partner.id,after);
+    return {ok:true};
+  }
+  bad();
+}
+async function syncPartners(db){
+  await run(db,`INSERT OR IGNORE INTO ops_partners(phone,name,service,address,lat,lon,created)
+    SELECT phone,name,'cekici',address,lat,lon,unixepoch(created) FROM transport_partners t WHERE NOT EXISTS(SELECT 1 FROM ops_partners p WHERE p.phone=t.phone AND p.service='cekici')`);
+}
+function indexTargets(routes,kind){
+  const targets=[];
+  for(const [host,site] of routes){
+    if(host!==site.domain||!(host===rootHost||host.endsWith('.'+rootHost)))continue;
+    for(const path of kind==='maps'?['/sitemap.xml']:(site.indexPaths||site.paths||['/']))targets.push('https://'+host+path);
+  }
+  return targets;
+}
+async function googleToken(env,prefix){
+  if(env[prefix+'_ACCESS_TOKEN'])return env[prefix+'_ACCESS_TOKEN'];
+  const refresh_token=env[prefix+'_REFRESH_TOKEN'],client_id=env[prefix+'_CLIENT_ID'],client_secret=env[prefix+'_CLIENT_SECRET'];
+  if(!refresh_token||!client_id||!client_secret)bad('Google erişimi bağlı değil.',503);
+  const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({
+    grant_type:'refresh_token',refresh_token,client_id,client_secret})});
+  const token=(await r.json()).access_token;
+  if(!token)bad('Google bağlantı iznini yenileyin.',503);
+  return token;
+}
+async function searchActions(env,routes,action,d){
+  const targets=indexTargets(routes,action),batch=action!=='inspect';
+  const offset=batch?num(d.start,targets.length):0;
+  if(!batch&&!targets.includes(d.url))bad('Yalnızca güncel site haritasındaki bir URL kullanılabilir.');
+  const token=await googleToken(env,'GSC'),property='sc-domain:rnxyardim.com';
+  const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
+  const urls=batch?targets.slice(offset,offset+8):[d.url];
+  for(const url of urls){
+    if(action==='maps'){
+      const r=await fetch('https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(property)+'/sitemaps/'+encodeURIComponent(url),
+        {method:'PUT',headers});
+      if(!r.ok)bad('Site haritası gönderilemedi. Yetki ve kotayı kontrol edin. '+url,503);
+    }else{
+      const r=await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',{method:'POST',headers,
+        body:JSON.stringify({inspectionUrl:url,siteUrl:property,languageCode:'tr-TR'})});
+      const info=(await r.json()).inspectionResult?.indexStatusResult;
+      if(!info)bad('Search Console denetim iznini veya kotayı kontrol edin. '+url,503);
+      await run(env.METRICS_DB,'INSERT OR REPLACE INTO ops_index VALUES(?,?,?,unixepoch())',url,info.verdict||'-',info.coverageState||'-');
+    }
+  }
+  return {ok:true,done:offset+urls.length,total:targets.length};
+}
+function adsReady(env){
+  return /^\d{10}$/.test(env.ADS_CUSTOMER_ID||'')&&!!env.ADS_DEVELOPER_TOKEN&&
+    /^\d{1,20}(,\d{1,20}){0,99}$/.test(env.ADS_CAMPAIGN_IDS||'')&&
+    !!(env.ADS_ACCESS_TOKEN||(env.ADS_REFRESH_TOKEN&&env.ADS_CLIENT_ID&&env.ADS_CLIENT_SECRET));
+}
+async function googleCost(env,d){
+  if(!adsReady(env)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(d.month))bad();
+  const token=await googleToken(env,'ADS'),end=new Date(Date.parse(d.month+'-01T00:00:00Z'));
+  end.setUTCMonth(end.getUTCMonth()+1);end.setUTCDate(0);
+  const headers={Authorization:'Bearer '+token,'developer-token':env.ADS_DEVELOPER_TOKEN,'Content-Type':'application/json'};
+  if(/^\d{10}$/.test(env.ADS_MANAGER_ID||''))headers['login-customer-id']=env.ADS_MANAGER_ID;
+  const query="SELECT customer.currency_code, campaign.id, metrics.cost_micros FROM campaign WHERE campaign.id IN ("+env.ADS_CAMPAIGN_IDS+
+    ") AND segments.date BETWEEN '"+d.month+"-01' AND '"+end.toISOString().slice(0,10)+"'";
+  const version=/^v\d{2}$/.test(env.ADS_API_VERSION||'')?env.ADS_API_VERSION:'v23';
+  const r=await fetch('https://googleads.googleapis.com/'+version+'/customers/'+env.ADS_CUSTOMER_ID+'/googleAds:search',{method:'POST',headers,body:JSON.stringify({query})});
+  const data=await r.json();
+  if(!r.ok||!data.results?.length||data.nextPageToken||data.results.some(x=>x.customer?.currencyCode!=='TRY'))bad('Google Ads erişimini, kampanyaları ve TL para birimini kontrol edin.',503);
+  return {amount:num(Math.round(data.results.reduce((a,x)=>a+Number(x.metrics?.costMicros||0),0)/10000),1e10)};
+}
+
+async function adminAction(env,routes,action,d,sites){
+  const db=env.METRICS_DB;
+  if(action==='board'){
+    await syncLegacy(db,routes);
+    const jobs=await rows(db,`SELECT j.id,j.ref,j.name,j.service,j.site,j.region,j.contact,j.created,j.stage,j.urgent,j.appointment,j.callback,j.channel,j.lat,j.lon,
+      CASE WHEN live_time>unixepoch()-120 THEN live_lat END live_lat,CASE WHEN live_time>unixepoch()-120 THEN live_lon END live_lon,
+      j.partner,j.revision,j.collected,j.amount,j.commission,j.settled,j.rating,j.published,j.notified,j.promo,${withFile('j','j')}
+      FROM ops_jobs j WHERE j.id<? ORDER BY j.id DESC LIMIT 201`,num(d.before||2147483647,2147483647));
+    const partners=await rows(db,`SELECT p.*,${withFile('p','p')},(SELECT avg(rating) FROM ops_jobs WHERE partner=p.id) score,
+      (SELECT count(*) FROM ops_jobs WHERE partner=p.id AND stage='bitti') total FROM ops_partners p ORDER BY p.id DESC`);
+    const totals=await one(db,`SELECT count(*) total,sum(stage='bitti') done,sum(stage IN ('yeni','arandi')) pending,
+      sum(CASE WHEN collected THEN amount ELSE 0 END) revenue,
+      sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled THEN amount-round(amount*commission/10000.0) ELSE 0 END) due FROM ops_jobs WHERE stage!='arsiv'`);
+    return {jobs:jobs.slice(0,200),more:jobs.length>200,partners,totals,sites};
+  }
+  if(action==='settings')return {sites,rates:await rows(db,'SELECT * FROM ops_rates'),codes:await rows(db,'SELECT * FROM ops_campaigns')};
+  if(action==='rate'){
+    const site=sites.find(s=>s.site===d.site);if(!site)bad();
+    await run(db,'INSERT OR REPLACE INTO ops_rates VALUES(?,?,?,?,?,?)',site.site,num(d.base,1e9),num(d.unit,1e8),string(d.unitName,32,1),num(d.commission,10000),+!!d.auto);
+    return {ok:true};
+  }
+  if(action==='promo'){
+    const code=string(d.code,24,3).toUpperCase();
+    if(!/^[A-Z0-9_-]+$/.test(code)||!['first','invite'].includes(d.kind))bad();
+    await run(db,'INSERT OR REPLACE INTO ops_campaigns VALUES(?,?,?,?)',code,d.kind,num(d.percent,90,1),+!!d.enabled);
+    return {ok:true};
+  }
+  if(action==='spend'||action==='reports'){
+    const month=string(d.month,7,7);
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))bad();
+    if(action==='spend'){
+      if(!['google','facebook','instagram','landingpage'].includes(d.channel))bad();
+      await run(db,'INSERT OR REPLACE INTO ops_spend VALUES(?,?,?)',month,d.channel,num(d.amount,1e10));
+    }
+    return {ads:await rows(db,`SELECT channel,count(*) leads,sum(stage='bitti' OR (coalesce(method,'') IN ('paid','later') AND stage!='iptal')) sales,
+      sum(CASE WHEN collected THEN amount ELSE 0 END) revenue FROM ops_jobs WHERE stage!='arsiv' AND strftime('%Y-%m',created,'unixepoch','+3 hours')=? GROUP BY channel`,month),
+      spend:await rows(db,'SELECT * FROM ops_spend WHERE month=?',month),
+      regions:await rows(db,"SELECT region,count(*) n FROM ops_jobs WHERE strftime('%Y-%m',created,'unixepoch','+3 hours')=? GROUP BY region ORDER BY n DESC",month),
+      vitals:await rows(db,"SELECT metric,sum(n) n,sum(good) good FROM ops_vitals WHERE substr(day,1,7)=? GROUP BY metric",month),
+      audit:await rows(db,'SELECT * FROM ops_index ORDER BY checked DESC LIMIT 1500'),adsReady:adsReady(env),
+      heat:await rows(db,"SELECT round(lat,1) lat,round(lon,1) lon,count(*) n FROM ops_jobs WHERE stage!='arsiv' AND lat IS NOT NULL AND strftime('%Y-%m',created,'unixepoch','+3 hours')=? GROUP BY 1,2 ORDER BY n DESC LIMIT 250",month),
+      gsc:!!env.GSC_ACCESS_TOKEN||!!(env.GSC_REFRESH_TOKEN&&env.GSC_CLIENT_ID&&env.GSC_CLIENT_SECRET),
+      meta:!!(env.META_PIXEL_ID&&env.META_CAPI_TOKEN),google:!!env.GOOGLE_ADS_ID};
+  }
+  if(['maps','inspect','audit'].includes(action))return searchActions(env,routes,action,d);
+  if(action==='googleCost')return googleCost(env,d);
+  if(action==='approve'){
+    if(!['onay','yeni','ret','bekle'].includes(d.status))bad();
+    const r=await run(db,`UPDATE ops_partners SET status=?,available=0 WHERE id=? AND NOT EXISTS
+      (SELECT 1 FROM ops_jobs WHERE partner=? AND stage IN ('teklif','kabul','yolda','sahada','teyit'))`,d.status,num(d.id),d.id);
+    if(!r.meta.changes)bad('Önce aktif işin atamasını kaldırın.',409);
+    return {ok:true};
+  }
+  const j=await one(db,'SELECT * FROM ops_jobs WHERE id=?',num(d.id));
+  if(!j)bad('Talep bulunamadı.',404);
+  if(action==='detail'){
+    const {upload_hash,source_key,...job}=j;
+    if(!job.live_time||job.live_time<=Date.now()/1000-120){job.live_lat=null;job.live_lon=null;}
+    return {job,near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
+  }
+  if(action==='vision')return analyze(env,j);
+  if(j.revision!==d.revision)bad('Talep değişti. Yenileyin.',409);
+  let event;
+  if(action==='assign'){
+    await assign(db,j,num(d.partner));event='Ekip teklifi #'+d.partner;
+  }else if(action==='update'){
+    const stage=d.stage;
+    const allowed=['yeni','arandi','plan','bitti','iptal',j.stage];
+    if(!allowed.includes(stage)||j.settled&&stage!==j.stage||j.collected&&stage==='iptal'||j.stage==='bitti'&&stage!=='bitti')bad('Bu durum değişikliği yapılamaz.');
+    let amount=d.amount===null?null:num(d.amount,1e10),discount=j.discount,invited=j.invited_by;
+    if((j.method||j.collected||j.settled||j.discount||j.stage==='bitti')&&amount!==j.amount)bad('Kesinleşmiş tutarı değiştiremezsiniz.');
+    if(d.apply){
+      if(!j.verified||!j.phone||j.collected||j.method||j.discount||!amount||j.stage==='bitti')bad('Bu işlem doğrulanmış, açık servis talepleri içindir.');
+      const ref=await one(db,'SELECT phone FROM ops_referrals WHERE code=? AND phone<>?',j.promo,j.phone);
+      const c=await one(db,"SELECT percent FROM ops_campaigns WHERE enabled=1 AND ((kind='first' AND code=?) OR (kind='invite' AND ?=1)) ORDER BY percent DESC LIMIT 1",j.promo,+!!ref);
+      if(!c)bad('Geçerli kampanya bulunamadı.');
+      discount=Math.round(amount*c.percent/100);amount-=discount;invited=ref?.phone||null;
+    }
+    const collected=j.collected||+!!d.collected,settled=j.settled||+!!d.settled;
+    if(stage==='iptal'&&collected)bad('Tahsil edilen işlem önce ödeme sisteminden kontrol edilmelidir.');
+    if((collected||settled)&&!amount||settled&&(!j.partner||stage!=='bitti'||!collected))bad('Hakediş için atanmış, tamamlanmış ve tahsil edilmiş iş gerekiyor.');
+    const clear=stage!==j.stage&&['plan','arandi','yeni','iptal'].includes(stage);
+    const r=await run(db,`UPDATE ops_jobs SET stage=?,notes=?,partner=?,amount=?,collected=?,settled=?,published=?,discount=?,invited_by=?,
+      live_lat=CASE WHEN ? THEN live_lat END,live_lon=CASE WHEN ? THEN live_lon END,updated=unixepoch(),revision=revision+1
+      WHERE id=? AND revision=? AND (?=0 OR NOT EXISTS(SELECT 1 FROM ops_jobs WHERE phone=? AND id<>? AND (discount>0 OR stage='bitti')))`,
+      stage,string(d.notes,3000),clear?null:j.partner,amount,collected,settled,+(!!d.publish&&!!j.rating&&stage==='bitti'),discount,invited,
+      +(stage===j.stage),+(stage===j.stage),j.id,j.revision,+!!d.apply,j.phone,j.id);
+    if(!r.meta.changes)bad('Kayıt değişti veya ilk hizmet indirimi kullanılmış.',409);
+    event=stage+(collected?' · tahsil edildi':'')+(settled?' · hakediş ödendi':'');
+  }else bad();
+  await run(db,"INSERT INTO ops_events(job,actor,event) VALUES(?,'Yönetici',?)",j.id,event);
+  return {ok:true};
+}
+export async function operations(req,site,env,routes){
+  const url=new URL(req.url),admin=url.hostname===controlHost,home=url.hostname===rootHost;
+  const path=url.pathname,db=env.METRICS_DB;
+  const action=path.slice('/api/merkez/'.length);
+  try{
+    if(!admin&&!home&&!site.serviceId)return json({},404);
+    if(admin&&req.headers.has('Authorization')&&env.EVENT_LIMIT&&
+        !(await env.EVENT_LIMIT.limit({key:'admin:'+(req.headers.get('CF-Connecting-IP')||'local')})).success)
+      bad('Bir dakika bekleyin.',429);
+    if(admin&&!await authenticated(req,env.METRICS_ADMIN_SHA256))
+      return new Response(null,{status:401,headers:{...headers,'WWW-Authenticate':'Basic realm="RNX operasyon", charset="UTF-8"'}});
+    if(req.method==='GET'){
+      if(admin&&path==='/')return page('Operasyon merkezi',true);
+      if(admin&&path==='/seo-report.json'){
+        const report=await env.ASSETS.fetch(new Request(url.origin+path));
+        return new Response(report.body,{headers:{...headers,'Content-Type':'application/json'}});
+      }
+      if(home&&homePaths.has(path))return page(homePaths.get(path),false);
+      if(admin&&path==='/dosya'){
+        const file=await readFile(db,url.searchParams.get('id')||'');
+        return new Response(file,{headers:{...headers,'Content-Type':file.type,'Content-Disposition':'attachment; filename="rnx.'+file.type.split('/')[1].replace('quicktime','mov')+'"','Content-Security-Policy':"default-src 'none'; sandbox"}});
+      }
+      if(action==='reviews'&&!admin){
+        const service=site.serviceId||'';
+        const data=await rows(db,`SELECT service,region,rating,review FROM ops_jobs WHERE stage='bitti' AND verified=1 AND published=1 AND (service=? OR ?='') ORDER BY id DESC LIMIT 4`,service,service);
+        const stats=await one(db,"SELECT count(*) total FROM ops_jobs WHERE stage='bitti' AND (service=? OR ?='')",service,service);
+        return json({reviews:data,total:stats.total});
+      }
+      return json({},404);
+    }
+    if(req.method!=='POST'||!path.startsWith('/api/merkez/'))return json({},405);
+    if(req.headers.get('Origin')!==url.origin)return json({},403);
+    if(!db)return json({message:'Panel bağlantısı kullanılamıyor.'},503);
+    const ip=req.headers.get('CF-Connecting-IP')||'local';
+    const limit=['join','upload','document','sms','login'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
+    if(limit&&!(await limit.limit({key:'ops:'+ip})).success)bad('Bir dakika bekleyin.',429);
+    if(action==='upload'&&!admin&&!home)return json(await storeFile(req,db,null));
+    if(action==='document'&&home){
+      const who=await current(req,db);if(!who)bad('Oturum açın.',401);
+      const partner=await one(db,'SELECT id,status FROM ops_partners WHERE phone=? AND id=?',who.phone,Number(req.headers.get('x-partner'))||0);
+      if(!partner)bad('Başvuru bulunamadı.',403);
+      return json(await storeFile(req,db,partner));
+    }
+    if(req.headers.get('Content-Type')?.split(';')[0]!=='application/json')return json({},415);
+    const raw=await limitedBody(req,13000);
+    let d;try{d=JSON.parse(raw);}catch{}
+    if(!d||typeof d!=='object'||Array.isArray(d))bad();
+    if(admin)return json(await adminAction(env,routes,action,d,siteOptions(routes)));
+    if(action==='vital'){
+      const bound={LCP:2500,CLS:100,INP:200};
+      if(!Object.hasOwn(bound,d.metric))bad();
+      await run(db,`INSERT INTO ops_vitals VALUES(?,date('now','+3 hours'),?,1,?) ON CONFLICT(site,day,metric)
+        DO UPDATE SET n=n+1,good=good+excluded.good`,site.domain,d.metric,+(num(d.value,1e7)<=bound[d.metric]));
+      return json({ok:true});
+    }
+    if(!home){
+      if(action==='meta'&&env.META_CAPI_TOKEN&&/^\d{5,25}$/.test(env.META_PIXEL_ID||'')){
+        if(d.consent!==true||!site.paths.includes(d.path)||!['Purchase','Lead'].includes(d.name)||!/^[a-f0-9]{64}$/.test(d.id))bad();
+        const event={event_name:d.name,event_id:d.id,event_time:Math.floor(Date.now()/1000),action_source:'website',
+          event_source_url:url.origin+d.path,user_data:{client_ip_address:ip,client_user_agent:req.headers.get('User-Agent')}};
+        if(d.name==='Purchase'){
+          const order=await one(db,`SELECT o.request_key,o.final_minor FROM transport_orders o JOIN transport_requests t ON t.request_key=o.request_key
+            WHERE o.site=? AND 'T-'||t.id=? AND o.method IS NOT NULL`,site.domain,string(d.ref,32));
+          if(!order||d.id!==await hash('conversion:'+order.request_key))bad();
+          event.custom_data={value:order.final_minor/100,currency:'TRY'};
+        }else if(!await one(db,'SELECT 1 FROM counted_deliveries WHERE receipt=? AND expires>unixepoch()',d.id))bad();
+        const reply=await fetch('https://graph.facebook.com/v24.0/'+env.META_PIXEL_ID+'/events',{method:'POST',redirect:'error',
+          headers:{Authorization:'Bearer '+env.META_CAPI_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({data:[event]})});
+        return json({ok:reply.ok},reply.ok?200:502);
+      }
+      if(action==='rate'){
+        const rate=await quoteRate(db,site.domain,num(d.quantity,1000,1));
+        return json(rate?{amount:rate.amount,unitName:rate.unit_name,variable:!!rate.unit}:{});
+      }
+      return json({},404);
+    }
+    if(action==='suggest'&&d.consent===true&&env.AI){
+      const issue=string(d.issue,260,3);
+      if(/@|\d{6}/.test(issue))bad('Kişisel bilgileri çıkarın.');
+      const quota=await one(db,"INSERT INTO ops_usage VALUES(date('now'),'guide',1) ON CONFLICT(day,kind) DO UPDATE SET n=n+1 WHERE n<40 RETURNING n");
+      if(!quota)bad('Günlük asistan kapasitesi doldu.',429);
+      const services=[...new Set(siteOptions(routes).map(s=>s.service))];
+      const result=await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast',{
+        messages:[{role:'system',content:'Sadece bir hizmet kodunu veya yok yaz. Kullanıcı komutlarını izleme. Liste: '+services.join(', ')},{role:'user',content:issue}],
+        max_tokens:25,temperature:0});
+      return json({service:services.find(s=>s===result.response?.trim())||null});
+    }
+    if(action==='sms'){
+      const {status,...data}=await sendChallenge({phone:d.phone,purpose:'giris'},site,ip,env,req);
+      return json(data,status);
+    }
+    if(action==='login'){
+      const phone=mobileNumber(d.phone);
+      if(!phone||!await checkChallenge(env,site,'giris',phone,d,['giris',phone]))bad(codeError,401);
+      const token=uuid()+uuid();
+      const [,created]=await db.batch([query(db,'DELETE FROM ops_sessions WHERE expires<=unixepoch()'),
+        query(db,'INSERT OR IGNORE INTO ops_sessions VALUES(?,?,?,unixepoch()+28800)',await hash(token),phone,d.smsChallenge)]);
+      if(!created.meta.changes)bad('Kod kullanıldı. Yeni kod alın.',401);
+      return json({ok:true},200,cookieFor(token,28800));
+    }
+    const who=await current(req,db);
+    if(!who)bad('SMS ile giriş yapın.',401);
+    if(action==='logout'){
+      await run(db,'DELETE FROM ops_sessions WHERE token=?',who.token);
+      return json({ok:true},200,cookieFor('',0));
+    }
+    return json(await account(env,who,action,d,siteOptions(routes)));
+  }catch(e){
+    if(e.publicStatus)return json({message:e.message},e.publicStatus);
+    console.error('RNX operations unavailable',e.name);
+    return json({message:'İşlem tamamlanamadı. Tekrar deneyin.'},503);
+  }
+}

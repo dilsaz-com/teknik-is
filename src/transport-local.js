@@ -7,11 +7,11 @@ export function localTransportEnv(config,preview) {
   const path=preview?':memory:':config.TRANSPORT_DB_PATH||'data/transport.sqlite';
   if(!preview)mkdirSync(dirname(path),{recursive:true});
   const sql=new DatabaseSync(path);
-  for(const name of ['0001-measurement','0002-transport','0003-transport-orders','0004-transport-sms','0005-transport-closed','0006-transport-partners'])
+  for(const name of ['0001-measurement','0002-transport','0003-transport-orders','0004-transport-sms','0005-transport-closed','0006-transport-partners','0007-operations'])
     sql.exec(readFileSync(new URL('../migrations/'+name+'.sql',import.meta.url),'utf8'));
   function prepare(query,values=[]){
     const statement=sql.prepare(query);
-    return {bind:(...args)=>prepare(query,args),first:()=>statement.get(...values),
+    return {bind:(...args)=>prepare(query,args.map(v=>v instanceof ArrayBuffer?new Uint8Array(v):v)),first:()=>statement.get(...values),
       all:()=>({results:statement.all(...values)}),run:()=>({meta:statement.run(...values)})};
   }
   return {...config,METRICS_DB:{prepare,batch(items){

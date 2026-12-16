@@ -230,3 +230,20 @@ footer{padding:32px 0}.foot{flex-wrap:wrap}.foot>span{color:var(--muted);font-si
 @media(max-width:1150px){.service-home{display:none}}
 @media(max-width:700px){.rnx-logo img{width:9.15rem}}
 @media(max-width:375px){.rnx-logo img{width:7.9rem}.top{gap:.35rem}.head-phone{padding:.48rem .38rem;font-size:.74rem}}
+
+.account-links,.extra-picks{display:flex;align-items:center;gap:.8rem 1.35rem;flex-wrap:wrap}
+.account-links{margin-block:1.4rem;font-size:.94rem;font-weight:700}
+.account-links a{display:flex;align-items:center;gap:.35rem;color:var(--accent)}
+.account-links .icon{width:1rem}.feedback-list{margin-block:2rem}
+.feedback-list p{padding:1rem;border-left:4px solid var(--accent);margin-top:.6rem;background:#f2f5f6}
+.inquiry [hidden]{display:none}
+.inquiry .extra-picks label,.inquiry .ai-choice:not([hidden]){display:flex;gap:.5rem;align-items:center;margin:.1rem 0 .6rem}
+.inquiry [type=checkbox]{margin:0;accent-color:var(--accent);height:1.2rem;width:1.2rem;flex:none}
+.inquiry .extras{border-block:1px solid var(--rule);margin:.5rem 0 1rem}
+.inquiry .extras summary{font:650 .94rem 'DM Sans',sans-serif;padding:.85rem 0;cursor:pointer;color:var(--accent)}
+.inquiry .extras summary::after{content:'+';margin-left:.3rem}.inquiry .extras[open] summary::after{content:'−'}
+.inquiry [data-estimate]{padding:1rem;border-radius:.6rem;background:var(--paper)}
+.inquiry .draft-clear{border:0;padding:.4rem;background:none;text-decoration:underline;color:var(--accent)}
+.inquiry input[type=file],.inquiry input[type=datetime-local]{max-width:100%;min-width:0}
+.form-result a{font-weight:700;color:var(--accent)}
+@media(max-width:600px){.account-links{font-size:.83rem;gap:.7rem}.inquiry input[type=datetime-local]{appearance:none}.extra-picks{gap:.6rem}}

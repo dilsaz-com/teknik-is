@@ -220,7 +220,7 @@
         new ResizeObserver(()=>{if(panel.open)map.invalidateSize({animate:false});}).observe(inside('#route-map'));
       }
       map.invalidateSize();
-      const stored=stops[which],target=stored?.coords||stops[which==='from'?'to':'from']?.coords||center;
+      const stored=stops[which],target=stored?.coords||stops[which==='from'?'to':'from']?.coords||centers[document.body.dataset.region]||center;
       map.setView(target,stored?17:12,{animate:false});
       useCenter.disabled=false;input.disabled=false;inside('[data-search]').disabled=false;
       hint.textContent=instructions;
@@ -334,7 +334,7 @@
     focusTrip(el('#tasima-title'));
   }
   function complete(r){
-    finished=true;
+    finished=true;window.rnxOrder?.(r);
     resetTrip();
     const callback=r.state==='callback',title=el('#trip-complete-title');
     title.textContent=callback?'Geri arama talebiniz alındı':'Siparişiniz alındı';
@@ -386,7 +386,7 @@
     catch(e){if(v===version)status.textContent=e.message;}
     finally{if(v===version){calc.disabled=false;calc.removeAttribute('aria-busy');}}
   };
-  const payload=()=>({from:stops.from.coords,to:stops.to.coords,pickup:stops.from.label,dropoff:stops.to.label,phone:phone.value.trim(),key,
+  const payload=()=>({channel:window.rnxSource?.(),from:stops.from.coords,to:stops.to.coords,pickup:stops.from.label,dropoff:stops.to.label,phone:phone.value.trim(),key,
     revision:offer.revision,price:offer.price,kind:offer.kind});
   form.onsubmit=async e=>{
     e.preventDefault();if(!offer||submitting||locked||finished)return;

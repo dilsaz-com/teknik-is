@@ -226,3 +226,42 @@ Kod 5 dakika geçerlidir. En fazla 5 denemeye izin verilir. Aynı numaraya yeni 
 Yeni kurulumda `METRICS_DB` için `migrations/0006-transport-partners.sql` dosyasını çalıştırın. Ödeme Worker’ındaki SMS hizmeti `basvuru` türünü desteklemelidir. Müşteri ve başvuru kodları birbirinin yerine kullanılamaz. Aynı tarayıcıda önceden doğrulanmış numara için mevcut doğrulama geçerlidir. Numara hangi biçimde girilirse girilsin tüm kanallarda tek kayıt açılır.
 
 [Başvuru yönetimi](https://cekici.rnxyardim.com/admin/tasima/?basvurular=1) taşıma paneliyle aynı yönetici girişini kullanır. İletişim ve konum bilgileri yalnızca yetkili inceleme için kayıt altına alınır. Resend, bildirimi `LEAD_TO_EMAIL` adresine iletir. İletim onayı alınamayan kayıtları buradan tekrar gönderebilirsiniz. İşlem sonunda başvuru sahibi otomatik olarak hizmet sağlayıcısı yapılmaz. Takip durumu değişiklikleri arama ekibi içindir.
+
+## RNX Yardım operasyon merkezi
+
+Ana portalda konuma göre bölge önerisi, ihtiyaç metninden hizmet bulma ve uygulamayı ana ekrana ekleme seçenekleri bulunur. Konum izni tercih üzerine alınır. Varsayılan ihtiyaç eşleştirmesi tarayıcıda çalışır. Hizmet sayfalarındaki iletişim ve yazılı teklif formları aciliyet, telefonla geri arama, randevu tercihi ve isteğe bağlı bir dosyayı destekler. Randevu saatini ekip teyit eder. Yazılı taslak aynı sekmede 30 dakika kalır. Gönderim ve “Taslağı sil” bu kaydı temizler. Çevrimdışı ekranda yalnızca yardım hattı görünür.
+
+| Adres | Kullanım |
+|---|---|
+| [Yönetim](https://admin.rnxyardim.com/) | Mevcut `admin` kullanıcısı ve sayaç parolası ile girilir. Yönetim parolasının SHA-256 özeti `METRICS_ADMIN_SHA256` Worker secret değeridir. |
+| [Taleplerim](https://rnxyardim.com/taleplerim/) | SMS ile giriş, talep takibi, ekibin paylaştığı son konum, WhatsApp, tamamlanan işe tek değerlendirme ve arkadaş daveti |
+| [İş ortağı](https://rnxyardim.com/is-ortagi/) | SMS ile başvuru, belge, müsaitlik, iş teklifi kabul veya ret, durum, canlı konum ve hakediş takibi |
+| [Kilometre tarifesi](https://cekici.rnxyardim.com/admin/tasima/) | Taşıma satın alma ekranında uygulanan mevcut tarife |
+
+### İş akışı
+
+1. Yönetimde **Ekipler** bölümünden başvuru ve belgeyi inceleyin. Telefon teyidinin ardından ekibi onaylayın. Onaylı ekip kendi profilindeki müsaitliği sekiz saat için açar. Bir telefon aynı hizmete bir kez başvurabilir. Ekip bildirimleri panel açıkken çalışır. Arka planda sürekli bildirim gönderilmez.
+2. **Tarifeler** bölümünde hizmet ve bölgeyi seçin. Yazılı teklif tahmini başlangıç bedeli ile miktar × birim bedelinin toplamıdır. Başlangıçta iki bedel de sıfırdır ve tahmin gösterilmez. Komisyon varsayılan olarak sıfırdır. Tarife güncellemeleri önceki işleri değiştirmez. İsteğe bağlı en yakın ekibe teklif özelliği başlangıçta kapalıdır. Açıldığında iş konumuna kuş uçuşu 40 km içinde, aynı hizmet için onaylı ve müsait bir ekibe teklif gider. Bu mesafe çekici güzergâh hesabını değiştirmez. Reddedilen teklif sıradaki uygun ekibe geçer.
+3. **Talepler** bölümünde kaydı açıp görüşme notu ekleyin, fiyatı ve randevuyu teyit edin, ekibe iş iletin. Ekip kabul etmeden iletişim bilgisi ve tam konum göremez. Ekip konumunu izinle, açık ekrandan paylaşabilir. İki dakikadan eski veri haritada gösterilmez. İş adımlarını ekip günceller. Tamamlanma onayı yöneticidedir.
+4. **Finans** tahsilat ve hakedişi izler. Ödendi işaretlemek banka transferi başlatmaz. Bir işin hakedişi atanmış, tamamlanmış ve tahsil edilmiş olması halinde işaretlenebilir. **Tarifeler** içinden ilk hizmet ve arkadaş daveti kuponları tanımlanabilir. İndirim doğrulanmış açık bir servis talebine yönetici tarafından uygulanır. Kartla ödenmiş veya ödeme yöntemi kesinleşmiş taşıma bedeline ek indirim uygulanmaz.
+5. Müşteri hesabı doğrulanmış cep telefonu ile açılır. Giriş SMS’i sipariş doğrulamasından ayrıdır. Oturum sekiz saatlik güvenli HttpOnly çerez kullanır. Önceden doğrulanmamış taleplerin müşteriye açılması için ayrıca form sonunda verilen RNX numarası gerekir. Müşteri tamamlanmış hizmete puan verebilir. Yönetici onayladığında yorum isimsiz yayımlanır. Yayımdan önce kişisel bilgi kontrolü yapın.
+6. **Reklam ve SEO** aylık kanal maliyetini, sipariş ve tahsilatları, yaklaşık 10 km hücrelerde talep yoğunluğunu, tarayıcı performans göstergelerini ve içerik benzerlik raporunu gösterir. Benzerlik taraması ana içerikteki beş kelimelik dizilerin Jaccard oranını karşılaştırır. %75 ve üstünde eşleşme raporlanır. Bu ölçüm Google dizin durumunu göstermez. Kimlikler bağlandıktan sonra yönetici Search Console’a site haritalarını gönderebilir, tek sayfa veya bütün sayfalar için denetim başlatabilir. Toplu işlem boyunca sekmeyi açık tutun.
+
+### Kurulum ve sınırlar
+
+Üretimde `migrations/0007-operations.sql` dosyasını önceki geçişlerin ardından `METRICS_DB` üzerinde uygulayın. Cloudflare’daki `admin.rnxyardim.com` için proxied DNS ve uygulamaya bağlı wildcard Worker rotası gerekir. `PAYMENTS` servisi `giris` SMS amacını desteklemelidir. Yeni iş ortağı başvuruları sistemin mevcut Resend ayarlarıyla bildirilir. Yönetim, müşteri ve iş ortağı ekranları dizine kapalıdır.
+
+Dosyalar D1 içinde parçalar halinde saklanır. Talep için bir görsel veya kısa video, başvuru için bir PDF veya görsel kabul edilir. Dosya başına 4 MiB, UTC günü başına 24 MiB, toplam yükleme için 700 MiB sınırı vardır. Yönetici erişimi 30 günle sınırlıdır. Otomatik kalıcı silme görevi etkin değildir. Saklama ve silme takvimini işletmenin veri politikası ile ayrıca belirleyin. Kimlik ve banka bilgileri yüklenmemelidir. `AI` Workers AI bağlantısı yalnız ayrı izinle hizmet önerisi ve yöneticinin başlattığı JPEG ön incelemesi için kullanılır. Günlük sınırlar 40 metin ve 10 görseldir. Görüşme özeti yerel olarak hazırlanır.
+
+### İsteğe bağlı bağlantılar
+
+Cloudflare Worker değişkenlerini ve gizli anahtarlarını aşağıdaki adlarla tanımlayın. Yetki bilgilerini depoya kaydetmeyin.
+
+| Bağlantı | Ayarlar |
+|---|---|
+| Google Ads | `GOOGLE_ADS_ID` ile `GOOGLE_ADS_PHONE_LABEL`, `GOOGLE_ADS_WHATSAPP_LABEL`, `GOOGLE_ADS_LEAD_LABEL` ve `GOOGLE_ADS_PURCHASE_LABEL` |
+| Google Ads maliyeti | `ADS_CUSTOMER_ID`, `ADS_DEVELOPER_TOKEN`, `ADS_CAMPAIGN_IDS` (virgülle ayrılmış sayısal kampanya kimlikleri), gerektiğinde `ADS_MANAGER_ID` ve `ADS_API_VERSION`. OAuth için `ADS_CLIENT_ID`, `ADS_CLIENT_SECRET`, `ADS_REFRESH_TOKEN` veya geçici `ADS_ACCESS_TOKEN`. TRY hesapları desteklenir. Getirilen aylık tutarı yönetici kontrol edip kaydeder. Elle giriş her zaman mümkündür. |
+| Meta | `META_PIXEL_ID` ve gizli `META_CAPI_TOKEN`. Reklam izni ile tarayıcı ve sunucu olayları aynı olay kimliğini kullanır. Meta’ya gönderilen dönüşümlerde IP ve tarayıcı bilgisi bulunur. |
+| Search Console | `sc-domain:rnxyardim.com` mülküne yetkili `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET` ve `GSC_REFRESH_TOKEN` veya geçici `GSC_ACCESS_TOKEN`. Site haritası gönderimi için yazma izni gerekir. |
+
+`npm run build:cloudflare` katalog ve testleri çalıştırır, Worker paketini ve yönetim raporunu üretir. `test/operations.test.js` dış servisleri taklit ederek giriş, müşteri ve iş ortağı yetkileri, atama, tahsilat, Google sorguları, dosya erişimi ve fotoğraf iznini sınar.

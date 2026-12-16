@@ -114,6 +114,20 @@ export function render(site, page = {type:'home', path:'/'}) {
       return `<label>${h(label)} <small>(isteğe bağlı)</small><input name="detail${i}" maxlength="160"></label>`;
     }).join('')+'</div>' : ''}
     <label>${quote ? 'İhtiyacınızı anlatın' : 'Mesajınız'}<textarea name="message" rows="5" required minlength="10" maxlength="2400" placeholder="${escape(customer ? 'Örneğin: ' + customer.example : quote ? s.guide[0].text : 'Size hangi konuda yardımcı olabiliriz?')}"></textarea></label>
+    <div class="extra-picks">
+      <label><input type="checkbox" name="urgent" value="1"> Acil destek</label>
+      <label><input type="checkbox" name="callback" value="1"> Beni arayın</label>
+    </div>
+    <details class="extras"><summary>Randevu, fotoğraf veya indirim kodu</summary>
+      <label>Tercih ettiğiniz gün ve saat<input type="datetime-local" name="appointment"></label>
+      <p class="use-note">Türkiye saatiyle seçin. Randevunuz ekibimiz teyit ettiğinde kesinleşir.</p>
+      <label data-attachment hidden>Fotoğraf veya kısa video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"></label>
+      <p class="use-note">Bir dosya, en fazla 4 MB. Kişisel bilgi içeren dosya yüklemeyin. Ekibimiz dosyaya 30 gün erişebilir.</p>
+      <label class="ai-choice" hidden><input type="checkbox" name="ai" value="1"> Fotoğrafımın ön değerlendirme için Cloudflare yapay zekâ modeliyle incelenmesine izin veriyorum.</label>
+      <label>Kampanya veya davet kodu<input name="promo" maxlength="24" autocomplete="off"></label>
+      <p class="use-note">Kampanya uygunluğu hizmet onayında kontrol edilir.</p>
+    </details>
+    ${quote?'<div data-estimate hidden><label><span></span><input name="quantity" type="number" min="1" max="1000" value="1" disabled></label><output></output></div>':''}
     <div class="trap" aria-hidden="true"><label>Web sitesi<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="use-note">${transport && quote ? 'İlk talebinizde SMS kodu istenir. Seçtiğiniz konumlar, iletişim bilginiz ve mesajınız' : 'İletişim bilginiz, mesajınız ve varsa paylaştığınız adres veya konum'}, talebinizi yanıtlamak üzere ${escape(b.name)} ekibine iletilir.</p>
     <button class="button primary" type="submit">${quote ? 'Teklif talebini gönder' : 'Mesajı gönder'} ${icon('arrow')}</button></fieldset>
@@ -171,15 +185,17 @@ ${schemaScript(structured)}${page.type === 'home' ? schemaScript(website) : ''}$
 <header><div class="wrap top"><div class="masthead">${brand}${page.type!=='home'?'<a class="service-home" href="/">Hizmet ana sayfası</a>':''}</div>
 ${booking || partner ? '' : `<nav aria-label="Ana menü">${network ? '<a href="'+areaUrl+'">Bölgeler</a>' : ''}<a href="/#rehber">Hizmet rehberi</a><a href="${sharedPage ? tel : '/iletisim/'}" ${page.type==='contact'?'aria-current="page"':''}>${sharedPage ? 'Çağrı merkezi' : 'İletişim'}</a><a class="nav-quote" href="${sharedPage ? areaUrl : '/teklif-iste/'}" ${page.type==='quote'?'aria-current="page"':''}>Teklif iste ${icon('arrow')}</a></nav>`}
 <a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(displayPhone)}</a></div></header>
-<main id="icerik">${partner ? partnerPage(channel) : booking ? transportForm(region,headline,motorcycle) : coverage ? areaPage() : campaign ? campaignPage() : isForm ? formPage() : article ? articlePage() : `<section class="hero"><div class="hero-grid wrap"><div class="hero-copy">
+<main id="icerik">${partner ? partnerPage(channel) : booking ? transportForm(region,headline,motorcycle,guide) : coverage ? areaPage() : campaign ? campaignPage() : isForm ? formPage() : article ? articlePage() : `<section class="hero"><div class="hero-grid wrap"><div class="hero-copy">
 <h1><span class="location">${icon('pin')}${escape(region)}</span> <span class="headline">${escape(headline)}</span></h1>
-<p class="intro">${escape(description)}</p>${routeLink}<div class="actions">${actions}</div>
+<p class="intro">${escape(description)}</p>${routeLink}<div class="actions">${actions}<a class="button secondary" href="/iletisim/?ara=1#talep-formu">Beni hemen arayın</a></div>
 ${transport ? partnerLink(site) : '<a class="jump" href="/teklif-iste/">Yazılı teklif iste '+icon('arrow')+'</a>'}</div>
 <div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"><div class="visual-foot" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section>
 ${guide ? localHome() : `${network && p.serviceHub ? `<section class="wrap local-note"><h2>Hangi bölgede hizmet gerekiyor?</h2><p>${escape(coverageLabel)} için ilçenizi seçerek ${escape(s.name.toLocaleLowerCase('tr'))} talebinizi iletebilirsiniz.</p><a class="text-link" href="${areaUrl}">Hizmet bölgelerini gör ${icon('arrow')}</a></section>` : localSection}${requestOptions()}${stories}<section class="guide wrap" id="hizmet"><div class="section-label"><b></b> Talep bilgileri</div><h2>${h(s.guideTitle)}</h2>
 <div class="cards">${s.guide.map((g,i)=>`<article><span class="card-symbol">${icon(['pin','message','chat'][i%3])}</span><h3>${h(g.title)}</h3><p>${h(g.text)}</p></article>`).join('')}</div></section>
 <section class="faq" id="sorular"><div class="wrap faq-grid"><h2>Sık sorulanlar</h2><div>${s.faq.map(f=>`<details><summary>${h(f.question)}${icon('plus')}</summary><p>${h(f.answer)}</p></details>`).join('')}</div></div></section>`}
-${contactStrip}`}</main><footer><div class="wrap foot">${brand}<span>${escape(sharedPage || partner ? coverageLabel : region)} · ${escape(s.name)}<br>Hizmet taleplerinizi ${escape(b.name)} alır.${network ? ' <a href="'+areaUrl+'">Tüm bölgeler</a>' : ''}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a>${preferenceButton}</div></footer>${preferencePanel}
+${contactStrip}`}</main>${page.type==='home'?'<section class="wrap feedback-list" hidden></section>':''}
+<div class="wrap account-links"><a href="https://rnxyardim.com/taleplerim/">Taleplerim ${icon('arrow')}</a><a href="https://rnxyardim.com/is-ortagi/">İş ortağı paneli ${icon('arrow')}</a></div>
+<footer><div class="wrap foot">${brand}<span>${escape(sharedPage || partner ? coverageLabel : region)} · ${escape(s.name)}<br>Hizmet taleplerinizi ${escape(b.name)} alır.${network ? ' <a href="'+areaUrl+'">Tüm bölgeler</a>' : ''}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a>${preferenceButton}</div></footer>${preferencePanel}
 ${contactBar(contact)}
 ${needsMap ? mapPanel : ''}${needsSms ? smsDialog : ''}
 </body></html>`;

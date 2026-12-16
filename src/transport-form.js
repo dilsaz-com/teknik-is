@@ -50,7 +50,7 @@ export function quoteLocations() {
     <noscript>Haritayı kullanmak için JavaScript’i açın veya çağrı merkezini arayın.</noscript></div>`;
 }
 
-export function transportForm(region,headline,motorcycle) {
+export function transportForm(region,headline,motorcycle,guide) {
   const pickup=motorcycle?'Motosikletin alınacağı yer':'Aracın alınacağı yer';
   const dropoff=motorcycle?'Motosikletin bırakılacağı yer':'Aracın bırakılacağı yer';
   const point=(key,title)=>`<fieldset class="route-point" data-stop="${key}"><legend><span aria-hidden="true">${key==='from'?'A':'B'}</span>${title}</legend>
@@ -74,6 +74,9 @@ export function transportForm(region,headline,motorcycle) {
     </div><button class="button primary" data-calculate type="button">En uygun fiyatı bul ${icon('arrow')}</button></div>
     <p data-route-status role="status"></p>
     <p class="use-note">Fiyatı görmek için SMS gerekmez. Talebinizi onayladığınızda telefonunuz ve seçtiğiniz konumlar RNX Yardım’a iletilir.</p>
+    ${guide?.customer?`<details class="trip-guide"><summary>${escape(guide.customer.question)}</summary>
+      <p>${escape(guide.customer.answer)}</p><p>${escape(guide.contact)}</p>
+      <p>${escape(guide.customer.agreement)}</p></details>`:''}
     </div>
     <div class="route-offer" data-offer hidden><div class="trip-toolbar">
     <h2 data-offer-title tabindex="-1"></h2>
@@ -101,7 +104,7 @@ export function transportForm(region,headline,motorcycle) {
         <p class="trip-reference" data-trip-reference></p>
         <p class="trip-total"><span data-total-label></span> <strong data-total-value></strong></p>
       </div>
-      <button type="button" data-new-trip>Yeni fiyat hesapla</button>
+      <a class="text-link" href="https://rnxyardim.com/taleplerim/">Taleplerim</a><button type="button" data-new-trip>Yeni fiyat hesapla</button>
     </div></section>`;
 }
 

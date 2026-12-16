@@ -117,3 +117,17 @@
 }
 @media(max-width:355px){.portal .wrap{width:calc(100% - 1.45rem)}.location-choice select{max-width:49vw}.portal-tel{font-size:.74rem}.welcome-actions .icon{display:none}.catalog-head{gap:.2rem}.catalog-head h2{font-size:1.25rem}}
 @media(prefers-reduced-motion:reduce){.portal .service-tile,.portal .tile-photo img{transition:none}}
+
+.quick{padding-top:.1rem}.quick .account-links{justify-content:flex-end}
+.quick button,.locate-region button{border:0;font:700 .92rem 'DM Sans',sans-serif;cursor:pointer;border-radius:.6rem;background:var(--navy);color:white;padding:.85rem 1.1rem}
+#guide{background:#eef4f6;padding:clamp(1rem,2.2vw,1.8rem);border-radius:1rem}
+#guide label{display:block;font-weight:700;font-size:1.15rem}
+#guide>div{display:flex;gap:.55rem;margin:.6rem 0}
+#issue{flex:1;min-width:0;border:1px solid #c0cfd6;border-radius:.55rem;padding:.85rem;font:inherit}
+#guide .opt-ai{font-size:.83rem;font-weight:500;color:#425566}
+#suggestion:not(:empty){margin-top:.8rem}
+#suggestion a{display:inline-block;color:#104e65;font-weight:750;text-decoration:underline}
+.locate-region{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin-top:1rem}
+.locate-region button{background:#edf3f6;color:var(--accent);display:flex;align-items:center;gap:.5rem}
+.locate-region span{font-size:.86rem;color:var(--muted)}
+@media(max-width:600px){#guide>div{display:grid}.quick .account-links{justify-content:space-between}.quick button{font-size:.87rem}}

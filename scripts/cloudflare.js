@@ -3,16 +3,16 @@ import { extname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const mediaTypes = {
-  '.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp',
+  '.css':'text/css', '.js':'text/javascript', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.webp':'image/webp',
   '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2',
-  '.gz':'application/octet-stream', '.html':'text/html; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml'
+  '.json':'application/json','.gz':'application/octet-stream', '.html':'text/html; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml'
 };
 
 export const metadata = {
   main_module:'worker.js',
   compatibility_date:'2026-12-09',
   keep_bindings:['secret_text','plain_text'],
-  bindings:[{type:'assets', name:'ASSETS'},
+  bindings:[{type:'ai',name:'AI'},{type:'assets', name:'ASSETS'},
     {type:'service',name:'PAYMENTS',service:'rainix-payment',entrypoint:'TowPayments'},
     {type:'d1',name:'METRICS_DB',id:'5ca9f056-c1b6-4088-a883-cabdd728888a'},
     {type:'ratelimit',name:'EVENT_LIMIT',namespace_id:'701252',simple:{limit:120,period:60}}, {type:'ratelimit',name:'LEAD_LIMIT',namespace_id:'701251',simple:{limit:5,period:60}}],
@@ -62,7 +62,7 @@ async function deploy() {
   const form = new FormData();
   const options = {...metadata, assets:{...metadata.assets, jwt}};
   form.append('metadata', new Blob([JSON.stringify(options)],{type:'application/json'}));
-  for (const name of ['worker.js','leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','road-network.js','locations.js','address-details.js','transport-mail.js','transport-sms.js','partners.js'])
+  for (const name of ['worker.js','leads.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','road-network.js','locations.js','address-details.js','transport-mail.js','transport-sms.js','partners.js','ops-data.js','operations.js','ops-files.js','transport-form.js'])
     form.append(name, new Blob([readFileSync('dist/'+name)],{type:'application/javascript+module'}),name);
   const result = await api(account,path,token,'PUT',form);
   console.log('Cloudflare sürümü yayımlandı:', result.deployment_id || result.id);

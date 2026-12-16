@@ -70,6 +70,7 @@ export async function applyPartner(request,site,env,data){
   const duplicate=()=>withMobileCookie(json({duplicate:true}),cookie);
   const db=env.METRICS_DB;
   if(await db.prepare('SELECT 1 FROM transport_partners WHERE phone=?').bind(phone).first())return duplicate();
+  if(await db.prepare("SELECT 1 FROM ops_partners WHERE phone=? AND service='cekici'").bind(phone).first())return duplicate();
   const [lat,lon]=coords.map(v=>Number(v.toFixed(6)));
   const lookup=addressLookup(env,new URL(request.url).origin);
   const detail=await lookup([lat,lon]).catch(()=>'');

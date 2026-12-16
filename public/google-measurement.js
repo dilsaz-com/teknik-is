@@ -1,9 +1,9 @@
 (() => {
   const config = window.rainixGoogleConfig;
   const panel = document.querySelector('.measurement-preferences');
-  if (!panel || (!config?.ga4 && !config?.ads)) return;
+  if (!panel || (!config?.ga4 && !config?.ads && !config?.meta)) return;
 
-  const preferencesKey = 'rainix.measurement.v1', receiptKey = 'rainix.sent-leads.v1';
+  const preferencesKey = config.meta?'rnx.google-meta.v2':'rainix.measurement.v1', receiptKey = 'rainix.sent-leads.v1';
   const settings = document.querySelector('[data-open-preferences]');
   const analyticsBox = panel.querySelector('[name="analytics"]');
   const adsBox = panel.querySelector('[name="ads"]');
@@ -14,7 +14,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   function allowed(choice) {
-    return {analytics:Boolean(config.ga4 && choice?.analytics === true), ads:Boolean(config.ads && choice?.ads === true)};
+    return {analytics:Boolean(config.ga4 && choice?.analytics === true), ads:Boolean((config.ads||config.meta) && choice?.ads === true)};
   }
   function consent() {
     return {
@@ -59,7 +59,9 @@
     gtag('config',id,{...fields,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
   }
   function apply(choice) {
+    const previous=choices;
     choices = allowed(choice);
+    if(config.meta&&choices.ads&&!previous.ads)pixel('PageView',crypto.randomUUID());
     if (config.ga4) window['ga-disable-'+config.ga4] = !choices.analytics;
     if (!choices.analytics && !choices.ads) {
       if (loaded) location.reload();
@@ -68,7 +70,7 @@
     gtag('consent','update',consent());
     const fields = pageFields();
     gtag('set',{page_location:fields.page_location,page_referrer:fields.page_referrer,allow_ad_personalization_signals:false});
-    if (!loaded) {
+    if (!loaded && (choices.analytics||config.ads)) {
       loaded = true;
       gtag('js',new Date());
       const script = document.createElement('script');
@@ -93,10 +95,18 @@
     storeValue('sessionStorage',receiptKey,[...sent].slice(-80));
     return true;
   }
+  function pixel(name,id,params={}){
+    const fields=new URLSearchParams({id:config.meta,ev:name,eid:id,dl:location.origin+location.pathname,noscript:'1'});
+    if(name==='Purchase'){fields.set('cd[value]',params.value);fields.set('cd[currency]','TRY');}
+    const img=new Image();img.referrerPolicy='no-referrer';img.src='https://www.facebook.com/tr/?'+fields;
+    if(name==='Lead'||name==='Purchase')fetch('/api/merkez/meta',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,id,consent:true,path:location.pathname,ref:params.transaction_id}),keepalive:true}).catch(()=>{});
+  }
   window.rainixGoogleEvent = (event,params,receipt) => {
-    if (!['phone_click','whatsapp_click','generate_lead'].includes(event) || (!choices.analytics && !choices.ads)) return;
+    if (!['phone_click','whatsapp_click','generate_lead','purchase'].includes(event) || (!choices.analytics && !choices.ads)) return;
     if (event === 'generate_lead' && !/^[a-f0-9]{64}$/.test(receipt || '')) return;
     const fields = {...pageFields(), ...params};
+    if(choices.ads&&config.meta&&firstDelivery('meta',receipt))pixel(event==='purchase'?'Purchase':event==='generate_lead'?'Lead':'Contact',receipt||crypto.randomUUID(),params);
     if (choices.analytics && firstDelivery(config.ga4,receipt))
       gtag('event',event,{...fields,send_to:config.ga4});
     const label = config.labels[event];
@@ -119,7 +129,12 @@
     adsBox.checked = choices.ads;
     panel.hidden = false;
   }
-  if (!config.ga4 || !config.ads) {
+  if(config.meta){
+    disclosure.firstChild.textContent='Ölçüm ve reklam paylaşımına izin veriyor musunuz? ';
+    panel.querySelector('p').textContent='Tamam ile etkinliklerinizin, sayfa ve cihaz bilgilerinizin Meta ve yapılandırılmış Google hizmetlerine iletilmesine izin verirsiniz. Çarpıyla yalnız anonim sayaçlar çalışır.';
+    adsBox.parentElement.lastChild.textContent=' Meta ve yapılandırılmış Google Ads dönüşümlerini ölç';
+    panel.querySelector('.measurement-close').setAttribute('aria-label','Paylaşmadan kapat');
+  }else if (!config.ga4 || !config.ads) {
     panel.querySelector('p').textContent = config.ga4
       ? 'RNX Yardım, ziyaretleri, iletişim tıklamalarını ve iletilen form sayılarını kimlik bilgisi kaydetmeden sayar. Tamam ile sayfa, kampanya ve etkileşim bilgilerini Google Analytics ile paylaşmayı kabul edersiniz. Çarpı ile yalnızca anonim sayım sürer.'
       : 'RNX Yardım, ziyaretleri, iletişim tıklamalarını ve iletilen form sayılarını kimlik bilgisi kaydetmeden sayar. Tamam ile kampanya ve dönüşüm bilgilerini Google Ads ile paylaşmayı kabul edersiniz. Çarpı ile yalnızca anonim sayım sürer.';
@@ -128,7 +143,7 @@
   }
   settings.hidden = false;
   analyticsBox.parentElement.hidden = !config.ga4;
-  adsBox.parentElement.hidden = !config.ads;
+  adsBox.parentElement.hidden = !config.ads&&!config.meta;
   settings.addEventListener('click',() => { show(true); disclosure.focus({preventScroll:true}); });
   panel.addEventListener('click',event => {
     const button = event.target.closest('button[data-choice]');

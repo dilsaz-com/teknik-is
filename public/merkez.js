@@ -1,0 +1,339 @@
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),screen=$('#screen'),note=$('#notice'),tabs=$('#tabs'),admin=document.body.dataset.admin==='true';
+const team=location.pathname==='/is-ortagi/',mine=!team&&!admin;
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>v==null?'Görüşülecek':(v/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+const time=v=>new Date(v*1000).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Istanbul'});
+const now=()=>Date.now()/1000;
+const state={yeni:'Yeni',arandi:'Arandı',plan:'Planlandı',teklif:'Ekibe iletildi',kabul:'Ekip kabul etti',yolda:'Yolda',sahada:'Hizmet yerinde',teyit:'Tamamlama onayı',bitti:'Tamamlandı',iptal:'İptal',arsiv:'Arşiv',onay:'Onaylı',bekle:'İncelemede',ret:'Reddedildi'};
+const channels={direct:'Doğrudan',google:'Google',instagram:'Instagram',facebook:'Facebook',landingpage:'Tanıtım'};
+const stage=k=>`<span class="status ${k}">${state[k]||'—'}</span>`;
+const btn=(key,label,id='',cls='')=>`<button type="button" class="${cls}" data-act="${key}" data-id="${escape(id)}">${escape(label)}</button>`;
+const options=(data,id)=>Object.entries(data).map(([k,v])=>`<option value="${escape(k)}" ${k===String(id)?'selected':''}>${escape(v)}</option>`).join('');
+const input=(label,key,val='',attrs='')=>`<label>${label}<input name="${key}" value="${escape(val)}" ${attrs}></label>`;
+const check=(label,key,on=false)=>`<label class="tick"><input name="${key}" type="checkbox" ${on?'checked':''}>${label}</label>`;
+const link=(lat,lon,title='Haritada aç')=>lat==null?'':`<a href="https://www.google.com/maps/search/?api=1&query=${Number(lat)}%2C${Number(lon)}" target="_blank" rel="noreferrer">${title} ↗</a>`;
+const file=id=>`<a href="/dosya?id=${id}">Dosyayı indir ↓</a>`;
+const empty=text=>`<div class="empty">${text}</div>`;
+const strip=items=>`<div class="kpis">${Object.entries(items).map(([k,v])=>`<div><span>${k}</span><b>${escape(v)}</b></div>`).join('')}</div>`;
+let data={},tab=admin?'Genel bakış':team?'İşlerim':'Taleplerim',watch=null,poll,busy=false,map,seen,month=new Date(Date.now()+10800000).toISOString().slice(0,7),before,filter='',search='';
+const call=async(key,payload={},file,extra={})=>{
+  const r=await fetch('/api/merkez/'+key,{method:'POST',body:file||JSON.stringify(payload),headers:file?extra:{'Content-Type':'application/json'}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(Error(d.message||'İşlem tamamlanamadı.'),{status:r.status});
+  return d;
+};
+const service=id=>data.sites?.find(s=>s.service===id)?.name||id;
+const title=j=>`<div class="row"><strong>${escape(j.ref)} · ${escape(service(j.service))}</strong>${stage(j.stage)}</div>
+ <p>${escape(j.region)} · ${time(j.created)} ${j.urgent?'<b class="hot">Acil</b>':''} ${j.callback?'· Geri arama':''}</p>
+ ${j.appointment?'<p>Randevu tercihi · '+escape(j.appointment.replace('T',' '))+'</p>':''}`;
+function inform(msg){note.textContent=msg;if(msg)note.scrollIntoView({block:'nearest'});}
+function login(){
+  clearInterval(poll);tabs.innerHTML='';$('#tools').innerHTML='';
+  screen.innerHTML=`<section class="box login"><h2>Telefonunuzla giriş yapın</h2><p>${team?'İş ortağı olarak başvurmak veya size iletilen işleri görmek':'Taleplerinizi görüntülemek ve hizmetinizi değerlendirmek'} için cep telefonu numaranızı doğrulayın.</p>
+   <form id="login">${input('Cep telefonu','phone','','type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required maxlength="24"')}
+   <div hidden id="otp">${input('SMS kodu','code','','inputmode="numeric" autocomplete="one-time-code" maxlength="6"')}<p>Kod 5 dakika geçerlidir.</p></div>
+   <button>Kod gönder</button></form>${btn('login','Numarayı değiştir veya yeni kod al','','link hidden')}
+   <p>Oturum 8 saat açık kalır. Ortak cihazda işiniz bitince çıkış yapın.</p></section>`;
+}
+function menu(){
+  const names=admin?['Genel bakış','Talepler','Harita','Ekipler','Finans','Tarifeler','Reklam ve SEO']:team?['İşlerim','Profilim','Yeni başvuru']:['Taleplerim','Arkadaşını davet et'];
+  tabs.innerHTML=names.map(n=>btn('tab',n,n,n===tab?'active':'')).join('');
+  $('#tools').innerHTML=btn('reload','Yenile')+(team?btn('notify','Bildirimler'):'')+(admin?'<a href="https://cekici.rnxyardim.com/admin/">Sayaçlar ↗</a>':btn('logout','Çıkış'));
+}
+async function plot(points){
+  if(!$('#map'))return;
+  if(!window.L){
+    const css=document.createElement('link');css.rel='stylesheet';css.href='/rota/vendor/leaflet.css';document.head.append(css);
+    await new Promise((yes,no)=>{const s=document.createElement('script');s.src='/rota/vendor/leaflet.js';s.onload=yes;s.onerror=no;document.head.append(s);});
+  }
+  if(!$('#map'))return;
+  map=L.map('map').setView([36.95,35.15],9);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  for(const [lat,lon,name,color,radius=9] of points){
+    const marker=L.circleMarker([lat,lon],{radius,color:'#fff',fillColor:color,fillOpacity:1,weight:2}).addTo(map);
+    marker.bindPopup(escape(name));
+  }
+  if(points.length)map.fitBounds(points.map(v=>v.slice(0,2)),{padding:[36,36],maxZoom:16});
+}
+function table(jobs){
+  return jobs.length?jobs.map(j=>`<article class="job">${title(j)}<div class="row"><span>${escape(j.name)} · ${escape(j.contact)}</span>
+    <b>${money(j.amount)}</b>${btn('detail','İncele →',j.id)}</div></article>`).join(''):empty('Bu görünümde talep bulunmuyor.');
+}
+function filtered(){
+  const q=search.toLocaleLowerCase('tr');
+  return data.jobs.filter(j=>(!filter||j.stage===filter)&&[j.ref,j.name,j.contact,j.region,service(j.service)].join(' ').toLocaleLowerCase('tr').includes(q));
+}
+function board(){
+  const {jobs,totals:t,partners}=data;
+  const ready=p=>p.status==='onay'&&p.available&&p.active_until>now();
+  if(tab==='Harita'){
+    const active=jobs.filter(j=>!['bitti','iptal','arsiv'].includes(j.stage));
+    screen.innerHTML='<div class="box"><h2>Aktif hizmetler</h2><p>Turuncu talep · Lacivert müsait ekip · Yeşil canlı konum</p><div id="map"></div></div>'+table(active);
+    return plot([...active.filter(j=>j.lat!=null).map(j=>[j.lat,j.lon,j.ref,'#db6a11']),...partners.filter(ready).map(p=>[p.lat,p.lon,p.name,'#132b48']),
+      ...active.filter(j=>j.live_lat!=null).map(j=>[j.live_lat,j.live_lon,j.ref+' · Yolda','#00885d'])]);
+  }
+  if(tab==='Ekipler'){
+    screen.innerHTML=`<h2>İş ortakları</h2><p>Belge ve bilgileri inceleyip telefonla teyit ettikten sonra onaylayın.</p><div class="grid">${partners.map(p=>`<article class="box">
+      <div class="row"><h3>${escape(p.name)}</h3>${stage(p.status)}</div><p>${escape(service(p.service))} · +${escape(p.phone)}</p>
+      <p>${escape(p.address)} ${link(p.lat,p.lon)}</p><p>${escape(p.schedule)} · ${ready(p)?'Müsait':'Çevrimdışı'}</p>
+      <p>${p.total} tamamlanan iş · ${p.score?Number(p.score).toFixed(1)+' / 5':'Henüz puan yok'} ${p.hasFile?file('p'+p.id):''}</p>
+      <form class="row" data-form="approve" data-id="${p.id}"><select name="status" aria-label="Onay">${options({yeni:'Yeni',bekle:'İncelemede',onay:'Onayla',ret:'Reddet'},p.status)}</select><button>Kaydet</button></form></article>`).join('')||empty('Başvuru bekleniyor.')}</div>`;return;
+  }
+  const finance=tab==='Finans',overview=tab==='Genel bakış';
+  const cards=strip({'Toplam talep':t.total,'Geri dönüş bekleyen':t.pending||0,'Tamamlanan':t.done||0,'Tahsilat':money(t.revenue||0),'Ödenecek hakediş':money(t.due||0)});
+  screen.innerHTML=(overview||finance?cards:'')+
+    (overview?'<div class="row"><h2>Son talepler</h2>'+btn('tab','Tüm talepler →','Talepler')+'</div>'+table(jobs.slice(0,8)):
+    (finance?'<h2>Tahsilat ve hakediş kayıtları</h2><p>Ödeme işaretleri muhasebe takibi içindir. Banka transferi yapılmaz.</p>':
+    `<div class="row"><input aria-label="Talep ara" id="query" placeholder="İsim, telefon, bölge veya talep no" value="${escape(search)}"><select id="filter" aria-label="Durum">${options({'':'Tüm durumlar',...state},filter)}</select></div>`)+
+    '<div id="list">'+table(finance?jobs.filter(j=>j.amount!=null):filtered())+'</div>'+
+    (before?btn('newest','En yeni'):'')+(data.more?btn('older','Daha eski talepler',jobs.at(-1).id):''));
+}
+async function detail(id){
+  const {job:j,near,log}=await call('detail',{id});
+  clearInterval(poll);
+  const p=data.partners.find(p=>p.id===j.partner);
+  const next=['yeni','arandi','plan','bitti','iptal',j.stage];
+  screen.innerHTML=btn('reload','← Geri')+`<div class="grid"><section class="box">${title(j)}
+    <h3>${escape(j.name)}</h3><p>${/^[+ 0-9()-]+$/.test(j.contact)?'<a href="tel:'+j.contact.replace(/[^+0-9]/g,'')+'">'+escape(j.contact)+'</a>':escape(j.contact)} · ${channels[j.channel]||'Doğrudan'}</p>
+    <p class="call-brief"><b>Görüşme özeti</b><br>${escape([j.urgent?'Acil':null,j.callback?'Geri arama':null,service(j.service),j.region,j.appointment?.replace('T',' '),j.message?.split('\n').at(-1)?.slice(0,160)].filter(Boolean).join(' · '))}</p>
+    <p>${escape(j.address)} ${link(j.lat,j.lon)}</p><p class="copy">${escape(j.message)}</p>
+    <p>${j.notified?'Posta iletildi':'Panel kaydı'} ${data.jobs.find(r=>r.id===id)?.hasFile?file('j'+id):''}</p>
+    ${j.ai_consent?btn('vision','Fotoğrafı değerlendir',id):''}<p id="summary">${escape(j.summary)}</p>
+    <h3>${p?'Ekip · '+escape(p.name):'Müsait iş ortakları'}</h3>
+    ${!p&&['yeni','arandi','plan'].includes(j.stage)?near.map(n=>`<div class="row">${escape(n.name)} · ${n.km==null?'Konum yok':n.km+' km kuş uçuşu'}${btn('assign','Teklif ilet',n.id)}</div>`).join('')||'<p>Şu anda uygun ekip yok.</p>':''}
+    ${link(j.live_lat,j.live_lon,'Canlı konum')}<h3>İşlem geçmişi</h3>
+    ${log.map(e=>'<p>'+time(e.created)+' · '+escape(e.actor)+' · '+escape(state[e.event]||e.event)+'</p>').join('')}
+    </section><form class="box" id="update" data-id="${id}" data-revision="${j.revision}">
+    <h2>Takip ve tahsilat</h2><label>Durum<select name="stage">${options(Object.fromEntries(next.map(k=>[k,state[k]])),j.stage)}</select></label>
+    <label>Görüşme notları<textarea name="notes" rows="4" maxlength="3000">${escape(j.notes)}</textarea></label>
+    ${input('Hizmet bedeli (TL)','amount',j.amount==null?'':j.amount/100,'type="number" min="0" step="0.01" '+(j.collected||j.method?'readonly':''))}
+    <p>Komisyon %${j.commission/100} · Hakediş ${j.partner&&j.amount?money(j.amount-Math.round(j.amount*j.commission/10000)):'—'}</p>
+    ${j.discount?'Uygulanan indirim '+money(j.discount):j.promo?'Kod · '+escape(j.promo)+check('İndirimi uygula','apply'):''}
+    ${j.collected?'Tahsil edildi':check('Tahsil edildi','collected')}
+    ${j.partner?(j.settled?'Hakediş ödendi':check('Hakediş ödendi','settled')):''}
+    ${j.rating?'<p>'+j.rating+'/5 · '+escape(j.review)+'</p>'+check('Kişisel bilgi içermeyen yorumu yayımla','publish',j.published):''}
+    <button>Değişiklikleri kaydet</button></form></div>`;
+  window.scrollTo(0,0);
+}
+const siteChoices=()=>options(Object.fromEntries([...data.sites].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(s=>[s.site,s.name+' · '+s.region])));
+function settings(){
+  screen.innerHTML=`<div class="grid"><form class="box" id="rate"><h2>Bölgesel tarife</h2><label>Hizmet ve bölge<select name="site" id="site-select">${siteChoices()}</select></label>
+    <div id="rate-fields"></div><button>Tarifeyi kaydet</button><p>Taşıma siparişleri mevcut kilometre tarifesini kullanır. İki fiyatı da sıfır bırakırsanız yazılı teklifte tutar gösterilmez.</p>
+    <a href="https://cekici.rnxyardim.com/admin/tasima/">Taşıma tarifesi ↗</a></form>
+    <form class="box" id="promo"><h2>İndirimler</h2><p>İlk hizmette ve doğrulanmış müşteride uygulanır. Davet kampanyasında müşterinin arkadaş kodu kullanılır.</p>
+    ${input('Kampanya kodu','code','','required pattern="[A-Za-z0-9_\\-]{3,24}"')}
+    <select name="kind" aria-label="İndirim türü"><option value="first">İlk hizmet</option><option value="invite">Arkadaş daveti</option></select>
+    ${input('İndirim (%)','percent','','type="number" required min="1" max="90"')}${check('Aktif','enabled')}<button>Kaydet</button>
+    ${data.codes.map(c=>'<p>'+escape(c.code)+' · %'+c.percent+' · '+(c.enabled?'Açık':'Kapalı')+'</p>').join('')}</form></div>`;
+  rateFields();
+}
+function rateFields(){
+  const r=data.rates.find(r=>r.site===$('#site-select').value)||{};
+  const n='required type="number" min="0" step="0.01"';
+  $('#rate-fields').innerHTML=input('Başlangıç bedeli (TL)','base',(r.base||0)/100,n)+input('Birim bedeli (TL)','unit',(r.unit||0)/100,n)+input('Birim adı','unitName',r.unit_name||'Adet','required maxlength="32"')+input('Komisyon (%)','commission',(r.commission||0)/100,n+' max="100"')+check('40 km içinde en yakın müsait ekibe otomatik teklif ilet','auto',r.auto);
+}
+async function reports(){
+  const r=await call('reports',{month});
+  const audit=await (await fetch('/seo-report.json')).json();
+  screen.innerHTML=`<div class="row"><h2>Kanal performansı</h2><input id="month" type="month" value="${month}" aria-label="Ay"></div>
+    <p>Google Ads · ${r.google?'Kimlik tanımlı':'Kimlik gerekli'} &nbsp; Meta · ${r.meta?'Yapılandırıldı':'Bağlantı gerekli'}</p>
+    ${r.adsReady?btn('googleCost','Google Ads harcamasını getir'):''}
+    <div class="grid">${Object.entries(channels).map(([k,v])=>{
+      const a=r.ads.find(x=>x.channel===k)||{},cost=r.spend.find(s=>s.channel===k)?.amount;
+      return `<article class="box"><h3>${v}</h3><p>${a.leads||0} talep · ${a.sales||0} sipariş · ${money(a.revenue||0)} tahsilat</p><p>Sipariş başına maliyet · ${cost!=null&&a.sales?money(cost/a.sales):'—'}</p>
+      ${k==='direct'?'':`<form class="row" data-form="spend" data-channel="${k}">${input('Aylık reklam harcaması (TL)','amount',cost==null?'':cost/100,'required type="number" min="0" step=".01"')}<button>Kaydet</button></form>`}</article>`;
+    }).join('')}</div><div class="grid"><section class="box"><h2>Bölgesel talep</h2>${r.regions.map(a=>`<p>${escape(a.region)} · ${a.n}</p><progress max="${r.regions[0].n}" value="${a.n}"></progress>`).join('')||'Bu ay kayıt yok.'}</section>
+    <section class="box"><h2>Sayfa deneyimi</h2>${r.vitals.map(v=>'<p>'+v.metric+' · '+v.n+' ölçüm, %'+Math.round(100*v.good/v.n)+' iyi</p>').join('')||'Ölçüm bekleniyor.'}
+    <h3>İçerik kontrolü</h3><p>${audit.total} sayfa · ${audit.duplicates} aynı içerik · ${audit.similar} benzer çift</p>
+    <a href="/seo-report.json">Karşılaştırmaları aç ↗</a></section></div>
+    ${r.heat.length?'<div class="box"><h2>Talep yoğunluğu</h2><p>Konum seçilen talepler yaklaşık 10 km genişliğindeki alanlara göre gruplanır.</p><div id="map"></div></div>':''}
+    <form class="box" id="inspect"><h2>Search Console</h2>${r.gsc?input('İncelenecek sayfa','url','https://rnxyardim.com/','type="url" required')+'<button>Dizini kontrol et</button>':'Google Search Console erişimi bağlı değil.'}
+    ${r.gsc?'<div class="row">'+btn('maps','Site haritalarını gönder')+btn('audit','Tüm adresleri denetle')+'</div>':''}
+    <p>${r.audit.length} adres kontrol edildi · ${r.audit.filter(x=>x.verdict==='PASS').length} olumlu sonuç</p>
+    ${r.audit.map(x=>'<p>'+escape(x.url)+' · '+escape(x.coverage)+' · '+time(x.checked)+'</p>').join('')}</form>`;
+  if(r.heat.length)await plot(r.heat.map(h=>[h.lat,h.lon,h.n+' talep','#d25615',Math.min(45,8+4*Math.sqrt(h.n))]));
+}
+function customer(){
+  if(tab==='Arkadaşını davet et'){
+    screen.innerHTML=`<section class="box"><h2>Davet bağlantınız</h2><p>Arkadaşınız bağlantınızı açarak başvurduğunda davet kodunuz eklenir. İndirim aktif kampanya koşullarına bağlıdır.</p>${data.ref?'<a href="https://wa.me/?text='+encodeURIComponent('RNX Yardım · https://rnxyardim.com/?davet='+data.ref)+'">WhatsApp ile paylaş ↗</a> · '+escape(data.ref):btn('invite','Bağlantı oluştur')}</section>`;return;
+  }
+  const claim=data.claim?'<form class="box" data-form="claim">'+input('Talebinizi eklemek için form sonunda verilen numarayı girin','ref','','placeholder="RNX-…" required maxlength="20"')+'<button>Talebi doğrula</button></form>':'';
+  const pins=data.jobs.filter(j=>j.live_lat!=null);
+  const wa='https://wa.me/905425318856?text=';
+  screen.innerHTML=claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
+    <h3>${money(j.amount)} ${j.collected?'· Tahsil edildi':''}</h3>
+    <a href="${wa+encodeURIComponent('Merhaba, '+j.ref+' numaralı talebimin durumunu öğrenmek istiyorum.')}">WhatsApp ile sor ↗</a>
+    ${j.stage==='bitti'&&j.verified?(j.rating?'<p>Değerlendirmeniz · '+j.rating+'/5</p>':`<form data-form="review" data-id="${j.id}"><h3>Hizmetten memnun kaldınız mı?</h3>
+    <label>Puanınız<select name="rating" required><option value="">Seçin</option>${[5,4,3,2,1].map(n=>'<option value="'+n+'">'+'★'.repeat(n)+'</option>').join('')}</select></label>
+    <label>Yorumunuz<textarea name="review" maxlength="450"></textarea></label><p>Yorumunuz adınız olmadan yayımlanabilir. Kişisel bilgi yazmayın.</p><button>Değerlendir</button></form>`):''}
+    </article>`).join('')||empty('Bu telefon numarasıyla eşleşen talep bulunmuyor.')}</div>`;
+  if(pins.length)return plot(pins.map(j=>[j.live_lat,j.live_lon,j.ref,'#00885d']));
+}
+function teamView(){
+  if(tab==='Yeni başvuru'){
+    screen.innerHTML=`<form id="join" class="box login"><h2>İş ortağı başvurusu</h2>
+      ${input('Adınız ve soyadınız veya firma adı','name','','required minlength="3" maxlength="100"')}
+      <label>Hizmet ve bölge<select name="site" required>${siteChoices()}</select></label>
+      ${input('Çalışma saatleri ve hizmet kapsamı','schedule','','maxlength="160"')}
+      <div class="quote-locations" data-service-location><div class="quote-stop" data-quote-stop="service">
+      <div class="route-actions"><button type="button" data-quote-gps>Konumumu kullan</button><button type="button" data-quote-map>Haritadan seç</button></div>
+      <input type="hidden" name="serviceCoords"><input type="hidden" name="serviceLabel"><p data-selection></p><p data-quote-status></p></div></div>
+      <p>İletişim, çalışma ve konum bilgileriniz başvurunun değerlendirilmesi ve iş eşleştirmesi için kullanılır.</p><button>Başvuruyu ilet</button></form>`;
+    const s=document.createElement('script');s.src='/rota/transport-ui.js';document.body.append(s);
+    $('#join select').onchange=()=>{document.body.dataset.region=data.sites.find(s=>s.site===$('#join select').value)?.area;};
+    $('#join select').onchange();return;
+  }
+  const {partners,jobs}=data;
+  if(tab==='Profilim'){
+    screen.innerHTML='<div class="grid">'+partners.map(p=>`<article class="box"><div class="row"><h3>${escape(service(p.service))}</h3>${stage(p.status)}</div><p>${escape(p.name)} · ${escape(p.address)}</p>
+      ${p.status==='onay'?`<form data-form="availability" data-id="${p.id}">${input('Çalışma saatleri','schedule',p.schedule,'maxlength="160"')}${check('8 saat boyunca müsaitim','available',p.available&&p.active_until>now())}<button>Durumumu güncelle</button></form>`:
+      p.hasFile?'Belge yüklendi.':p.status==='yeni'?`<form data-form="document" data-id="${p.id}"><label>Mesleki yeterlilik belgesi (isteğe bağlı)<input type="file" required accept=".pdf,image/jpeg,image/png" name="file"></label><p>En fazla 4 MB. Kimlik veya banka bilgisi eklemeyin. Belgeye 30 gün süreyle erişilebilir.</p><button>Belge yükle</button></form>`:''}</article>`).join('')+'</div>';return;
+  }
+  const done=jobs.filter(j=>j.stage==='bitti'),share=j=>j.amount==null?null:j.amount-Math.round(j.amount*j.commission/10000);
+  screen.innerHTML=strip({'Son işlerde tamamlanan':done.length,'Bekleyen hakediş':money(done.filter(j=>!j.settled).reduce((a,j)=>a+(share(j)||0),0)),'Ödenen':money(done.filter(j=>j.settled).reduce((a,j)=>a+(share(j)||0),0))})+
+    (watch?btn('stop','Konum paylaşımını durdur'):'')+`<div class="grid">${jobs.map(j=>`<article class="box">${title(j)}<p>Hizmet ${money(j.amount)} · Payınız ${money(share(j))}</p>
+    <p class="call-brief"><b>Görüşme özeti</b><br>${escape([j.urgent?'Acil':null,j.callback?'Geri arama':null,service(j.service),j.region,j.appointment?.replace('T',' '),j.message?.split('\n').at(-1)?.slice(0,160)].filter(Boolean).join(' · '))}</p>
+    <p>${escape(j.address)} ${link(j.lat,j.lon)}</p><p>${escape(j.contact)} ${escape(j.message)}</p>
+    ${j.stage==='teklif'?btn('accept','Kabul et',j.id)+btn('reject','Reddet',j.id,'light'):j.stage==='kabul'?btn('drive','Yola çıktım',j.id):j.stage==='yolda'?btn('arrive','Adrese ulaştım',j.id):j.stage==='sahada'?btn('finish','Tamamlama onayı iste',j.id):''}
+    ${['sahada','yolda'].includes(j.stage)&&!watch?btn('live','Canlı konumumu paylaş',j.id,'light'):''}</article>`).join('')||empty('Bekleyen iş yok. Profilim bölümünden müsaitliğinizi güncelleyebilirsiniz.')}</div>`;
+}
+async function load(quiet=false){
+  clearInterval(poll);
+  if(!quiet){menu();screen.innerHTML='<p>Yükleniyor…</p>';}
+  if(map){map.remove();map=null;}
+  if(admin&&tab==='Reklam ve SEO')return reports();
+  const fresh=await call(admin?(tab==='Tarifeler'?'settings':'board'):team?'team':'mine',{before});
+  if(quiet&&(busy||screen.querySelector('form[data-editing]')))return;
+  if(quiet&&admin&&fresh.jobs.some(j=>j.stage==='yeni'&&!data.jobs.some(x=>x.id===j.id)))inform('Yeni bir talep alındı.');
+  if(team){
+    const offers=fresh.jobs.filter(j=>j.stage==='teklif').map(j=>j.id);
+    if(seen&&offers.some(id=>!seen.includes(id))){
+      inform('Yeni bir iş teklifi var.');
+      if(window.Notification?.permission==='granted')try{new Notification('RNX Yardım',{body:'Yeni bir iş teklifiniz var.'})}catch{}
+    }
+    seen=offers;
+    if(!fresh.partners.length&&tab==='İşlerim'){tab='Yeni başvuru';menu();}
+  }
+  data=fresh;
+  if(map){map.remove();map=null;}
+  if(admin){if(tab==='Tarifeler')settings();else await board();}
+  else if(team)teamView();else await customer();
+  if(['İşlerim','Taleplerim','Harita','Genel bakış'].includes(tab))poll=setInterval(()=>{
+    if(!busy&&!document.hidden&&!screen.querySelector('input:focus,select:focus,textarea:focus,form[data-editing]'))load(true).catch(handle);
+  },20000);
+}
+function handle(e){if(e.status===401&&!admin)login();inform(e.message);}
+async function stop(){
+  if(!watch)return;
+  const w=watch;watch=null;navigator.geolocation.clearWatch(w.num);
+  await call('live',{...w.job,coords:null}).catch(()=>{});
+}
+function live(j){
+  if(!navigator.geolocation||!confirm('Bu iş için konumunuz, panel açıkken müşteri ve operasyon ekibiyle paylaşılacak. Başlatılsın mı?'))return;
+  let last=0;
+  const w={job:{id:j.id,partner:j.partner}};
+  watch=w;
+  w.num=navigator.geolocation.watchPosition(async p=>{
+    if(w!==watch||now()-last<12)return;
+    last=now();
+    try{await call('live',{...w.job,coords:[p.coords.latitude,p.coords.longitude]});}catch(e){await stop();handle(e);}
+  },async()=>{await stop();inform('Konum paylaşımı durdu. Konum izninizi kontrol edin.');},{enableHighAccuracy:true,maximumAge:10000});
+  inform('Konum paylaşımı açık.');
+}
+window.addEventListener('pagehide',()=>{if(watch){navigator.geolocation.clearWatch(watch.num);watch=null;}});
+async function action(key,val){
+  const id=Number(val);
+  if(key==='tab'){tab=val;before=undefined;filter='';search='';}
+  if(key==='login')return login();
+  if(key==='logout'){await stop();await call('logout');return location.reload();}
+  if(key==='older')before=id;
+  if(key==='newest')before=undefined;
+  if(key==='detail')return detail(id);
+  if(key==='invite')await call(key);
+  if(key==='maps'||key==='audit'){
+    if(!confirm(key==='maps'?'Güncel site haritaları Search Console’a gönderilsin mi?':'Listedeki her sayfa için Google denetim kotası kullanılacak. Devam edilsin mi?'))return;
+    let start=0,total;
+    do{
+      const r=await call(key,{start});start=r.done;total=r.total;
+      inform('İşlenen adres · '+start+' / '+total);
+    }while(start<total);
+    return load();
+  }
+  if(key==='googleCost'){
+    const r=await call(key,{month});
+    document.querySelector('[data-channel=google] input').value=(r.amount/100).toFixed(2);
+    inform('Tutar getirildi. Kontrol edip Kaydet’e basın.');return;
+  }
+  if(key==='vision'){
+    const r=await call(key,{id});$('#summary').textContent='Ön değerlendirme · '+r.summary;return;
+  }
+  if(key==='assign'){
+    const f=$('#update');
+    if(!confirm('Seçtiğiniz ekibe iş teklifi iletilsin mi?'))return;
+    await call('assign',{id:+f.dataset.id,revision:+f.dataset.revision,partner:id});
+  }
+  if(key==='notify'){
+    if(!window.Notification)return inform('Bu cihazda panel açıkken yeni işler ekranda görünür.');
+    const ok=await Notification.requestPermission();return inform(ok==='granted'?'Panel açıkken bildirim alacaksınız.':'Bildirim izni verilmedi.');
+  }
+  if(key==='stop')await stop();
+  if(['accept','reject','drive','arrive','finish','live'].includes(key)){
+    const job=data.jobs.find(j=>j.id===id);
+    if(key==='live')live(job);
+    else{
+      if(['accept','reject','finish'].includes(key)&&!confirm('İş durumunu güncellemek istiyor musunuz?'))return;
+      if(key==='finish')await stop();
+      await call('progress',{id,revision:job.revision,partner:job.partner,move:key});
+    }
+  }
+  await load();
+}
+const minor=s=>s===''?null:Math.round(Number(s)*100);
+async function save(f){
+  const key=f.id||f.dataset.form,id=Number(f.dataset.id),v=Object.fromEntries(new FormData(f));
+  if(key==='login'){
+    if(!f.dataset.challenge){
+      const r=await call('sms',{phone:v.phone});f.dataset.challenge=r.challenge;
+      f.elements.phone.readOnly=true;$('#otp').hidden=false;f.elements.code.required=true;f.elements.code.focus();
+      f.querySelector('button').textContent='Giriş yap';$('.link.hidden').classList.remove('hidden');return inform('Kod gönderildi.');
+    }
+    await call('login',{phone:v.phone,smsChallenge:f.dataset.challenge,smsCode:v.code});
+    return load();
+  }
+  if(key==='update'){
+    if((v.collected||v.settled||v.apply||v.stage==='iptal'||v.stage==='bitti')&&!confirm('Durum ve mali kayıtlar kaydedilsin mi?'))return;
+    await call('update',{...v,id,amount:minor(v.amount),revision:+f.dataset.revision});
+  }else if(key==='rate')await call(key,{...v,base:minor(v.base),unit:minor(v.unit),commission:minor(v.commission)});
+  else if(key==='promo')await call(key,{...v,percent:+v.percent});
+  else if(key==='spend')await call(key,{amount:minor(v.amount),month,channel:f.dataset.channel});
+  else if(key==='availability')await call(key,{...v,partner:id});
+  else if(key==='document')await call(key,{},v.file,{'X-Partner':String(id)});
+  else if(key==='join'){
+    const r=await call(key,{...v,coords:JSON.parse(v.serviceCoords||'null'),address:v.serviceLabel});
+    tab='Profilim';await load();return inform(r.duplicate?'Bu hizmet için başvurunuz zaten kayıtlı.':'Başvurunuz alındı. İnceleme sonrasında sizi telefonla arayacağız.');
+  }else if(key==='review')await call(key,{...v,id,rating:+v.rating});
+  else if(['inspect','approve','claim'].includes(key))await call(key,{...v,id});
+  else return;
+  await load();inform('Kaydedildi.');
+}
+async function task(fn){
+  if(busy)return;busy=true;inform('');document.body.setAttribute('aria-busy','true');
+  try{await fn();}catch(e){handle(e);}finally{busy=false;document.body.removeAttribute('aria-busy');}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(b)task(()=>action(b.dataset.act,b.dataset.id));
+});
+document.addEventListener('submit',e=>{e.preventDefault();task(()=>save(e.target));});
+document.addEventListener('input',e=>{
+  if(e.target.form)e.target.form.dataset.editing='1';
+  if(['query','filter'].includes(e.target.id)){search=$('#query').value;filter=$('#filter').value;$('#list').innerHTML=table(filtered());}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='site-select')rateFields();
+  if(e.target.id==='month'){month=e.target.value;task(()=>reports());}
+});
+if(!admin&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+task(()=>load());
+})();

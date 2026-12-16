@@ -1,0 +1,36 @@
+.desk{--accent:#11486a;--ink:#122b42;background:#f3f6f8;color:var(--ink);overflow-wrap:anywhere}
+.desk .wrap{width:min(1160px,93vw)}
+.desk header{background:white}.desk .top{height:70px;min-height:0;display:flex}
+.desk main{padding-block:2rem}
+.desk h1{font:700 clamp(2.35rem,6vw,4rem)/1.05 'Barlow Condensed',sans-serif;letter-spacing:-.025em}
+.desk h2{font-size:2rem}.desk h3{font-size:1.12rem;margin:1rem 0 .6rem}
+.desk small{font-weight:750;letter-spacing:.16em;color:#406887}
+.desk p{color:#455d70;margin:.4rem 0 .9rem;font-size:.95rem}
+.desk a:not(.rnx-logo,.leaflet-control a){font-weight:700;text-decoration:underline;text-underline-offset:4px;color:#14597a}
+.desk-head,.desk .row,#tools{display:flex;align-items:center;justify-content:space-between;gap:.72rem;flex-wrap:wrap}
+#tabs{display:flex;overflow:auto;gap:.3rem;padding:.55rem 0;margin:1rem 0 1.3rem;border-block:1px solid #d7e1e8}
+.desk main button{cursor:pointer;min-height:44px;font:700 .9rem 'DM Sans',sans-serif;background:#112e48;color:white;border:0;border-radius:.55rem;padding:.7rem 1rem;transition:background .15s}
+.desk main button:hover{background:#195c79}
+.desk #tabs button,.desk .light,.desk #tools button,.desk main .link{white-space:nowrap;color:#112e48;background:transparent}
+.desk #tabs button.active,.desk #tabs button:hover,.desk #tools button:hover,.desk main .light:hover{background:#ffc348}
+.desk #tools button{background:#e3ebf1}
+.desk .grid,.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;align-items:start;margin-block:1rem}
+.desk .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem}
+.kpis div,.desk .box,.desk .job,.desk .empty{background:white;border:1px solid #dae3e9;border-radius:1rem;min-width:0;padding:clamp(1rem,2vw,1.5rem);box-shadow:0 4px 14px #112e4804}
+.desk .job,.desk .empty{margin:.75rem 0}
+.kpis div{height:100%;background:#132e48;color:white}
+.kpis b{display:block;font-size:clamp(1.25rem,2vw,1.65rem);margin-top:.3rem}
+.kpis span{color:#ccdae6;font-size:.87rem}.kpis div:first-child{border-top:4px solid #ffc348}
+.desk .login{max-width:36rem;margin:auto}.desk main label{display:grid;gap:.4rem;font-weight:600;font-size:.92rem;margin:.85rem 0}
+.desk main :is(input,textarea,select){max-width:100%;border:1px solid #9fb1bf;border-radius:.5rem;background:white;color:#18344d;padding:.74rem;font:400 1rem 'DM Sans',sans-serif;min-width:0}
+.desk main :is(input,textarea,select):focus-visible{outline:3px solid #12628155}
+.desk main label.tick{display:flex;align-items:center;gap:.6rem}.tick input{width:1.2rem;height:1.2rem}
+.desk #query{flex:1 1 17rem}.desk .copy{white-space:pre-line}
+.desk .status,.desk .hot{padding:.36rem .65rem;background:#e0ebf7;border-radius:.4rem;font:bold .82rem 'DM Sans',sans-serif}
+.desk .bitti,.desk .onay,.desk .kabul{color:#146444;background:#d9f4e6}.desk .yeni,.desk .teklif{background:#fff1c6;color:#805104}
+.desk .hot,.desk .ret,.desk .iptal{background:#ffe0de;color:#98372f}
+#notice:not(:empty){background:#fff2c5;border-left:4px solid #eead2b;padding:1rem;margin-bottom:1rem}
+.desk .hidden{display:none}.desk [type=submit],.desk form>button{margin:.75rem 0}.desk .box>button{margin:5px}
+#map{height:min(56vh,31rem);margin-block:1rem;border-radius:.65rem;isolation:isolate}
+.desk progress{width:100%;accent-color:#176782}.desk[aria-busy=true] main{cursor:progress}
+@media(max-width:620px){.desk .kpis{grid-template-columns:1fr 1fr}.desk main{padding-block:1.2rem}.desk .kpis div{padding:.8rem}.desk .row{gap:.45rem}#tools{gap:.4rem;font-size:.84rem}.desk .top .rnx-logo img{width:156px}}

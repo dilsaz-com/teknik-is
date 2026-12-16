@@ -60,13 +60,14 @@ export function renderPortal(sites){
   <meta property="og:site_name" content="RNX Yardım"><meta property="og:url" content="${url}"><meta property="og:description" content="${description}">
   <meta property="og:image" content="https://${mainHost}${portalImage}"><meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
+  <link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#11283c"><link rel="apple-touch-icon" href="/rnx-192.png">
   <link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/portal.css">
   <link rel="preload" href="/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin>
   ${measurementScripts}<script src="/portal.js" defer></script></head>
   <body class="portal" data-page-type="home" data-publication="rnx-yardim" data-service="genel" data-region="adana-mersin">
   <a class="skip" href="#hizmetler">Hizmetlere geç</a>
   <header><div class="wrap portal-top">${portalLogo}
-    <nav aria-label="Ana menü"><a href="#hizmetler">Hizmetler</a><a href="#bolgeler">Hizmet bölgeleri</a><a href="${partner}">İş ortağı olun ${icon('arrow')}</a></nav>
+    <nav aria-label="Ana menü"><a href="#hizmetler">Hizmetler</a><a href="/taleplerim/">Taleplerim</a><a href="/is-ortagi/">İş ortağı olun ${icon('arrow')}</a></nav>
     <a class="portal-tel" href="${tel}">${icon('phone')}${number}</a>
   </div></header>
   <main>
@@ -80,10 +81,20 @@ export function renderPortal(sites){
           <a class="portal-chat" href="${whatsapp}" data-contact="whatsapp_click">${icon('chat')}WhatsApp’tan yaz</a></div>
       </div></div>
     </section>
+    <section class="wrap quick">
+      <div class="account-links"><a href="/taleplerim/">Taleplerim ${icon('arrow')}</a><a href="/is-ortagi/">İş ortağı paneli ${icon('arrow')}</a><button hidden id="install">Telefona yükle</button></div>
+      <form id="guide" hidden>
+        <label for="issue">Hangi hizmeti seçmeliyim?</label>
+        <div><input id="issue" placeholder="Örn. Arabam çalışmıyor, Seyhan’dayım" required maxlength="260"><button>Hizmet bul</button></div>
+        <label class="opt-ai"><input type="checkbox" id="use-ai"> Sorumu Cloudflare yapay zekâ modeliyle incele. Kişisel bilgi yazmayın.</label>
+        <p id="suggestion" role="status"></p>
+      </form>
+    </section>
     <section id="hizmetler" class="wrap portal-catalog">
       <div class="catalog-head"><h2>Hizmetlerimiz</h2>
         <label class="location-choice" hidden>${icon('pin')}<select aria-label="Hizmet bölgenizi seçin">${regions.map(r=>`<option value="${r.id}">${escape(regionName(r))}</option>`).join('')}</select>
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></label></div>
+      <div class="locate-region" hidden><button type="button">${icon('locate')}Konumumdan bölgeyi bul</button><span role="status"></span></div>
       <div class="service-filters" hidden role="group" aria-label="Hizmet türü"><button type="button" aria-pressed="true" data-group="all">Tümü</button>${groups}</div>
       <div class="service-grid">${cards}</div>
       <p class="portal-help">Hangi hizmeti seçeceğinizden emin değil misiniz? <a href="${tel}">Bizi arayın, birlikte belirleyelim. ${icon('arrow')}</a></p>
@@ -92,6 +103,7 @@ export function renderPortal(sites){
       <div><h2>Hizmet bölgeleri</h2><p>Bulunduğunuz bölgeyi açarak doğrudan o bölgenin hizmet sayfasına gidebilirsiniz.</p></div>
       <div>${regionalList}</div>
     </div></section>
+    <section class="wrap feedback-list" hidden></section>
     <aside class="wrap partner-promo"><div>${icon('tow')}<div><h2>Çekiciniz veya firmanız mı var?</h2><p>Adana ve Mersin’de RNX Yardım ağına katılın.</p></div></div>
       <a href="${partner}">İş ortaklığına başvur ${icon('arrow')}</a></aside>
   </main>

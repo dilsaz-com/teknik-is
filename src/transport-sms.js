@@ -1,9 +1,9 @@
 const encoder=new TextEncoder();
-const purposes=new Set(['teklif','talep','odeme','basvuru']);
+const purposes=new Set(['teklif','talep','odeme','basvuru','giris']);
 // Applications share the request category and its rate limits. The server-only
 // ID prefix keeps the two challenges distinct even with the same phone and site.
-const category=purpose=>purpose==='basvuru'?'talep':purpose;
-const challengeId=(purpose,id)=>purpose==='basvuru'?'partner:'+id:id;
+const category=purpose=>['basvuru','giris'].includes(purpose)?'talep':purpose;
+const challengeId=(purpose,id)=>purpose==='giris'?'login:'+id:purpose==='basvuru'?'partner:'+id:id;
 export const mobileHint='Türkiye’deki cep telefonu numaranızı 05xx xxx xx xx biçiminde girin.';
 
 export function mobileNumber(value){
@@ -66,7 +66,7 @@ export async function sendChallenge(data,site,ip,env,request){
   const phone=mobileNumber(data?.phone);
   const purpose=data?.purpose;
   if(!phone||!purposes.has(purpose))return {status:422,message:mobileHint};
-  if(await remembered(request,site,env,phone))return {status:200,verified:true};
+  if(purpose!=='giris'&&await remembered(request,site,env,phone))return {status:200,verified:true};
   if(data.checkOnly===true)return {status:200,verified:false};
   const db=env.METRICS_DB;
   const challenge=crypto.randomUUID(),code=randomCode();

@@ -1,4 +1,5 @@
 import {verifyMobile,withMobileCookie,codeError,mobileNumber} from './transport-sms.js';
+import {hash} from './ops-data.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
 export const cardTotal=price=>price*95;
 
@@ -69,5 +70,5 @@ export async function transportOrder(action,data,site,env,{quote,notify,request}
   ]);
   const receipt=await db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
   await notify({...receipt,paymentMethod:state.state,finalMinor});
-  return json({state:state.state,reference:receipt.id,finalMinor,summary});
+  return json({state:state.state,reference:receipt.id,finalMinor,summary,conversion:await hash('conversion:'+data.key)});
 }

@@ -14,11 +14,18 @@ if (window.rainixLocalMetrics) {
 const incoming = new URLSearchParams(location.search);
 const source = document.body.dataset.channel || incoming.get('kaynak');
 const channel = ['google','instagram','facebook','landingpage'].includes(source) ? source : undefined;
+window.rnxSource=()=>{
+  const utm=incoming.get('utm_source')?.toLowerCase();
+  return channel||({ig:'instagram',fb:'facebook',google:'google',instagram:'instagram',facebook:'facebook'})[utm]||'direct';
+};
 const attributionKeys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','gclid','gbraid','wbraid','dclid','gad_campaignid','gad_source','fbclid'];
-if (channel || attributionKeys.some(key=>incoming.has(key))) {
+const referral=incoming.get("davet");
+const hasReferral=/^D[A-F0-9]{10}$/.test(referral);
+if (hasReferral || channel || attributionKeys.some(key=>incoming.has(key))) {
   for (const link of document.querySelectorAll('a[href^="/"]')) {
     const url = new URL(link.href);
     if (url.origin !== location.origin) continue;
+    if (hasReferral) url.searchParams.set("davet",referral);
     if (channel) url.searchParams.set('kaynak',channel);
     for (const key of attributionKeys) {
       const value = incoming.get(key);
@@ -64,6 +71,13 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     return;
   }
   const body = new URLSearchParams(new FormData(inquiry));
+  const attachment=inquiry.querySelector('[type=file]')?.files[0];
+  if(attachment&&attachment.size>4194304){result.textContent='4 MB veya daha küçük bir dosya seçin.';return;}
+  if(!body.has('kaynak'))body.set('kaynak',window.rnxSource());
+  if(attachment){
+    inquiry.dataset.upload ||= crypto.randomUUID().replaceAll('-','');
+    body.set('upload',inquiry.dataset.upload);
+  }
   button.disabled = true;
   result.textContent = pickup ? 'Telefon kontrol ediliyor…' : '';
   async function send(proof) {
@@ -85,6 +99,20 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     if (!data) {result.textContent='';return;}
     result.textContent = data.message;
     if (data.ok) {
+      if(attachment){
+        try{
+          if(!data.reference)throw Error();
+          const file=await preparePhoto(attachment);
+          const response=await fetch('/api/merkez/upload',{method:'POST',headers:{'X-RNX-Upload':body.get('upload')},body:file});
+          if(!response.ok)throw Error();
+          result.textContent+=' Dosyanız eklendi.';
+        }catch{result.textContent+=' Dosya eklenemedi. Dosyayı WhatsApp’tan talep numaranızla paylaşabilirsiniz.';}
+      }
+      if(data.reference){
+        const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/';a.textContent='Taleplerim →';
+        result.append(document.createElement('br'),a);
+      }
+      delete inquiry.dataset.upload;
       inquiry.reset();
       measure('generate_lead',{form_type:new URL(inquiry.action).pathname},data.receipt);
     }
@@ -125,4 +153,121 @@ if (transfer && inquiry) {
       message.focus();
     });
   }
+}
+async function preparePhoto(file){
+  if(!file.type.startsWith('image/')||!window.createImageBitmap)return file;
+  try{
+    const pic=await createImageBitmap(file);
+    const scale=Math.min(1,1152/Math.max(pic.width,pic.height));
+    const c=document.createElement('canvas');
+    c.width=Math.round(pic.width*scale);c.height=Math.round(pic.height*scale);
+    c.getContext('2d').drawImage(pic,0,0,c.width,c.height);pic.close();
+    return (await new Promise(ok=>c.toBlob(ok,'image/jpeg',.78)))||file;
+  }catch{return file;}
+}
+if(inquiry){
+  const key='rnx-draft:'+location.pathname,field=name=>inquiry.elements.namedItem(name);
+  const fields=['name','contact','area','message','detail0','detail1'];
+  const attachment=inquiry.querySelector('[type=file]'),ai=inquiry.querySelector('.ai-choice');
+  attachment.parentElement.hidden=false;
+  attachment.onchange=()=>{
+    delete inquiry.dataset.upload;
+    ai.hidden=!attachment.files[0]?.type.startsWith('image/');
+    field('ai').checked=false;
+    attachment.setCustomValidity(attachment.files[0]?.size>4194304?'En fazla 4 MB yüklenebilir.':'');
+  };
+  const notice=document.createElement('p');
+  notice.className='use-note';
+  const clear=document.createElement('button');
+  clear.type='button';clear.className='draft-clear';clear.textContent='Taslağı sil';
+  notice.append('Yazdıklarınız bu sekmede 30 dakika hatırlanır. ',clear);
+  inquiry.querySelector('fieldset').append(notice);
+  let expire;
+  function remove(){
+    clearTimeout(expire);
+    try{sessionStorage.removeItem(key);}catch{}
+  }
+  try{
+    const draft=JSON.parse(sessionStorage.getItem(key));
+    if(draft?.until>Date.now()){
+      for(const name of fields)if(field(name)&&draft[name])field(name).value=draft[name];
+      expire=setTimeout(remove,draft.until-Date.now());
+    }else remove();
+  }catch{}
+  inquiry.addEventListener('input',e=>{
+    if(!fields.includes(e.target.name))return;
+    clearTimeout(expire);
+    try{
+      const draft={until:Date.now()+1800000};
+      for(const name of fields)draft[name]=field(name)?.value;
+      sessionStorage.setItem(key,JSON.stringify(draft));expire=setTimeout(remove,1800000);
+    }catch{notice.hidden=true;}
+  });
+  inquiry.addEventListener('reset',()=>{remove();ai.hidden=true;attachment.setCustomValidity('');delete inquiry.dataset.upload;});
+  clear.onclick=()=>{inquiry.reset();field('name').focus();};
+  if(incoming.get('ara')==='1'){
+    field('callback').checked=true;
+    if(!field('message').value)field('message').value='Hizmet hakkında bilgi almak için beni aramanızı rica ederim.';
+  }
+  const code=incoming.get('davet');
+  if(/^D[A-F0-9]{10}$/.test(code||'')){field('promo').value=code;inquiry.querySelector('.extras').open=true;}
+  const estimate=inquiry.querySelector('[data-estimate]');
+  if(estimate){
+    const quantity=field('quantity'),out=estimate.querySelector('output');
+    let seq=0;
+    async function update(){
+      const id=++seq;
+      const n=Number(quantity.value);
+      if(!Number.isInteger(n)||n<1||n>1000){out.textContent='Miktarı kontrol edin.';return;}
+      try{
+        const r=await fetch('/api/merkez/rate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quantity:n})});
+        const rate=await r.json();
+        if(seq!==id)return;
+        estimate.hidden=!rate.amount;
+        if(!rate.amount)return;
+        quantity.disabled=!rate.variable;quantity.parentElement.hidden=!rate.variable;
+        estimate.querySelector('span').textContent=rate.unitName;
+        out.textContent='Tahmini ücret · '+(rate.amount/100).toLocaleString('tr-TR')+' TL. Kesin ücret işin kapsamı teyit edildiğinde belirlenir.';
+      }catch{estimate.hidden=true;}
+    }
+    quantity.onchange=update;inquiry.addEventListener('reset',()=>setTimeout(update));update();
+  }
+}
+const reviewBox=document.querySelector('.feedback-list');
+if(reviewBox)new IntersectionObserver(([entry],obs)=>{
+  if(!entry.isIntersecting)return;
+  obs.disconnect();
+  fetch('/api/merkez/reviews').then(r=>r.json()).then(({total,reviews})=>{
+    if(!total)return;
+    const h=document.createElement('h2');h.textContent=total+' hizmet tamamlandı';reviewBox.append(h);
+    for(const review of reviews){
+      const p=document.createElement('p');
+      p.textContent='★'.repeat(review.rating)+' · '+review.region+' · '+review.review;
+      reviewBox.append(p);
+    }
+    reviewBox.hidden=false;
+  }).catch(()=>{});
+},{rootMargin:'300px'}).observe(reviewBox.parentElement);
+window.rnxOrder=r=>{
+  if(!r.conversion||!r.finalMinor)return;
+  window.rainixGoogleEvent?.('purchase',{transaction_id:'T-'+r.reference,currency:'TRY',value:r.finalMinor/100},r.conversion);
+};
+if(window.rainixLocalMetrics&&window.PerformanceObserver){
+  const values={};let cls=0,start=0,last=0;
+  function observe(type,handler){
+    if(!PerformanceObserver.supportedEntryTypes?.includes(type))return;
+    try{new PerformanceObserver(entries=>entries.getEntries().forEach(handler)).observe({type,buffered:true,durationThreshold:40});}catch{}
+  }
+  observe('largest-contentful-paint',e=>values.LCP=e.startTime);
+  observe('event',e=>{if(e.interactionId)values.INP=Math.max(values.INP||0,e.duration);});
+  if(PerformanceObserver.supportedEntryTypes?.includes('layout-shift'))values.CLS=0;
+  observe('layout-shift',e=>{
+    if(e.hadRecentInput)return;
+    if(e.startTime-last>1000||e.startTime-start>5000){cls=0;start=e.startTime;}
+    last=e.startTime;cls+=e.value;values.CLS=Math.max(values.CLS||0,cls*1000);
+  });
+  window.addEventListener('pagehide',()=>{
+    for(const [metric,value] of Object.entries(values))fetch('/api/merkez/vital',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({metric,value:Math.round(value)}),keepalive:true,credentials:'omit',referrerPolicy:'origin'}).catch(()=>{});
+  },{once:true});
 }

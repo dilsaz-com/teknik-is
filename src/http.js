@@ -13,8 +13,10 @@ import {publicDir,leadContext} from './catalog.js';
 import {render} from './render.js';
 import {robots, sitemap} from './discovery.js';
 import {portalRoute,portalHosts,renderPortal} from './portal.js';
+import {operations} from './operations.js';
+import {controlHost,rootHost} from './ops-data.js';
 
-const types = {'.gz':'application/octet-stream','.txt':'text/plain; charset=utf-8','.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2'};
+const types = {'.webmanifest':'application/manifest+json','.gz':'application/octet-stream','.txt':'text/plain; charset=utf-8','.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2'};
 function loadAssets() {
   const assets = new Map();
   for (const name of readdirSync(publicDir, {recursive:true})) {
@@ -29,6 +31,7 @@ export function makeServer(sites, previewDomain) {
   const assets = loadAssets();
   const portal=!previewDomain&&[...sites.values()].some(s=>s.publication.serviceHub&&s.publication.domain.endsWith('.'+portalRoute.domain))?renderPortal(sites):null;
   const ASSETS={fetch:async request=>new Response(assets.get(new URL(request.url).pathname)?.body)};
+  const routes=new Map([[rootHost,portalRoute],...[...sites].map(([name,s])=>[name,{...leadContext(s),paths:publicationPages(s).map(p=>p.path)}])]);
   let transportEnv;
   return createServer(async (req, res) => {
     const send = (status, body, type='text/plain; charset=utf-8', extra={}) => {
@@ -38,6 +41,20 @@ export function makeServer(sites, previewDomain) {
     const rawHost = req.headers.host || '';
     if (!/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(rawHost)) return send(404, 'Yayın bulunamadı.');
     const host = rawHost.toLowerCase().split(':')[0].replace(/\.$/,'');
+    const opPath=req.url.split('?')[0],tenant=routes.get(host);
+    if(!previewDomain&&portal&&(host===controlHost||tenant?.domain===host&&
+      (opPath.startsWith('/api/merkez/')||host===rootHost&&['/taleplerim/','/is-ortagi/'].includes(opPath)))){
+      const resource=assets.get(opPath);
+      if(resource)return send(200,resource.body,resource.type);
+      const {localTransportEnv}=await import('./transport-local.js');
+      transportEnv??=localTransportEnv({...process.env,ASSETS},false);
+      const headers=new Headers(req.headers);
+      if(headers.get('origin')==='http://'+rawHost)headers.set('origin','https://'+host);
+      const request=new Request('https://'+host+req.url,{method:req.method,headers,
+        ...(['GET','HEAD'].includes(req.method)?{}:{body:Readable.toWeb(req),duplex:'half'})});
+      const result=await operations(request,tenant||{domain:host,paths:[]},transportEnv,routes);
+      return send(result.status,Buffer.from(await result.arrayBuffer()),result.headers.get('content-type')||'text/plain',Object.fromEntries(result.headers));
+    }
     if(portal && portalHosts.includes(host)){
       const path=req.url.split('?')[0];
       if(host!==portalRoute.domain)return send(['GET','HEAD'].includes(req.method)?301:308,'',undefined,{Location:'https://'+portalRoute.domain+req.url});
@@ -89,7 +106,7 @@ export function makeServer(sites, previewDomain) {
         const request = new Request(scheme + rawHost + target, {
           method:'POST', headers:req.headers, body:Readable.toWeb(req), duplex:'half'
         });
-        if (path==='/teklif-iste/' && transportServices.has(site.service.id)) {
+        if (!previewDomain||path==='/teklif-iste/' && transportServices.has(site.service.id)) {
           const {localTransportEnv}=await import('./transport-local.js');
           transportEnv??=localTransportEnv({...env,ASSETS},Boolean(previewDomain));
         }
