@@ -1,4 +1,4 @@
-import {towPartnerReference,confirmReceipt} from './tracking.js';
+import {towPartnerReference,confirmReceipt,publicReference} from './tracking.js';
 import {escape} from './ui.js';
 import {validLocation,partnerHost,partnerPath} from './locations.js';
 import {countDelivery} from './counters.js';
@@ -24,7 +24,7 @@ async function notifyPartner(env,id){
     WHERE id=? AND notified=0 AND sending_until<=unixepoch() RETURNING *`).bind(id).first();
   if(!row)return false;
   const reference=await towPartnerReference(db,row.phone);
-  const subject='Çekici iş ortaklığı başvurusu #'+reference+' · '+sources[row.source];
+  const subject='Çekici iş ortaklığı başvurusu '+publicReference(reference)+' · '+sources[row.source];
   const details=[kinds[row.kind]+' · '+row.name,'Kaynak: '+sources[row.source],
     'Başvuru: '+time(row)+' (Türkiye)','Hizmet noktası: '+row.address];
   const text=[subject,...details,'Doğrulanmış telefon: +'+row.phone,'Haritada aç: '+map(row),
@@ -69,7 +69,7 @@ export async function applyPartner(request,site,env,data){
   const cookie=await verifyMobile(request,env,site,'basvuru',phone,data,[kind,name,coords,source,selected]);
   if(!cookie)return json({message:codeError},401);
   // Never reveal whether a number has applied before ownership is verified.
-  const duplicate=async()=>withMobileCookie(json({duplicate:true,reference:await towPartnerReference(env.METRICS_DB,phone)}),cookie);
+  const duplicate=async()=>withMobileCookie(json({duplicate:true,reference:publicReference(await towPartnerReference(env.METRICS_DB,phone))}),cookie);
   const db=env.METRICS_DB;
   if(await db.prepare('SELECT 1 FROM transport_partners WHERE phone=?').bind(phone).first())return duplicate();
   if(await db.prepare("SELECT 1 FROM ops_partners WHERE phone=? AND service='cekici'").bind(phone).first())return duplicate();
@@ -85,7 +85,7 @@ export async function applyPartner(request,site,env,data){
   const reference=await towPartnerReference(db,phone);
   await confirmReceipt(env,reference,phone,'partner');
   try{await notifyPartner(env,saved.id);}catch{console.error('Partner notification pending');}
-  return withMobileCookie(json({duplicate:false,reference}),cookie);
+  return withMobileCookie(json({duplicate:false,reference:publicReference(reference)}),cookie);
 }
 
 // Authentication, origin and form type are checked by transportAdmin.
@@ -113,12 +113,12 @@ export async function partnerList(env,url,respond){
     <p>Numaralar SMS ile doğrulandı. Durum değişikliği yalnızca takip içindir. Başvuru sahibine bildirim gitmez.</p>
     ${feedback?'<p role="status">'+(feedback==='gonderildi'?'E-posta iletim için kabul edildi.':'E-posta durumunu kontrol edin.')+'</p>':''}
     <div class="table-wrap partner-table"><table><thead><tr><th>Başvuru</th><th>Ad veya firma</th><th>Telefon</th><th>Hizmet noktası</th><th>Kaynak</th><th>E-posta</th><th>Takip</th></tr></thead>
-    <tbody>${results.slice(0,30).map(row=>`<tr><th>#${row.code||'—'}<br>${time(row)}</th>
+    <tbody>${results.slice(0,30).map(row=>`<tr><th>${publicReference(row.code)||'—'}<br>${time(row)}</th>
       <td>${escape(row.name)}<br>${kinds[row.kind]}</td><td>${phoneLink(row)}</td>
       <td><a rel="noreferrer" target="_blank" href="${escape(map(row))}">${escape(row.address)}</a></td>
       <td>${sources[row.source]}</td><td>${row.notified?'İletildi':`<form method="post" action="${adminUrl}"><input type="hidden" name="id" value="${row.id}"><button name="retry" value="1">E-postayı tekrar gönder</button></form>`}</td>
       <td><form method="post" action="${adminUrl}"><input type="hidden" name="id" value="${row.id}">
-        <select name="status" aria-label="Takip durumu #${row.code||'—'}">${Object.entries(statuses).map(([value,label])=>`<option value="${value}"${row.status===value?' selected':''}>${label}</option>`).join('')}</select>
+        <select name="status" aria-label="Takip durumu ${publicReference(row.code)||'—'}">${Object.entries(statuses).map(([value,label])=>`<option value="${value}"${row.status===value?' selected':''}>${label}</option>`).join('')}</select>
         <button>Kaydet</button></form></td></tr>`).join('')||'<tr><td colspan="7">Henüz başvuru yok.</td></tr>'}</tbody></table></div>
     ${results.length>30?'<a href="?basvurular=1&amp;once='+results[29].id+'">Önceki başvurular</a>':''}</main></body></html>`);
 }

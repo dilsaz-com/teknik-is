@@ -1,5 +1,14 @@
 import {mobileNumber,receiptRecipient} from './transport-sms.js';
 
+// The database and private SMS binding keep the six digits. Only the
+// public number has a prefix, including for requests made before the change.
+export function publicReference(code){
+  return typeof code==='string'&&/^[1-9]\d{5}$/.test(code)?'RNX-'+code:null;
+}
+export function trackingDigits(value){
+  return value.replace(/^RNX-(?=[1-9]\d{5}$)/i,'');
+}
+
 const range=900000;
 export function trackingNumber(){
   const bytes=new Uint32Array(1);

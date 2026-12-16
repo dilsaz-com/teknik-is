@@ -342,7 +342,7 @@
     title.textContent=callback?'Geri arama talebiniz alındı':'Siparişiniz alındı';
     el('[data-trip-reference]').textContent='Takip no: '+r.reference;
     const tracking=receipt.querySelector('a');
-    tracking.href='https://rnxyardim.com/taleplerim/#asistan-'+r.reference;
+    tracking.href='https://rnxyardim.com/taleplerim/#'+r.reference;
     tracking.textContent='Taleplerim ve RNX Asistan';
     el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
       r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';

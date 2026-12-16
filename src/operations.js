@@ -1,4 +1,4 @@
-import {confirmReceipt,trackingFor,syncTowPartners} from './tracking.js';
+import {confirmReceipt,trackingFor,syncTowPartners,publicReference,trackingDigits} from './tracking.js';
 import {authenticated} from './counters.js';
 import {validLocation} from './locations.js';
 import {checkChallenge,codeError,sendChallenge,mobileNumber,loginTicket,restoreLogin,pendingLogin} from './transport-sms.js';
@@ -19,6 +19,8 @@ const current=async(req,db)=>{
   return id&&one(db,'SELECT token,phone FROM ops_sessions WHERE token=? AND expires>unixepoch()',await hash(id));
 };
 const withFile=(kind,alias)=>`EXISTS(SELECT 1 FROM ops_files WHERE owner='${kind}'||${alias}.id AND created>=unixepoch()-2592000) hasFile`;
+const showJob=j=>({...j,ref:publicReference(j.ref)});
+const showPartner=p=>({...p,reference:publicReference(p.reference)});
 const publicJobs=`SELECT id,ref,${stateSQL},service,region,created,stage,amount,appointment,rating,method,collected,discount,verified,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lat END live_lat,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lon END live_lon
@@ -42,7 +44,7 @@ function siteOptions(routes){
 }
 async function partnerNotification(env,target,partner){
   if(!mailReady(env))return;
-  const subject='İş ortağı başvurusu #'+partner.reference+' · '+target.name+' · '+target.region;
+  const subject='İş ortağı başvurusu '+publicReference(partner.reference)+' · '+target.name+' · '+target.region;
   const text=[partner.name,'Doğrulanan telefon +'+partner.phone,partner.address,partner.schedule,
     'https://www.google.com/maps/search/?api=1&query='+partner.lat+'%2C'+partner.lon,'https://admin.rnxyardim.com/'].join('\n');
   const response=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
@@ -67,12 +69,12 @@ async function account(env,who,action,d,sites){
       WHERE t.sms_state='legacy' AND (j.id IS NULL OR (j.stage='arsiv' AND j.verified=1 AND j.phone=?))
         AND replace(replace(replace(replace(replace(r.phone,' ',''),'(',''),')',''),'-',''),'.','') IN (?,?,?,?,?)
       ORDER BY r.id DESC LIMIT 100`,phone,phone,'+'+phone,'00'+phone,'0'+local,local);
-    return {jobs,past,claim:!!unclaimed,ref:ref?.code,sites};
+    return {jobs:jobs.map(showJob),past:past.map(showJob),claim:!!unclaimed,ref:ref?.code,sites};
   }
   if(action==='claim'){
     const ref=string(d.ref,20,4).toUpperCase();
     const r=await run(db,`UPDATE ops_jobs SET verified=1 WHERE phone=? AND verified=0 AND stage!='arsiv'
-      AND (ref=? OR source_key IN (SELECT subject FROM rnx_tracking WHERE prior=?))`,phone,ref,ref);
+      AND (ref=? OR source_key IN (SELECT subject FROM rnx_tracking WHERE prior=?))`,phone,trackingDigits(ref),ref);
     if(!r.meta.changes)bad('Talep numarasını ve telefonunuzu kontrol edin.');
     return {ok:true};
   }
@@ -98,7 +100,7 @@ async function account(env,who,action,d,sites){
       await confirmReceipt(env,reference,phone,'partner');
       await partnerNotification(env,target,{...result,reference}).catch(()=>console.error('Partner email unavailable'));
     }
-    return {duplicate:!result,reference};
+    return {duplicate:!result,reference:publicReference(reference)};
   }
   if(action==='team'){
     await syncTowPartners(db);
@@ -111,7 +113,7 @@ async function account(env,who,action,d,sites){
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.lon END lon
       FROM ops_jobs j JOIN ops_partners p ON p.id=j.partner WHERE p.status='onay' AND p.phone=?
       ORDER BY j.stage='bitti',j.id DESC LIMIT 100`,phone);
-    return {partners,jobs,sites};
+    return {partners:partners.map(showPartner),jobs:jobs.map(showJob),sites};
   }
   const partner=await one(db,"SELECT * FROM ops_partners WHERE id=? AND phone=? AND status='onay'",num(d.partner),phone);
   if(!partner)bad('Onaylanmış bir iş ortağı hesabı gerekiyor.',403);
@@ -215,7 +217,7 @@ async function adminAction(env,routes,action,d,sites){
     const totals=await one(db,`SELECT count(*) total,sum(stage='bitti') done,sum(stage IN ('yeni','arandi')) pending,
       sum(CASE WHEN collected THEN amount ELSE 0 END) revenue,
       sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled THEN amount-round(amount*commission/10000.0) ELSE 0 END) due FROM ops_jobs WHERE stage!='arsiv'`);
-    return {jobs:jobs.slice(0,200),more:jobs.length>200,partners,totals,sites};
+    return {jobs:jobs.slice(0,200).map(showJob),more:jobs.length>200,partners:partners.map(showPartner),totals,sites};
   }
   if(action==='settings')return {sites,rates:await rows(db,'SELECT * FROM ops_rates'),codes:await rows(db,'SELECT * FROM ops_campaigns')};
   if(action==='rate'){
@@ -261,7 +263,7 @@ async function adminAction(env,routes,action,d,sites){
     const {upload_hash,source_key,...job}=j;
     Object.assign(job,await one(db,'SELECT sms_state,prior FROM rnx_tracking WHERE subject=?',source_key));
     if(!job.live_time||job.live_time<=Date.now()/1000-120){job.live_lat=null;job.live_lon=null;}
-    return {job,assistant:await adminAi(db,j.id),near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
+    return {job:showJob(job),assistant:await adminAi(db,j.id),near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
   }
   if(action==='vision'&&j.ai_consent===2)bad('Otomatik değerlendirme talep ekranındadır.',409);
   if(action==='vision')return analyze(env,j);
@@ -372,7 +374,7 @@ export async function operations(req,site,env,routes){
         if(d.name==='Purchase'){
           const order=await one(db,`SELECT o.request_key,o.final_minor FROM transport_orders o JOIN transport_requests t ON t.request_key=o.request_key
             JOIN rnx_tracking x ON x.subject='tow:'||t.id
-            WHERE o.site=? AND x.code=? AND o.method IS NOT NULL`,site.domain,string(d.ref,32).replace(/^T-/,''));
+            WHERE o.site=? AND x.code=? AND o.method IS NOT NULL`,site.domain,trackingDigits(string(d.ref,32)).replace(/^T-/,''));
           if(!order||d.id!==await hash('conversion:'+order.request_key))bad();
           event.custom_data={value:order.final_minor/100,currency:'TRY'};
         }else if(!await one(db,'SELECT 1 FROM counted_deliveries WHERE receipt=? AND expires>unixepoch()',d.id))bad();

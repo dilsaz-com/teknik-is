@@ -94,12 +94,12 @@ test('Başvuru yalnız doğru SMS ve konumla yapılır. Aynı numaraya tek kayı
   const answers=await Promise.all(replies.map(r=>r.json()));
   assert.equal(answers.filter(r=>r.duplicate).length,1);
   const reference=answers.find(r=>!r.duplicate).reference;
-  assert.match(reference,/^[1-9]\d{5}$/);
+  assert.match(reference,/^RNX-[1-9]\d{5}$/);
   assert.ok(answers.every(a=>a.reference===reference));
   const again={...data,kind:'firma',name:'Başka Firma',phone:'+90 (500) 000-00-00',source:'facebook'};
   assert.equal((await apply(again)).status,401);
   assert.deepEqual(await (await apply(again,{Cookie})).json(),{duplicate:true,reference});
-  assert.deepEqual(receipts,[{kind:'partner',reference,phone:'905000000000'}]);
+  assert.deepEqual(receipts,[{kind:'partner',reference:reference.slice(4),phone:'905000000000'}]);
   assert.ok(mail[0].message.subject.includes(reference));
   const rows=env.METRICS_DB.prepare('SELECT * FROM transport_partners').all().results;
   assert.equal(rows.length,1);assert.equal(rows[0].name,data.name);assert.equal(rows[0].notified,1);

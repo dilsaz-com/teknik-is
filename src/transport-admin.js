@@ -1,6 +1,7 @@
 import {adminHost,authenticated,adminHeaders} from './counters.js';
 import {escape} from './ui.js';
 import {limitedBody,tariffSql,validTariff} from './transport.js';
+import {publicReference} from './tracking.js';
 import {partnerList,partnerUpdate} from './partners.js';
 
 const path='/admin/tasima/';
@@ -42,6 +43,6 @@ export async function transportAdmin(request,env) {
     ${[['first','Birinci'],['second','İkinci']].map(([key,title])=>`<fieldset><legend>${title} dilim</legend><label>Son kilometre${fields(key+'_km',tariff[key+'_km'],5000)}</label><label>Fiyat (TL)${fields(key+'_price',tariff[key+'_price'],10000000)}</label></fieldset>`).join('')}
     <button>Tarifeyi kaydet</button></form><h2>Taşıma talepleri</h2>
     <div class="table-wrap"><table><thead><tr><th>Talep</th><th>Site / zaman (Türkiye)</th><th>Telefon</th><th>Alış</th><th>Bırakış</th><th>Mesafe</th><th>Fiyat</th></tr></thead><tbody>
-    ${results.slice(0,30).map(r=>`<tr><th>#${r.code||'—'}</th><td>${escape(r.site)}<br>${new Date(r.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})}</td><td><a href="tel:${escape(r.phone.replace(/[^+\d]/g,''))}">${escape(r.phone)}</a></td><td>${place(r.pickup,r.pickup_lat,r.pickup_lng)}</td><td>${place(r.dropoff,r.dropoff_lat,r.dropoff_lng)}</td><td>${r.metres===null?'Temsilci teyidi':(r.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:4})+' km'}</td><td>${r.method?(r.final_minor/100).toLocaleString('tr-TR')+' TL · '+(r.method==='paid'?'Kartla ödendi':'Hizmet sonunda tahsil edilecek'):r.price===null?'Fiyat için geri arayın':r.price.toLocaleString('tr-TR')+' TL'}</td></tr>`).join('')||'<tr><td colspan="7">Henüz taşıma talebi yok.</td></tr>'}
+    ${results.slice(0,30).map(r=>`<tr><th>${publicReference(r.code)||'—'}</th><td>${escape(r.site)}<br>${new Date(r.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})}</td><td><a href="tel:${escape(r.phone.replace(/[^+\d]/g,''))}">${escape(r.phone)}</a></td><td>${place(r.pickup,r.pickup_lat,r.pickup_lng)}</td><td>${place(r.dropoff,r.dropoff_lat,r.dropoff_lng)}</td><td>${r.metres===null?'Temsilci teyidi':(r.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:4})+' km'}</td><td>${r.method?(r.final_minor/100).toLocaleString('tr-TR')+' TL · '+(r.method==='paid'?'Kartla ödendi':'Hizmet sonunda tahsil edilecek'):r.price===null?'Fiyat için geri arayın':r.price.toLocaleString('tr-TR')+' TL'}</td></tr>`).join('')||'<tr><td colspan="7">Henüz taşıma talebi yok.</td></tr>'}
     </tbody></table></div>${results.length>30?'<a href="?once='+results[29].id+'">Önceki talepler</a>':''}</main></body></html>`);
 }

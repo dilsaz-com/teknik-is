@@ -148,7 +148,7 @@ function table(jobs){
     <b>${money(j.amount)}</b>${btn('detail','İncele →',j.id)}</div></article>`).join(''):empty('Bu görünümde talep bulunmuyor.');
 }
 function filtered(){
-  const q=search.toLocaleLowerCase('tr');
+  const q=search.trim().toLocaleLowerCase('tr');
   return data.jobs.filter(j=>(!filter||j.stage===filter)&&[j.ref,j.prior,j.name,j.contact,j.region,service(j.service)].join(' ').toLocaleLowerCase('tr').includes(q));
 }
 function board(){
@@ -244,7 +244,10 @@ async function reports(){
   if(r.heat.length)await plot(r.heat.map(h=>[h.lat,h.lon,h.n+' talep','#d25615',Math.min(45,8+4*Math.sqrt(h.n))]));
 }
 // The URL fragment selects a request only after the account check.
-const selectedRef=()=>mine&&location.hash.match(/^#asistan-([1-9]\d{5})$/)?.[1];
+function selectedRef(){
+  const code=mine&&location.hash.match(/^#(?:asistan-)?(?:RNX-)?([1-9]\d{5})$/i)?.[1];
+  return code?'RNX-'+code:'';
+}
 const pendingAi=s=>['pending','upload'].includes(s);
 const aiLabel=s=>s==='ready'?'Yanıtı gör ve yaz':pendingAi(s)?'Yanıt hazırlanıyor…':s?'Sohbete dön':'Asistana sor';
 const stamp=t=>new Date(t*1000).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
@@ -266,7 +269,7 @@ function adminNotes(turns){
 }
 async function openChat(j){
   clearTimeout(chatTimer);clearInterval(poll);
-  history.replaceState(null,'',location.pathname+'#asistan-'+j.ref);
+  history.replaceState(null,'',location.pathname+'#'+j.ref);
   screen.innerHTML=`<section id="chat" class="box" aria-label="Talebe özel sohbet">
     <div class="chat-top">${btn('closeChat','← Taleplerim','','light')}<span>Takip no · ${escape(j.ref)}</span></div>
     <div class="chat-heading"><span>${spark}</span><div><h2 tabindex="-1">RNX Asistan</h2>${escape(service(j.service))}</div></div>
@@ -379,7 +382,7 @@ function customer(){
   const requested=selectedRef(),target=data.jobs.find(j=>j.ref===requested);
   if(target)return openChat(target);
   if(requested&&!data.claim)inform('Bu talep hesabınızda bulunamadı. Talepte kullandığınız numarayla giriş yapın.');
-  const claim=data.claim?'<form class="box" data-form="claim"><h2>Talebinizi ekleyin</h2><p>Talebiniz alındığında ekranda veya bilgilendirme SMS’inde gördüğünüz takip numarasını girin.</p>'+input('Takip numarası','ref',requested||'','placeholder="6 haneli takip numarası" autocomplete="off" required maxlength="20"')+'<button>Talebi görüntüle</button></form>':'';
+  const claim=data.claim?'<form class="box" data-form="claim"><h2>Talebinizi ekleyin</h2><p>Talebiniz alındığında ekranda veya bilgilendirme SMS’inde gördüğünüz takip numarasını girin.</p>'+input('Takip numarası','ref',requested||'','placeholder="RNX-123456" autocomplete="off" required maxlength="20"')+'<button>Talebi görüntüle</button></form>':'';
   const history=data.past?.length?`<details class="box past" ${data.jobs.length?'':'open'}><summary>Geçmiş taşıma talepleri (${data.past.length})</summary><p>Bu kayıtlara ait canlı durum bilgisi bulunmuyor.</p>${data.past.map(j=>`<div class="row"><strong>Takip no: ${escape(j.ref)}</strong><small>${time(j.created)}</small></div>`).join('')}</details>`:'';
   const pins=data.jobs.filter(j=>j.live_lat!=null);
   const wa='https://wa.me/905425318856?text=';

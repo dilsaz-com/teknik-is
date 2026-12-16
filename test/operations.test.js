@@ -174,13 +174,13 @@ test('Her hizmet ve iş ortaklığında takip numarası tekildir. Aynı kayıt i
   const sms=[];
   env.PAYMENTS.sendReceipt=async msg=>{sms.push(msg);return true;};
   const [a,b]=await Promise.all([lead(),lead()]);
-  assert.match(a.reference,/^[1-9]\d{5}$/);
+  assert.match(a.reference,/^RNX-[1-9]\d{5}$/);
   assert.equal(a.reference,b.reference);assert.ok(a.message.includes(a.reference));
   assert.equal(sms.length,1);
-  assert.deepEqual(sms[0],{kind:'request',phone:'905000000000',reference:a.reference});
+  assert.deepEqual(sms[0],{kind:'request',phone:'905000000000',reference:a.reference.slice(4)});
   const contact=await (await call(host,'/iletisim/',new URLSearchParams({
     name:'Örnek',contact:'+90 500 000 00 00',message:'Lütfen beni arayın.',callback:'1'}))).json();
-  assert.equal(sms[1].kind,'callback');assert.equal(sms[1].reference,contact.reference);
+  assert.equal(sms[1].kind,'callback');assert.equal(sms[1].reference,contact.reference.slice(4));
   const email=await lead({contact:'sample@example.com'});
   assert.equal(sms.length,2);
   const token=await login('05000000000');
@@ -188,11 +188,11 @@ test('Her hizmet ve iş ortaklığında takip numarası tekildir. Aynı kayıt i
   const team=await action('join',application,token);
   const repeat=await action('join',application,token);
   assert.ok(repeat.duplicate);assert.equal(repeat.reference,team.reference);
-  assert.equal(sms.length,3);assert.equal(sms[2].reference,team.reference);assert.equal(sms[2].kind,'partner');
+  assert.equal(sms.length,3);assert.equal(sms[2].reference,team.reference.slice(4));assert.equal(sms[2].kind,'partner');
   const refs=[a,contact,email,team].map(r=>r.reference);
   assert.equal(new Set(refs).size,4);
   for(const ref of refs){
-    assert.match(ref,/^[1-9]\d{5}$/);
+    assert.match(ref,/^RNX-[1-9]\d{5}$/);
     assert.ok(mail.some(m=>m.subject.includes(ref)||m.text.includes(ref)));
   }
   assert.equal((await action('team',{},token)).partners[0].reference,team.reference);
@@ -223,14 +223,14 @@ test('Numara çakışması yeniden çekilir. Eski takip numarasıyla doğrulama 
   let sent=false;
   env.PAYMENTS.sendReceipt=async()=>{sent=true;return true;};
   const job=(await admin('board')).jobs[0];
-  assert.match(job.ref,/^[1-9]\d{5}$/);assert.equal(job.prior,'RNX-ABCDEF123456');
-  await confirmReceipt(env,job.ref,'05000000000','request');assert.equal(sent,false);
+  assert.match(job.ref,/^RNX-[1-9]\d{5}$/);assert.equal(job.prior,'RNX-ABCDEF123456');
+  await confirmReceipt(env,job.ref.slice(4),'05000000000','request');assert.equal(sent,false);
   await action('claim',{ref:job.prior},token);
   assert.equal((await action('mine',{},token)).jobs[0].ref,job.ref);
-  const sequence=[Number(job.ref)-100000,Number(job.ref)===100123?456:123];
+  const sequence=[Number(job.ref.slice(4))-100000,Number(job.ref.slice(4))===100123?456:123];
   t.mock.method(crypto,'getRandomValues',bytes=>{bytes[0]=sequence.shift();return bytes;});
   const next=await trackingFor(db,'form:new');
-  assert.notEqual(next,job.ref);assert.equal(sequence.length,0);
+  assert.notEqual(next,job.ref.slice(4));assert.equal(sequence.length,0);
 });
 
 test('Taleplerim girişinde yanlış kod ve sayfa yenileme yeni SMS gerektirmez. Çıkış sonrasında kod tekrar kullanılamaz',async t=>{
@@ -288,7 +288,7 @@ test('Eski taşıma kayıtları yalnız doğrulanan numarada tarih ve takip numa
     db.prepare("INSERT INTO rnx_tracking(subject,code,sms_state) VALUES(?,?,'legacy')").bind('tow:'+(i+1),String(134562+i)).run();
   }
   const initial=await action('mine',{},token);
-  assert.deepEqual(initial.past.map(x=>x.ref),['134563','134562']);
+  assert.deepEqual(initial.past.map(x=>x.ref),['RNX-134563','RNX-134562']);
   assert.deepEqual(Object.keys(initial.past[0]).sort(),['created','ref']);
   db.prepare("INSERT INTO ops_jobs(source_key,ref,site,service,region,phone,verified,stage) VALUES('tow:1','134562',?,'cekici','Adana','905000000000',1,'arsiv')").bind(host).run();
   assert.equal((await action('mine',{},token)).past.length,2);
@@ -314,7 +314,7 @@ test('İzinli açıklama yanıtı kaydedildikten sonra bir SMS çıkar. Sohbet t
   const mobile='05000000000',customer=await login(mobile),other=await login('05000000001');
   const a=await lead({ai:'2',message:'Su kaçağı oldu, 0500 000 00 00'});
   await lead({ai:'2',message:'Su kaçağı oldu, 0500 000 00 00'});
-  assert.deepEqual(sms,[{kind:'assistant',reference:a.reference,phone:'905000000000',saved:true}]);
+  assert.deepEqual(sms,[{kind:'assistant',reference:a.reference.slice(4),phone:'905000000000',saved:true}]);
   assert.equal(inputs.length,1);assert.doesNotMatch(JSON.stringify(inputs),/0500|Seyhan|Kat 3|Deneme/);
   await action('conversation',{id:1},customer,404);
   await action('claim',{ref:a.reference},customer);
@@ -409,4 +409,21 @@ test('Eski izinler otomatik sohbet başlatmaz. Müşteri onayıyla iki eşzamanl
   await Promise.all(work);
   assert.equal((await action('conversation',{id:1},owner)).turns[1].state,'limited');
   assert.equal(n,1);
+});
+
+test('RNX- ve tam altı rakam her panelde aynıdır. Öneksiz ve küçük harfli takip de çalışır',async t=>{
+  const {lead,login,action,admin,db,mail}=await setup(t);
+  const customer=await login('05000000000');
+  for(const kind of ['digits','full','lower']){
+    const {reference,message}=await lead({message:'Sızıntı bildirimi '+kind});
+    assert.match(reference,/^RNX-[1-9]\d{5}$/);
+    assert.ok(message.endsWith('Takip no: '+reference));
+    assert.ok(mail.at(-1).text.includes('Takip no: '+reference));
+    const {id,ref}=await one(db,'SELECT id,ref FROM ops_jobs ORDER BY id DESC LIMIT 1');
+    assert.equal(reference,'RNX-'+ref);
+    assert.equal((await admin('detail',{id})).job.ref,reference);
+    await action('claim',{ref:reference+'0'},customer,422);
+    await action('claim',{ref:kind==='digits'?ref:kind==='lower'?reference.toLowerCase():reference},customer);
+    assert.equal((await action('mine',{},customer)).jobs[0].ref,reference);
+  }
 });

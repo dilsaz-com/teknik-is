@@ -1,6 +1,6 @@
 import {selectedPlace,transportServices} from './locations.js';
 import {startAssistant} from './ai-chat.js';
-import {confirmReceipt} from './tracking.js';
+import {confirmReceipt,publicReference} from './tracking.js';
 import {saveInquiry,appointment,run} from './ops-data.js';
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,mobileHint} from './transport-sms.js';
 import {locationMail} from './transport-mail.js';
@@ -129,7 +129,7 @@ async function processLead(request,site,env,send,receipt) {
   const context = ['Yayın: '+site.domain, 'Hizmet: '+site.serviceName, 'Bölge: '+site.regionName];
   if (campaignSources.has(get('kaynak'))) context.push('Açılış sayfası: '+get('kaynak'));
   const fields = details.filter(d=>d.value).map(d=>d.label+': '+d.value);
-  let job;
+  let job,reference;
   if(!receipt){
     try{
       const slot=appointment(get('appointment')),urgent=get('urgent')==='1',callback=get('callback')==='1';
@@ -151,7 +151,8 @@ async function processLead(request,site,env,send,receipt) {
         await confirmReceipt(env,job.ref,job.phone,callback?'callback':'request');
         if(assistant)await startAssistant(env,job,message,!!upload&&get('aiPhoto')==='1')
           .catch(()=>console.error('RNX request assessment unavailable'));
-        context.push('Takip no: '+job.ref);
+        reference=publicReference(job.ref);
+        context.push('Takip no: '+reference);
         if(job.amount)fields.push('Tahmini ücret: '+(job.amount/100).toLocaleString('tr-TR')+' TL');
       }
     }catch(e){
@@ -188,7 +189,7 @@ async function processLead(request,site,env,send,receipt) {
       try { await countDelivery(env.METRICS_DB,site.domain,url.pathname,receipt); }
       catch { console.error('Rainix delivery counter unavailable'); }
       if(job)try{await run(env.METRICS_DB,'UPDATE ops_jobs SET notified=1 WHERE id=?',job.id);}catch{}
-      return withMobileCookie(reply(200,'Talebiniz alındı.'+(job?' Takip no: '+job.ref+'.':'')+' Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt,job?.ref),cookie);
+      return withMobileCookie(reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.'+(reference?' Takip no: '+reference:''),receipt,reference),cookie);
     }
     // Keep the provider's raw response and visitor data out of the logs.
     console.error('Resend delivery failed', {status:result.status, reason:deliveryError(data)});
@@ -196,6 +197,6 @@ async function processLead(request,site,env,send,receipt) {
     const reason = error?.name === 'TimeoutError' ? 'timeout' : 'request_failed';
     console.error('Resend delivery failed', {reason});
   }
-  if(job)return withMobileCookie(reply(200,'Talebiniz kaydedildi. Takip no: '+job.ref,undefined,job.ref),cookie);
+  if(job)return withMobileCookie(reply(200,'Talebiniz kaydedildi. Takip no: '+reference,undefined,reference),cookie);
   return reply(502,'Gönderim onayı alınamadı. Tekrar deneyebilir veya telefon ve WhatsApp ile ulaşabilirsiniz.');
 }

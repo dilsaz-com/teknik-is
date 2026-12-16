@@ -153,7 +153,7 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   assert.equal(env.METRICS_DB.prepare('SELECT count(*) AS n FROM transport_requests').first().n,0);
   assert.equal(receipts.length,0);
   state='paid';const paid=await (await call('durum',status)).json();
-  assert.equal(paid.finalMinor,171000);assert.match(paid.reference,/^[1-9]\d{5}$/);
+  assert.equal(paid.finalMinor,171000);assert.match(paid.reference,/^RNX-[1-9]\d{5}$/);
   const retry=await (await call('sonra',status)).json();assert.equal(retry.reference,paid.reference);assert.equal(retry.state,'paid');
   const second=crypto.randomUUID();state='later';
   assert.equal((await call('odeme',{...payload,key:second,...await proof(env,'odeme')})).status,200);
@@ -163,7 +163,7 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   assert.equal((await call('durum',{key:crypto.randomUUID()})).status,404);
   assert.equal((await call('tarife',{})).status,404);
   assert.notEqual(cash.reference,paid.reference);
-  assert.deepEqual(receipts,[paid,cash].map(r=>({phone:'905000000000',reference:r.reference,kind:'order'})));
+  assert.deepEqual(receipts,[paid,cash].map(r=>({phone:'905000000000',reference:r.reference.slice(4),kind:'order'})));
 });
 
 test('Düzenleme eski bağlantıyı kapatır ve yalnız aynı telefona bir yeni ödeme izni verir',async()=>{
@@ -248,10 +248,10 @@ test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve �
     await call(action,input);
     assert.equal(messages.length,before+1);
     assert.equal(receipts.length,before+1);
-    assert.equal(receipts.at(-1).reference,receipt.reference);
+    assert.equal(receipts.at(-1).reference,receipt.reference.slice(4));
     assert.equal(receipts.at(-1).kind,method==='callback'?'callback':'order');
     const {html,text}=messages.at(-1);
-    assert.ok(html.includes('Taşıma talebi #'+receipt.reference));
+    assert.ok(html.includes('Taşıma talebi '+receipt.reference));
     assert.match(html,/Çınarlı Mahallesi.*Seyhan \/ Adana/);
     assert.match(html,method==='callback'?/Akdeniz \/ Mersin/:/Bahçeşehir Mahallesi/);
     assert.match(html,/Servis &lt;B&gt; &amp; Otopark/);

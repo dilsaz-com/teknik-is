@@ -2,7 +2,7 @@ import {transportServices,validLocation,partnerHost} from './locations.js';
 import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {transportOrder} from './transport-order.js';
-import {trackingFor,confirmReceipt} from './tracking.js';
+import {trackingFor,confirmReceipt,publicReference} from './tracking.js';
 import {startAssistant} from './ai-chat.js';
 import {channelOf,importTransport,one,run} from './ops-data.js';
 import {mailReady,sendTransportReceipt} from './leads.js';
@@ -51,7 +51,7 @@ const receiptText=row=>row.price===null?'Talebiniz alındı. Fiyat için müşte
 async function deliver(row,site,env,origin) {
   if(row.notified||!mailReady(env))return;
   const created=new Date(row.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
-  const lines=['Taşıma talebi #'+row.reference,'Talep zamanı: '+created+' (Türkiye)'];
+  const lines=['Taşıma talebi '+publicReference(row.reference),'Talep zamanı: '+created+' (Türkiye)'];
   if(row.metres===null)lines.push('Mesafe temsilci tarafından teyit edilecek.');
   else lines.push('Karayolu: '+(row.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km');
   if(row.paymentMethod){
@@ -110,7 +110,7 @@ export async function transportApi(request,site,env) {
         }
       }catch{console.error('Order sync pending');}
       try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}
-      return reference;
+      return publicReference(reference);
     };
     if(['durum','iptal','duzenle'].includes(action)||(['kart','sonra'].includes(action)&&data?.key&&Object.keys(data).length===1)){
       if(!validKey(data?.key))return error('Sipariş numarası geçersiz.',422);

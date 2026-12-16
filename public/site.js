@@ -105,7 +105,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     if (!data) {result.textContent='';return;}
     result.textContent = data.message;
     if (data.ok) {
-      if(/^[1-9]\d{5}$/.test(data.reference)&&data.message.includes('Takip no: '+data.reference)){
+      if(/^RNX-[1-9]\d{5}$/.test(data.reference)&&data.message.includes('Takip no: '+data.reference)){
         const [start,end]=data.message.split('Takip no: '+data.reference);
         const number=document.createElement('strong');
         number.className='tracking-number';number.textContent='Takip no: '+data.reference;
@@ -122,7 +122,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
       }
       if(data.reference){
         if(assistant)result.append(' Yanıt hazır olduğunda SMS ile bilgilendirileceksiniz.');
-        const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/'+(assistant?'#asistan-'+data.reference:'');a.textContent=assistant?'RNX Asistan ile konuş →':'Taleplerim →';
+        const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/'+(assistant?'#'+data.reference:'');a.textContent=assistant?'RNX Asistan ile konuş →':'Taleplerim →';
         result.append(document.createElement('br'),a);
       }
       delete inquiry.dataset.upload;
@@ -266,7 +266,7 @@ if(reviewBox)new IntersectionObserver(([entry],obs)=>{
 },{rootMargin:'300px'}).observe(reviewBox.parentElement);
 window.rnxOrder=r=>{
   if(!r.conversion||!r.finalMinor)return;
-  window.rainixGoogleEvent?.('purchase',{transaction_id:String(r.reference),currency:'TRY',value:r.finalMinor/100},r.conversion);
+  window.rainixGoogleEvent?.('purchase',{transaction_id:String(r.reference).replace(/^RNX-/, ''),currency:'TRY',value:r.finalMinor/100},r.conversion);
 };
 if(window.rainixLocalMetrics&&window.PerformanceObserver){
   const values={};let cls=0,start=0,last=0;
