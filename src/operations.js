@@ -1,7 +1,7 @@
 import {confirmReceipt,trackingFor,syncTowPartners} from './tracking.js';
 import {authenticated} from './counters.js';
 import {validLocation} from './locations.js';
-import {checkChallenge,codeError,sendChallenge,mobileNumber} from './transport-sms.js';
+import {checkChallenge,codeError,sendChallenge,mobileNumber,loginTicket,restoreLogin,pendingLogin} from './transport-sms.js';
 import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,num,string} from './ops-data.js';
 import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
@@ -56,7 +56,16 @@ async function account(env,who,action,d,sites){
     const jobs=await rows(db,publicJobs,phone);
     const ref=await one(db,'SELECT code FROM ops_referrals WHERE phone=?',phone);
     const unclaimed=await one(db,"SELECT 1 FROM ops_jobs WHERE phone=? AND verified=0 AND stage!='arsiv' LIMIT 1",phone);
-    return {jobs,claim:!!unclaimed,ref:ref?.code,sites};
+    // A legacy transport request may not yet have been imported by the admin
+    // panel. Show only the receipt and date for the authenticated phone.
+    const local=phone.slice(-10);
+    const past=await rows(db,`SELECT t.code ref,unixepoch(r.created) created
+      FROM transport_requests r JOIN rnx_tracking t ON t.subject='tow:'||r.id
+      LEFT JOIN ops_jobs j ON j.source_key=t.subject
+      WHERE t.sms_state='legacy' AND (j.id IS NULL OR (j.stage='arsiv' AND j.verified=1 AND j.phone=?))
+        AND replace(replace(replace(replace(replace(r.phone,' ',''),'(',''),')',''),'-',''),'.','') IN (?,?,?,?,?)
+      ORDER BY r.id DESC LIMIT 100`,phone,phone,'+'+phone,'00'+phone,'0'+local,local);
+    return {jobs,past,claim:!!unclaimed,ref:ref?.code,sites};
   }
   if(action==='claim'){
     const ref=string(d.ref,20,4).toUpperCase();
@@ -320,7 +329,9 @@ export async function operations(req,site,env,routes){
     if(!db)return json({message:'Panel bağlantısı kullanılamıyor.'},503);
     const ip=req.headers.get('CF-Connecting-IP')||'local';
     const limit=['join','upload','document','sms','login'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
-    if(limit&&!(await limit.limit({key:'ops:'+ip})).success)bad('Bir dakika bekleyin.',429);
+    const bucket=action==='sms'||action==='login'?action+':':'';
+    if(limit&&!(await limit.limit({key:'ops:'+bucket+ip})).success)
+      return json({message:'Çok sayıda deneme yapıldı.',retryAfter:60},429,{'Retry-After':'60'});
     if(action==='upload'&&!admin&&!home)return json(await storeFile(req,db,null));
     if(action==='document'&&home){
       const who=await current(req,db);if(!who)bad('Oturum açın.',401);
@@ -375,11 +386,16 @@ export async function operations(req,site,env,routes){
     }
     if(action==='sms'){
       const {status,...data}=await sendChallenge({phone:d.phone,purpose:'giris'},site,ip,env,req);
-      return json(data,status);
+      if(status===200&&data.challenge)data.ticket=await loginTicket(env,site,mobileNumber(d.phone),data.challenge);
+      return json(data,status,status===429?{'Retry-After':String(data.retryAfter||60)}:{});
     }
     if(action==='login'){
       const phone=mobileNumber(d.phone);
-      if(!phone||!await checkChallenge(env,site,'giris',phone,d,['giris',phone]))bad(codeError,401);
+      if(!phone||!await checkChallenge(env,site,'giris',phone,d,['giris',phone])){
+        const pending=phone&&await pendingLogin(env,site,phone);
+        const valid=pending&&pending.challenge===d.smsChallenge;
+        return json({message:valid?'Giriş kodu hatalı. SMS’teki 6 haneli kodu tekrar girin.':codeError,expired:!valid},401);
+      }
       const token=uuid()+uuid();
       const [,created]=await db.batch([query(db,'DELETE FROM ops_sessions WHERE expires<=unixepoch()'),
         query(db,'INSERT OR IGNORE INTO ops_sessions VALUES(?,?,?,unixepoch()+28800)',await hash(token),phone,d.smsChallenge)]);
@@ -387,7 +403,10 @@ export async function operations(req,site,env,routes){
       return json({ok:true},200,cookieFor(token,28800));
     }
     const who=await current(req,db);
-    if(!who)bad('SMS ile giriş yapın.',401);
+    if(!who){
+      const pending=['mine','team'].includes(action)&&d.ticket?await restoreLogin(env,site,d.ticket):null;
+      return json({message:'SMS ile giriş yapın.',pending},401);
+    }
     if(action==='logout'){
       await run(db,'DELETE FROM ops_sessions WHERE token=?',who.token);
       return json({ok:true},200,cookieFor('',0));

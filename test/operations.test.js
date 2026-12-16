@@ -232,3 +232,67 @@ test('Numara çakışması yeniden çekilir. Eski takip numarasıyla doğrulama 
   const next=await trackingFor(db,'form:new');
   assert.notEqual(next,job.ref);assert.equal(sequence.length,0);
 });
+
+test('Taleplerim girişinde yanlış kod ve sayfa yenileme yeni SMS gerektirmez. Çıkış sonrasında kod tekrar kullanılamaz',async t=>{
+  const {env,action,call,db}=await setup(t);
+  const messages=[];
+  env.PAYMENTS.sendCode=async m=>{messages.push(m);return true;};
+  const phone='5000000000';
+  const start=await action('sms',{phone});
+  const correct=messages[0].code;
+  assert.ok(start.ticket&&!start.ticket.includes(phone));
+  const wrong=correct==='000000'?'111111':'000000';
+  const data={phone,smsCode:correct,smsChallenge:start.challenge};
+  const error=await action('login',{...data,smsCode:wrong},'',401);
+  assert.equal(error.expired,false);
+  const refresh=await action('mine',{ticket:start.ticket},'',401);
+  assert.equal(refresh.pending.phone,'0'+phone);assert.equal(refresh.pending.challenge,start.challenge);
+  assert.ok(refresh.pending.expiresIn>0);
+  const again=await action('sms',{phone:'+90'+phone});
+  assert.equal(again.challenge,start.challenge);assert.equal(again.resumed,true);
+  assert.equal(messages.length,1);
+  assert.equal(db.prepare('SELECT attempts FROM transport_sms').first().attempts,1);
+  assert.equal((await action('mine',{ticket:'damaged'+start.ticket},'',401)).pending,null);
+  const logged=await call(rootHost,'/api/merkez/login',data);
+  assert.equal(logged.status,200);
+  const cookie=logged.headers.get('Set-Cookie').split(';')[0];
+  await action('logout',{},cookie);
+  assert.equal((await action('mine',{ticket:start.ticket},'',401)).pending,null);
+  await action('login',data,'',401);
+});
+
+test('Beş deneme veya süre sonrasında bekleyen giriş geri yüklenmez',async t=>{
+  const {env,action,db}=await setup(t);
+  let code;
+  env.PAYMENTS.sendCode=async m=>{code=m.code;return true;};
+  const phone='05000000000';
+  const first=await action('sms',{phone});
+  for(let i=0;i<5;i++){
+    const r=await action('login',{phone,smsChallenge:first.challenge,smsCode:code==='000000'?'111111':'000000'},'',401);
+    assert.equal(r.expired,i===4);
+  }
+  assert.equal((await action('team',{ticket:first.ticket},'',401)).pending,null);
+  assert.ok((await action('sms',{phone},'',429)).retryAfter>0);
+  db.prepare('UPDATE transport_sms SET created=created-61').run();
+  const second=await action('sms',{phone});
+  db.prepare('UPDATE transport_sms SET created=created-301').run();
+  assert.equal((await action('mine',{ticket:second.ticket},'',401)).pending,null);
+  await action('login',{phone,smsChallenge:second.challenge,smsCode:code},'',401);
+});
+
+test('Eski taşıma kayıtları yalnız doğrulanan numarada tarih ve takip numarasıyla, tek kez görünür',async t=>{
+  const {login,action,db}=await setup(t);
+  const token=await login('05000000000');
+  for(const [i,phone] of ['5000000000','+90 (500) 000 00 00','05000000001'].entries()){
+    db.prepare("INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,kind,revision) VALUES(?,'cekici.rainix.top',?,'Alış','Bırakış',37,35,37,35,'long',1)").bind(String(i),phone).run();
+    db.prepare("INSERT INTO rnx_tracking(subject,code,sms_state) VALUES(?,?,'legacy')").bind('tow:'+(i+1),String(134562+i)).run();
+  }
+  const initial=await action('mine',{},token);
+  assert.deepEqual(initial.past.map(x=>x.ref),['134563','134562']);
+  assert.deepEqual(Object.keys(initial.past[0]).sort(),['created','ref']);
+  db.prepare("INSERT INTO ops_jobs(source_key,ref,site,service,region,phone,verified,stage) VALUES('tow:1','134562',?,'cekici','Adana','905000000000',1,'arsiv')").bind(host).run();
+  assert.equal((await action('mine',{},token)).past.length,2);
+  db.prepare("UPDATE ops_jobs SET stage='yeni'").run();
+  const live=await action('mine',{},token);
+  assert.equal(live.jobs.length,1);assert.equal(live.past.length,1);
+});

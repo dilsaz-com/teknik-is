@@ -253,6 +253,10 @@ Ana portalda konuma göre bölge önerisi, ihtiyaç metninden hizmet bulma ve uy
 
 Dosyalar D1 içinde parçalar halinde saklanır. Talep için bir görsel veya kısa video, başvuru için bir PDF veya görsel kabul edilir. Dosya başına 4 MiB, UTC günü başına 24 MiB, toplam yükleme için 700 MiB sınırı vardır. Yönetici erişimi 30 günle sınırlıdır. Otomatik kalıcı silme görevi etkin değildir. Saklama ve silme takvimini işletmenin veri politikası ile ayrıca belirleyin. Kimlik ve banka bilgileri yüklenmemelidir. `AI` Workers AI bağlantısı yalnız ayrı izinle hizmet önerisi ve yöneticinin başlattığı JPEG ön incelemesi için kullanılır. Günlük sınırlar 40 metin ve 10 görseldir. Görüşme özeti yerel olarak hazırlanır.
 
+### Taleplerim ekranına giriş
+
+Sipariş kodu ile hesap giriş kodunun 60 saniyelik yeniden gönderim süreleri ayrı işler. Numaraya saatte en fazla beş doğrulama SMS’i gönderilir. Kullanıcı aynı sekmeyi yenilediğinde sunucu, geçerli giriş kodunun kalan süresini şifreli bir anahtarla geri yükler. Anahtar en fazla beş dakika geçerlidir ve tek başına oturum açmaz. Giriş kodu tek kullanımlıktır. Eski taşıma kayıtları, telefon doğrulandıktan sonra tarih ve takip numarasıyla ayrı bir bölümde gösterilir.
+
 ### Takip numarası ve bilgilendirme SMS’i
 
 Üretimde önce ödeme Worker’ının özel `TowPayments.sendReceipt` bağlantısını yayımlayın. Ardından `0007-operations.sql` sonrasında `migrations/0008-tracking.sql` dosyasını uygulayıp teknik hizmet Worker’ını yayımlayın. Geçiş, eski numaraları eşleştirme için korur ve önceki kayıtlara SMS göndermez.

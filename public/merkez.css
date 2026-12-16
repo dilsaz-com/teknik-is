@@ -34,3 +34,28 @@
 #map{height:min(56vh,31rem);margin-block:1rem;border-radius:.65rem;isolation:isolate}
 .desk progress{width:100%;accent-color:#176782}.desk[aria-busy=true] main{cursor:progress}
 @media(max-width:620px){.desk .kpis{grid-template-columns:1fr 1fr}.desk main{padding-block:1.2rem}.desk .kpis div{padding:.8rem}.desk .row{gap:.45rem}#tools{gap:.4rem;font-size:.84rem}.desk .top .rnx-logo img{width:156px}}
+
+/* Account access */
+.desk #tabs:empty,.desk #tools:empty,.desk .login [hidden],#login-error:empty{display:none}
+.desk .login{margin-block:1.25rem;padding:clamp(1.1rem,4vw,1.8rem);border-top:4px solid #f8ba2d}
+.desk .login h2{font-size:clamp(1.75rem,6.8vw,2.15rem);line-height:1.15}
+.desk #login label{font-weight:700;margin:1rem 0 .75rem}
+.desk #login input{width:100%;font-size:1.05rem}
+.desk #login input[readonly]{background:#f2f6fa;border-color:#d7e1e8;color:#37546b}
+.desk #login [name=code]{font-weight:700;font-size:1.35rem;letter-spacing:.28em;font-variant-numeric:tabular-nums}
+.desk #login [name=code]::placeholder{font-weight:400;font-size:1rem;letter-spacing:0}
+.desk #login #access{width:100%;min-height:50px;margin:.45rem 0;font-size:1rem}
+.desk #login button:disabled,.desk #login button:disabled:hover{background:#e8eff4;color:#52687a;cursor:default}
+.desk #login .login-actions{display:flex;align-items:center;justify-content:space-between;gap:.25rem;flex-wrap:wrap;margin:.15rem 0 .35rem}
+.desk #login .link{font-size:.875rem;padding:.4rem .25rem;text-decoration:underline;text-underline-offset:.2rem}
+.desk #login .link:disabled{background:transparent;text-decoration:none}
+.desk #login-error{color:#912818;background:#fff0eb;border-radius:.5rem;padding:.65rem .8rem;font-size:.9rem;margin:.7rem 0 .25rem}
+.desk .session-hint,.desk #otp-help,.desk #validity{font-size:.875rem;line-height:1.45;margin:.55rem 0 0}
+.desk #validity{color:#115d58;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:.4rem}
+.desk .session-hint{border-top:1px solid #dce5ed;padding-top:.8rem}
+.desk .past{margin-top:1rem}
+.desk .past summary{cursor:pointer;font-weight:700}
+.desk .past .row{border-top:1px solid #dce5ed;padding:.95rem 0}
+.desk .past .row small{font-size:.9rem;letter-spacing:0}
+.desk .past .row:first-of-type{margin-top:1rem}
+.desk .past .row:last-child{padding-bottom:0}

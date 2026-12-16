@@ -24,7 +24,7 @@ let data={},tab=admin?'Genel bakış':team?'İşlerim':'Taleplerim',watch=null,p
 const call=async(key,payload={},file,extra={})=>{
   const r=await fetch('/api/merkez/'+key,{method:'POST',body:file||JSON.stringify(payload),headers:file?extra:{'Content-Type':'application/json'}});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw Object.assign(Error(d.message||'İşlem tamamlanamadı.'),{status:r.status});
+  if(!r.ok)throw Object.assign(Error(d.message||'İşlem tamamlanamadı.'),{status:r.status,retryAfter:d.retryAfter,expired:d.expired,pending:d.pending});
   return d;
 };
 const service=id=>data.sites?.find(s=>s.service===id)?.name||id;
@@ -32,13 +32,96 @@ const title=j=>`<div class="row"><strong>${escape(j.ref)} · ${escape(service(j.
  <p>${escape(j.region)} · ${time(j.created)} ${j.urgent?'<b class="hot">Acil</b>':''} ${j.callback?'· Geri arama':''}</p>
  ${j.appointment?'<p>Randevu tercihi · '+escape(j.appointment.replace('T',' '))+'</p>':''}`;
 function inform(msg){note.textContent=msg;if(msg)note.scrollIntoView({block:'nearest'});}
-function login(){
-  clearInterval(poll);tabs.innerHTML='';$('#tools').innerHTML='';
-  screen.innerHTML=`<section class="box login"><h2>Telefonunuzla giriş yapın</h2><p>${team?'İş ortağı olarak başvurmak veya size iletilen işleri görmek':'Taleplerinizi görüntülemek ve hizmetinizi değerlendirmek'} için cep telefonu numaranızı doğrulayın.</p>
+const loginKey='rnx.pending.v1';
+let clock,forgetTimer;
+function keepTicket(value,seconds){
+  clearTimeout(forgetTimer);
+  try{
+    if(value){
+      sessionStorage.setItem(loginKey,value);
+      forgetTimer=setTimeout(()=>keepTicket(null),seconds*1000);
+    }else sessionStorage.removeItem(loginKey);
+  }catch{}
+}
+function readTicket(){try{return sessionStorage.getItem(loginKey)||undefined;}catch{return undefined;}}
+function login(pending){
+  clearInterval(clock);clearInterval(poll);tabs.innerHTML='';$('#tools').innerHTML='';inform('');
+  screen.innerHTML=`<section class="box login"><h2>Telefonunuzla giriş yapın</h2>
+   <p id="login-lead">${team?'İş ortağı hesabınız için cep telefonu numaranızı girin.':'Talep verirken kullandığınız cep telefonu numarasını girin.'}</p>
    <form id="login">${input('Cep telefonu','phone','','type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required maxlength="24"')}
-   <div hidden id="otp">${input('SMS kodu','code','','inputmode="numeric" autocomplete="one-time-code" maxlength="6"')}<p>Kod 5 dakika geçerlidir.</p></div>
-   <button>Kod gönder</button></form>${btn('login','Numarayı değiştir veya yeni kod al','','link hidden')}
-   <p>Oturum 8 saat açık kalır. Ortak cihazda işiniz bitince çıkış yapın.</p></section>`;
+   <div hidden id="otp">${input('SMS giriş kodu','code','','inputmode="numeric" autocomplete="one-time-code" placeholder="6 haneli kod" pattern="[0-9]{6}" maxlength="6" disabled')}
+    <p id="otp-help">“Hesabınıza giriş” yazan SMS’teki kodu girin. Takip numarasını girişten sonra kullanabilirsiniz.</p>
+    <p id="validity"></p></div>
+   <p id="login-error" role="alert"></p><button type="submit" id="access">Giriş kodu gönder</button>
+   <div class="login-actions" hidden>${btn('resend','Tekrar gönder','','link')}${btn('changePhone','Numarayı değiştir','','link')}</div>
+   </form><p class="session-hint">Oturum 8 saat açık kalır. Ortak cihazda işiniz bitince çıkış yapın.</p></section>`;
+  const f=$('#login');
+  if(pending){f.elements.phone.value=pending.phone;showCode(f,pending,false);}
+  else keepTicket(null);
+}
+function tickLogin(f){
+  if(!f.isConnected){clearInterval(clock);return;}
+  const seconds=key=>Math.max(0,Math.ceil((Number(f.dataset[key]||0)-Date.now())/1000));
+  const format=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+  const retry=seconds('retry'),left=seconds('expires'),locked=seconds('locked');
+  const active=!!f.dataset.challenge,submit=$('#access'),resend=$('[data-act=resend]');
+  resend.disabled=retry>0;resend.textContent=retry?'Tekrar gönder ('+format(retry)+')':'Tekrar gönder';
+  if(active){
+    $('#validity').textContent=left?'Kodun kalan süresi · '+format(left):'Yeni bir giriş kodu isteyin.';
+    f.elements.code.disabled=!left;
+    submit.disabled=!left||locked>0;
+    submit.textContent=locked?'Tekrar deneyin ('+format(locked)+')':'Giriş yap';
+    if(!left){keepTicket(null);submit.hidden=true;}
+  }else{
+    submit.disabled=retry>0;
+    submit.textContent=retry?'Yeni kod ('+format(retry)+')':'Giriş kodu gönder';
+  }
+  if(!retry&&!left&&!locked)clearInterval(clock);
+}
+function startClock(f){
+  clearInterval(clock);clock=setInterval(()=>tickLogin(f),500);tickLogin(f);
+}
+function showCode(f,r,focus=true){
+  f.dataset.challenge=r.challenge;
+  f.dataset.expires=Date.now()+(r.expiresIn||300)*1000;
+  f.dataset.retry=Date.now()+(r.retryAfter||0)*1000;
+  delete f.dataset.locked;
+  const ticket=r.ticket||readTicket();
+  if(ticket)keepTicket(ticket,r.expiresIn||300);
+  $('#login-lead').textContent=r.resumed?'Son gönderilen giriş kodunuz hâlâ geçerli.':'Telefonunuza bir giriş kodu gönderdik.';
+  $('#login-error').textContent='';
+  f.elements.phone.readOnly=true;$('#otp').hidden=false;$('.login-actions').hidden=false;
+  $('#access').hidden=false;
+  f.elements.code.value='';f.elements.code.required=true;
+  startClock(f);
+  if(focus)f.elements.code.focus();
+}
+async function submitLogin(f,resend=false){
+  const sending=resend||!f.dataset.challenge;
+  const phone=f.elements.phone.value;
+  $('#login-error').textContent='';
+  f.elements.phone.readOnly=true;
+  try{
+    if(sending){
+      const button=resend?$('[data-act=resend]'):$('#access');
+      button.disabled=true;button.textContent='Gönderiliyor…';
+      const r=await call('sms',{phone});
+      return showCode(f,r);
+    }
+    $('#access').disabled=true;$('#access').textContent='Kontrol ediliyor…';
+    await call('login',{phone,smsChallenge:f.dataset.challenge,smsCode:f.elements.code.value});
+  }catch(e){
+    const code=f.elements.code;
+    if(!f.dataset.challenge)f.elements.phone.readOnly=false;
+    if(e.retryAfter)f.dataset[sending?'retry':'locked']=Date.now()+e.retryAfter*1000;
+    if(e.expired)f.dataset.expires=0;
+    $('#login-error').textContent=e instanceof TypeError?'Bağlantıyı kontrol edip tekrar deneyin.':e.message;
+    startClock(f);
+    if(!sending&&!code.disabled){code.focus();code.select();}
+    return;
+  }
+  clearInterval(clock);keepTicket(null);
+  return load();
 }
 function menu(){
   const names=admin?['Genel bakış','Talepler','Harita','Ekipler','Finans','Tarifeler','Reklam ve SEO']:team?['İşlerim','Profilim','Yeni başvuru']:['Taleplerim','Arkadaşını davet et'];
@@ -163,7 +246,8 @@ function customer(){
   if(tab==='Arkadaşını davet et'){
     screen.innerHTML=`<section class="box"><h2>Davet bağlantınız</h2><p>Arkadaşınız bağlantınızı açarak başvurduğunda davet kodunuz eklenir. İndirim aktif kampanya koşullarına bağlıdır.</p>${data.ref?'<a href="https://wa.me/?text='+encodeURIComponent('RNX Yardım · https://rnxyardim.com/?davet='+data.ref)+'">WhatsApp ile paylaş ↗</a> · '+escape(data.ref):btn('invite','Bağlantı oluştur')}</section>`;return;
   }
-  const claim=data.claim?'<form class="box" data-form="claim">'+input('Talebinizi eklemek için takip numaranızı girin','ref','','placeholder="6 haneli takip numarası" required maxlength="20"')+'<button>Talebi doğrula</button></form>':'';
+  const claim=data.claim?'<form class="box" data-form="claim"><h2>Talebinizi ekleyin</h2><p>Talebiniz alındığında ekranda veya bilgilendirme SMS’inde gördüğünüz takip numarasını girin.</p>'+input('Takip numarası','ref','','placeholder="6 haneli takip numarası" autocomplete="off" required maxlength="20"')+'<button>Talebi görüntüle</button></form>':'';
+  const history=data.past?.length?`<details class="box past" ${data.jobs.length?'':'open'}><summary>Geçmiş taşıma talepleri (${data.past.length})</summary><p>Bu kayıtlara ait canlı durum bilgisi bulunmuyor.</p>${data.past.map(j=>`<div class="row"><strong>Takip no: ${escape(j.ref)}</strong><small>${time(j.created)}</small></div>`).join('')}</details>`:'';
   const pins=data.jobs.filter(j=>j.live_lat!=null);
   const wa='https://wa.me/905425318856?text=';
   screen.innerHTML=claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
@@ -172,7 +256,7 @@ function customer(){
     ${j.stage==='bitti'&&j.verified?(j.rating?'<p>Değerlendirmeniz · '+j.rating+'/5</p>':`<form data-form="review" data-id="${j.id}"><h3>Hizmetten memnun kaldınız mı?</h3>
     <label>Puanınız<select name="rating" required><option value="">Seçin</option>${[5,4,3,2,1].map(n=>'<option value="'+n+'">'+'★'.repeat(n)+'</option>').join('')}</select></label>
     <label>Yorumunuz<textarea name="review" maxlength="450"></textarea></label><p>Yorumunuz adınız olmadan yayımlanabilir. Kişisel bilgi yazmayın.</p><button>Değerlendir</button></form>`):''}
-    </article>`).join('')||empty('Bu telefon numarasıyla eşleşen talep bulunmuyor.')}</div>`;
+    </article>`).join('')||(claim||history?'':empty('Bu cep telefonu numarasına kayıtlı talep bulunamadı. Talep verirken kullandığınız numarayla giriş yaptığınızı kontrol edin.'))}</div>`+history;
   if(pins.length)return plot(pins.map(j=>[j.live_lat,j.live_lon,j.ref,'#00885d']));
 }
 function teamView(){
@@ -208,7 +292,8 @@ async function load(quiet=false){
   if(!quiet){menu();screen.innerHTML='<p>Yükleniyor…</p>';}
   if(map){map.remove();map=null;}
   if(admin&&tab==='Reklam ve SEO')return reports();
-  const fresh=await call(admin?(tab==='Tarifeler'?'settings':'board'):team?'team':'mine',{before});
+  const fresh=await call(admin?(tab==='Tarifeler'?'settings':'board'):team?'team':'mine',{before,ticket:!admin&&!quiet?readTicket():undefined});
+  if(!admin&&!quiet)keepTicket(null);
   if(quiet&&(busy||screen.querySelector('form[data-editing]')))return;
   if(quiet&&admin&&fresh.jobs.some(j=>j.stage==='yeni'&&!data.jobs.some(x=>x.id===j.id)))inform('Yeni bir talep alındı.');
   if(team){
@@ -228,7 +313,7 @@ async function load(quiet=false){
     if(!busy&&!document.hidden&&!screen.querySelector('input:focus,select:focus,textarea:focus,form[data-editing]'))load(true).catch(handle);
   },20000);
 }
-function handle(e){if(e.status===401&&!admin)login();inform(e.message);}
+function handle(e){if(e.status===401&&!admin)return login(e.pending);inform(e.message);}
 async function stop(){
   if(!watch)return;
   const w=watch;watch=null;navigator.geolocation.clearWatch(w.num);
@@ -250,7 +335,8 @@ window.addEventListener('pagehide',()=>{if(watch){navigator.geolocation.clearWat
 async function action(key,val){
   const id=Number(val);
   if(key==='tab'){tab=val;before=undefined;filter='';search='';}
-  if(key==='login')return login();
+  if(key==='changePhone'){login();$('#login [name=phone]').focus();return;}
+  if(key==='resend')return submitLogin($('#login'),true);
   if(key==='logout'){await stop();await call('logout');return location.reload();}
   if(key==='older')before=id;
   if(key==='newest')before=undefined;
@@ -297,15 +383,7 @@ async function action(key,val){
 const minor=s=>s===''?null:Math.round(Number(s)*100);
 async function save(f){
   const key=f.id||f.dataset.form,id=Number(f.dataset.id),v=Object.fromEntries(new FormData(f));
-  if(key==='login'){
-    if(!f.dataset.challenge){
-      const r=await call('sms',{phone:v.phone});f.dataset.challenge=r.challenge;
-      f.elements.phone.readOnly=true;$('#otp').hidden=false;f.elements.code.required=true;f.elements.code.focus();
-      f.querySelector('button').textContent='Giriş yap';$('.link.hidden').classList.remove('hidden');return inform('Kod gönderildi.');
-    }
-    await call('login',{phone:v.phone,smsChallenge:f.dataset.challenge,smsCode:v.code});
-    return load();
-  }
+  if(key==='login')return submitLogin(f);
   if(key==='update'){
     if((v.collected||v.settled||v.apply||v.stage==='iptal'||v.stage==='bitti')&&!confirm('Durum ve mali kayıtlar kaydedilsin mi?'))return;
     await call('update',{...v,id,amount:minor(v.amount),revision:+f.dataset.revision});
@@ -331,7 +409,13 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{e.preventDefault();task(()=>save(e.target));});
 document.addEventListener('input',e=>{
-  if(e.target.form)e.target.form.dataset.editing='1';
+  const f=e.target.form;
+  if(f)f.dataset.editing='1';
+  if(e.target.name==='phone'&&f?.id==='login'&&!f.dataset.challenge&&f.dataset.retry){
+    delete f.dataset.retry;
+    $('#login-error').textContent='';
+    tickLogin(f);
+  }
   if(['query','filter'].includes(e.target.id)){search=$('#query').value;filter=$('#filter').value;$('#list').innerHTML=table(filtered());}
 });
 document.addEventListener('change',e=>{

@@ -84,3 +84,40 @@ test('SMS sağlayıcısı gönderimi onaylamadığında işlem doğrulanamaz',as
   assert.equal(row.sent,0);
   assert.equal(await check({smsChallenge:row.id,smsCode:code}),false);
 });
+
+test('Talep veya ödeme kodunun hemen ardından hesap giriş kodu gönderilir, doğrulamalar birbirini geçersiz kılmaz',async()=>{
+  const {send,start,check,age,messages}=setup(),root={domain:'rnxyardim.com'};
+  const order=await start();
+  age(1);
+  const login=await send('giris',phone,root);
+  assert.equal(login.status,200);
+  assert.equal(messages.length,2);
+  const proof={smsChallenge:login.challenge,smsCode:messages[1].code};
+  assert.equal(await check(proof,['request'],'talep'),false);
+  assert.equal(await check(order,['giris'],'giris',phone,root),false);
+  assert.equal(await check(order),true);
+  const repeated=await send('giris',phone,root);
+  assert.equal(repeated.resumed,true);
+  assert.equal(repeated.challenge,login.challenge);
+  assert.ok(repeated.retryAfter>0);
+  assert.equal(messages.length,2);
+  age(61);
+  assert.equal((await send('teklif')).status,200);
+  assert.equal(await check(proof,['giris'],'giris',phone,root),true);
+  assert.equal(await check(proof,['giris'],'giris',phone,root),false);
+});
+
+test('Hesap girişi için tekrar gönderme sadece aynı akışın yeni kodunu geçerli bırakır ve toplam saatlik kotayı korur',async()=>{
+  const {send,check,age,messages}=setup(),root={domain:'rnxyardim.com'};
+  const first=await send('giris',phone,root);
+  const original={smsChallenge:first.challenge,smsCode:messages.at(-1).code};
+  age(61);
+  const next=await send('giris',phone,root);
+  assert.notEqual(next.challenge,first.challenge);
+  assert.equal(await check(original,['giris'],'giris',phone,root),false);
+  for(let i=0;i<3;i++){age(61);assert.equal((await send()).status,200);}
+  const blocked=await send('giris',phone,root);
+  assert.equal(blocked.status,429);
+  assert.ok(blocked.retryAfter>60);
+  assert.equal(messages.length,5);
+});
