@@ -18,8 +18,8 @@
   const partner=document.querySelector('[data-partner-form]');
   const region=partner?new URLSearchParams(location.search).get('bolge'):document.body.dataset.region;
   const center=Object.hasOwn(centers,region)?centers[region]:centers['adana-merkez'];
-  const stops={from:null,to:null},revisions={from:0,to:0},markers={},jobs=new Map();
-  let map,library,active='from',mapOwner=root,searchWorker,sequence=0,version=0,offer,key,submitting=false,locked=false;
+  const stops={from:null,to:null},jobs=new Map();
+  let map,library,active='from',searchWorker,sequence=0,version=0,offer,key,submitting=false,locked=false;
   const amount=n=>n.toLocaleString('tr-TR')+' TL',panel=document.querySelector('[data-map-panel]'),status=el('[data-route-status]');
   const field=which=>calculator?.querySelector('[data-stop="'+which+'"]');
   const quoteKey=which=>which==='from'?'pickup':'dropoff';
@@ -36,20 +36,11 @@
       step.classList.toggle('done',index<number-1);
     });
   }
-  function setStatus(which,owner,text){
-    const node=owner===quotePicker?quoteField(which)?.querySelector('[data-quote-status]'):field(which)?.querySelector('[data-picked]');
-    if(node)node.textContent=text;
-  }
   function invalidate(){
     if(!calc)return;
     version++;offer=null;key=null;showStep(1);
     toggleCancel(false);
     result.textContent='';form.hidden=false;status.textContent='';calc.disabled=false;calc.removeAttribute('aria-busy');el('[data-payment-options]').hidden=true;
-  }
-  function marker(which){
-    markers[which]?.remove();markers[which]=null;
-    if(map&&stops[which])markers[which]=L.marker(stops[which].coords,{title:where(which),icon:L.divIcon({
-      className:'route-pin '+which,html:which==='from'?'A':'B',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map);
   }
   function sync(which){
     const stop=stops[which],pending=Boolean(stops.from?.resolving||stops.to?.resolving);
@@ -58,7 +49,6 @@
     if(stop?.unavailable)address='Konum seçildi. Adres bulunamadı, noktayı haritadan kontrol edebilirsiniz.';
     if(calculator){
       const point=field(which);
-      if(stop)point.querySelector('input').value=stop.unavailable?'':stop.label;
       point.querySelector('[data-picked]').textContent=address;
       el('[data-trip-'+which+']').textContent=address;
       el('[data-buy]').disabled=pending||submitting;
@@ -74,14 +64,9 @@
     part.querySelector('[data-quote-status]').textContent='';
     const clear=part.querySelector('[data-quote-clear]');if(clear)clear.hidden=!stop;
   }
-  function clearStop(which,keepSearch=false){
+  function clearStop(which){
     if(submitting||locked)return;
-    ++revisions[which];stops[which]=null;marker(which);invalidate();sync(which);
-    const part=field(which);
-    if(part){
-      if(!keepSearch)part.querySelector('input').value='';
-      part.querySelector('[data-matches]').replaceChildren();setStatus(which,calculator,'');
-    }
+    stops[which]=null;invalidate();sync(which);
   }
   function lookup(data,done){
     try{
@@ -99,7 +84,7 @@
   function setStop(which,coords,label){
     const stop={coords,label:label||'',resolving:!label};
     stops[which]=stop;
-    marker(which);sync(which);
+    sync(which);
     if(label)return;
     lookup({near:coords},data=>{
       if(stops[which]!==stop)return;
@@ -109,28 +94,13 @@
       sync(which);
     });
   }
-  function select(which,coords,label){
-    if(submitting||locked)return false;
-    const [lat,lon]=coords;
-    if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<35.7||lat>42.2||lon<25.6||lon>45)return false;
-    ++revisions[which];invalidate();
-    const part=field(which);
-    if(part){
-      part.querySelector('[data-matches]').replaceChildren();
-      const searchPanel=part.querySelector('[data-address-search]');
-      if(searchPanel){searchPanel.hidden=true;part.querySelector('[data-search-toggle]').setAttribute('aria-expanded','false');}
-    }
-    setStop(which,coords.map(n=>Number(n.toFixed(6))),label);
-    return true;
-  }
-  const mapText=text=>{panel.querySelector('[data-map-prompt]').textContent=text;};
-  function onMap(coords){
-    if(submitting||locked)return;
-    if(!select(active,coords)){mapText('Türkiye içinde bir nokta seçin.');return;}
-    if(mapOwner===calculator&&active==='from'&&!stops.to){active='to';mapText('Şimdi aracın bırakılacağı noktaya dokunun.');}
-    else{panel.hidden=true;if(mapOwner===calculator)status.textContent='Seçiminiz kaydedildi. İki nokta hazır olduğunda fiyatı hesaplayın.';
-      else quoteField(active).querySelector('[data-quote-map]').focus({preventScroll:true});}
-  }
+  // The modal owns a draft. Only the confirmation button can replace a form value.
+  const inside=selector=>panel.querySelector(selector);
+  const input=inside('#map-query'),list=inside('[data-matches]'),suggestions=inside('.map-suggestions');
+  const confirm=inside('[data-confirm-map]'),useCenter=inside('[data-center]');
+  const title=inside('#map-title'),address=inside('[data-map-address]'),hint=inside('[data-map-prompt]');
+  const instructions='Haritaya dokunun veya yukarıdan adres arayın.';
+  let draft,pin,op=0,debounce;
   function loadMap(){
     if(!library)library=new Promise((resolve,reject)=>{
       const css=document.createElement('link');css.rel='stylesheet';css.href='/rota/vendor/leaflet.css';document.head.append(css);
@@ -139,84 +109,157 @@
     });
     return library;
   }
-  async function showMap(which,owner){
-    if(submitting||locked)return;
-    active=which;mapOwner=owner;revisions[which]++;
-    const slot=owner.querySelector('[data-map-slot]');if(slot&&slot!==panel.parentElement)slot.append(panel);
-    panel.hidden=false;mapText(where(which)+' için haritaya dokunun veya haritanın ortasını seçin.');
-    try{
-      await loadMap();if(panel.hidden||owner!==mapOwner||which!==active)return;
-      if(!map){
-        map=L.map(panel.querySelector('#route-map'),{scrollWheelZoom:false,attributionControl:true}).setView(center,12);
-        map.attributionControl.setPrefix(false);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-        map.on('click',e=>onMap([e.latlng.lat,e.latlng.lng]));marker('from');marker('to');
-      }
-      map.invalidateSize();
-      const target=stops[which]?.coords||stops[which==='to'?'from':'to']?.coords||center;
-      map.setView(target,stops[which]?16:Math.max(map.getZoom(),12));
-      panel.scrollIntoView({block:'nearest'});
-    }catch{mapText('Harita yüklenemedi. Yeniden deneyebilir veya çağrı merkezine ulaşabilirsiniz.');}
+  function dismissResults(){
+    clearTimeout(debounce);suggestions.hidden=true;list.replaceChildren();
+    inside('[data-search-status]').textContent='';
   }
-  function gps(owner){
-    if(submitting||locked)return;
-    if(!navigator.geolocation){setStatus('from',owner,'Bu cihazda konum alınamadı. Haritadan seçebilirsiniz.');return;}
-    const rev=++revisions.from;setStatus('from',owner,'Cihaz konumu bekleniyor…');
-    navigator.geolocation.getCurrentPosition(p=>{
-      if(rev!==revisions.from)return;
-      if(!select('from',[p.coords.latitude,p.coords.longitude])){
-        setStatus('from',owner,'Türkiye içinde bir hizmet konumunu haritadan seçin.');return;
-      }
-      if(map&&!panel.hidden)map.setView(stops.from.coords,16);
-    },()=>{if(rev===revisions.from)setStatus('from',owner,'Konum alınamadı. Haritadan seçebilirsiniz.');},
-      {enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+  function resetDraft(text){
+    ++op;dismissResults();
+    pin?.remove();pin=null;draft=null;
+    address.textContent='';hint.textContent=text;confirm.disabled=true;
+    return op;
   }
-  function search(which){
-    const part=field(which),input=part.querySelector('input'),query=input.value.trim(),list=part.querySelector('[data-matches]');
-    list.replaceChildren();
-    if(query.length<2){setStatus(which,calculator,'Adres veya yer adından en az iki karakter yazın.');return;}
-    const rev=++revisions[which];
-    setStatus(which,calculator,'Adresler aranıyor…');
-    lookup({query,center:stops.from?.coords||center},data=>{
-      if(rev!==revisions[which])return;
-      setStatus(which,calculator,data.error?'Adres araması açılamadı. Haritadan seçebilirsiniz.':
-        data.results?.length?'Uygun sonucu seçin.':'Adres bulunamadı. Cadde veya mahalle adıyla arayın ya da haritadan seçin.');
-      for(const row of data.results||[]){
-        const li=document.createElement('li'),btn=document.createElement('button');btn.type='button';btn.textContent=row.label;
-        btn.onclick=()=>{select(which,row.coords,row.label.slice(0,240));if(map&&!panel.hidden)map.setView(row.coords,16);};li.append(btn);list.append(li);
-      }
+  function closePicker(){
+    resetDraft('');input.value='';
+    if(panel.open)panel.close();
+  }
+  function mark(coords,place='',zoom=false,stored=false){
+    const [lat,lon]=coords;
+    const id=resetDraft('Adres belirleniyor…');
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<35.7||lat>42.2||lon<25.6||lon>45){
+      hint.textContent='Türkiye içinde bir nokta seçin.';return;
+    }
+    input.value='';input.blur();
+    const point=coords.map(n=>Number(n.toFixed(6)));
+    if(zoom)map.setView(point,17,{animate:false});
+    else map.panInside(point,{paddingTopLeft:[48,90],paddingBottomRight:[48,45],animate:false});
+    pin=L.marker(point,{draggable:true,autoPan:true,title:where(active)+' işareti',icon:L.divIcon({
+      className:'route-pin '+active,html:'<span>'+(partner?'✓':active==='from'?'A':'B')+'</span>',
+      iconSize:[36,36],iconAnchor:[18,42]})}).addTo(map);
+    pin.on('dragstart',()=>{++op;draft=null;confirm.disabled=true;address.textContent='';hint.textContent='İşareti tam konuma bırakın.';});
+    pin.on('dragend',e=>{const pos=e.target.getLatLng();mark([pos.lat,pos.lng]);});
+    function finish(label){
+      if(id!==op||!panel.open)return;
+      draft={coords:point,label:label?.slice(0,240)||'Harita noktası'};
+      address.textContent=label?draft.label:'Adres bulunamadı';
+      hint.textContent=label?'İşareti sürükleyebilir veya başka bir noktaya dokunabilirsiniz.':
+        'Onaylarsanız yalnızca haritada işaretlediğiniz nokta kaydedilir.';
+      confirm.disabled=false;
+    }
+    if(stored&&place&&place!=='Harita noktası'){finish(place);return;}
+    address.textContent=place;
+    lookup({near:point},data=>{
+      const detail=data.nearby||'';
+      const name=place.split(' · ')[0];
+      finish(name&&detail&&!detail.includes(name)?name+' · '+detail:detail||place);
     });
   }
-  panel.querySelector('[data-hide-map]').onclick=()=>{panel.hidden=true;};
-  panel.querySelector('[data-center]').onclick=()=>{if(map){const c=map.getCenter();onMap([c.lat,c.lng]);}};
+  function search(now){
+    const query=input.value.trim();
+    const id=resetDraft(query?'Önerilerden bir adres seçin veya haritaya dokunun.':instructions);
+    if(!query&&!now)return;
+    const message=inside('[data-search-status]');
+    suggestions.hidden=false;
+    if(query.length<2){message.textContent='En az iki karakter girin.';return;}
+    message.textContent='Adresler aranıyor…';
+    debounce=setTimeout(()=>{
+      const pos=map.getCenter();
+      lookup({query,center:[pos.lat,pos.lng]},data=>{
+        if(id!==op||!panel.open)return;
+        message.textContent=data.error?'Adresler yüklenemedi. Haritadan bir nokta seçin.':
+          data.results?.length?'Adres önerileri':'Sonuç bulunamadı. Mahalle veya cadde adıyla tekrar deneyin.';
+        for(const row of data.results||[]){
+          const li=document.createElement('li'),btn=document.createElement('button');
+          const [name,...rest]=row.label.split(' · ');
+          const line=document.createElement('strong'),area=document.createElement('span');
+          line.textContent=name;area.textContent=rest.join(' · ');
+          btn.type='button';btn.append(line,area);
+          btn.onclick=()=>{if(id===op)mark(row.coords,row.label,true);};
+          li.append(btn);list.append(li);
+        }
+        suggestions.scrollTop=0;
+      });
+    },now?0:250);
+  }
+  function locate(id){
+    const failed=()=>{if(id===op)hint.textContent='Konum alınamadı. Adres arayın veya haritadan seçin.';};
+    if(!navigator.geolocation){failed();return;}
+    hint.textContent='Cihaz konumu bekleniyor…';
+    navigator.geolocation.getCurrentPosition(p=>{
+      if(id===op&&panel.open)mark([p.coords.latitude,p.coords.longitude],'',true);
+    },failed,{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+  }
+  async function showMap(which,mode){
+    if(locked||submitting||panel.open)return;
+    // A previous price request must not replace the form behind an open picker.
+    if(calc?.hasAttribute('aria-busy'))invalidate();
+    active=which;
+    const id=resetDraft('Harita yükleniyor…');
+    title.textContent=partner?'Hizmet noktanız':which==='from'?'Alış noktası':'Bırakış noktası';
+    input.value='';input.disabled=true;useCenter.disabled=true;inside('[data-search]').disabled=true;
+    panel.showModal();
+    try{
+      await loadMap();if(!panel.open||id!==op)return;
+      if(!map){
+        map=L.map(inside('#route-map'),{scrollWheelZoom:true,attributionControl:true}).setView(center,12);
+        map.attributionControl.setPrefix(false);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+        map.on('click',e=>mark([e.latlng.lat,e.latlng.lng]));
+        new ResizeObserver(()=>{if(panel.open)map.invalidateSize({animate:false});}).observe(inside('#route-map'));
+      }
+      map.invalidateSize();
+      const stored=stops[which],target=stored?.coords||stops[which==='from'?'to':'from']?.coords||center;
+      map.setView(target,stored?17:12,{animate:false});
+      useCenter.disabled=false;input.disabled=false;inside('[data-search]').disabled=false;
+      hint.textContent=instructions;
+      if(mode==='gps')locate(id);
+      else if(stored)mark(stored.coords,stored.label==='Harita noktası'?'':stored.label,false,true);
+      if(mode==='search')input.focus();
+    }catch{hint.textContent='Harita yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.';}
+  }
+  input.oninput=()=>search(false);
+  input.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();search(true);}
+    if(e.key==='ArrowDown'&&list.firstChild){e.preventDefault();list.querySelector('button').focus();}
+  };
+  list.onkeydown=e=>{
+    if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();
+    const li=e.target.closest('li');
+    if(e.key==='ArrowUp')(li.previousElementSibling?.firstChild||input).focus();
+    else li.nextElementSibling?.firstChild.focus();
+  };
+  inside('[data-search]').onclick=()=>search(true);
+  inside('[data-hide-map]').onclick=closePicker;
+  panel.oncancel=e=>{e.preventDefault();closePicker();};
+  useCenter.onclick=()=>{const pos=map.getCenter();mark([pos.lat,pos.lng]);};
+  confirm.onclick=()=>{
+    if(!draft||confirm.disabled||!panel.open||submitting||locked)return;
+    invalidate();
+    setStop(active,draft.coords,draft.label);
+    closePicker();
+  };
   if(quotePicker){
     for(const which of ['from','to']){
       const part=quoteField(which);
-      if(!part)continue;
-      part.querySelector('[data-quote-map]').onclick=()=>showMap(which,quotePicker);
+      if(part)part.querySelector('[data-quote-map]').onclick=()=>showMap(which);
     }
-    quotePicker.querySelector('[data-quote-gps]').onclick=()=>gps(quotePicker);
+    quotePicker.querySelector('[data-quote-gps]').onclick=()=>showMap('from','gps');
     const clear=quotePicker.querySelector('[data-quote-clear]');
     if(clear)clear.onclick=()=>clearStop('to');
     for(const link of document.querySelectorAll('[data-prep-map]'))link.onclick=event=>{
       if(quotePicker.closest('fieldset')?.disabled)return;
-      event.preventDefault();showMap(link.dataset.prepMap==='pickup'?'from':'to',quotePicker);
+      event.preventDefault();showMap(link.dataset.prepMap==='pickup'?'from':'to');
     };
-    quotePicker.closest('form').addEventListener('reset',()=>{clearStop('from');clearStop('to');panel.hidden=true;});
+    quotePicker.closest('form').addEventListener('reset',()=>{closePicker();clearStop('from');clearStop('to');});
   }
   if(!calculator)return;
   for(const which of ['from','to']){
-    const part=field(which),input=part.querySelector('input');
-    input.addEventListener('input',()=>clearStop(which,true));
-    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search(which);}});
-    const toggle=part.querySelector('[data-search-toggle]');
-    if(toggle)toggle.onclick=()=>{
-      const box=part.querySelector('[data-address-search]');box.hidden=!box.hidden;
-      toggle.setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden)input.focus();
-    };
-    part.querySelector('[data-search]').onclick=()=>search(which);part.querySelector('[data-pick]').onclick=()=>showMap(which,calculator);
+    const part=field(which);
+    part.querySelector('[data-search-toggle]').onclick=()=>showMap(which,'search');
+    part.querySelector('[data-pick]').onclick=()=>showMap(which);
   }
-  el('[data-gps]').onclick=()=>gps(calculator);
+  el('[data-gps]').onclick=()=>showMap('from','gps');
   async function call(endpoint,payload){
     const r=await fetch('/api/tasima/'+endpoint,payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{});
     const data=await r.json();if(!r.ok)throw Object.assign(Error(data.message||'İşlem tamamlanamadı.'),{quote:data.quote,status:r.status});return data;
@@ -233,7 +276,7 @@
     locked=value;
     phone.placeholder=value&&!phone.value?'Telefon doğrulandı':defaultPhoneHint;
     for(const n of calculator.querySelectorAll('.route-stops button,.route-stops input,.route-contact input,[data-calculate]'))n.disabled=value;
-    if(value)panel.hidden=true;
+    if(value)closePicker();
   }
   function toggleCancel(open){
     el('#trip-cancel').hidden=!open;
@@ -256,14 +299,9 @@
   }
   function resetTrip(keepStops=false){
     clearTimeout(timer);remember(null);replacementKey=null;submitting=false;
-    setFrame();lockRoute(false);invalidate();check.hidden=true;panel.hidden=true;
+    setFrame();lockRoute(false);invalidate();check.hidden=true;closePicker();
     controls.hidden=true;lockNote.hidden=true;
     for(const which of ['from','to']){
-      ++revisions[which];
-      const point=field(which);
-      point.querySelector('[data-address-search]').hidden=true;
-      point.querySelector('[data-search-toggle]').setAttribute('aria-expanded','false');
-      point.querySelector('[data-matches]').replaceChildren();
       if(keepStops)sync(which);else clearStop(which);
     }
     if(!keepStops)phone.value='';

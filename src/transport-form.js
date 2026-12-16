@@ -1,7 +1,25 @@
 import {escape,icon} from './ui.js';
 
-export const mapPanel=`<div class="route-map-panel" data-map-panel hidden><p data-map-prompt></p><div id="route-map" aria-label="Konum seçme haritası"></div>
-    <div class="route-actions"><button type="button" data-center>Haritanın ortasını seç</button><button type="button" data-hide-map>Haritayı kapat</button></div></div>`;
+export const mapPanel=`<dialog class="route-map-panel" data-map-panel aria-labelledby="map-title">
+  <div class="map-heading"><h2 id="map-title" tabindex="-1" autofocus>Konum seçin</h2>
+    <button type="button" data-hide-map>Vazgeç</button></div>
+  <div class="map-search">
+    <div class="map-query">${icon('search')}<input id="map-query" aria-label="Adres veya yer ara" type="search" inputmode="search" enterkeyhint="search"
+      maxlength="150" autocomplete="off" placeholder="Mahalle, cadde veya yer ara" aria-controls="map-matches">
+      <button type="button" data-search>Ara</button></div>
+    <div class="map-suggestions" hidden>
+      <p data-search-status role="status"></p><ul id="map-matches" aria-label="Adres önerileri" data-matches></ul>
+    </div>
+  </div>
+  <div class="map-canvas">
+    <div id="route-map" aria-label="Konum seçme haritası"></div>
+    <button type="button" data-center disabled>${icon('locate')}Merkezi işaretle</button>
+  </div>
+  <div class="map-decision">
+    <div class="map-feedback">${icon('pin')}<div role="status"><strong data-map-address></strong><p data-map-prompt></p></div></div>
+    <button type="button" data-confirm-map disabled>Konumu onayla ${icon('arrow')}</button>
+  </div>
+</dialog>`;
 
 export function quoteLocations() {
   const row=(key,title,optional)=>`<div class="quote-stop" id="teklif-${key}" data-quote-stop="${key}" role="group" aria-label="${title}">
@@ -13,7 +31,6 @@ export function quoteLocations() {
     <p data-selection></p><p role="status" data-quote-status></p></div>`;
   return `<div class="quote-locations" data-quote-location>
     ${row('pickup','Aracın bulunduğu yer',false)}${row('dropoff','Aracın bırakılacağı yer',true)}
-    <div data-map-slot>${mapPanel}</div>
     <noscript>Haritayı kullanmak için JavaScript’i açın veya çağrı merkezini arayın.</noscript></div>`;
 }
 
@@ -22,10 +39,8 @@ export function transportForm(region,headline,motorcycle) {
   const dropoff=motorcycle?'Motosikletin bırakılacağı yer':'Aracın bırakılacağı yer';
   const point=(key,title)=>`<fieldset class="route-point" data-stop="${key}"><legend><span aria-hidden="true">${key==='from'?'A':'B'}</span>${title}</legend>
     <div class="route-actions">${key==='from'?'<button type="button" data-gps>'+icon('locate')+'Konumumu kullan</button>':''}
-    <button type="button" data-pick>${icon('map')}Haritadan seç</button><button type="button" data-search-toggle aria-expanded="false" aria-controls="search-${key}">${icon('search')}Adres ara</button></div>
-    <div id="search-${key}" data-address-search hidden><label for="address-${key}">Adres veya yer adı</label><div class="route-search">
-    <input id="address-${key}" type="search" maxlength="150" autocomplete="off" placeholder="Örn. cadde, mahalle veya servis">
-    <button type="button" data-search>Ara</button></div><ul data-matches></ul></div><p data-picked role="status"></p></fieldset>`;
+    <button type="button" data-pick>${icon('map')}Haritadan seç</button><button type="button" data-search-toggle>${icon('search')}Adres ara</button></div>
+    <p data-picked role="status"></p></fieldset>`;
   return `<section class="wrap transport" id="tasima" aria-labelledby="tasima-title"><div data-trip-editor>
     <div class="transport-heading">
       <div><span class="location">${icon('pin')}${escape(region)}</span><h1 id="tasima-title" tabindex="-1">${escape(headline)}</h1></div>
@@ -38,7 +53,6 @@ export function transportForm(region,headline,motorcycle) {
     <div data-trip-inputs>
     <p class="route-intro">Taşıma fiyatını görmek için alış ve bırakış noktalarını seçin.</p>
     <div class="route-stops">${point('from',pickup)}${point('to',dropoff)}</div>
-    <div data-map-slot>${mapPanel}</div>
     <div class="route-contact"><div><label for="route-phone">Cep telefonunuz</label>
     <input type="tel" id="route-phone" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="05xx xxx xx xx">
     </div><button class="button primary" data-calculate type="button">En uygun fiyatı bul ${icon('arrow')}</button></div>

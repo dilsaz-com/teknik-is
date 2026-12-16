@@ -61,6 +61,7 @@ test('36 yayın tek başvuru merkezine bağlanır ve reklamlar müşteri formlar
       assert.ok(html.includes('data-channel="'+(page.channel||'')+'"'));
       assert.ok(html.includes('id="sms-code"')&&!html.includes('data-inquiry'));
       assert.equal((html.match(/id="route-map"/g)||[]).length,1);
+      assert.match(html,/data-map-panel[^>]*>[\s\S]+id="map-query"[\s\S]+data-matches[\s\S]+id="route-map"[\s\S]+data-confirm-map disabled/);
     }
   }
   assert.equal(homes,36);assert.equal(pages,3);
@@ -108,6 +109,16 @@ test('Başvuru yalnız doğru SMS ve konumla yapılır. Aynı numaraya tek kayı
   assert.match(message.html,/Çınarlı Mahallesi.*Seyhan/);
   assert.match(message.text,/google\.com\/maps\/search\/\?api=1&query=36.9914%2C35.3213/);
   assert.ok(!message.text.includes(otp.smsChallenge));
+});
+
+test('Onaylanan yer, sokak adresi ve harita bağlantısı birlikte saklanır',async t=>{
+  const {env,apply,proof,mail}=setup(t);
+  assert.equal((await apply({...data,address:'<h1>geçersiz</h1>'})).status,422);
+  assert.equal((await apply({...data,address:'Test İş Merkezi',...await proof()})).status,200);
+  const row=env.METRICS_DB.prepare('SELECT address,lat,lon FROM transport_partners').first();
+  assert.match(row.address,/Test İş Merkezi · Çınarlı Mahallesi/);
+  assert.deepEqual([row.lat,row.lon],data.coords);
+  assert.ok(mail[0].message.text.includes(row.address));
 });
 
 test('Firma kaydı e-posta hatasında saklanır ve yalnız yönetici yeniden gönderebilir',async t=>{

@@ -61,7 +61,10 @@ export async function applyPartner(request,site,env,data){
     (kind==='arac'&&name.split(' ').filter(word=>/\p{L}/u.test(word)).length<2))
     return json({message:'Adınızı ve soyadınızı veya firmanızın tam adını girin.'},422);
   if(!validLocation(coords))return json({message:'Türkiye içinde hizmet verdiğiniz noktayı seçin.'},422);
-  const cookie=await verifyMobile(request,env,site,'basvuru',phone,data,[kind,name,coords,source]);
+  const selected=data.address??'';
+  if(typeof selected!=='string'||selected.length>240||/[\u0000-\u001f<>]/.test(selected))
+    return json({message:'Lütfen haritadaki konumu yeniden seçin.'},422);
+  const cookie=await verifyMobile(request,env,site,'basvuru',phone,data,[kind,name,coords,source,selected]);
   if(!cookie)return json({message:codeError},401);
   // Never reveal whether a number has applied before ownership is verified.
   const duplicate=()=>withMobileCookie(json({duplicate:true}),cookie);
@@ -69,7 +72,9 @@ export async function applyPartner(request,site,env,data){
   if(await db.prepare('SELECT 1 FROM transport_partners WHERE phone=?').bind(phone).first())return duplicate();
   const [lat,lon]=coords.map(v=>Number(v.toFixed(6)));
   const lookup=addressLookup(env,new URL(request.url).origin);
-  const address=await lookup([lat,lon]).catch(()=>'')||'Haritada işaretlenen nokta';
+  const detail=await lookup([lat,lon]).catch(()=>'');
+  const label=selected==='Harita noktası'?'':selected.trim();
+  const address=detail&&label&&!label.includes(detail)?label+' · '+detail:label||detail||'Haritada işaretlenen nokta';
   const saved=await db.prepare(`INSERT INTO transport_partners(phone,kind,name,lat,lon,address,source,delivery_key)
     VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(phone) DO NOTHING RETURNING id`)
     .bind(phone,kind,name,lat,lon,address,source,crypto.randomUUID()).first();

@@ -1,5 +1,5 @@
 import {transportServices} from './locations.js';
-import {transportForm,quoteLocations,smsDialog} from './transport-form.js';
+import {transportForm,quoteLocations,mapPanel,smsDialog} from './transport-form.js';
 import {partnerCopy,partnerLink,partnerPage} from './partner-page.js';
 import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {fieldTool, guideTools, toolIntro} from './field-guide.js';
@@ -178,6 +178,6 @@ ${guide ? localHome() : `${network && p.serviceHub ? `<section class="wrap local
 <section class="faq" id="sorular"><div class="wrap faq-grid"><h2>Sık sorulanlar</h2><div>${s.faq.map(f=>`<details><summary>${h(f.question)}${icon('plus')}</summary><p>${h(f.answer)}</p></details>`).join('')}</div></div></section>`}
 ${contactStrip}`}</main><footer><div class="wrap foot">${brand}<span>${escape(sharedPage || partner ? coverageLabel : region)} · ${escape(s.name)}<br>Hizmet taleplerinizi ${escape(b.name)} alır.${network ? ' <a href="'+areaUrl+'">Tüm bölgeler</a>' : ''}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a>${preferenceButton}</div></footer>${preferencePanel}
 ${contactBar(contact)}
-${transport && (quote || booking || partner) ? smsDialog : ''}
+${transport && (quote || booking || partner) ? mapPanel+smsDialog : ''}
 </body></html>`;
 }

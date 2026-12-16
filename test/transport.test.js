@@ -44,6 +44,10 @@ test('36 ana sayfa yalnız kendi taşıma ekranına gider, genel teklif formu ay
       assert.ok(home.indexOf('href="/tasima/"')<home.indexOf('<div class="actions">'));
       assert.ok(!html.includes('data-inquiry')&&!html.includes('data-quote-location'));
       assert.equal((html.match(/id="route-map"/g)||[]).length,1);
+      for(const content of [html,quote]){
+        assert.match(content,/<dialog[^>]+data-map-panel[\s\S]+id="map-query"[\s\S]+data-matches[\s\S]+id="route-map"[\s\S]+data-confirm-map disabled/);
+        assert.equal((content.match(/id="map-query"/g)||[]).length,1);
+      }
       for(const marker of ['data-transport-request','data-edit-trip','data-confirm-cancel','data-trip-complete','data-new-trip','data-trip-inputs','id="sms-code"'])
         assert.ok(html.includes(marker));
     }

@@ -1,5 +1,4 @@
 import {escape,icon} from './ui.js';
-import {mapPanel} from './transport-form.js';
 import {partnerHost,partnerPath} from './locations.js';
 
 export const partnerCopy={
@@ -56,7 +55,7 @@ export function partnerPage(channel='site'){
             <button type="button" data-quote-map>${icon('map')}Haritadan seç</button>
           </div>
           <p data-selection></p><p role="status" data-quote-status></p>
-        </div><div data-map-slot>${mapPanel}</div>
+        </div>
       </div>
       <p class="use-note">Telefonunuzu ilk kez kullanıyorsanız SMS koduyla doğrulayın. Rainix bu bilgileri başvurunuzu incelemek ve sizi aramak için kullanır.</p>
       <button class="button primary" type="submit">Başvurumu gönder ${icon('arrow')}</button>
