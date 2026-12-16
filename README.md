@@ -186,7 +186,9 @@ Yerel önizlemede gerçek e-posta gönderimi kapalıdır. Node sunucusundan gön
 
 Taşıma sitelerinin ayrı yazılı teklif ve kampanya formlarında alış noktası cihaz konumundan veya haritadan seçilir. Bırakış noktası isteğe bağlıdır. Teklif e-postasında seçilen her konumun harita bağlantısı bulunur.
 
-İş ortağı başvuruları, teklifler ve taşıma siparişleri aynı konum seçiciyi kullanır. Haritanın üstündeki arama alanı yazarken öneriler sunar. Öneri veya cihaz konumu seçilince harita ilgili noktaya yakınlaşır. İşareti sürükleyerek ya da başka bir noktaya dokunarak konumu düzeltebilirsiniz. Yalnızca **Konumu onayla** düğmesi adresi ve koordinatları forma aktarır. **Vazgeç** önceki seçimi korur. Alış ve bırakış noktaları ayrı ayrı onaylanır.
+Diğer hizmetlerde teklif ve kampanya formları için mahalle veya bölge yazmak ya da bir konum onaylamak yeterlidir. İletişim sayfalarında adres isteğe bağlıdır. Konum onaylanınca metin alanı ek adres tarifi için kullanılabilir. **Konumu kaldır** düğmesi işareti siler ve yazılı adresi korur. Talep e-postasında adres, varsa ek tarif ve işaretli noktayı açan harita bağlantıları bulunur.
+
+İş ortağı başvuruları, iletişim, teklifler ve taşıma siparişleri aynı konum seçiciyi kullanır. Cihaz konumu yalnız **Konumumu kullan** seçeneğiyle istenir. Haritanın üstündeki arama alanı yazarken öneriler sunar. Öneri veya cihaz konumu seçilince harita ilgili noktaya yakınlaşır. İşareti sürükleyerek ya da başka bir noktaya dokunarak konumu düzeltebilirsiniz. Yalnızca **Konumu onayla** düğmesi adresi ve koordinatları forma aktarır. **Vazgeç** önceki seçimi korur. Alış ve bırakış noktaları ayrı ayrı onaylanır.
 
 Adres araması müşterinin tarayıcısında yapılır. Yerel yol grafiği, kamuya açık araç yolları, tek yön ve dönüş kısıtlarıyla mesafeyi belirler. Yola yakın bir nokta bulunamadığında sabit fiyat gösterilmez. İki noktanın coğrafi uzaklığı bile ikinci sınırı kesin olarak geçiyorsa uzun mesafe için temsilciye yönlendirilir. Rota koordinatları ve telefon bilgisi analiz olaylarına eklenmez. Harita yalnız ziyaretçi açtığında OpenStreetMap karolarını yükler.
 

@@ -171,20 +171,57 @@ test('Yol yardım teklifinde seçilen konumlar doğrulanır ve e-postada harita 
   }
 });
 
-test('Taşıma teklif ve kampanya formlarında adresler konum seçimiyle alınır',()=>{
+test('Her hizmette iletişim, teklif ve kampanya formları onaylı konum seçimine izin verir',()=>{
   for(const s of new Set(buildSites(readCatalog()).values())){
-    for(const page of publicationPages(s).filter(p=>p.type==='quote'||p.type==='campaign')){
+    for(const page of publicationPages(s).filter(p=>['contact','quote','campaign'].includes(p.type))){
       const html=render(s,page);
-      const mapped=['cekici','yol-yardim','motosiklet-yardim','motosiklet-yol-yardim'].includes(s.service.id);
+      const mapped=page.type!=='contact'&&['cekici','yol-yardim','motosiklet-yardim','motosiklet-yol-yardim'].includes(s.service.id);
+      assert.equal((html.match(/id="route-map"/g)||[]).length,1);
+      assert.match(html,/id="map-query"[\s\S]+data-matches[\s\S]+data-confirm-map disabled/);
+      assert.ok(html.includes('/rota/transport-ui.js')&&html.includes('/rota/transport.css'));
+      assert.equal((html.match(/data-quote-gps/g)||[]).length,mapped?2:1);
       assert.equal(html.includes('data-quote-location'),mapped);
+      assert.equal(html.includes('data-service-location'),!mapped);
       assert.equal(html.includes('id="sms-code"'),mapped);
       assert.equal(html.includes('/rota/sms.js'),mapped);
       assert.equal(html.includes('name="area"'),!mapped);
       if(mapped){
-        assert.equal((html.match(/id="route-map"/g)||[]).length,1);
         assert.ok(html.includes('name="pickupCoords"')&&html.includes('name="dropoffCoords"'));
         if(s.service.id==='cekici') assert.doesNotMatch(html,/name="detail[01]"/);
+      }else{
+        assert.match(html,/name="serviceCoords"[\s\S]+name="serviceLabel"[\s\S]+data-quote-map[\s\S]+data-quote-clear/);
+        assert.doesNotMatch(html,/name="pickupCoords"/);
+        assert.equal(/name="area"[^>]*required/.test(html),page.type!=='contact');
       }
     }
   }
+});
+
+test('Hizmet konumu bölge yerine geçer, e-postada adres, ek tarif ve harita bağlantısı görünür',async()=>{
+  const plumbing={...site,serviceId:'sihhi-tesisat',serviceName:'Sıhhi tesisat',quoteFields:['Bölüm']};
+  const pin={...values,serviceCoords:'[36.9914,35.3213]',serviceLabel:'Çınarlı Mahallesi, Test Sokak · Seyhan / Adana',kaynak:'instagram'};
+  const mails=[];
+  const send=async(_,options)=>{mails.push(JSON.parse(options.body));return Response.json({id:'mock'});};
+  for(const area of ['', 'Kat 3 <A>']){
+    for(const path of ['/teklif-iste/','/iletisim/']){
+      const res=await submitLead(request(path,{...pin,area}),plumbing,env,send);
+      assert.equal(res.status,200);
+      const {html,text}=mails.at(-1);
+      for(const body of [html,text]){
+        assert.ok(body.includes(pin.serviceLabel));
+        assert.match(body,/Hizmet adresini haritada aç/);
+        assert.match(body,/google\.com\/maps\/search\/\?api=1(?:&amp;|&)query=36\.9914%2C35\.3213/);
+        assert.doesNotMatch(body,/Alış adresi|Bırakış noktası|Aracın bulunduğu yer/);
+        assert.match(body,/Açılış sayfası: instagram/);
+      }
+      if(area)assert.match(html,/Adres tarifi: Kat 3 &lt;A&gt;/);
+    }
+  }
+  assert.equal((await submitLead(request('/iletisim/',{...values,area:''}),plumbing,env,send)).status,200);
+  assert.doesNotMatch(mails.at(-1).text,/Talep bölgesi|haritada aç/);
+  for(const bad of [{serviceCoords:''},{serviceCoords:'[1,2]'},{serviceCoords:'{}'},{serviceLabel:'sokak\nhatalı'},{area:'x'.repeat(121)}]){
+    assert.equal((await submitLead(request('/teklif-iste/',{...pin,...bad}),plumbing,env,send)).status,422);
+  }
+  assert.equal((await submitLead(request('/teklif-iste/',pin),{...site,serviceId:'cekici'},env,send)).status,422);
+  assert.equal(mails.length,5);
 });

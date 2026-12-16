@@ -1,5 +1,5 @@
 import {transportServices} from './locations.js';
-import {transportForm,quoteLocations,mapPanel,smsDialog} from './transport-form.js';
+import {transportForm,quoteLocations,serviceLocation,mapPanel,smsDialog} from './transport-form.js';
 import {partnerCopy,partnerLink,partnerPage} from './partner-page.js';
 import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {fieldTool, guideTools, toolIntro} from './field-guide.js';
@@ -39,6 +39,8 @@ export function render(site, page = {type:'home', path:'/'}) {
   const localSection = r.locationNote ? `<section class="local-note wrap"><h2>${escape(region)} için talep bilgileri</h2><p>${escape(locationNote)}</p></section>` : '';
   const isForm = page.type === 'contact' || page.type === 'quote';
   const quote = page.type === 'quote' || campaign;
+  const needsSms = transport && (quote || booking || partner);
+  const needsMap = isForm || campaign || booking || partner;
   const access = r.accessNotes?.[s.accessType];
   let headline = serviceTitle, description = t(o.description ?? s.description);
   if (partner) {
@@ -106,14 +108,14 @@ export function render(site, page = {type:'home', path:'/'}) {
     <!--mail-availability--><fieldset data-mail-fields><legend class="sr-only">Talep bilgileri</legend>
     <div class="field-grid"><label>Adınız<input name="name" required maxlength="90" autocomplete="name"></label>
     ${transport && quote ? '<label>Cep telefonu<input type="tel" name="contact" required maxlength="24" autocomplete="tel" placeholder="05xx xxx xx xx"></label>' : '<label>Telefon veya e-posta<input name="contact" required maxlength="160" autocomplete="off" placeholder="Size nasıl ulaşalım?"></label>'}</div>
-    ${quote ? (transport ? quoteLocations() : `<label>Mahalle veya bölge<input name="area" maxlength="120" required placeholder="${escape(region)} içinde"></label>`) : ''}
+    ${transport && quote ? quoteLocations() : serviceLocation(region,quote)}
     ${quote ? '<div class="field-grid">'+(s.quoteFields ?? []).map((label,i)=>{
       if(s.id==='cekici' || (s.id==='yol-yardim' && i===1))return '';
       return `<label>${h(label)} <small>(isteğe bağlı)</small><input name="detail${i}" maxlength="160"></label>`;
     }).join('')+'</div>' : ''}
     <label>${quote ? 'İhtiyacınızı anlatın' : 'Mesajınız'}<textarea name="message" rows="5" required minlength="10" maxlength="2400" placeholder="${escape(customer ? 'Örneğin: ' + customer.example : quote ? s.guide[0].text : 'Size hangi konuda yardımcı olabiliriz?')}"></textarea></label>
     <div class="trap" aria-hidden="true"><label>Web sitesi<input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <p class="use-note">${transport && quote ? 'İlk talebinizde SMS kodu istenir. Seçtiğiniz konumlar, iletişim bilginiz ve mesajınız' : 'İletişim bilginiz ve mesajınız'}, talebinizi yanıtlamak üzere ${escape(b.name)} ekibine iletilir.</p>
+    <p class="use-note">${transport && quote ? 'İlk talebinizde SMS kodu istenir. Seçtiğiniz konumlar, iletişim bilginiz ve mesajınız' : 'İletişim bilginiz, mesajınız ve varsa paylaştığınız adres veya konum'}, talebinizi yanıtlamak üzere ${escape(b.name)} ekibine iletilir.</p>
     <button class="button primary" type="submit">${quote ? 'Teklif talebini gönder' : 'Mesajı gönder'} ${icon('arrow')}</button></fieldset>
     <p class="form-result" role="status" aria-live="polite"></p></form>`;
   const requestOptions = () => s.requestOptions?.length ? `<section id="hizmet-kapsami" class="wrap local-note"><h2>Hangi hizmeti istemeliyim?</h2><div class="coverage-grid">${s.requestOptions.map(option => {
@@ -162,7 +164,7 @@ ${isIndexable(site,page) ? '' : '<meta name="robots" content="noindex,follow">'}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(meta)}"><meta name="twitter:image" content="${escape(new URL(img,url).href)}">
 <link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
 <link rel="preload" href="/fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-${transport && (quote || booking || partner) ? '<link rel="stylesheet" href="/rota/transport.css"><script defer src="/rota/sms.js"></script><script defer src="/rota/transport-ui.js"></script>' : ''}${partner ? '<link rel="stylesheet" href="/rota/partner.css"><script defer src="/rota/partner.js"></script>' : ''}
+${needsSms ? '<script defer src="/rota/sms.js"></script>' : ''}${needsMap ? '<link rel="stylesheet" href="/rota/transport.css"><script defer src="/rota/transport-ui.js"></script>' : ''}${partner ? '<link rel="stylesheet" href="/rota/partner.css"><script defer src="/rota/partner.js"></script>' : ''}
 ${schemaScript(structured)}${page.type === 'home' ? schemaScript(website) : ''}${measurementScripts}</head>
 <body style="--accent:${s.color}" data-page-type="${page.type}" data-publication="${p.id}" data-service="${s.id}" data-region="${r.id}" data-channel="${channel ?? ''}">
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -179,6 +181,6 @@ ${guide ? localHome() : `${network && p.serviceHub ? `<section class="wrap local
 <section class="faq" id="sorular"><div class="wrap faq-grid"><h2>Sık sorulanlar</h2><div>${s.faq.map(f=>`<details><summary>${h(f.question)}${icon('plus')}</summary><p>${h(f.answer)}</p></details>`).join('')}</div></div></section>`}
 ${contactStrip}`}</main><footer><div class="wrap foot">${brand}<span>${escape(sharedPage || partner ? coverageLabel : region)} · ${escape(s.name)}<br>Hizmet taleplerinizi ${escape(b.name)} alır.${network ? ' <a href="'+areaUrl+'">Tüm bölgeler</a>' : ''}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a>${preferenceButton}</div></footer>${preferencePanel}
 ${contactBar(contact)}
-${transport && (quote || booking || partner) ? mapPanel+smsDialog : ''}
+${needsMap ? mapPanel : ''}${needsSms ? smsDialog : ''}
 </body></html>`;
 }

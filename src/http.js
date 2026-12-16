@@ -93,7 +93,7 @@ export function makeServer(sites, previewDomain) {
           const {localTransportEnv}=await import('./transport-local.js');
           transportEnv??=localTransportEnv({...env,ASSETS},Boolean(previewDomain));
         }
-        const result = await submitLead(request,leadContext(site),transportEnv??env);
+        const result = await submitLead(request,leadContext(site),transportEnv??{...env,ASSETS});
         return send(result.status,await result.text(),result.headers.get('content-type'),Object.fromEntries(result.headers));
       } catch { return send(400,'Form okunamadı.'); }
     }

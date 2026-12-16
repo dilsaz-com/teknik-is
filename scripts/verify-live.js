@@ -73,8 +73,9 @@ async function verify(host, site) {
       continue;
     }
     const html = await page(url+query,'Googlebot');
-    if(item.type==='partner'||item.type==='transport'||html.includes('data-quote-location')){
+    if(['partner','transport','contact','quote','campaign'].includes(item.type)){
       assert.match(html,/<dialog[^>]+data-map-panel[\s\S]+id="map-query"[\s\S]+data-matches[\s\S]+id="route-map"[\s\S]+data-confirm-map disabled/,url);
+      assert.ok(html.includes('Konumumu kullan')&&html.includes('Haritadan seç')&&html.includes('/rota/transport-ui.js'),url);
     }
     if (item.type === 'campaign') {
       const adsHtml = await page(url+query,'AdsBot-Google-Mobile');

@@ -1,9 +1,10 @@
 (() => {
   const calculator=document.querySelector('#tasima');
-  const quotePicker=document.querySelector('[data-quote-location]');
+  const serviceLocation=document.querySelector('[data-service-location]');
+  const quotePicker=serviceLocation||document.querySelector('[data-quote-location]');
   if(!calculator&&!quotePicker)return;
   // The fragment in older shared links is visible only to the browser.
-  if(!calculator&&location.pathname==='/teklif-iste/'){
+  if(!calculator&&!serviceLocation&&location.pathname==='/teklif-iste/'){
     const openTransport=()=>{
       if(location.hash!=='#tasima')return false;
       location.replace('/tasima/'+location.search);
@@ -22,9 +23,11 @@
   let map,library,active='from',searchWorker,sequence=0,version=0,offer,key,submitting=false,locked=false;
   const amount=n=>n.toLocaleString('tr-TR')+' TL',panel=document.querySelector('[data-map-panel]'),status=el('[data-route-status]');
   const field=which=>calculator?.querySelector('[data-stop="'+which+'"]');
-  const quoteKey=which=>which==='from'?'pickup':'dropoff';
+  const quoteKey=which=>which==='from'?(serviceLocation?'service':'pickup'):'dropoff';
   const quoteField=which=>quotePicker?.querySelector('[data-quote-stop="'+quoteKey(which)+'"]');
-  const where=which=>partner?'Hizmet noktası':which==='from'?'Alış':'Bırakış';
+  const where=which=>partner||serviceLocation?'Hizmet noktası':which==='from'?'Alış':'Bırakış';
+  const area=serviceLocation?.querySelector('[name=area]');
+  const manualRequired=area?.required,manualPlaceholder=area?.placeholder;
   const calc=el('[data-calculate]'),form=el('[data-transport-request]'),result=el('[data-request-status]');
   function showStep(number,callback=false){
     el('[data-trip-inputs]').hidden=number!==1;
@@ -61,7 +64,12 @@
     part.querySelector('[name="'+prefix+'Label"]').value=stop?.label||'';
     part.querySelector('[data-selection]').textContent=address;
     part.querySelector('[data-selection]').setAttribute('aria-live','polite');
-    part.querySelector('[data-quote-status]').textContent='';
+    if(area){
+      // A confirmed pin replaces the required area. Preserve any directions the visitor typed.
+      area.required=manualRequired&&!stop;
+      area.placeholder=stop?'Bina, kat veya kapı numarası':manualPlaceholder;
+      part.querySelector('[data-area-title]').textContent=stop?'Adres tarifi (isteğe bağlı)':'Mahalle veya bölge';
+    }else part.querySelector('[data-quote-status]').textContent='';
     const clear=part.querySelector('[data-quote-clear]');if(clear)clear.hidden=!stop;
   }
   function clearStop(which){
@@ -134,7 +142,7 @@
     if(zoom)map.setView(point,17,{animate:false});
     else map.panInside(point,{paddingTopLeft:[48,90],paddingBottomRight:[48,45],animate:false});
     pin=L.marker(point,{draggable:true,autoPan:true,title:where(active)+' işareti',icon:L.divIcon({
-      className:'route-pin '+active,html:'<span>'+(partner?'✓':active==='from'?'A':'B')+'</span>',
+      className:'route-pin '+active,html:'<span>'+(partner||serviceLocation?'✓':active==='from'?'A':'B')+'</span>',
       iconSize:[36,36],iconAnchor:[18,42]})}).addTo(map);
     pin.on('dragstart',()=>{++op;draft=null;confirm.disabled=true;address.textContent='';hint.textContent='İşareti tam konuma bırakın.';});
     pin.on('dragend',e=>{const pos=e.target.getLatLng();mark([pos.lat,pos.lng]);});
@@ -182,7 +190,11 @@
     },now?0:250);
   }
   function locate(id){
-    const failed=()=>{if(id===op)hint.textContent='Konum alınamadı. Adres arayın veya haritadan seçin.';};
+    const failed=error=>{
+      if(id!==op)return;
+      const reason=error?.code===1?'Konum izni verilmedi.':'Konum alınamadı.';
+      hint.textContent=reason+' Adres arayın veya haritadan seçin.'+(serviceLocation?' Vazgeç ile forma dönüp adres yazabilirsiniz.':'');
+    };
     if(!navigator.geolocation){failed();return;}
     hint.textContent='Cihaz konumu bekleniyor…';
     navigator.geolocation.getCurrentPosition(p=>{
@@ -195,7 +207,7 @@
     if(calc?.hasAttribute('aria-busy'))invalidate();
     active=which;
     const id=resetDraft('Harita yükleniyor…');
-    title.textContent=partner?'Hizmet noktanız':which==='from'?'Alış noktası':'Bırakış noktası';
+    title.textContent=serviceLocation?'Hizmet adresi':partner?'Hizmet noktanız':which==='from'?'Alış noktası':'Bırakış noktası';
     input.value='';input.disabled=true;useCenter.disabled=true;inside('[data-search]').disabled=true;
     panel.showModal();
     try{
@@ -242,11 +254,14 @@
   if(quotePicker){
     for(const which of ['from','to']){
       const part=quoteField(which);
-      if(part)part.querySelector('[data-quote-map]').onclick=()=>showMap(which);
+      if(!part)continue;
+      part.querySelector('[data-quote-map]').onclick=()=>showMap(which);
+      const gps=part.querySelector('[data-quote-gps]');
+      if(gps)gps.onclick=()=>showMap(which,'gps');
+      const clear=part.querySelector('[data-quote-clear]');
+      if(clear)clear.onclick=()=>{clearStop(which);(area||part.querySelector('[data-quote-map]')).focus();};
     }
-    quotePicker.querySelector('[data-quote-gps]').onclick=()=>showMap('from','gps');
-    const clear=quotePicker.querySelector('[data-quote-clear]');
-    if(clear)clear.onclick=()=>clearStop('to');
+    if(serviceLocation&&panel.showModal)el('.route-actions').hidden=false;
     for(const link of document.querySelectorAll('[data-prep-map]'))link.onclick=event=>{
       if(quotePicker.closest('fieldset')?.disabled)return;
       event.preventDefault();showMap(link.dataset.prepMap==='pickup'?'from':'to');
@@ -258,8 +273,9 @@
     const part=field(which);
     part.querySelector('[data-search-toggle]').onclick=()=>showMap(which,'search');
     part.querySelector('[data-pick]').onclick=()=>showMap(which);
+    const gps=part.querySelector('[data-gps]');
+    if(gps)gps.onclick=()=>showMap(which,'gps');
   }
-  el('[data-gps]').onclick=()=>showMap('from','gps');
   async function call(endpoint,payload){
     const r=await fetch('/api/tasima/'+endpoint,payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{});
     const data=await r.json();if(!r.ok)throw Object.assign(Error(data.message||'İşlem tamamlanamadı.'),{quote:data.quote,status:r.status});return data;

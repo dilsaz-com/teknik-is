@@ -21,11 +21,27 @@ export const mapPanel=`<dialog class="route-map-panel" data-map-panel aria-label
   </div>
 </dialog>`;
 
+export function serviceLocation(region,required) {
+  return `<div class="quote-locations" data-service-location>
+    <div class="quote-stop" data-quote-stop="service" role="group" aria-labelledby="service-address">
+      <strong id="service-address">Hizmet adresi</strong>${required?'':' <small>(isteğe bağlı)</small>'}
+      <input type="hidden" autocomplete="off" name="serviceCoords"><input type="hidden" autocomplete="off" name="serviceLabel">
+      <div class="route-actions" hidden>
+        <button type="button" data-quote-gps aria-haspopup="dialog">${icon('locate')}Konumumu kullan</button>
+        <button type="button" data-quote-map aria-haspopup="dialog">${icon('map')}Haritadan seç</button>
+      </div>
+      <p data-selection role="status"></p>
+      <button type="button" data-quote-clear hidden>Konumu kaldır</button>
+      <label><span data-area-title>Mahalle veya bölge</span><input name="area" maxlength="120"${required?' required':''} placeholder="${escape(region)} içinde"></label>
+    </div>
+  </div>`;
+}
+
 export function quoteLocations() {
   const row=(key,title,optional)=>`<div class="quote-stop" id="teklif-${key}" data-quote-stop="${key}" role="group" aria-label="${title}">
     <strong>${title}</strong>${optional?' <small>(isteğe bağlı)</small>':''}
     <input type="hidden" name="${key}Coords"><input type="hidden" name="${key}Label">
-    <div class="route-actions">${optional?'':'<button type="button" data-quote-gps>Konumumu kullan</button>'}
+    <div class="route-actions"><button type="button" data-quote-gps>Konumumu kullan</button>
     <button type="button" data-quote-map>Haritadan seç</button>
     ${optional?'<button type="button" data-quote-clear hidden>Seçimi kaldır</button>':''}</div>
     <p data-selection></p><p role="status" data-quote-status></p></div>`;
@@ -38,7 +54,7 @@ export function transportForm(region,headline,motorcycle) {
   const pickup=motorcycle?'Motosikletin alınacağı yer':'Aracın alınacağı yer';
   const dropoff=motorcycle?'Motosikletin bırakılacağı yer':'Aracın bırakılacağı yer';
   const point=(key,title)=>`<fieldset class="route-point" data-stop="${key}"><legend><span aria-hidden="true">${key==='from'?'A':'B'}</span>${title}</legend>
-    <div class="route-actions">${key==='from'?'<button type="button" data-gps>'+icon('locate')+'Konumumu kullan</button>':''}
+    <div class="route-actions"><button type="button" data-gps>${icon('locate')}Konumumu kullan</button>
     <button type="button" data-pick>${icon('map')}Haritadan seç</button><button type="button" data-search-toggle>${icon('search')}Adres ara</button></div>
     <p data-picked role="status"></p></fieldset>`;
   return `<section class="wrap transport" id="tasima" aria-labelledby="tasima-title"><div data-trip-editor>

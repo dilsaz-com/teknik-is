@@ -14,13 +14,12 @@ function contactLink(contact) {
   return `<a style="font-weight:bold;font-size:18px" href="tel:${number}">${escape(contact)}</a>`;
 }
 
-async function stopDetails(place,lookup,pickup) {
+async function stopDetails(place,lookup,title) {
   const {label,lat,lon}=place;
   const point=lat+','+lon;
   const map=googleMaps+'search/?api=1&query='+encodeURIComponent(point);
   const osm='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;
-  const title=pickup?'Alış':'Bırakış';
-  const caption=title+' noktasını haritada aç';
+  const caption=title==='Hizmet'?'Hizmet adresini haritada aç':title+' noktasını haritada aç';
   // Keep the original pin usable even when local street data is missing.
   const fullAddress=label.includes(' Mahallesi, ')&&label.includes(' · ');
   const address=fullAddress?label:await lookup([lat,lon]).catch(()=>'');
@@ -32,7 +31,7 @@ async function stopDetails(place,lookup,pickup) {
     landmark=label.endsWith(' yakınında')?'Yakın yer: '+label.split(' · ')[0]:'Seçilen yer: '+label;
   }
   const text=[
-    (pickup?'Aracın bulunduğu yer: ':'Bırakış noktası: ')+(label||detail)+' · '+osm,
+    (title==='Alış'?'Aracın bulunduğu yer: ':title+' noktası: ')+(label||detail)+' · '+osm,
     ...(address&&address!==label?[title+' adresi: '+address]:[]),
     caption+': '+map
   ].join('\n');
@@ -54,9 +53,10 @@ export function addressLookup(env,origin){
   });
 }
 
-export async function transportMail({kind,context,name,contact,pickup,dropoff,details,message},env,origin) {
+export async function locationMail({kind,context,name,contact,pickup,dropoff,servicePlace,details,message},env,origin) {
   const lookup=addressLookup(env,origin);
-  const stops=await Promise.all([pickup,dropoff].filter(Boolean).map((place,i)=>stopDetails(place,lookup,i===0)));
+  const stops=servicePlace ? [await stopDetails(servicePlace,lookup,'Hizmet')] :
+    await Promise.all([pickup,dropoff].filter(Boolean).map((place,i)=>stopDetails(place,lookup,i===0?'Alış':'Bırakış')));
   const route=dropoff?googleMaps+'dir/?api=1&origin='+encodeURIComponent(stops[0].point)
     +'&destination='+encodeURIComponent(stops[1].point)+'&travelmode=driving':'';
   const summary=[...details,message].join('\n');

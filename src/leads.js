@@ -1,6 +1,6 @@
 import {selectedPlace,transportServices} from './locations.js';
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,mobileHint} from './transport-sms.js';
-import {transportMail} from './transport-mail.js';
+import {locationMail} from './transport-mail.js';
 import {countDelivery} from './counters.js';
 import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {contactBar, escape} from './ui.js';
@@ -89,6 +89,9 @@ async function processLead(request,site,env,send,receipt) {
   const name = get('name'), contact = get('contact'), message = get('message'), area = get('area');
   const quote = url.pathname === '/teklif-iste/';
   const mapped = quote && transportServices.has(site.serviceId);
+  const servicePlace = !mapped && selectedPlace(form,'service');
+  if (!mapped && (get('serviceCoords') || get('serviceLabel')) && !servicePlace)
+    return reply(422,'Hizmet konumunu yeniden seçin veya konumu kaldırıp adresinizi yazın.');
   const pickup = mapped && selectedPlace(form,'pickup');
   const dropoff = mapped && selectedPlace(form,'dropoff');
   if (mapped && (!pickup || ((get('dropoffCoords') || get('dropoffLabel')) && !dropoff)))
@@ -97,7 +100,8 @@ async function processLead(request,site,env,send,receipt) {
   const phoneValid = /^\+?[\d() .-]+$/.test(contact) && /^\d{7,15}$/.test(contact.replace(/\D/g,''));
   if (get('website') || !name || name.length > 90 || /[\r\n]/.test(name) || contact.length > 160 ||
       (!emailPattern.test(contact) && !phoneValid) || message.length < 10 || message.length > 2400 ||
-      (quote && ((!mapped && (!area || area.length > 120)) || details.some(d=>d.value.length > 160))))
+      (!mapped && (area.length > 120 || /[\r\n\t]/.test(area) || (quote && !servicePlace && !area))) ||
+      details.some(d=>d.value.length > 160))
     return reply(422,'Adınızı, geçerli bir telefon veya e-posta adresini, mesajınızı ve istenen bölge bilgisini kontrol edin.');
   if (!mailReady(env)) return reply(503,unavailable);
   let cookie;
@@ -120,10 +124,10 @@ async function processLead(request,site,env,send,receipt) {
   const context = ['Yayın: '+site.domain, 'Hizmet: '+site.serviceName, 'Bölge: '+site.regionName];
   if (campaignSources.has(get('kaynak'))) context.push('Açılış sayfası: '+get('kaynak'));
   const fields = details.filter(d=>d.value).map(d=>d.label+': '+d.value);
-  const content = mapped
-    ? await transportMail({kind,context,name,contact,pickup,dropoff,details:fields,message},env,url.origin)
-    : {text:[kind,...context,'','Ad: '+name,'Geri dönüş: '+contact,
-        ...(quote ? ['Talep bölgesi: '+area,...fields] : []),'',message].join('\n')};
+  if (!mapped && area) fields.unshift((servicePlace ? 'Adres tarifi: ' : 'Talep bölgesi: ')+area);
+  const content = mapped || servicePlace
+    ? await locationMail({kind,context,name,contact,pickup,dropoff,servicePlace,details:fields,message},env,url.origin)
+    : {text:[kind,...context,'','Ad: '+name,'Geri dönüş: '+contact,...fields,'',message].join('\n')};
   const payload = {from:env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL, to:[env.LEAD_TO_EMAIL],
     subject:kind+' · '+site.serviceName+' · '+site.regionName, ...content};
   if (emailPattern.test(contact)) payload.reply_to = contact;
