@@ -126,7 +126,8 @@
         "title": "Bir gider mi, birkaç gider mi etkileniyor?",
         "text": "Bir lavaboda su beklemesiyle birden fazla giderden suyun geri gelmesi farklı durumlardır. Teklif isterken etkilenen odaları ve belirtinin ne zaman başladığını ekleyin."
       }
-    ]
+    ],
+    "accessType": "building"
   },
   {
     "id": "elektrik-ustasi",
@@ -255,7 +256,8 @@
         "title": "Sorun bir cihaz kullanılırken mi oluşuyor?",
         "text": "Daha önce fark ettiğiniz zamanlamayı ve hangi odaların etkilendiğini paylaşın. Arızayı tarif etmek için yeniden deneme yapmanız veya panoyu açmanız gerekmez."
       }
-    ]
+    ],
+    "accessType": "building"
   },
   {
     "id": "yol-yardim",
@@ -385,7 +387,8 @@
         "text": "Taşıma talebinde alış ve teslim konumu birlikte gerekir. Araç katlı otoparktaysa kat ve giriş yüksekliğini de taşıma ekibine bildirin.",
         "relatedService": "cekici"
       }
-    ]
+    ],
+    "accessType": "vehicle"
   },
   {
     "id": "motosiklet-tamircisi",
@@ -515,7 +518,8 @@
         "text": "Motosiklet yolda kaldıysa bakım randevusundan önce bulunduğu konumda yardım gerekebilir. Yol yardımı talebine konum ve yolun yönünü ekleyin.",
         "relatedService": "motosiklet-yol-yardim"
       }
-    ]
+    ],
+    "accessType": "vehicle"
   },
   {
     "id": "motosiklet-yardim",
@@ -645,7 +649,8 @@
         "text": "Yapılacak iş belli olduğunda marka, model, kilometre ve bakım geçmişinizle motosiklet servisine başvurabilirsiniz.",
         "relatedService": "motosiklet-tamircisi"
       }
-    ]
+    ],
+    "accessType": "vehicle"
   },
   {
     "id": "cekici",
@@ -775,7 +780,8 @@
         "text": "Öncelikle otomobilin bulunduğu yerde destek istiyorsanız konum ve belirtiyle yol yardımı talebi açabilirsiniz. Taşıma gerekiyorsa teslim noktası ayrıca görüşülür.",
         "relatedService": "yol-yardim"
       }
-    ]
+    ],
+    "accessType": "vehicle"
   },
   {
     "id": "motosiklet-yol-yardim",
@@ -905,7 +911,8 @@
         "text": "Konumda yardıma ihtiyacınız yoksa gözlemlediğiniz uyarıyı veya belirtiyi teknik destekle görüşebilirsiniz. Marka ve modeli eklemek ilk görüşmeyi kolaylaştırır.",
         "relatedService": "motosiklet-yardim"
       }
-    ]
+    ],
+    "accessType": "vehicle"
   },
   {
     "id": "guvenlik-kamerasi",
@@ -1050,7 +1057,8 @@
         "title": "Görüntüde veya geçmiş kayıtta arıza mı var?",
         "text": "Sorunun bir kanalda mı tüm kameralarda mı görüldüğünü ve canlı görüntü ile kayıt ekranından hangisinin etkilendiğini belirtin. Marka veya model elinizde varsa ekleyebilirsiniz."
       }
-    ]
+    ],
+    "accessType": "building"
   },
   {
     "id": "celik-konstruksiyon",
@@ -1188,7 +1196,8 @@
         "text": "Kapı açıklığı, sabit çerçeve ve giriş sundurması için profil doğrama sayfasından ölçü talebi oluşturabilirsiniz.",
         "relatedService": "profil-dograma"
       }
-    ]
+    ],
+    "accessType": "worksite"
   },
   {
     "id": "profil-dograma",
@@ -1440,7 +1449,8 @@
         "text": "Aynı duruşta birden fazla metal aksamın bakımı planlanıyorsa işleri ekipman ve saha bölümüne göre listeleyin.",
         "relatedService": "endustriyel-bakim"
       }
-    ]
+    ],
+    "accessType": "worksite"
   },
   {
     "id": "endustriyel-borulama",
@@ -1578,7 +1588,8 @@
         "text": "Talebiniz ev içindeki musluk, gider veya temiz su tesisatıyla ilgiliyse bölgenizin sıhhi tesisat sayfası üzerinden ulaşabilirsiniz.",
         "relatedService": "sihhi-tesisat"
       }
-    ]
+    ],
+    "accessType": "worksite"
   },
   {
     "id": "kazan-dairesi",
@@ -1716,7 +1727,8 @@
         "text": "Mekanik oda dışında bir makineye veya başka bir binaya uzanan hat için borulama keşfi talep edebilirsiniz.",
         "relatedService": "endustriyel-borulama"
       }
-    ]
+    ],
+    "accessType": "worksite"
   },
   {
     "id": "endustriyel-bakim",
@@ -1854,6 +1866,7 @@
         "text": "Bakım listesindeki asıl iş bir hat yenilemesi veya boru bağlantısıysa akışkan ve güzergâh bilgisini borulama ekibine iletebilirsiniz.",
         "relatedService": "endustriyel-borulama"
       }
-    ]
+    ],
+    "accessType": "worksite"
   }
 ]

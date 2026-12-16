@@ -21,7 +21,13 @@
         "Evyenin son kullanımı",
         "Damlanın ilk görüldüğü yer",
         "Dolap içine erişim"
-      ]
+      ],
+      "customer": {
+        "question": "Lavabonun altı ıslak. İlk neyi söylemeliyim?",
+        "answer": "Suyu ilk nerede gördüğünüzü tarif edin. Musluk açılınca ortaya çıkan damla ile kullanılmayan dolapta yeniden oluşan birikinti farklı bağlantıların incelenmesini gerektirebilir.",
+        "example": "Evye boşaldıktan sonra dolabın arka köşesi ıslanıyor. Fotoğrafta suyun biriktiği kenar görünüyor.",
+        "agreement": "Dolap içindeki parçaların çıkarılması gerekirse bunu kimin yapacağını ve hangi parçanın değişeceğini görüşün."
+      }
     }
   },
   {
@@ -46,7 +52,13 @@
         "Etkilenen oda",
         "Başlangıç zamanı",
         "Armatüre erişim yüksekliği"
-      ]
+      ],
+      "customer": {
+        "question": "Sadece bir odanın ışığı yanmıyorsa nasıl talep açarım?",
+        "answer": "Odadaki tüm aydınlatmanın mı, tek bir lambanın mı etkilendiğini belirtin. Panoya veya bağlantılara dokunmadan diğer odalarda ışık olup olmadığını söylemeniz yeterli.",
+        "example": "Salon karanlık, koridor aydınlık. Sorun akşam ışığı açtığımızda fark edildi.",
+        "agreement": "Oda ve armatür sayısını, keşif sırasında eve kimin erişim sağlayacağını bildirin."
+      }
     }
   },
   {
@@ -71,7 +83,13 @@
         "Son başarılı çalıştırma",
         "Marş sesi",
         "Anahtara erişim"
-      ]
+      ],
+      "customer": {
+        "question": "Park ettiğim araç çalışmıyor. Yardım isterken ne söylemeliyim?",
+        "answer": "Aracın bulunduğu katı veya sokağı, gösterge ışıklarının durumunu ve aracın servise gitmesi gerekip gerekmediğini anlatın. Kesin arıza adı vermeniz gerekmez.",
+        "example": "Araç park yerinde. Gösterge yanıyor ama motor çalışmıyor. Sokaktan yanına ulaşılabiliyor.",
+        "agreement": "Yerinde kontrol ile servise taşıma seçeneklerini ve her birinin ücretini görüşün."
+      }
     }
   },
   {
@@ -96,7 +114,13 @@
         "Güncel kilometre",
         "Son kayıtlı bakım",
         "Onay verecek kişi"
-      ]
+      ],
+      "customer": {
+        "question": "Önceki bakımın ayrıntılarını bilmiyorum. Randevu alabilir miyim?",
+        "answer": "Marka, model, yaklaşık kilometre ve fark ettiğiniz değişiklikler yeterli bir başlangıçtır. Varsa eski bakım belgesi hangi işlerin yeniden kontrol edileceğini gösterir.",
+        "example": "Son bakımın tarihini biliyorum ama hangi parçaların değiştiğini bilmiyorum.",
+        "agreement": "Kontrol edilecek kalemleri ve ilave parça için onayın nasıl alınacağını sorun."
+      }
     }
   },
   {
@@ -121,7 +145,13 @@
         "Simgenin şekli",
         "Görüldüğü an",
         "Model yılı"
-      ]
+      ],
+      "customer": {
+        "question": "Gösterge ışığının ne anlama geldiğini bilmiyorum. Ne söyleyebilirim?",
+        "answer": "Simgenin rengini, şeklini ve varsa ekrandaki yazıyı olduğu gibi aktarın. Marka ve model bilgisi aynı simgenin doğru yorumlanmasına yardım eder.",
+        "example": "Motor dururken ekranda sarı bir simge kaldı. Model ve ekrandaki yazıyı paylaşabilirim.",
+        "agreement": "Telefonda hangi bilginin yeterli olduğunu ve servis incelemesi gerekip gerekmediğini sorun."
+      }
     }
   },
   {
@@ -146,7 +176,13 @@
         "Alış konumu",
         "Servisin teslim kapısı",
         "Anahtar teslim düzeni"
-      ]
+      ],
+      "customer": {
+        "question": "Aracı servise göndereceğim. Çekiciye ne bilgisi vereyim?",
+        "answer": "Alış noktasıyla servisin kabul kapısını ayrı ayrı bildirin. Anahtarın kimde olduğu ve aracın park biçimi ekibin hazırlığını belirler.",
+        "example": "Araç apartman önünde. Servis arka kapıdan teslim alacağını söyledi.",
+        "agreement": "Taşıma bedelini, servis kabul saatini ve anahtarı teslim alacak kişiyi teyit edin."
+      }
     }
   },
   {
@@ -173,7 +209,13 @@
         "Motosikletin pini",
         "Sürücüyle buluşma",
         "Motorun modeli"
-      ]
+      ],
+      "customer": {
+        "question": "Yolda kalan motosiklet için sadece bulunduğum konumu mu vermeliyim?",
+        "answer": "Alım noktasını ve biliniyorsa götürüleceği servisi ayrı gönderin. Siz güvenli bir yerde bekliyorsanız araçla aranızdaki konumu da belirtin.",
+        "example": "Motor park cebinde. Ben yakındaki işletmedeyim. Servisin konumu elimde.",
+        "agreement": "Motosikleti teslim alma ve bırakma noktalarıyla taşıma ücretini birlikte teyit edin."
+      }
     }
   },
   {
@@ -197,7 +239,13 @@
         "Etkilenen musluklar",
         "Sıcak ve soğuk arasındaki fark",
         "Dairenin katı"
-      ]
+      ],
+      "customer": {
+        "question": "Duşta sıcak su ince akıyor. Musluk değişmeli mi?",
+        "answer": "Tek muslukta mı yoksa sıcak su kullanılan her noktada mı aynı durum var, onu söyleyin. Bu bilgiyle görüşmeye armatürden mi yoksa ortak hattan mı başlanacağı belirlenebilir.",
+        "example": "Mutfakta soğuk su normal akıyor. Banyoda sadece sıcak tarafta akış zayıflıyor.",
+        "agreement": "Kontrolün hangi muslukları kapsadığını ve parça gerekirse fiyatın nasıl bildirileceğini sorun."
+      }
     }
   },
   {
@@ -221,7 +269,13 @@
         "İlçe ve bina",
         "Ortak alanın durumu",
         "Son normal kullanım"
-      ]
+      ],
+      "customer": {
+        "question": "Elektrik yalnız benim dairemde mi kesildi, bunu nasıl anlatırım?",
+        "answer": "Merdiven ışığı ve komşu dairelerdeki durum hakkında bildiğinizi aktarın. Yaygın kesintide dağıtım şirketinin duyurusu da ilk görüşmeyi yönlendirir.",
+        "example": "Dairede elektrik yok. Ortak merdiven ışığı yanıyor ve yan dairede elektrik var.",
+        "agreement": "Ortak alanla ilgili işlem gerekirse bina yönetimine kimin ulaşacağını netleştirin."
+      }
     }
   },
   {
@@ -245,7 +299,13 @@
         "Bulunduğunuz ilçe",
         "Seyir yönü",
         "Ulaşılabilir bekleme noktası"
-      ]
+      ],
+      "customer": {
+        "question": "Bölünmüş yolda gönderdiğim konum karşı şeritte görünüyorsa ne yapayım?",
+        "answer": "Gittiğiniz yönü ve geçtiğiniz son çıkışı yazın. Aracı görmek veya fotoğraf çekmek için taşıt yoluna girmeyin.",
+        "example": "Şehir merkezine doğru giden taraftayım. Son geçtiğim çıkışın adını telefonda verebilirim.",
+        "agreement": "Yardım aracının ulaşabileceği yol tarafını ve güvenli buluşma yerini teyit edin."
+      }
     }
   },
   {
@@ -269,7 +329,13 @@
         "Model yılı",
         "Son bakım kilometresi",
         "Bırakma ve teslim günleri"
-      ]
+      ],
+      "customer": {
+        "question": "Motosikleti hangi gün bırakabileceğimi baştan söylemeli miyim?",
+        "answer": "Motoru kullandığınız günleri ve serviste kalabileceği süreyi belirtin. Parça ve işlem süresi incelendikten sonra teslim günü görüşülür.",
+        "example": "Hafta içi motosikleti kullanıyorum. Cumartesi servise bırakabilirim.",
+        "agreement": "Aracı bırakma zamanı ile inceleme sonunda bildirilecek teslim tarihini ayrı konuşun."
+      }
     }
   },
   {
@@ -293,7 +359,13 @@
         "Ekran yazısı",
         "Yanıp sönme durumu",
         "Eşlik eden belirti"
-      ]
+      ],
+      "customer": {
+        "question": "Uyarı sürüşte görünüp sonra kaybolduysa talep açılır mı?",
+        "answer": "Hatırladığınız zamanı ve o sırada motosikletin davranışında bir değişiklik olup olmadığını yazın. Uyarıyı yeniden görmek için sürüşe çıkmayın.",
+        "example": "Son yolculuk sırasında bir uyarı belirdi. Güvenli yerde durduktan sonra ekranda görünmedi.",
+        "agreement": "Servise iletilecek notu ve araç kullanılmadan nasıl kontrol edilebileceğini görüşün."
+      }
     }
   },
   {
@@ -317,7 +389,13 @@
         "İki ayrı ilçe",
         "Alım koşulları",
         "Teslim saat aralığı"
-      ]
+      ],
+      "customer": {
+        "question": "İki ilçe arasında araç taşıma fiyatı için ne gerekir?",
+        "answer": "İki konumu ve araç modelini yazın. Kapalı otopark, dar yol veya rampa varsa mesafeyle birlikte değerlendirilir.",
+        "example": "Araç Mersin’de park hâlinde. Gideceği servisin ilçesi ve konumu hazır.",
+        "agreement": "Alım ile bırakma noktalarının ve özel erişim ihtiyacının teklife girdiğini teyit edin."
+      }
     }
   },
   {
@@ -341,7 +419,13 @@
         "İlçe ve bulvar",
         "Seyir yönü",
         "Motor tipi ve yük"
-      ]
+      ],
+      "customer": {
+        "question": "Bulvarın öbür tarafına konum işareti düşüyorsa ne yazayım?",
+        "answer": "Gittiğiniz yön, en son geçtiğiniz kavşak ve erişilebilir yol tarafı konum pinini tamamlar. Ekip için taşıt yoluna çıkmayın.",
+        "example": "Motosiklet merkeze giden tarafta. Karşı şeritteki akaryakıt istasyonu pinin yanında görünüyor.",
+        "agreement": "İlk aramada aracın bulunduğu yol tarafını ve beklediğiniz güvenli yeri netleştirin."
+      }
     }
   },
   {
@@ -365,7 +449,13 @@
         "Zemin kaplaması",
         "Islak alanın sınırı",
         "Bahçeye giriş noktası"
-      ]
+      ],
+      "customer": {
+        "question": "Bahçede tek bir yer hep ıslak kalıyorsa neyi tarif etmeliyim?",
+        "answer": "Sulama günüyle kuru günler arasındaki farkı ve ıslaklığın yerini anlatın. Toprağı açtırmadan önce hangi bölümün inceleneceğini görüşebilirsiniz.",
+        "example": "Sulamanın yapılmadığı gün de geçiş yolunun yanındaki toprak ıslak kalıyor.",
+        "agreement": "Hattın yerinin tespiti, gerekirse açılması ve zeminin kapatılması için ayrı kalem isteyin."
+      }
     }
   },
   {
@@ -389,7 +479,13 @@
         "Etkilenen tezgâhlar",
         "Çalışan aydınlatma",
         "Dükkâna giriş saati"
-      ]
+      ],
+      "customer": {
+        "question": "Dükkânın birkaç prizi çalışmıyor. Fotoğraf gerekli mi?",
+        "answer": "Hangi bölümün etkilendiğini ve orada kullanılan cihazları söylemek yeterlidir. Priz kapağını açmadan ve arızayı yeniden denemeden bildirin.",
+        "example": "Tezgâh tarafındaki prizler çalışmıyor. Vitrin ve arka oda aydınlatması açık.",
+        "agreement": "Kontrol sırasında enerjisi kesilebilecek bölümü ve müşteri kabul saatlerinizi paylaşın."
+      }
     }
   },
   {
@@ -413,7 +509,13 @@
         "Son kavşak",
         "Uyarının ne zaman çıktığı",
         "Aracın durduğu alan"
-      ]
+      ],
+      "customer": {
+        "question": "Uyarı ışığıyla duran otomobil için hangi bilgi gerekir?",
+        "answer": "Ekrandaki yazıyı hatırladığınız biçimde ve aracı nerede durdurduğunuzu söyleyin. Yardım görüşmesi için tekrar sürüş yapmanız gerekmez.",
+        "example": "Bağlantı yolundan çıktıktan sonra uyarı gördüm ve aracı güvenli bir yerde durdurdum.",
+        "agreement": "İlk yardım seçeneğini, taşıma gerekirse aracın bırakılacağı servisi belirtin."
+      }
     }
   },
   {
@@ -437,7 +539,13 @@
         "Günlük mesafe",
         "Son değişen parçalar",
         "Kullanılamayacağı gün"
-      ]
+      ],
+      "customer": {
+        "question": "İşe gidip geldiğim motosikletin bakımını nasıl planlarım?",
+        "answer": "Günlük kullanım mesafesini ve en son hangi bakımın yapıldığını söyleyin. Belirtileri yoğun kullanımda mı ilk çalıştırmada mı fark ettiğinizi ekleyin.",
+        "example": "Her gün işe gidiyorum. Son günlerde ilk hareket sırasında seste değişiklik fark ettim.",
+        "agreement": "İşe gidişi aksatabilecek işlemleri ve servis süresini inceleme sonrası teyit edin."
+      }
     }
   },
   {
@@ -461,7 +569,13 @@
         "İlk çalıştırmadan geçen süre",
         "Stop anındaki koşul",
         "Daha önceki tekrarlar"
-      ]
+      ],
+      "customer": {
+        "question": "Isındıktan sonra duran motosiklet için hangi bilgi işe yarar?",
+        "answer": "İlk çalıştırmada mı, bir süre kullandıktan sonra mı durduğunu söyleyin. En son güvenli biçimde park ettiğiniz yeri de belirtin.",
+        "example": "Sabah normal çalıştı. Bir süre sonra durdu ve şu an işletmenin girişinde park hâlinde.",
+        "agreement": "Yerinde değerlendirme ile servise nakil seçeneklerini bulunduğunuz yere göre konuşun."
+      }
     }
   },
   {
@@ -485,7 +599,13 @@
         "Yetkili kapı",
         "Yükleme için boş alan",
         "Serviste teslim kişisi"
-      ]
+      ],
+      "customer": {
+        "question": "İşletme sahasından araç alımında kimin hazır olması gerekir?",
+        "answer": "Güvenlik kapısını açacak kişiyi ve aracı teslim etmeye yetkili kişiyi belirleyin. İçerideki araç yolunu saha sorumlusu tarif edebilir.",
+        "example": "Araç işletme otoparkında. Güvenlik girişinde isim bildirilmesi gerekiyor.",
+        "agreement": "Saha iznini, anahtar teslimini ve alım saatini aynı görüşmede kararlaştırın."
+      }
     }
   },
   {
@@ -509,7 +629,13 @@
         "Yol yönü",
         "Görülen zincir belirtisi",
         "Teslim servisi"
-      ]
+      ],
+      "customer": {
+        "question": "Zincir sorunu fark ettim. Yardım için hangi bilgi yeterli?",
+        "answer": "Motosikletin hareket ettirilmeden durduğu yeri ve gözlenen belirtiyi anlatın. Zinciri elle düzeltmeye ya da aracı sürerek denemeye gerek yoktur.",
+        "example": "Zincir tarafında sorun fark ettim ve sürüşü bıraktım. Motosiklet yan yoldaki park alanında.",
+        "agreement": "Sahadaki durum için uygun taşıma ve servise teslim seçeneğini görüşün."
+      }
     }
   },
   {
@@ -533,7 +659,13 @@
         "Musluğun kapalı durumdaki belirtisi",
         "Duvar bağlantısının görünürlüğü",
         "Avlu kapısının sokağı"
-      ]
+      ],
+      "customer": {
+        "question": "Bahçe musluğu kapalıyken damlıyorsa neyi göstermeliyim?",
+        "answer": "Damlanın musluğun ağzından mı, duvara bağlandığı yerden mi geldiğini uzaktan tarif edebilirsiniz. Parçayı sökmek gerekmez.",
+        "example": "Musluk kapalı. Damla uçtan değil, duvar dibinde görülüyor.",
+        "agreement": "Mevcut musluğun kontrolü ile duvar bağlantısında gerekebilecek işlemi ayrı değerlendirin."
+      }
     }
   },
   {
@@ -557,7 +689,13 @@
         "Raf veya bölüm adı",
         "Tavan yüksekliği",
         "Sevkiyat saatleri"
-      ]
+      ],
+      "customer": {
+        "question": "Depoda tek bir aydınlatma sırası söndüyse ne yazmalıyım?",
+        "answer": "Koridor veya raf sırasını adlandırın. Aynı sıradaki tüm lambaların mı yoksa aralıklı lambaların mı söndüğünü zeminden gözlemleyebilirsiniz.",
+        "example": "Sevkiyat kapısından bakınca sağdaki ikinci raf sırası karanlık.",
+        "agreement": "Yüksek armatürlere erişim hazırlığını ve koridorun ne zaman boşaltılabileceğini görüşün."
+      }
     }
   },
   {
@@ -581,7 +719,13 @@
         "Gidilen yön",
         "Araç ve kişi konumu",
         "Giriş yolunun adı"
-      ]
+      ],
+      "customer": {
+        "question": "Yol kenarındaki aracımı ekip kolayca nasıl bulur?",
+        "answer": "Sadece yakınınızdaki binayı değil, aracın bulunduğu yol tarafını ve kullanılabilir yaklaşımı da söyleyin. Bekleme yeriniz araçtan farklıysa bunu ekleyin.",
+        "example": "Araç yolun sağındaki cepte. Ben yakındaki işletmenin girişinde bekliyorum.",
+        "agreement": "Ekip yaklaşırken aranacak numarayı ve araç başına kimin erişim sağlayacağını bildirin."
+      }
     }
   },
   {
@@ -605,7 +749,13 @@
         "Ön veya arka taraf",
         "Son gözlenen belirti",
         "Servise ulaşım"
-      ]
+      ],
+      "customer": {
+        "question": "Lastik ve fren için servis talebine ne yazayım?",
+        "answer": "Hangi tekerlekte ne fark ettiğinizi söyleyin. Fren veya lastikle ilgili güvenlik endişesi varsa belirtiyi denemek için motosikleti kullanmayın.",
+        "example": "Ön tarafta yavaşlarken farklı bir ses duydum. Kontrol ettirmek istiyorum.",
+        "agreement": "Servise güvenli taşıma gerekip gerekmediğini ve kontrol kapsamını görüşün."
+      }
     }
   },
   {
@@ -629,7 +779,13 @@
         "Son duyulan ses",
         "Ekrandaki değişim",
         "Son başarılı çalıştırma"
-      ]
+      ],
+      "customer": {
+        "question": "Gösterge yanıyor ama marş tepki vermiyor. Ne yazmalıyım?",
+        "answer": "Gösterge ışıklarının durumunu ve son denemede ses duyulup duyulmadığını hatırladığınız kadarıyla anlatın. Elektrik bağlantılarını sökmeniz gerekmez.",
+        "example": "Gösterge açılıyor. Son denemede marştan ses gelmedi. Motosiklet depo içinde.",
+        "agreement": "Teknik inceleme yapılacak yerle motosikleti teslim edecek kişiyi belirleyin."
+      }
     }
   },
   {
@@ -653,7 +809,13 @@
         "Kapı açıklığı",
         "Kapı sonrası dönüş",
         "Teslim adresi"
-      ]
+      ],
+      "customer": {
+        "question": "Araç bahçe kapısının arkasındaysa nasıl çekici isterim?",
+        "answer": "Kapının açılma yönü, araçla yol arasındaki mesafe ve zeminin durumunu tarif edin. Dar kapının yaklaşık genişliği yararlı olur.",
+        "example": "Araç bahçenin içinde. Kapı içeri açılıyor ve yola kadar kısa bir geçiş var.",
+        "agreement": "Çekicinin yanaşacağı yeri ve anahtarın alım sırasında kimde olacağını söyleyin."
+      }
     }
   },
   {
@@ -677,7 +839,13 @@
         "Ön veya arka teker",
         "Zemin ve yol tarafı",
         "Araçla buluşma"
-      ]
+      ],
+      "customer": {
+        "question": "Lastiği inen motosikleti yol kenarından aldırabilir miyim?",
+        "answer": "Hangi lastiğin etkilendiğini ve motosikletin güvenle erişilebildiği noktayı bildirin. Sürerek başka bir konuma götürmeden yardım isteyin.",
+        "example": "Arka lastik indi. Motor trafiğin dışında, işletme önünde bekliyor.",
+        "agreement": "Servis açık mı ve alım için kimle temas kurulacak, taşıma öncesinde teyit edin."
+      }
     }
   },
   {
@@ -701,7 +869,13 @@
         "Etkilenen ikinci gider",
         "Suyun bekleme süresi",
         "Tezgâh altına erişim"
-      ]
+      ],
+      "customer": {
+        "question": "Mutfak lavabosu geç boşalıyor. Sadece mutfak mı kontrol edilir?",
+        "answer": "Diğer giderlerin normal olup olmadığını ve suyun geri dönüp dönmediğini söyleyin. Paylaşılan bir hat söz konusuysa bina sorumlusunun görüşmeye katılması gerekebilir.",
+        "example": "Mutfak lavabosu birkaç dakika dolu kalıyor, banyo giderinde aynı durum yok.",
+        "agreement": "Önce hangi giderin inceleneceğini ve ortak hatta geçilirse kimin onay vereceğini belirleyin."
+      }
     }
   },
   {
@@ -725,7 +899,13 @@
         "Cihazın adı",
         "Etkilenen odalar",
         "İlk gözlenen belirti"
-      ]
+      ],
+      "customer": {
+        "question": "Bir cihaz çalışınca elektrik kesiliyorsa hangi bilgi işe yarar?",
+        "answer": "Son kesinti sırasında açık olan cihazı ve hangi odaların etkilendiğini yazın. Aynı durumu yeniden oluşturmak için cihazı çalıştırmayın.",
+        "example": "Son iki kesintide fırın açıktı. Mutfaktaki ışık da söndü.",
+        "agreement": "Kontrolün sabit tesisatı mı yoksa cihaz servisini mi gerektirdiğini inceleme sonrasında sorun."
+      }
     }
   },
   {
@@ -749,7 +929,13 @@
         "Kat veya bölüm",
         "Giriş tabelasındaki sınır",
         "Gösterge uyarısı"
-      ]
+      ],
+      "customer": {
+        "question": "Araç otoparkta kaldıysa sokak adresi yeterli mi?",
+        "answer": "Girişin hangi sokaktan olduğunu, katı ve bariyer durumunu ekleyin. Kapalı otoparkta araç yüksekliği sınırı ekip seçimini etkileyebilir.",
+        "example": "Araç alt katta. Otopark girişi binanın ana girişinin arka sokağında.",
+        "agreement": "Görevlinin bariyeri açabileceği saati ve girişte yazan yükseklik sınırını paylaşın."
+      }
     }
   },
   {
@@ -773,7 +959,13 @@
         "Bilinen işlemler",
         "Belgesiz bilgiler",
         "İlk kontrol beklentisi"
-      ]
+      ],
+      "customer": {
+        "question": "Yeni aldığım ikinci el motosikletin ilk bakımında ne sorulur?",
+        "answer": "Bilinen kilometreyi, elinizdeki kayıtları ve satıcının bildirdiği son işlemleri aktarın. Bilmediğiniz bakım kalemleri açıkça yazılabilir.",
+        "example": "Motoru yeni aldım. Önceki yağ değişiminin tarihi belli, diğer bakım kayıtları yok.",
+        "agreement": "Öncelikli kontrollerle daha sonra yapılabilecek işleri ayrı listeletin."
+      }
     }
   },
   {
@@ -797,7 +989,13 @@
         "Sesin tarifi",
         "Rölanti veya hareket",
         "Son bakım ile ilişkisi"
-      ]
+      ],
+      "customer": {
+        "question": "Motosikletten yeni bir ses duyduğumda kaydını göndermeli miyim?",
+        "answer": "Önceden güvenli biçimde alınmış kayıt varsa görüşmede sorabilirsiniz. Motorun hangi tarafında ve ne zaman duyulduğunu yazmanız da yeterlidir.",
+        "example": "Geçen kullanımda yavaşlarken sol tarafta yeni bir ses duydum. Motor şu anda parkta.",
+        "agreement": "Sesi inceleme sırasında nasıl tarif edeceğinizi ve servise taşıma ihtiyacını görüşün."
+      }
     }
   },
   {
@@ -821,7 +1019,13 @@
         "Yaklaşılabilen sokak",
         "Araç yönü",
         "Park sırasındaki boşluk"
-      ]
+      ],
+      "customer": {
+        "question": "Dar sokakta büyük araç dönemiyor. Yine de alım planlanır mı?",
+        "answer": "Sokak girişini, park edilmiş araçları ve güvenli yanaşma yerini tarif edin. Uygun araç ve yöntem konum bilgisine göre değerlendirilir.",
+        "example": "Araç sokağın sonunda. Köşedeki parklar yüzünden dönüş alanı dar.",
+        "agreement": "Alımın tam konumdan mı yoksa belirlenen başka bir noktadan mı yapılabileceğini sorun."
+      }
     }
   },
   {
@@ -845,7 +1049,13 @@
         "Anahtara erişim",
         "Gidonun bilinen durumu",
         "Servis kabul saati"
-      ]
+      ],
+      "customer": {
+        "question": "Servise götürülecek motosiklet kilitliyse ne hazırlamalıyım?",
+        "answer": "Anahtarın veya yetkili teslim kişisinin konumunu bildirin. Alım ve servis kabulünü bu kişinin hazır bulunabileceği zamana göre görüşün.",
+        "example": "Motosiklet kilitli ve anahtar bende. Alım sırasında otoparkta bulunabilirim.",
+        "agreement": "Teslim yetkisini, anahtarın kime verileceğini ve servis kabul saatini kararlaştırın."
+      }
     }
   },
   {
@@ -869,7 +1079,13 @@
         "Lekenin bulunduğu oda",
         "İlk fark edilen saat",
         "Üst kata erişim"
-      ]
+      ],
+      "customer": {
+        "question": "Tavandaki leke için alt daireden talep açabilir miyim?",
+        "answer": "Lekenin bulunduğu odayı, ıslaklığın ne zaman arttığını ve üst kata erişim olup olmadığını yazın. İz tek başına kaynağı göstermez.",
+        "example": "Banyonun kapıya yakın köşesinde tavanda iz var. Üst kattaki kişi görüşme saatinde evde olabilir.",
+        "agreement": "Üst ve alt daireye giriş saatini ve tespit sonrasında yüzey onarımının kapsamını teyit edin."
+      }
     }
   },
   {
@@ -893,7 +1109,13 @@
         "Armatürün yeri",
         "Etkilenen diğer ışıklar",
         "Ortak alan yetkilisi"
-      ]
+      ],
+      "customer": {
+        "question": "Balkonda ışık yok. Daireden mi, yönetimden mi talep açılır?",
+        "answer": "Kendi balkonunuzun lambasıyla ortak giriş aydınlatmasını ayrı tarif edin. Ortak alan için yönetimin erişim sağlaması gerekebilir.",
+        "example": "Balkon ışığı yanmıyor. Aynı cephedeki ortak giriş lambası yanıyor.",
+        "agreement": "Ortak alana girilecekse izin verecek kişiyi ve erişim saatini önceden belirleyin."
+      }
     }
   },
   {
@@ -917,7 +1139,13 @@
         "Araç çevresindeki boşluk",
         "Bariyer erişimi",
         "Garaj katı"
-      ]
+      ],
+      "customer": {
+        "question": "Kapalı garajda otomobile nasıl ulaşılacağını tarif etmeli miyim?",
+        "answer": "Garaj kapısı, rampa ve aracın önündeki boşluğu bildirin. Araç çıkarılacaksa doğrudan yanına yaklaşmanın mümkün olup olmadığı önemlidir.",
+        "example": "Garaj rampası dar. Aracın arka tarafında duvar, önünde bir araçlık boşluk var.",
+        "agreement": "Yerinde destek ve garajdan çıkarma için kapsamı konuma göre teyit edin."
+      }
     }
   },
   {
@@ -941,7 +1169,13 @@
         "Scooter modeli",
         "Titreşimin zamanı",
         "Son aktarma kaydı"
-      ]
+      ],
+      "customer": {
+        "question": "Scooter ilk kalkışta titriyorsa nasıl tarif etmeliyim?",
+        "answer": "Titreşimin yalnız kalkışta mı yoksa hızlanma sırasında da mı hissedildiğini anlatın. Sorunu tekrarlamak için sürüş yapmanız gerekmez.",
+        "example": "Scooter ilk kalkışta titriyor. Dün motor sıcakken de aynı şeyi fark ettim.",
+        "agreement": "Kontrol sonrası yapılacak işlem ve parça için önce fiyat verilmesini isteyin."
+      }
     }
   },
   {
@@ -965,7 +1199,13 @@
         "Park süresi",
         "Marşın son tepkisi",
         "Son normal başlama tarihi"
-      ]
+      ],
+      "customer": {
+        "question": "Bir süre bekleyen motosiklet geç çalışıyorsa ne bildirilir?",
+        "answer": "Son sorunsuz kullanım gününü ve ne kadar beklediğini söyleyin. İlk denemede gördüğünüz ışıklar veya duyduğunuz ses varsa ekleyin.",
+        "example": "İki gün bekledikten sonra geç çalıştı. Aynı gün kısa duruşta bu sorun olmadı.",
+        "agreement": "Motorun soğukken incelenmesi isteniyorsa uygun servis zamanını teyit edin."
+      }
     }
   },
   {
@@ -989,7 +1229,13 @@
         "Bariyer izni",
         "Garaj levhası",
         "Park katı ve yönü"
-      ]
+      ],
+      "customer": {
+        "question": "Site otoparkında bariyer varsa nasıl adres vermeliyim?",
+        "answer": "Site adının yanında kullanılacak güvenlik kapısını, blok ve park yerini yazın. Bariyerin ziyarete izin verdiği saati de paylaşın.",
+        "example": "Ana kapı ziyaretçi girişi. Araç B blok yanındaki açık otoparkta.",
+        "agreement": "Güvenlik onayını ve çekici geldiğinde aracı teslim edecek kişinin telefonunu hazırlayın."
+      }
     }
   },
   {
@@ -1013,7 +1259,13 @@
         "Motosikletin yeri",
         "Araç giriş noktası",
         "Aradaki geçiş"
-      ]
+      ],
+      "customer": {
+        "question": "Yaya yoluna yakın motosiklet için buluşma nasıl planlanır?",
+        "answer": "Motosikleti ve ekibin araçla erişebileceği en yakın güvenli yaklaşımı ayrı tarif edin. Yaya alanına araç girişini yönetim veya saha görevlisi teyit edebilir.",
+        "example": "Motor site girişindeki yaya yolunun yanında. Araçlar yan taraftaki kapıya yanaşabiliyor.",
+        "agreement": "Alım sırasında hangi kapının açık olacağını ve motoru teslim edecek kişiyi bildirin."
+      }
     }
   },
   {
@@ -1037,7 +1289,13 @@
         "İlk taşan gider",
         "Komşu dükkânlardan bilgi",
         "Ortak alana erişim"
-      ]
+      ],
+      "customer": {
+        "question": "İş hanında birden fazla gider taşıyorsa kimi aramalıyım?",
+        "answer": "Etkilenen dükkânları ve ortak alandaki en yakın gideri belirtin. Yönetimden hattın bulunduğu bölüme erişim isteyebilirsiniz.",
+        "example": "İki komşu dükkânın gideri aynı sabah geri bastı. Ortak koridor girişini gösterebilirim.",
+        "agreement": "Ortak alanın açılmasını ve dükkânların hangi sırayla kontrol edileceğini yönetimle görüşün."
+      }
     }
   },
   {
@@ -1061,7 +1319,13 @@
         "Tabela veya vitrin",
         "Normal çalışma saatleri",
         "Cephe yüksekliği"
-      ]
+      ],
+      "customer": {
+        "question": "Vitrin aydınlık ama tabela karanlık. Kimi çağırmalıyım?",
+        "answer": "Tabela ile vitrin aydınlatmasının durumunu ayrı söyleyin. Tabelanın yüksekliği ve iş yerinin dış cephesine erişim koşulları hazırlığı değiştirir.",
+        "example": "Vitrin ışıkları çalışıyor. Dışarıdaki tabelanın tamamı karanlık.",
+        "agreement": "Elektrik beslemesi kontrolüyle tabelanın kendi parçasında gerekebilecek onarımı ayrı sorun."
+      }
     }
   },
   {
@@ -1085,7 +1349,13 @@
         "Tek yön girişi",
         "Aracın konumu",
         "Bekleme noktası"
-      ]
+      ],
+      "customer": {
+        "question": "Tek yönlü sokakta aracın hangi tarafta olduğu önemli mi?",
+        "answer": "Giriş yapılan caddeyi ve aracın yolun hangi yanında kaldığını söyleyin. Sokak numarasıyla birlikte bu bilgi yanlış yönden yaklaşmayı önler.",
+        "example": "Araç tek yönlü sokakta sağda park hâlinde. Giriş ana cadde tarafından.",
+        "agreement": "Yükleme veya bekleme sırasında kullanılabilecek alanı telefonda netleştirin."
+      }
     }
   },
   {
@@ -1109,7 +1379,13 @@
         "Vardiya kilometresi",
         "Uygun servis aralığı",
         "Ek işlem onayı"
-      ]
+      ],
+      "customer": {
+        "question": "Kurye motosikletini bakıma bırakmadan önce ne hazırlamalıyım?",
+        "answer": "Haftalık kilometreyi ve boş kalabildiğiniz saatleri paylaşın. Sık kullanılan bir araçta geçmiş bakım kaydı yapılacak işlerin sırasını belirlemeye yardım eder.",
+        "example": "Motosiklet her gün dağıtımda. Son bakımın kilometresi ve değişen parçaların listesi var.",
+        "agreement": "Bakım süresini, aynı ziyarette yapılabilecek işleri ve teslim saatini görüşün."
+      }
     }
   },
   {
@@ -1133,7 +1409,13 @@
         "Uyarının zamanı",
         "Trafik koşulu",
         "Güvenli bekleme yeri"
-      ]
+      ],
+      "customer": {
+        "question": "Trafikte sıcaklık uyarısı alan motosiklet için ne yapayım?",
+        "answer": "Güvenli yerde durduktan sonra ekrandaki uyarıyı ve bulunduğunuz konumu bildirin. Sıcak parçaları veya soğutma kapağını açmadan yardım isteyin.",
+        "example": "Yoğun trafikte sıcaklık uyarısı çıktı. Motor güvenli bir yerde duruyor.",
+        "agreement": "Bekleyeceğiniz yeri, ekibin yaklaşma yönünü ve servis incelemesi seçeneğini sorun."
+      }
     }
   },
   {
@@ -1157,7 +1439,13 @@
         "Yolun hangi tarafı",
         "Ön ve arka boşluk",
         "Servis giriş saati"
-      ]
+      ],
+      "customer": {
+        "question": "Cadde üzerindeki aracı servise teslim etmek için iki adres yeterli mi?",
+        "answer": "Taşıma için adreslere ek olarak aracın yönü ve servis girişinin açık olduğu zamanı iletin. Servisin ana cadde kapısı araç kabul kapısından farklı olabilir.",
+        "example": "Araç ana caddede sağ şeride yakın parkta. Servis araçları yan kapıdan kabul ediyor.",
+        "agreement": "Servis kapanmadan teslim mümkün mü ve teslim kaydını kim alacak, görüşün."
+      }
     }
   },
   {
@@ -1181,7 +1469,13 @@
         "Model ve donanım",
         "Caddeye erişim",
         "Basamak veya dar geçiş"
-      ]
+      ],
+      "customer": {
+        "question": "Dar sokaktan motosiklet taşınırken ekip nerede buluşur?",
+        "answer": "Sokağın araç giriş yönünü ve yüklemeye uygun boşluğu anlatın. Beklediğiniz dükkân veya bina girişini motosikletin konumundan ayrı belirtin.",
+        "example": "Motor ara sokakta. Ben köşedeki dükkânın önündeyim, sokağa tek yönden giriliyor.",
+        "agreement": "Ekibin yaklaşımını ve servise hangi saatlerde teslim yapılabileceğini teyit edin."
+      }
     }
   },
   {
@@ -1205,7 +1499,13 @@
         "Kat ve blok",
         "Akışın zayıfladığı saatler",
         "Ortak alan için görüşülecek kişi"
-      ]
+      ],
+      "customer": {
+        "question": "Üst kattaki musluklar neden daha zayıf akıyor olabilir?",
+        "answer": "Yalnız tek dairede mi, başka katlarda da mı aynı şikâyet olduğunu bildirin. Saatlere göre değişen akış önemli bir ipucudur.",
+        "example": "Sabah mutfak ve banyo muslukları yavaş akıyor. Alt kattaki komşumda aynı şikâyet yok.",
+        "agreement": "Daire içi incelemeyle bina ortak sisteminin kontrolünü kimin talep edeceğini ayırın."
+      }
     }
   },
   {
@@ -1229,7 +1529,13 @@
         "Ekran veya hata kodu",
         "Aynı odadaki elektrik",
         "İç ünitenin yeri"
-      ]
+      ],
+      "customer": {
+        "question": "Klima durdu. Önce elektrikçiyle mi görüşmeliyim?",
+        "answer": "Ekranda bir uyarı olup olmadığını ve aynı bölümdeki diğer cihazların durumunu aktarın. Sabit hattın mı, cihazın mı inceleneceği bu bilgilerle görüşülebilir.",
+        "example": "Klimanın ekranı söndü. Odadaki diğer cihazlar çalışmaya devam ediyor.",
+        "agreement": "Tesisat kontrolü sonrası cihaz servisi gerekirse hangi bulgunun paylaşılacağını sorun."
+      }
     }
   },
   {
@@ -1253,7 +1559,13 @@
         "Bulvar ve yön",
         "Son kavşak",
         "Aracın durduğu cep"
-      ]
+      ],
+      "customer": {
+        "question": "Bulvarda servis aracı karşı taraftan gelebilir mi?",
+        "answer": "Bulunduğunuz yönü ve bilinen son dönüşü bildirin. Buluşmak için karşı şeride geçmeyin. Yol güvenli değilse önce güvenli bir konuma geçin.",
+        "example": "Araç şehir dışı yönünde. Ekip için yakın dönüş noktasını konumla birlikte paylaşabilirim.",
+        "agreement": "Yardımın yapılacağı güvenli noktayı ve araç başındaki kişiyi teyit edin."
+      }
     }
   },
   {
@@ -1277,7 +1589,13 @@
         "Park süresi",
         "Son normal kullanım",
         "Görünen izler"
-      ]
+      ],
+      "customer": {
+        "question": "Uzun süre kullanılmayan motosiklet için bakım istenebilir mi?",
+        "answer": "Beklediği süreyi, kapalı ya da açık alanda kaldığını ve son çalıştığı tarihi söyleyin. Yola çıkmadan önce kontrol istediğinizi belirtin.",
+        "example": "Motosiklet kış boyunca garajda kaldı. Tekrar kullanmadan önce serviste kontrol istiyorum.",
+        "agreement": "Servise nasıl ulaştırılacağını ve ilk incelemenin hangi bölümleri kapsadığını sorun."
+      }
     }
   },
   {
@@ -1301,7 +1619,13 @@
         "Eğim ve yük",
         "Motor devrindeki değişim",
         "Ekran uyarısı"
-      ]
+      ],
+      "customer": {
+        "question": "Eğimde çekiş değiştiyse servise nasıl anlatılır?",
+        "answer": "Belirtiyi en son hissettiğiniz eğimi, yük durumunu ve ekranda uyarı görülüp görülmediğini tarif edin. Aynı yokuşta tekrar deneme yapmayın.",
+        "example": "Daha önce kullandığım rampada çekiş azaldı. O sırada yolcu yoktu.",
+        "agreement": "Teknik ekiple görüşürken kullanım koşulunu ve motosikletin mevcut konumunu birlikte paylaşın."
+      }
     }
   },
   {
@@ -1325,7 +1649,13 @@
         "Rampa ve dönüş",
         "En alçak geçiş",
         "Aracın bulunduğu kat"
-      ]
+      ],
+      "customer": {
+        "question": "Rampalı garajdan araç alımı nasıl değerlendirilir?",
+        "answer": "Rampanın yönünü, girişteki yükseklik sınırını ve dönüş noktasını bildirin. Bu bilgiler garaj içi erişim için hangi ekipmanın gerektiğini belirler.",
+        "example": "Araç rampanın alt katında. Tavandaki yükseklik levhasını güvenli noktadan okuyabiliyorum.",
+        "agreement": "Garajdan çıkarma ile servise taşıma kalemlerini ve yönetim iznini teyit edin."
+      }
     }
   },
   {
@@ -1349,7 +1679,13 @@
         "Giriş izni",
         "Kat veya avlu",
         "Rampalar ve basamaklar"
-      ]
+      ],
+      "customer": {
+        "question": "Motosiklet site otoparkında kaldı. Hangi adresi göndermeliyim?",
+        "answer": "Navigasyonun gösterdiği ana giriş yerine alım aracına açık kapıyı yazın. Blok, otopark katı ve varsa yükseklik sınırı hazırlık için yararlıdır.",
+        "example": "Site girişinden sonra kapalı otoparka geçiliyor. Motor giriş katında B blok tarafında.",
+        "agreement": "Yönetimden giriş iznini ve alım aracı için uygun alanı öğrenin."
+      }
     }
   },
   {
@@ -1373,7 +1709,13 @@
         "İlk taşma noktası",
         "Bahçe zemini",
         "Arka bölüme geçiş"
-      ]
+      ],
+      "customer": {
+        "question": "Bahçe süzgeci taşıyor. Ev içi gideri de bildirmeli miyim?",
+        "answer": "Yağışla ilişkisini ve ev içindeki giderlerde de geri gelme olup olmadığını anlatın. Dışarıdaki birikintinin nereye yayıldığı da görüşmeye yardımcı olur.",
+        "example": "Yağmurda avlunun kapı tarafında su birikiyor. Mutfak gideri normal boşalıyor.",
+        "agreement": "Süzgeç, bağlı hat ve çıkış noktasından hangilerinin inceleneceğini sorun."
+      }
     }
   },
   {
@@ -1397,7 +1739,13 @@
         "Etkilenen makineler",
         "Aydınlatmanın durumu",
         "Yetkili erişim saati"
-      ]
+      ],
+      "customer": {
+        "question": "Atölyede yalnız bir bölümün elektriği gitti. Servis için ne gerekiyor?",
+        "answer": "Bölüm adını, duran makineleri ve diğer bölümlerin çalışıp çalışmadığını yazın. İnceleme saatini saha yetkilisiyle planlayın.",
+        "example": "Kesim bölümündeki makineler durmuş durumda. Depo tarafının aydınlatması çalışıyor.",
+        "agreement": "Güvenli saha teslimini, kesintiden etkilenen vardiyayı ve yeniden çalıştırma onayını görüşün."
+      }
     }
   },
   {
@@ -1421,7 +1769,13 @@
         "Kasa tipi",
         "Yük durumu",
         "Saha veya yol erişimi"
-      ]
+      ],
+      "customer": {
+        "question": "Yüklü hafif ticari araç için hangi bilgileri vermeliyim?",
+        "answer": "Araç modelini ve taşıdığı yükün genel niteliğini söyleyin. Yük ve araç ölçüleri, yerinde destek veya uygun taşıma aracının değerlendirilmesini etkiler.",
+        "example": "Hafif ticari araç yüklü. Depo girişinde bekliyor ve geniş araç girişi kullanılabiliyor.",
+        "agreement": "Yükün araçta kalıp kalamayacağını ve taşıma isteniyorsa varış yerini görüşün."
+      }
     }
   },
   {
@@ -1445,7 +1799,13 @@
         "Sesin duyulduğu koşul",
         "Son zincir bakımı",
         "Model ve kilometre"
-      ]
+      ],
+      "customer": {
+        "question": "Aktarma tarafından gelen sesi nasıl anlatabilirim?",
+        "answer": "Sesin daha önce hangi kullanım koşulunda duyulduğunu tarif edin. Ses kaydı almak için motosikleti yeniden hareket ettirmeyin.",
+        "example": "Son sürüşte hızlanırken arka taraftan yeni bir ses duydum. Park edince kesildi.",
+        "agreement": "İnceleme için motorun bırakılacağı yeri ve onarım öncesi onay adımını görüşün."
+      }
     }
   },
   {
@@ -1469,7 +1829,13 @@
         "Yağış ve park sırası",
         "İlk belirti",
         "Önceki benzer olay"
-      ]
+      ],
+      "customer": {
+        "question": "Yağmurdan sonra düzensiz çalışma için ne yazmalıyım?",
+        "answer": "Belirtinin yağış sırasında mı yoksa araç bekledikten sonra mı başladığını anlatın. Motorun kapalı yerde olup olmadığı da görüşmeye yardımcı olur.",
+        "example": "Yağmurdan sonra park ettim. Bir sonraki kullanımda motor düzensiz çalıştı.",
+        "agreement": "Teknik inceleme için nereye bırakılacağını ve aracı kullanmadan ulaşım seçeneğini görüşün."
+      }
     }
   },
   {
@@ -1493,7 +1859,13 @@
         "Zemin türü",
         "Tekerlerin bilinen durumu",
         "Kapı ve servis saatleri"
-      ]
+      ],
+      "customer": {
+        "question": "Depo sahasından servis naklinde hangi giriş kullanılır?",
+        "answer": "Sevkiyat kapısı ile personel girişini ayırarak araç kabul edilen kapıyı belirtin. Sahadaki yükleme saatleri yaklaşımı değiştirebilir.",
+        "example": "Çekici depo araç kapısından girebiliyor. Anahtar vardiya sorumlusunda.",
+        "agreement": "Vardiya devrini, araç alım saatini ve servisteki teslim kişisini birlikte bildirin."
+      }
     }
   },
   {
@@ -1517,7 +1889,13 @@
         "Kavşak çıkışı",
         "Güvenli bekleme",
         "Hedef servis"
-      ]
+      ],
+      "customer": {
+        "question": "Kavşak yakınında arıza olursa konumu nasıl bildireyim?",
+        "answer": "Güvenli bir yere geçip yol yönünü ve kavşağın hangi tarafında kaldığınızı söyleyin. Fotoğraf veya konum için tehlikeli bölgeye dönmeyin.",
+        "example": "Kavşağı geçtikten sonra yan yoldayım. Motosiklet ana yoldan uzakta parkta.",
+        "agreement": "Önce buluşma yerini, sonra taşıma gerekiyorsa servisin adresini görüşün."
+      }
     }
   },
   {
@@ -1542,7 +1920,13 @@
         "Girişin kullanım amacı",
         "Gün ışığının geliş yönü",
         "Mevcut kayıt cihazı"
-      ]
+      ],
+      "customer": {
+        "question": "Girişe kamera istiyorum. Kamera sayısını bilmem gerekiyor mu?",
+        "answer": "Önce hangi kapıda neyi görebilmek istediğinizi anlatın. Girişin gündüz aldığı ışık ve akşam aydınlatması yerleşim kararını etkiler.",
+        "example": "Dükkân kapısı akşam içeriden aydınlanıyor. Kendi girişimizi görecek bir kamera istiyoruz.",
+        "agreement": "Cihaz, kayıt kapasitesi, kablo ve montajın teklif içinde ayrı gösterilmesini isteyin."
+      }
     }
   },
   {
@@ -1566,7 +1950,13 @@
         "Bulanıklığın başladığı zaman",
         "Yağışla ilişkisi",
         "Kameranın bulunduğu yükseklik"
-      ]
+      ],
+      "customer": {
+        "question": "Dış kamera bulanık gösteriyorsa kamerayı hemen değiştirmek gerekir mi?",
+        "answer": "Bulanıklığın sadece gece, yağışta veya gün boyu görülmesi farklı bir inceleme gerektirir. Kameraya tırmanmadan yetkili ekranda gördüğünüz durumu anlatın.",
+        "example": "Gündüz görüntü net. Akşam dış aydınlatma açılınca kapı kamerasında parlama oluşuyor.",
+        "agreement": "Önce mevcut kameranın incelenmesini, parça veya cihaz gerekirse ayrıca fiyat verilmesini görüşün."
+      }
     }
   },
   {
@@ -1590,7 +1980,13 @@
         "Yapı sayısı",
         "Yaklaşık mesafe",
         "İzleme noktası"
-      ]
+      ],
+      "customer": {
+        "question": "İki binaya tek kamera sistemi kurulabilir mi?",
+        "answer": "Kayıt cihazının yeri, binalar arası mesafe ve geçilebilecek güzergâh birlikte değerlendirilir. Sahadaki geçiş izinleri de montaj kapsamını etkiler.",
+        "example": "Kayıt cihazı ana binada olacak. İkinci binanın kapısı da sistemde görünsün istiyoruz.",
+        "agreement": "Binalar arası bağlantıyı kimin yapacağını ve iki noktada kayıt kontrolünü teyit edin."
+      }
     }
   },
   {
@@ -1614,7 +2010,13 @@
         "Gerçek saat",
         "Kayıtta görülen saat",
         "Son bilinen elektrik kesintisi"
-      ]
+      ],
+      "customer": {
+        "question": "Kamera görüntüsü var ama kayıt saati yanlış. Ne bildirmeliyim?",
+        "answer": "Yetkili ekranda görünen saatle gerçek saat arasındaki yaklaşık farkı ve hangi kameraların etkilendiğini yazın. Eski bir olayı arıyorsanız doğru tarih aralığını belirtin.",
+        "example": "Depo kapısının kaydı açılıyor, ancak ekrandaki saat gerçek saatten geride.",
+        "agreement": "Saklanması gereken eski kayıt varsa işlem öncesi bildirin ve sonrasında saat kontrolü isteyin."
+      }
     }
   },
   {
@@ -1638,7 +2040,13 @@
         "Tadilatın aşaması",
         "Hazır boru çıkışları",
         "Kaplamanın kapanacağı tarih"
-      ]
+      ],
+      "customer": {
+        "question": "Tadilat bitmeden kamera için ne zaman ölçü alınmalı?",
+        "answer": "Kablo geçecek duvar veya tavan kapanmadan kamera noktalarını ve kayıt cihazının yerini görüşün. Kullanılacak kapı ve kasa yerleri belli olmalı.",
+        "example": "Asma tavan henüz kapanmadı. İki kapının ve kayıt cihazının yeri planda belli.",
+        "agreement": "Kablo hazırlığı, cihaz montajı ve teslim denemesi için tarihleri ayrı belirleyin."
+      }
     }
   },
   {
@@ -1662,7 +2070,13 @@
         "İşlem yapılacak bloklar",
         "Yeni ve mevcut kamera adetleri",
         "Yönetimle görüşme saati"
-      ]
+      ],
+      "customer": {
+        "question": "Birkaç blokta kamera kurulacak. Tek teklif alınabilir mi?",
+        "answer": "Her bloktaki girişleri ve hangi noktaların izlenmek istendiğini ayrı listeleyin. Ortak alan erişimi ve kayıtları kimin kullanacağı yönetimle görüşülür.",
+        "example": "A blokta iki, B blokta bir giriş var. Üç kapı için ortak keşif istiyoruz.",
+        "agreement": "Teklifte blok başına cihaz, hat ve kayıt kapsamını görebilmeyi isteyin."
+      }
     }
   },
   {
@@ -1686,7 +2100,13 @@
         "Aranan zaman aralığı",
         "Etkilenen kanal sayısı",
         "Kayıt arama uyarısı"
-      ]
+      ],
+      "customer": {
+        "question": "Canlı görüntü geliyor ama dünkü kayıt yok. Nereden başlayayım?",
+        "answer": "Hangi kamera ve saat aralığının eksik olduğunu söyleyin. Kayıt takvimi, tarih ayarı ve depolama durumu yetkili erişimle incelenebilir.",
+        "example": "Dükkân girişini şimdi görebiliyorum. Dün öğleden sonraki aynı kanalın kaydı bulunmuyor.",
+        "agreement": "Korumak istediğiniz tarihleri bildirin ve incelemenin mevcut kayıtları nasıl etkileyeceğini sorun."
+      }
     }
   },
   {
@@ -1710,7 +2130,13 @@
         "Parlama zamanı",
         "Yakındaki ışık kaynağı",
         "Gündüz görüntüsünün durumu"
-      ]
+      ],
+      "customer": {
+        "question": "Gece otopark kamerasında beyaz parlama neden olabilir?",
+        "answer": "Işığın hangi saatlerde ve hangi yönden geldiği değerlendirmeye yardımcı olur. Aracın farıyla sürekli yanan lambayı gözleminizde ayırın.",
+        "example": "Otopark lambası yanınca giriş bariyerinin önünde beyaz bir alan görünüyor.",
+        "agreement": "Bakım sonrasında hem gece görüntüsünü hem de örnek kaydın açıldığını kontrol etmeyi görüşün."
+      }
     }
   },
   {
@@ -1734,7 +2160,13 @@
         "Kontrol edilecek kamera sayısı",
         "Çalışma için uygun saat",
         "Bilinen arızalı kanallar"
-      ]
+      ],
+      "customer": {
+        "question": "Çalışan fabrikada kamera bakımı için üretimi durdurmak gerekir mi?",
+        "answer": "Bu, erişilecek kameraların yerine ve işletmenin çalışma düzenine bağlıdır. Yükleme koridoruyla ofis kamerasını ayrı planlamak mümkün olabilir.",
+        "example": "Yük kabulü sabah yoğun. Önce ofis kameralarının, sonra depo girişinin kontrolünü istiyoruz.",
+        "agreement": "Bakım saatini, kayıt ekranını açacak yetkiliyi ve teslim edilecek kanal listesini netleştirin."
+      }
     }
   },
   {
@@ -1745,7 +2177,7 @@
     "status": "active",
     "serviceHub": true,
     "overrides": {
-      "description": "Adana merkez için çelik konstrüksiyon ve çatı hizmeti. Net yükseklik ihtiyacı, yaklaşık alan ve kaplama isteğiyle keşif talep edin."
+      "description": "Depo için çelik yapı veya çatı planlarken rafların, araçların ve yükleme kapısının kullanabileceği yüksekliği görüşün. Ölçü alırken zeminden en alçak taşıyıcıya kalan boşluk önemlidir."
     },
     "fieldGuide": {
       "title": "Depo içinde net yükseklik",
@@ -1753,13 +2185,19 @@
       "triage": "Rafların konumu ve içeri giren en yüksek araç belli mi?",
       "photo": "Zeminden çekilen genel görünümde kapı ve ilk raf aksının yerini gösterin.",
       "handoff": "Depo yerleşimini bilen kişiyle güncel paftayı getirecek proje sorumlusunu eşleştirin.",
-      "contact": "Adana merkez için keşif veya servis görüşmesinde raf yerleşimi bilgisini paylaşabilirsiniz. Depo yerleşimini bilen kişiyle güncel paftayı getirecek proje sorumlusunu eşleştirin.",
+      "contact": "Adana merkezdeki yapının hangi bölümünde çalışılacağını, deponun kullanımını ve içeride yer kaplayan rafları bildirin.",
       "quote": "Net yükseklik ihtiyacı, yaklaşık alan ve kaplama isteğiyle keşif talep edin.",
       "checklist": [
         "Raf yerleşimi",
         "Gerekli net yükseklik",
         "Kapı konumu"
-      ]
+      ],
+      "customer": {
+        "question": "Depoma çelik yapı yaptırırken dış ölçüyü vermem yeterli mi?",
+        "answer": "Rafların ve araçların kullanabileceği boş yüksekliği de belirtin. Dıştan aynı görünen iki depoda kapı açıklığı ve içeride kalacak kolon yerleri farklı olabilir.",
+        "example": "Depoda yüksek raf kullanılacak. Forkliftin geçeceği kapı ile ilk raf sırası planda işaretli.",
+        "agreement": "İmalat ölçülerini hangi çizimin belirlediğini ve sahada ölçüyü kimin doğrulayacağını görüşün."
+      }
     }
   },
   {
@@ -1769,7 +2207,7 @@
     "region": "mersin",
     "status": "active",
     "overrides": {
-      "description": "Mersin için çelik konstrüksiyon ve çatı hizmeti. Kaplama, kenar kapaması, oluk ve iniş yenilemesini ayrı kalemlerle isteyin."
+      "description": "Mersin’de depo çatısı su alıyorsa kaplamayla birlikte yağmurun çatıdan nasıl uzaklaştığını da değerlendirmek gerekir. Duvarda yağmurdan sonra kalan izi tarif ederek başlayabilirsiniz."
     },
     "fieldGuide": {
       "title": "Çatı kenarında su tahliyesi",
@@ -1777,13 +2215,19 @@
       "triage": "İz en çok hangi cephede ve hangi yağış koşulunda görülüyor?",
       "photo": "Çatıya çıkmadan, yerde görülebilen iniş ağzını ve cephe izini tarif edin.",
       "handoff": "Saha sorumlusu yağış sonrası gözlemi, kiracı ise açık kalacak yükleme kapısını aktarabilir.",
-      "contact": "Mersin için keşif veya servis görüşmesinde etkilenen cephe bilgisini paylaşabilirsiniz. Saha sorumlusu yağış sonrası gözlemi, kiracı ise açık kalacak yükleme kapısını aktarabilir.",
+      "contact": "Mersin’de duvarın hangi cephesinde iz kaldığını ve aşağıdan görülebilen oluk veya iniş borusunun yerini söyleyin.",
       "quote": "Kaplama, kenar kapaması, oluk ve iniş yenilemesini ayrı kalemlerle isteyin.",
       "checklist": [
         "Etkilenen cephe",
         "Mevcut iniş noktası",
         "Açık kalacak kapı"
-      ]
+      ],
+      "customer": {
+        "question": "Çatıyı yenilemek duvardaki yağmur izini giderir mi?",
+        "answer": "İzin yeri, çatı kenarı ile oluk veya iniş bağlantısının da incelenmesini gerektirebilir. Teklif öncesi yağmurun hangi cephede iz bıraktığını söyleyin.",
+        "example": "Deponun yükleme kapısı yanında yağmurdan sonra duvarda iz kalıyor. İniş borusu aynı köşede.",
+        "agreement": "Kaplama, oluk ve duvarla birleşen kenarın hangilerinin yenileneceğini yazılı olarak netleştirin."
+      }
     }
   },
   {
@@ -1793,7 +2237,7 @@
     "region": "ceyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Ceyhan için çelik konstrüksiyon ve çatı hizmeti. Yaklaşık açıklık, istenen alt geçiş ve hizmette kalacak yükleme gözlerini belirtin."
+      "description": "Ceyhan’da iki bina arasını çelik çatıyla kapatırken yük araçlarının yanaşacağı boşluğu korumak önemlidir. Kolon yerlerini ve örtü yüksekliğini mevcut sevkiyata göre görüşebilirsiniz."
     },
     "fieldGuide": {
       "title": "İki bina arasındaki yükleme örtüsü",
@@ -1801,13 +2245,19 @@
       "triage": "Örtü yalnız bekleme alanını mı, aracın yanaştığı hattı da mı kapsayacak?",
       "photo": "İki cephe arasındaki geçişi ve araçların dönüş yönünü zeminden gösterin.",
       "handoff": "Yükleme sorumlusunun araç düzeniyle proje ekibinin kolon önerisini aynı görüşmede ele alın.",
-      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde binalar arası açıklık bilgisini paylaşabilirsiniz. Yükleme sorumlusunun araç düzeniyle proje ekibinin kolon önerisini aynı görüşmede ele alın.",
+      "contact": "Ceyhan’daki tesise ulaşılabilecek kapıyı ve sevkiyattan sorumlu kişiyi bildirin. Malzeme indirilecek yer farklıysa ikisini ayrı tarif edin.",
       "quote": "Yaklaşık açıklık, istenen alt geçiş ve hizmette kalacak yükleme gözlerini belirtin.",
       "checklist": [
         "Binalar arası açıklık",
         "Araç dönüş alanı",
         "Alt geçiş ihtiyacı"
-      ]
+      ],
+      "customer": {
+        "question": "İki bina arasına çatı yapılırken araç geçişi nasıl korunur?",
+        "answer": "Yükleme sırasında aracın durduğu alanı ve dönüş yolunu plana işaretleyin. Kolon yerleri ve çatı altı yüksekliği projede bu kullanıma göre değerlendirilir.",
+        "example": "İki yapı arasına yükleme örtüsü istiyoruz. Kamyonlar ortadaki kapıya geri yanaşıyor.",
+        "agreement": "Teklifte geçiş açıklığını, kapatılacak alanı ve yağmur suyunun gideceği yeri teyit edin."
+      }
     }
   },
   {
@@ -1817,7 +2267,7 @@
     "region": "yenice",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus Yenice için çelik konstrüksiyon ve çatı hizmeti. Sevkiyat saatleriyle boşaltma noktasını paylaşarak etaplı montaj teklifi alın."
+      "description": "Atölye ve depo için çelik imalatında nakliye, boşaltma ve montaj farklı işlerdir. Yenice’deki tesise malzemenin hangi girişten alınabileceğini bildirin."
     },
     "fieldGuide": {
       "title": "Sevkiyat alanında etaplı montaj",
@@ -1825,13 +2275,19 @@
       "triage": "Malzeme indirme alanı ile montaj sahası aynı vardiyada kullanılabiliyor mu?",
       "photo": "Araç girişinden sahaya uzanan yolu ve kısıtlı dönüş noktasını tarif edin.",
       "handoff": "Nakliye kabulündeki kişi ile saha izinlerini açan kişiye aynı tarihleri iletin.",
-      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde boşaltma noktası bilgisini paylaşabilirsiniz. Nakliye kabulündeki kişi ile saha izinlerini açan kişiye aynı tarihleri iletin.",
+      "contact": "Yenice’de malzeme sevki için depo kapısını, araç girişini ve içeride teslim alacak kişinin görevini paylaşın.",
       "quote": "Sevkiyat saatleriyle boşaltma noktasını paylaşarak etaplı montaj teklifi alın.",
       "checklist": [
         "Boşaltma noktası",
         "Sevkiyat aralığı",
         "Montaj etabı"
-      ]
+      ],
+      "customer": {
+        "question": "Yükleme devam ederken çelik montajı yapılabilir mi?",
+        "answer": "Çalışacak alan ile malzemenin indirileceği yol ayrılabiliyorsa etaplar görüşülebilir. Ortak kullanılan güzergâh varsa süreyi işletmenin yükleme aralığına göre planlamak gerekir.",
+        "example": "Depo kapısı öğlene kadar sevkiyatta. Öğleden sonra malzeme indirme alanı boşalabiliyor.",
+        "agreement": "Saha teslim saatinin montaj gününe ve nakliye sırasına uyduğunu kontrol edin."
+      }
     }
   },
   {
@@ -1841,7 +2297,7 @@
     "region": "tarsus",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus için çelik konstrüksiyon ve çatı hizmeti. Ek bölümün kullanımını, yaklaşık alanını ve eski çatıyla birleşecek kenarı belirtin."
+      "description": "Tarsus’ta atölyenizi büyütmek istiyorsanız ek bölümün kullanımını anlatın. Eski çatıyla birleşim, kapılar ve araç geçişleri ilk görüşmede ele alınabilir."
     },
     "fieldGuide": {
       "title": "Atölyeye eklenecek çelik bölüm",
@@ -1849,13 +2305,19 @@
       "triage": "Yeni ek, var olan kapıları veya dış tesisat güzergâhını etkiliyor mu?",
       "photo": "Eklentinin iki bitiş köşesini ve mevcut yapıyla birleşim tarafını gösterin.",
       "handoff": "Tadilat projesini yöneten kişi güncel sınırı, atölye sorumlusu kullanım ihtiyacını aktarabilir.",
-      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde ek bölümün alanı bilgisini paylaşabilirsiniz. Tadilat projesini yöneten kişi güncel sınırı, atölye sorumlusu kullanım ihtiyacını aktarabilir.",
+      "contact": "Tarsus’taki atölyenizin büyütülecek tarafını ve atölyede görüşebileceğimiz kişiyi belirtin. Güncel plan varsa görüşmede kullanabilirsiniz.",
       "quote": "Ek bölümün kullanımını, yaklaşık alanını ve eski çatıyla birleşecek kenarı belirtin.",
       "checklist": [
         "Ek bölümün alanı",
         "Mevcut çatı kenarı",
         "Korunacak kapı"
-      ]
+      ],
+      "customer": {
+        "question": "Atölye yanına çelik ek bölüm için hangi çizim gerekir?",
+        "answer": "Mevcut bina ile eklentinin nerede birleşeceğini ve korunacak kapıları gösteren güncel planla başlayın. Taşıyıcıya etkisi proje sorumlusu tarafından değerlendirilir.",
+        "example": "Yeni depo mevcut atölyeye bitişecek. Arka yükleme kapısı kullanıma açık kalmalı.",
+        "agreement": "Eski çatıyla birleşim, kaplama ve taşıyıcı işlerinin hangilerinin teklife girdiğini sorun."
+      }
     }
   },
   {
@@ -1865,7 +2327,7 @@
     "region": "mezitli",
     "status": "active",
     "overrides": {
-      "description": "Mersin Mezitli için çelik konstrüksiyon ve çatı hizmeti. Blok adı, kullanım alanı ve erişim saatlerine göre imalat ve montaj kalemlerini isteyin."
+      "description": "Mezitli’de açık bir alanı kapatırken çatı altındaki yüksekliği, girişleri ve geçiş yolunu korumak isteyebilirsiniz. Kullanım ihtiyacınızı tarif ederek keşif isteyin."
     },
     "fieldGuide": {
       "title": "Çok bloklu sahada malzeme erişimi",
@@ -1873,13 +2335,19 @@
       "triage": "Hangi blokta çalışma var ve hangi servis yolu açık kalmalı?",
       "photo": "Giriş ve hedef cepheyi ayrı karelerle, insanların görüntüsünü paylaşmadan tarif edin.",
       "handoff": "Site yönetimine keşif gününü ve malzeme taşıyacak aracın giriş koşullarını iletin.",
-      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde hedef blok bilgisini paylaşabilirsiniz. Site yönetimine keşif gününü ve malzeme taşıyacak aracın giriş koşullarını iletin.",
+      "contact": "Mezitli’de montaj alanına sokaktan mı, binanın içinden mi erişilebildiğini söyleyin. Ortak giriş için yetkili kişiyle nasıl görüşüleceğini bildirin.",
       "quote": "Blok adı, kullanım alanı ve erişim saatlerine göre imalat ve montaj kalemlerini isteyin.",
       "checklist": [
         "Hedef blok",
         "Servis yolu",
         "Erişim saatleri"
-      ]
+      ],
+      "customer": {
+        "question": "Site içinde çelik malzeme hedef bloğa ulaşabilir mi?",
+        "answer": "Ana girişin yanında içerideki dönüşleri ve boşaltma alanını tarif edin. Araç dışarıda kalacaksa saha içi taşıma başlı başına bir iş kalemidir.",
+        "example": "Montaj C blokta. Ana kapıdan sonraki servis yolu dar ve iki dönüş var.",
+        "agreement": "Malzeme teslim noktası ile blok önüne taşıma sorumluluğunu ayrı görüşün."
+      }
     }
   },
   {
@@ -1889,7 +2357,7 @@
     "region": "seyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Seyhan için çelik konstrüksiyon ve çatı hizmeti. Etkilenen alan, mevcut kaplamanın bilinen türü ve söküm ihtiyacını teklif notuna ekleyin."
+      "description": "Seyhan’da bir yapının çelik bölümünü yeniletirken sokağa bakan giriş ve komşu iş yerlerinin geçişi montaj planını etkileyebilir."
     },
     "fieldGuide": {
       "title": "İşletme açıkken çatı kaplaması değişimi",
@@ -1897,13 +2365,19 @@
       "triage": "Çatının altında gün boyu açık kalması gereken bir bölüm bulunuyor mu?",
       "photo": "Yerden erişilen noktadan etkilenen cepheyi ve iç mekândaki su izini gösterebilirsiniz.",
       "handoff": "Kiracı ve bina sorumlusu kapatılabilecek bölüm ile günleri birlikte teyit etsin.",
-      "contact": "Adana Seyhan için keşif veya servis görüşmesinde kapanabilecek bölüm bilgisini paylaşabilirsiniz. Kiracı ve bina sorumlusu kapatılabilecek bölüm ile günleri birlikte teyit etsin.",
+      "contact": "Seyhan’da iş yerinin caddeye açılan kapısını ve sokağın ne zaman daha rahat kullanılabildiğini belirtin.",
       "quote": "Etkilenen alan, mevcut kaplamanın bilinen türü ve söküm ihtiyacını teklif notuna ekleyin.",
       "checklist": [
         "Kapanabilecek bölüm",
         "Kaplama türü",
         "Söküm talebi"
-      ]
+      ],
+      "customer": {
+        "question": "İş yerini kapatmadan çatı kaplaması değişir mi?",
+        "answer": "Değiştirilecek bölümün altındaki alanın ne zaman boşaltılabileceğini bildirin. Etapların uygulanabilirliği yapının ve iş güvenliği düzeninin yerinde incelenmesine bağlıdır.",
+        "example": "Atölyenin arka kısmı hafta sonu boşalabiliyor. Ön satış alanı açık kalacak.",
+        "agreement": "Söküm, geçici koruma ve bölümün işletmeye geri verileceği zamanı aynı planda görün."
+      }
     }
   },
   {
@@ -1913,7 +2387,7 @@
     "region": "cukurova",
     "status": "active",
     "overrides": {
-      "description": "Adana Çukurova için çelik konstrüksiyon ve çatı hizmeti. Araç sırası, geçiş yüksekliği ve suyun aktarılacağı yönle keşif isteyin."
+      "description": "Çukurova’da yeni çatı veya çelik taşıyıcı için görüşürken binanın hangi bölümlerinin kullanımda kalacağını paylaşın. Keşifte mevcut alanla proje birlikte değerlendirilir."
     },
     "fieldGuide": {
       "title": "Otopark üstü çelik örtü",
@@ -1921,13 +2395,19 @@
       "triage": "Üstü örtülecek sıralar ile yaya erişimi planda gösterilebiliyor mu?",
       "photo": "Park sırasının iki ucunu ve giriş yönünü plakaları göstermeden tarif edin.",
       "handoff": "Yönetim, geçici olarak boşaltılacak park yerlerini ve keşif irtibatını belirleyebilir.",
-      "contact": "Adana Çukurova için keşif veya servis görüşmesinde park sırası bilgisini paylaşabilirsiniz. Yönetim, geçici olarak boşaltılacak park yerlerini ve keşif irtibatını belirleyebilir.",
+      "contact": "Çukurova’daki yapı için keşif isterken kullanımda kalacak girişleri ve sahayı gösterecek kişiyi paylaşın.",
       "quote": "Araç sırası, geçiş yüksekliği ve suyun aktarılacağı yönle keşif isteyin.",
       "checklist": [
         "Park sırası",
         "Yaya geçişi",
         "Tahliye yönü"
-      ]
+      ],
+      "customer": {
+        "question": "Otopark üstü örtü için kaç araçlık yer istediğimi söylemem yeterli mi?",
+        "answer": "Park sıralarının yanında manevra ve yaya geçişlerini de belirtin. Kolonların araç kapılarının açılmasını nasıl etkileyeceği keşifte görülmelidir.",
+        "example": "İki park sırası örtülecek. Sağdaki yaya yolunun ve giriş dönüşünün açık kalması gerekiyor.",
+        "agreement": "Kolon yerlerinin, geçiş yüksekliğinin ve su inişlerinin çizimde gösterilmesini isteyin."
+      }
     }
   },
   {
@@ -1937,7 +2417,7 @@
     "region": "yuregir",
     "status": "active",
     "overrides": {
-      "description": "Adana Yüreğir için çelik konstrüksiyon ve çatı hizmeti. Montaj sırası, malzeme istifi ve bölüm bazında teslim beklentisiyle teklif alın."
+      "description": "Yüreğir’de depo ve üretim alanları için çelik imalat talebi bırakabilirsiniz. Mevcut yapıya eklenecek parçaların kullanımını ve montaj yerine ulaşımı bildirin."
     },
     "fieldGuide": {
       "title": "Vardiyalı tesiste çelik montaj sırası",
@@ -1945,13 +2425,19 @@
       "triage": "Hangi bölümün güvenli şekilde teslimi başka bir ekibin işine bağlı?",
       "photo": "Giriş, istif alanı ve montaj bölümünü mevcut saha planında işaretleyin.",
       "handoff": "Vardiya amirinin alan teslim saatini montajı kabul edecek sorumluya bildirin.",
-      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde vardiya teslimi bilgisini paylaşabilirsiniz. Vardiya amirinin alan teslim saatini montajı kabul edecek sorumluya bildirin.",
+      "contact": "Yüreğir’de çalışma sahasının fabrika veya depo içinde nerede olduğunu ve tesis girişindeki ziyaretçi uygulamasını söyleyin.",
       "quote": "Montaj sırası, malzeme istifi ve bölüm bazında teslim beklentisiyle teklif alın.",
       "checklist": [
         "Vardiya teslimi",
         "İstif alanı",
         "Teslim sırası"
-      ]
+      ],
+      "customer": {
+        "question": "Fabrikada çelik montajı hangi vardiyada başlamalı?",
+        "answer": "Malzeme indirme, alanın güvenli teslimi ve montajın kendisi aynı anda başlayamayabilir. İşletme bu zamanları ayrı verdiğinde ekip planı daha sağlam kurulur.",
+        "example": "Malzeme sabah teslim alınabiliyor. Üretim bölümünü ise akşam vardiya değişiminde boşaltabiliyoruz.",
+        "agreement": "İşin hangi bölümünün ne zaman teslim edileceğini ve kabulü kimin yapacağını belirleyin."
+      }
     }
   },
   {
@@ -1970,13 +2456,19 @@
       "triage": "Yaya kullanımı ve malzeme girişi için ayrı geçiş genişlikleri gerekiyor mu?",
       "photo": "Kapıyı kapalı konumda ve açılacağı yönü gösterecek biçimde dışarıdan tarif edin.",
       "handoff": "Dükkân sorumlusu ile ölçü ekibi, teslimat yapılan saatleri ölçü öncesi paylaşabilir.",
-      "contact": "Adana merkez için keşif veya servis görüşmesinde kaba açıklık bilgisini paylaşabilirsiniz. Dükkân sorumlusu ile ölçü ekibi, teslimat yapılan saatleri ölçü öncesi paylaşabilir.",
+      "contact": "Dükkân sorumlusu ile ölçü ekibi, teslimat yapılan saatleri ölçü öncesi paylaşabilir.",
       "quote": "Günlük kullanım kanadı, eşik durumu ve kilit tercihiyle fiyat isteyin.",
       "checklist": [
         "Kaba açıklık",
         "Günlük geçiş kanadı",
         "Eşik durumu"
-      ]
+      ],
+      "customer": {
+        "question": "Günlük yaya girişiyle mal kabulü için ayrı kapı mı gerekir?",
+        "answer": "Çift kanatlı bir kapıda normal günlerde tek kanadın kullanılması mümkün olabilir. Palet veya aracın geçmesi gereken gerçek açıklığı ölçü görüşmesine ekleyin.",
+        "example": "Dükkân girişini gün içinde müşteriler kullanıyor. Teslimat geldiğinde iki kanadın da açılması gerekiyor.",
+        "agreement": "Kapı açıkken kalan net genişliği, eşiği, kilidi ve montaj kalemlerini görüşün."
+      }
     }
   },
   {
@@ -1994,13 +2486,19 @@
       "triage": "Yüzey sorunu özellikle alt kayıtta mı, tüm kanatta mı görülüyor?",
       "photo": "Boyanın kabardığı bölümü ve kapının genel yerleşimini ayrı tarif edin.",
       "handoff": "Malik veya işletme sorumlusu onarım ile yeni imalat için karar verecek kişiyi belirlesin.",
-      "contact": "Mersin için keşif veya servis görüşmesinde etkilenen yüzey bilgisini paylaşabilirsiniz. Malik veya işletme sorumlusu onarım ile yeni imalat için karar verecek kişiyi belirlesin.",
+      "contact": "Malik veya işletme sorumlusu onarım ile yeni imalat için karar verecek kişiyi belirlesin.",
       "quote": "Kasa ve kanadın durumu, boya isteği ve kullanım yoğunluğunu yazın.",
       "checklist": [
         "Etkilenen yüzey",
         "Kasanın durumu",
         "Kaplama tercihi"
-      ]
+      ],
+      "customer": {
+        "question": "Dış kapıda boya kabardı. Yeni kapı mı yaptırmalıyım?",
+        "answer": "Yalnız yüzey mi bozulmuş, yoksa kanat veya kasa da işlevini kaybetmiş mi, yerinde bakılması gerekir. Sorunun yoğunlaştığı kenarı göstermek ilk adımı kolaylaştırır.",
+        "example": "Dış kapının alt kenarında boya dökülüyor. Kanat şimdilik açılıp kapanıyor.",
+        "agreement": "Yüzey hazırlığı ve boyama ile gerekebilecek metal parça onarımını ayrı isteyin."
+      }
     }
   },
   {
@@ -2024,7 +2522,13 @@
         "Kapı açıklığı",
         "Ferforje panel adedi",
         "Kaplama tercihi"
-      ]
+      ],
+      "customer": {
+        "question": "Mevcut bahçe kapısına uyumlu ferforje yapılabilir mi?",
+        "answer": "Korunacak kapının motifini ve yan duvarlardaki panel açıklıklarını tarif edin. Bölümler birbirine benzese de her açıklık için son ölçü yerinde alınır.",
+        "example": "Ortadaki bahçe kapısı kalacak. Sağ ve sol duvara kapının desenine uygun panel istiyoruz.",
+        "agreement": "Her bölümün adedini, kaplama rengini ve eski panellerin sökümünü birlikte teyit edin."
+      }
     }
   },
   {
@@ -2048,7 +2552,13 @@
         "Numune durumu",
         "İmalat adedi",
         "Panel türü"
-      ]
+      ],
+      "customer": {
+        "question": "Elimdeki metal çerçeveden birkaç tane daha yaptırabilir miyim?",
+        "answer": "Numunenin işlevini ve diğer parçaya nereden bağlandığını anlatın. Çizim yoksa ilk parçanın hangi ölçülerle kontrol edileceği görüşülebilir.",
+        "example": "Depo paneline oturan bir çerçeve numunemiz var. Aynı yere takılacak dört tane istiyoruz.",
+        "agreement": "İlk parçanın onayından sonra kalan adedin üretileceği ve teslim şekli üzerinde anlaşın."
+      }
     }
   },
   {
@@ -2072,7 +2582,13 @@
         "Bağlanacak seviyeler",
         "Kapı yönü",
         "Korkuluk ihtiyacı"
-      ]
+      ],
+      "customer": {
+        "question": "Ara kata metal merdiven için hangi ölçülerle başlayabilirim?",
+        "answer": "Birleştirilecek alt ve üst seviyeleri, yaklaşma yönünü ve sahanlığa açılan kapıyı tarif edin. Kesin ölçü ve taşıyıcı çözüm proje ile yerinde belirlenir.",
+        "example": "Atölyenin ara katına çıkılacak. Üst kapı sahanlığa doğru açılıyor ve zeminin kaplaması henüz bitmedi.",
+        "agreement": "Merdiven, korkuluk, sahanlık ve montajın hangi kalemlere ayrıldığını sorun."
+      }
     }
   },
   {
@@ -2090,13 +2606,19 @@
       "triage": "Kapı kanadı dışa açılıyor mu ve giriş önünde hangi alan korunacak?",
       "photo": "Giriş eşiği, cephe bitişi ve en yakın iniş borusunun konumunu gösterin.",
       "handoff": "Yönetim hangi bloğun öncelikli olduğunu ve montajda kullanılacak giriş saatini bildirsin.",
-      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde blok girişi bilgisini paylaşabilirsiniz. Yönetim hangi bloğun öncelikli olduğunu ve montajda kullanılacak giriş saatini bildirsin.",
+      "contact": "Yönetim hangi bloğun öncelikli olduğunu ve montajda kullanılacak giriş saatini bildirsin.",
       "quote": "Blok, yaklaşık çıkma, kaplama beklentisi ve su tahliye yönüyle keşif isteyin.",
       "checklist": [
         "Blok girişi",
         "Korunacak alan",
         "İniş borusu"
-      ]
+      ],
+      "customer": {
+        "question": "Giriş sundurmasında en önemli ölçü kapının genişliği mi?",
+        "answer": "Kapının açılma alanı, yağmurda korunacak bölüm ve suyun düşeceği yer de önemlidir. Cephe bağlantısı mevcut yüzeye göre değerlendirilir.",
+        "example": "B blok girişinde dışa açılan kapının önüne sundurma istiyoruz. İniş borusu sol tarafta.",
+        "agreement": "Kaplama, bağlantı ve yağmur suyu çıkışının teklifte gösterilmesini isteyin."
+      }
     }
   },
   {
@@ -2120,7 +2642,13 @@
         "Hasarlı bağlantı",
         "Kullanım saatleri",
         "Saha erişimi"
-      ]
+      ],
+      "customer": {
+        "question": "Kapı kasasındaki çatlak kaynatılabilir mi?",
+        "answer": "Bağlantının ne işe yaradığı ve yük taşıyıp taşımadığı incelenmeden yöntem belirlenemez. Hasarlı parçayı zorlamadan yerini ve kapının son durumunu söyleyin.",
+        "example": "İş yeri girişindeki sabit metal bağlantıda çatlak fark ettik. Kasa duvara bağlı.",
+        "agreement": "Onarım ile parça değişimi seçeneklerini ve iş sonrası açılma kontrolünü görüşün."
+      }
     }
   },
   {
@@ -2138,13 +2666,19 @@
       "triage": "Sürtme açılmanın tamamında mı, yalnızca belirli bir noktada mı oluşuyor?",
       "photo": "Kapı dururken zemindeki iz ile hareketsiz kasayı güvenli mesafeden tarif edin.",
       "handoff": "Yönetim servis saatini kapıyı kullanacak araçlara önceden duyurabilir.",
-      "contact": "Adana Çukurova için keşif veya servis görüşmesinde kanat sayısı bilgisini paylaşabilirsiniz. Yönetim servis saatini kapıyı kullanacak araçlara önceden duyurabilir.",
+      "contact": "Yönetim servis saatini kapıyı kullanacak araçlara önceden duyurabilir.",
       "quote": "Kanat sayısı, açılma türü ve gözlenen belirtiyle profil onarımı için görüşün.",
       "checklist": [
         "Kanat sayısı",
         "Sürtme noktası",
         "Alternatif giriş"
-      ]
+      ],
+      "customer": {
+        "question": "Otopark kapısı zemine sürtüyorsa neye bakılır?",
+        "answer": "Sürtmenin başladığı noktayı ve tek kanatta mı görüldüğünü tarif edin. Mekanik aksam ile varsa motor ve kumanda birbirinden ayrı incelenebilir.",
+        "example": "Kapı açılırken orta noktada zeminde iz bırakıyor. İlk bölümde rahat hareket ediyor.",
+        "agreement": "Metal işinin sınırını ve otomasyon servisi gerekirse onu kimin çağıracağını netleştirin."
+      }
     }
   },
   {
@@ -2162,13 +2696,19 @@
       "triage": "Yükleme yapan aracın en yüksek kullanılan noktası biliniyor mu?",
       "photo": "Kapı üstünü ve yüklemenin yapıldığı tarafı araç hareketi dışından tarif edin.",
       "handoff": "Depo sorumlusu uygun keşif saatini ve açık kalacak yanaşma tarafını iletsin.",
-      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde yükleme açıklığı bilgisini paylaşabilirsiniz. Depo sorumlusu uygun keşif saatini ve açık kalacak yanaşma tarafını iletsin.",
+      "contact": "Depo sorumlusu uygun keşif saatini ve açık kalacak yanaşma tarafını iletsin.",
       "quote": "Genişlik, net yükseklik ihtiyacı ve yağmur suyu çıkışı için keşif isteyin.",
       "checklist": [
         "Yükleme açıklığı",
         "Net geçiş",
         "Örtü kenarı"
-      ]
+      ],
+      "customer": {
+        "question": "Yükleme kapısı üstündeki sundurmanın yüksekliği nasıl seçilir?",
+        "answer": "Aracın kapak veya kasası kullanımdayken kapladığı alan önemlidir. Yalnız park hâlindeki aracın yüksekliğini esas almadan kullanım biçimini keşifte gösterin.",
+        "example": "Araç geri yanaştıktan sonra arka kapaklar açılıyor. Örtü altında bu boşluğun korunmasını istiyoruz.",
+        "agreement": "Alt geçişi, örtünün dış kenarını ve yükleme sırasında açık kalacak tarafı teyit edin."
+      }
     }
   },
   {
@@ -2179,7 +2719,7 @@
     "status": "active",
     "serviceHub": true,
     "overrides": {
-      "description": "Adana merkez için boru montajı ve onarımı hizmeti. Akışkan, iki uç nokta ve ekipman teslim tarihiyle boru montajı talep edin."
+      "description": "Atölyeye yeni makine alındığında mevcut boru hattından bağlantı gerekebilir. Makineyi nereye kuracağınızı ve borunun geçeceği yolu anlatarak montaj için teklif alabilirsiniz."
     },
     "fieldGuide": {
       "title": "Yeni makineye servis hattı",
@@ -2187,13 +2727,19 @@
       "triage": "Hat yeni makine için mi açılıyor, mevcut bağlantı mı taşınacak?",
       "photo": "Eski hat etiketi ile yeni makinenin plandaki konumunu eşleştirin.",
       "handoff": "Makine tedarikçisinin bağlantı dokümanını tesis bakım sorumlusuna iletin.",
-      "contact": "Adana merkez için keşif veya servis görüşmesinde akışkan türü bilgisini paylaşabilirsiniz. Makine tedarikçisinin bağlantı dokümanını tesis bakım sorumlusuna iletin.",
+      "contact": "Adana merkezde yeni makinenin kurulacağı yeri, tesis girişini ve mevcut hattı gösterebilecek kişiyi bildirin.",
       "quote": "Akışkan, iki uç nokta ve ekipman teslim tarihiyle boru montajı talep edin.",
       "checklist": [
         "Akışkan türü",
         "Makine konumu",
         "Teslim tarihi"
-      ]
+      ],
+      "customer": {
+        "question": "Yeni makineye boru çekilecek. Nereden başlamalıyım?",
+        "answer": "Mevcut hattın çıkışını ve makinenin bağlantı yerini planda gösterin. Arada araç veya yaya yolu varsa borunun nereden geçeceği keşifte birlikte belirlenir.",
+        "example": "Makine yeni hatta bağlanacak. Mevcut çıkış diğer duvarda ve arada forklift yolu var.",
+        "agreement": "Boru, bağlantı parçaları, destekler ve makineye son bağlantının kapsamını yazılı isteyin."
+      }
     }
   },
   {
@@ -2203,7 +2749,7 @@
     "region": "mersin",
     "status": "active",
     "overrides": {
-      "description": "Mersin için boru montajı ve onarımı hizmeti. Boru incelemesi ve yalıtımın yenilenmesini ayrı kalemler olarak görüşün."
+      "description": "Soğutma hattının dışı ıslanıyorsa suyun borudan mı yoksa yalıtım yüzeyinden mi geldiğini ayırmak gerekir. Mersin’deki işletmeniz için inceleme talep edebilirsiniz."
     },
     "fieldGuide": {
       "title": "Soğutma hattında yalıtım yenilemesi",
@@ -2211,13 +2757,19 @@
       "triage": "İz hat çalışırken mi, durduktan sonra mı fark ediliyor?",
       "photo": "Boruya temas etmeden etkilenen bölümün yerini ve görülen izin yayılımını tarif edin.",
       "handoff": "İşletme sorumlusu hattın ne zaman incelemeye bırakılabileceğini bildirebilir.",
-      "contact": "Mersin için keşif veya servis görüşmesinde islaklığın yeri bilgisini paylaşabilirsiniz. İşletme sorumlusu hattın ne zaman incelemeye bırakılabileceğini bildirebilir.",
+      "contact": "Mersin’de soğutma borusunun ıslandığı noktayı ve vardiyada o bölümü gösterebilecek kişiyi belirtin.",
       "quote": "Boru incelemesi ve yalıtımın yenilenmesini ayrı kalemler olarak görüşün.",
       "checklist": [
         "Islaklığın yeri",
         "Hat kullanım saati",
         "Yalıtım durumu"
-      ]
+      ],
+      "customer": {
+        "question": "Soğuk borunun çevresi ıslak. Boru kaçırıyor mu?",
+        "answer": "Islaklık tek başına kaçağı kanıtlamaz. Hattın çalıştığı saat, ıslanan bölüm ve dış kaplamanın durumu, boru ile yalıtımın ayrı incelenmesine yardımcı olur.",
+        "example": "Paketleme alanındaki soğuk borunun kaplaması vardiya sonunda ıslanıyor. Yerini plana işaretledim.",
+        "agreement": "Boru kontrolü, gerekiyorsa onarım ve yalıtımın yenilenmesini ayrı kalemler hâlinde görüşün."
+      }
     }
   },
   {
@@ -2227,7 +2779,7 @@
     "region": "ceyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Ceyhan için boru montajı ve onarımı hizmeti. Hat kullanımı, bina arası yaklaşık mesafe ve güzergâh engelleriyle teklif isteyin."
+      "description": "Ceyhan’da iki bina arasına boru hattı döşenecekse mesafenin yanında aradaki yolun kullanımı da önemlidir. Bağlantı noktalarını ve araçların geçişini birlikte değerlendirebilirsiniz."
     },
     "fieldGuide": {
       "title": "Yapılar arasında boru geçişi",
@@ -2235,13 +2787,19 @@
       "triage": "İki uç arasında kullanımda kalacak geçişler hangileri?",
       "photo": "Tesis planında çıkış ve giriş noktalarını ve arada kalan yolu işaretleyin.",
       "handoff": "İki binanın saha sorumluları çalışma ve teslim sınırını birlikte teyit edebilir.",
-      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde hat kullanım amacı bilgisini paylaşabilirsiniz. İki binanın saha sorumluları çalışma ve teslim sınırını birlikte teyit edebilir.",
+      "contact": "Ceyhan’daki tesiste boru hattının hangi ekipmana bağlı olduğunu ve bakım sorumlusunun size hangi saatlerde eşlik edebileceğini söyleyin.",
       "quote": "Hat kullanımı, bina arası yaklaşık mesafe ve güzergâh engelleriyle teklif isteyin.",
       "checklist": [
         "Hat kullanım amacı",
         "Uç noktalar",
         "Araç geçişi"
-      ]
+      ],
+      "customer": {
+        "question": "İki bina arasında boru geçecek. Metre bilgisi yeterli mi?",
+        "answer": "Mesafenin yanında kot farkı, açık alan kullanımı ve korunacak geçiş yolu önemlidir. Başlangıç ve varış ekipmanının adını da paylaşın.",
+        "example": "Hattın çıkışı ana binada, bağlantı diğer yapıda. Aradaki araç yolu kapanmamalı.",
+        "agreement": "Güzergâhı, taşıyıcı destekleri ve binalara girişteki işleri çizim üzerinde teyit edin."
+      }
     }
   },
   {
@@ -2251,7 +2809,7 @@
     "region": "yenice",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus Yenice için boru montajı ve onarımı hizmeti. Hat güzergâhı, geçişteki araç yükü ve açık kalacak yükleme gözünü yazın."
+      "description": "Yenice’de yükleme alanında biriken su için tahliye hattı isteyebilirsiniz. Suyun nerede toplandığını ve mevcut giderin konumunu bilmek keşif hazırlığını kolaylaştırır."
     },
     "fieldGuide": {
       "title": "Yükleme alanında drenaj hattı",
@@ -2259,13 +2817,19 @@
       "triage": "Toplanan su nereye aktarılıyor ve mevcut çıkış biliniyor mu?",
       "photo": "Gözle görülen toplama yerini ve çıkışın plandaki bölümünü aktarın.",
       "handoff": "Saha yetkilisi tahliye noktasının kullanım koşullarını keşif ekibiyle paylaşabilir.",
-      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde toplama noktası bilgisini paylaşabilirsiniz. Saha yetkilisi tahliye noktasının kullanım koşullarını keşif ekibiyle paylaşabilir.",
+      "contact": "Yenice’de depo kapısını ve yağıştan sonra suyun toplandığı noktayı tarif edin. Çalışma alanı yükleme yolundaysa uygun saatleri de yazın.",
       "quote": "Hat güzergâhı, geçişteki araç yükü ve açık kalacak yükleme gözünü yazın.",
       "checklist": [
         "Toplama noktası",
         "İzinli çıkış",
         "Geçiş kullanımı"
-      ]
+      ],
+      "customer": {
+        "question": "Yükleme alanındaki su için yeni tahliye hattı istenebilir mi?",
+        "answer": "Suyun toplandığı noktayı ve işletmenin izin verdiği çıkışı gösterin. Kotlar ile araç yükleri sahada incelendikten sonra uygun hat planlanabilir.",
+        "example": "Yükleme kapısı önünde su birikiyor. Mevcut çıkışın yeri saha planında işaretli.",
+        "agreement": "Zemin açılması, borunun döşenmesi ve yüzeyin geri kapatılmasını ayrı sorun."
+      }
     }
   },
   {
@@ -2275,7 +2839,7 @@
     "region": "tarsus",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus için boru montajı ve onarımı hizmeti. Taşınacak bölüm, akışkan ve eski hattın söküm durumunu belirtin."
+      "description": "Tarsus’ta atölye veya makine yer değiştirirken mevcut boru yolunun da taşınması gerekebilir. Yeni yerleşime göre söküm, bağlantı ve montajı görüşün."
     },
     "fieldGuide": {
       "title": "Tadilatta hat güzergâhının taşınması",
@@ -2283,13 +2847,19 @@
       "triage": "Yeni yerleşim çizimi var mı, değişiklik hangi bölümde başlayacak?",
       "photo": "Eski ve önerilen güzergâhı aynı kat planında iki ayrı çizgiyle gösterebilirsiniz.",
       "handoff": "Tadilat ekibi duvar bitiş tarihini, işletme ekibi duruş aralığını iletsin.",
-      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde eski güzergâh bilgisini paylaşabilirsiniz. Tadilat ekibi duvar bitiş tarihini, işletme ekibi duruş aralığını iletsin.",
+      "contact": "Tarsus’ta borunun taşınacağı bölüm için tadilatı yöneten kişiyi ve duvarların kapanacağı tahmini tarihi paylaşın.",
       "quote": "Taşınacak bölüm, akışkan ve eski hattın söküm durumunu belirtin.",
       "checklist": [
         "Eski güzergâh",
         "Yeni yerleşim",
         "Duruş aralığı"
-      ]
+      ],
+      "customer": {
+        "question": "Tadilatta boruyu başka duvara taşımak mümkün mü?",
+        "answer": "Yeni duvarın ve bağlı ekipmanın yerini, ayrıca bakım için erişilmesi gereken noktaları belirtin. Çalışan hatta müdahale için güvenli duruş zamanı işletmeyle kararlaştırılır.",
+        "example": "Bölme duvarı değişecek. Eski hat yeni makinenin servis kapağının önünde kalıyor.",
+        "agreement": "Eski hattın sökümünü, yeni bağlantıları ve çalışmaya geri teslimi birlikte değerlendirin."
+      }
     }
   },
   {
@@ -2299,7 +2869,7 @@
     "region": "mezitli",
     "status": "active",
     "overrides": {
-      "description": "Mersin Mezitli için boru montajı ve onarımı hizmeti. Hat yenileme, yalıtım ve bölüm bazında teslim beklentisini paylaşın."
+      "description": "Mezitli’de birden fazla bloğa ısı taşıyan borular yenilenecekse, hangi binaların etkileneceği yönetimle görüşülür. Bağlantı ve kesinti kapsamını keşifte netleştirebilirsiniz."
     },
     "fieldGuide": {
       "title": "Bloklar arası ısıtma dağıtımı",
@@ -2307,13 +2877,19 @@
       "triage": "Sorun bir bloğun kolunda mı, ortak dağıtım bölümünde mi görülüyor?",
       "photo": "Ortak tesisat planından ilgili bloğu ve mekanik oda girişini tarif edin.",
       "handoff": "Yönetim kesintiden etkilenebilecek blokların irtibatlarını bir araya getirebilir.",
-      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde blok ve devre bilgisini paylaşabilirsiniz. Yönetim kesintiden etkilenebilecek blokların irtibatlarını bir araya getirebilir.",
+      "contact": "Mezitli’de iş yerinde borunun geçtiği kata kimden anahtar alınacağını ve bakım ekibinin kullanabileceği girişi bildirin.",
       "quote": "Hat yenileme, yalıtım ve bölüm bazında teslim beklentisini paylaşın.",
       "checklist": [
         "Blok ve devre",
         "Yalıtım kapsamı",
         "Kesinti zamanı"
-      ]
+      ],
+      "customer": {
+        "question": "Bir bloktaki ısıtma borusu değişince diğer bloklar etkilenir mi?",
+        "answer": "Bu, dağıtımın nasıl bağlandığına bağlıdır. Mekanik oda ve ilgili blok kolunu adlandırın. Hangi kullanıcıların etkilenebileceği işletme sorumlusuyla teyit edilir.",
+        "example": "Sadece C blok hattı yenilenecek. Dağıtım ortak mekanik odadan yapılıyor.",
+        "agreement": "Kesintinin kapsamını, blokların bilgilendirilmesini ve bölüm teslimini görüşün."
+      }
     }
   },
   {
@@ -2323,7 +2899,7 @@
     "region": "seyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Seyhan için boru montajı ve onarımı hizmeti. Hat türü, etkilenen katlar ve mümkün olan çalışma saatlerini ekleyin."
+      "description": "Seyhan’da işletmeniz açıkken boru tamiri gerekiyorsa, müdahale alanını ve hangi saatlerde çalışma yapılabildiğini belirterek görüşmeye başlayın."
     },
     "fieldGuide": {
       "title": "İş hanında tesisat şaftına erişim",
@@ -2331,13 +2907,19 @@
       "triage": "İncelenecek bölüm hangi katlar ve iş yerleri arasında?",
       "photo": "Güvenli ortak alandan şaftın yeri ile kat planını tarif edin.",
       "handoff": "Bina sorumlusu erişim izni olan işletmeleri ve anahtar teslimini koordine edebilir.",
-      "contact": "Adana Seyhan için keşif veya servis görüşmesinde etkilenen kat bilgisini paylaşabilirsiniz. Bina sorumlusu erişim izni olan işletmeleri ve anahtar teslimini koordine edebilir.",
+      "contact": "Seyhan’da ararken iş yerinin hangi saatlerde açık olduğunu ve boruya ulaşmak için hangi bölüme girildiğini belirtin.",
       "quote": "Hat türü, etkilenen katlar ve mümkün olan çalışma saatlerini ekleyin.",
       "checklist": [
         "Etkilenen kat",
         "Şaft erişimi",
         "İşletme saati"
-      ]
+      ],
+      "customer": {
+        "question": "İş hanında ortak şafttaki boru için bir iş yeri başvurabilir mi?",
+        "answer": "İlk talebi iletebilirsiniz. Kontrol birden çok kattan erişim gerektiriyorsa yönetimin kapıları ve anahtarları koordine etmesi gerekebilir.",
+        "example": "Hat iki kat arasından geçiyor. Alt kattaki iş yeri sabah, üst kat öğleden sonra açık.",
+        "agreement": "Gerekli kat girişlerini, çalışma saatini ve ortak alana verilecek onayı önceden teyit edin."
+      }
     }
   },
   {
@@ -2347,7 +2929,7 @@
     "region": "cukurova",
     "status": "active",
     "overrides": {
-      "description": "Adana Çukurova için boru montajı ve onarımı hizmeti. Bağlantının yenilenmesi, destekler ve yalıtımı ayrı kalemlerle isteyin."
+      "description": "Çukurova’da bir pompa yenilenecekse eski borulara nasıl bağlanacağı da değerlendirilir. Mevcut vanaların konumunu ve montajdan sonra bakım için kalacak boşluğu görüşün."
     },
     "fieldGuide": {
       "title": "Mekanik odada pompa bağlantısının değişimi",
@@ -2355,13 +2937,19 @@
       "triage": "Pompa temin edildi mi, yoksa seçim hâlen proje aşamasında mı?",
       "photo": "Mevcut ekipmanın yerini ve servis için bırakılacak alanı plandan gösterin.",
       "handoff": "Pompa tedarikçisi ve mekanik sorumlu aynı bağlantı revizyonunu teyit etsin.",
-      "contact": "Adana Çukurova için keşif veya servis görüşmesinde pompa dokümanı bilgisini paylaşabilirsiniz. Pompa tedarikçisi ve mekanik sorumlu aynı bağlantı revizyonunu teyit etsin.",
+      "contact": "Çukurova’daki tesiste keşif yapılacak hattı diğer borulardan ayırt etmek için bağlı olduğu cihazın adını paylaşabilirsiniz.",
       "quote": "Bağlantının yenilenmesi, destekler ve yalıtımı ayrı kalemlerle isteyin.",
       "checklist": [
         "Pompa dokümanı",
         "Bağlantı sınırı",
         "Servis alanı"
-      ]
+      ],
+      "customer": {
+        "question": "Yeni pompa mevcut boruya doğrudan bağlanır mı?",
+        "answer": "Bağlantı yönü, ölçüler ve destek ihtiyacı yeni pompanın belgesiyle mevcut hatta bakılarak değerlendirilir. Model belli olmadan kesin uyum sözü verilmemelidir.",
+        "example": "Yeni pompa satın alındı. Mevcut hat duvar tarafından geliyor. Üreticinin ölçü çizimi hazır.",
+        "agreement": "Pompa montajıyla boru uyarlaması, destek ve yalıtım kalemlerini ayırın."
+      }
     }
   },
   {
@@ -2371,7 +2959,7 @@
     "region": "yuregir",
     "status": "active",
     "overrides": {
-      "description": "Adana Yüreğir için boru montajı ve onarımı hizmeti. Arıza incelemesi, olası parça değişimi ve teslim kontrolleri için kapsam isteyin."
+      "description": "Yüreğir’de fabrika veya depodaki hat için boru montajı ve onarım talebi bırakabilirsiniz. Hatta bağlı makineleri ve izin verilen duruşu bildirmeniz planlamaya yardımcı olur."
     },
     "fieldGuide": {
       "title": "Üretim kolunda bölgesel hat onarımı",
@@ -2379,13 +2967,19 @@
       "triage": "İncelenecek kolun işletme etiketi ve güvenli teslim zamanı belli mi?",
       "photo": "Basınçlı hatta yaklaşmadan şema üzerindeki kol adını ve gözlenen belirtiyi aktarın.",
       "handoff": "Vardiya amiri ile bakım sorumlusu duruş başlangıcını ve onarım sonrası kabulü kararlaştırsın.",
-      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde hat etiketi bilgisini paylaşabilirsiniz. Vardiya amiri ile bakım sorumlusu duruş başlangıcını ve onarım sonrası kabulü kararlaştırsın.",
+      "contact": "Yüreğir’de bakım için durdurulabilecek hattı ve duruş onayını verecek birimi bildirerek talep açabilirsiniz.",
       "quote": "Arıza incelemesi, olası parça değişimi ve teslim kontrolleri için kapsam isteyin.",
       "checklist": [
         "Hat etiketi",
         "Etkilenen bölüm",
         "Kabul sorumlusu"
-      ]
+      ],
+      "customer": {
+        "question": "Bir üretim kolunda boru arızası var. Tüm tesisi durdurmak gerekir mi?",
+        "answer": "Buna işletmenin hat düzeni ve güvenli teslim koşulları karar verir. Kolun adıyla bağlı makine grubunu bildirmek inceleme kapsamını daraltır.",
+        "example": "Sorun paketleme bölümüne giden kolda. Bakım ekibimiz hat etiketini ve uygun duruş saatini bildirebilir.",
+        "agreement": "Hattı kimin güvenli teslim edeceğini ve onarım sonrası hangi kontrolün kayda alınacağını görüşün."
+      }
     }
   },
   {
@@ -2396,7 +2990,7 @@
     "status": "active",
     "serviceHub": true,
     "overrides": {
-      "description": "Adana merkez için kazan dairesi kurulumu hizmeti. Taşıma ve yerleştirme ile mekanik bağlantı işlerini ayrı kalemlerle isteyin."
+      "description": "Adana merkezde kazan dairesi kurdururken hangi cihazların bağlanacağını ve mekanik montajın sınırlarını görüşebilirsiniz. Mevcut projeyi ve oda planını hazır bulundurun."
     },
     "fieldGuide": {
       "title": "Bodrum kata cihaz taşıma",
@@ -2404,13 +2998,19 @@
       "triage": "Cihaz seçildi mi, kapı ve koridor bilgisi güncel mi?",
       "photo": "Yerleşim planında sokak girişinden kaideye uzanan hattı işaretleyin.",
       "handoff": "Bina sorumlusu giriş izinlerini, tedarikçi cihaz ölçülerini keşif gününe hazırlayabilir.",
-      "contact": "Adana merkez için keşif veya servis görüşmesinde cihaz ölçü belgesi bilgisini paylaşabilirsiniz. Bina sorumlusu giriş izinlerini, tedarikçi cihaz ölçülerini keşif gününe hazırlayabilir.",
+      "contact": "Adana merkezde kazan dairesi için görüşmek istediğiniz binayı ve cihaz listesinin kimde olduğunu yazın.",
       "quote": "Taşıma ve yerleştirme ile mekanik bağlantı işlerini ayrı kalemlerle isteyin.",
       "checklist": [
         "Cihaz ölçü belgesi",
         "Dar dönüş",
         "Kaide konumu"
-      ]
+      ],
+      "customer": {
+        "question": "Kazan odaya sığıyor. Bodruma nasıl indirileceği de inceleniyor mu?",
+        "answer": "Son yerleşimin yanı sıra en dar kapı, merdiven ve koridor dönüşü önemlidir. Taşıma ölçüleri üretici belgesinden alınarak sahadaki yol ile karşılaştırılır.",
+        "example": "Bodrum kapısının arkasında dar bir dönüş var. Cihazın taşıma çizimi elimizde.",
+        "agreement": "Saha içi taşıma, yerine koyma ve mekanik bağlantının teklifte ayrı görünmesini isteyin."
+      }
     }
   },
   {
@@ -2420,7 +3020,7 @@
     "region": "mersin",
     "status": "active",
     "overrides": {
-      "description": "Mersin için kazan dairesi kurulumu hizmeti. Söküm, yeni cihaz montajı ve teslim sıralamasını içeren teklif isteyin."
+      "description": "Mersin’de bir kazan dairesini yenilerken sistemin hangi bölümlerinin kullanılmaya devam edeceği önemlidir. Değişmesi istenen ekipmanı ve bakım ihtiyacınızı anlatın."
     },
     "fieldGuide": {
       "title": "Sıcak su hizmeti sürerken yenileme",
@@ -2428,13 +3028,19 @@
       "triage": "Kesintiden hangi bölümler etkileniyor, kabul edilebilir süre belli mi?",
       "photo": "Mekanik planda aktif devreleri ve yenilenecek ekipmanın yerini gösterin.",
       "handoff": "Bina yönetimi ile ilk çalıştırmaya katılacak servis takvimi birlikte gözden geçirsin.",
-      "contact": "Mersin için keşif veya servis görüşmesinde sıcak su kullanımı bilgisini paylaşabilirsiniz. Bina yönetimi ile ilk çalıştırmaya katılacak servis takvimi birlikte gözden geçirsin.",
+      "contact": "Mersin’de yenileme talebi için kazan dairesini gösterecek kişiyle ve varsa mevcut tesisat çizimini tutan birimle nasıl görüşüleceğini belirtin.",
       "quote": "Söküm, yeni cihaz montajı ve teslim sıralamasını içeren teklif isteyin.",
       "checklist": [
         "Sıcak su kullanımı",
         "Kesinti penceresi",
         "Servis randevusu"
-      ]
+      ],
+      "customer": {
+        "question": "Kazan değişirken binada sıcak su ne kadar kesilir?",
+        "answer": "Süre, söküm, yeni montaj ve yetkili ilk çalıştırmanın takvimine bağlıdır. Binanın en az kullanıldığı aralığı bildirerek plan isteyebilirsiniz.",
+        "example": "Hafta içi sıcak su talebi yüksek. Pazar günü daha uzun bir kesinti mümkün.",
+        "agreement": "Hizmetin hangi saatte duracağını ve kontroller bittikten sonra kimin teslim alacağını teyit edin."
+      }
     }
   },
   {
@@ -2444,7 +3050,7 @@
     "region": "ceyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Ceyhan için kazan dairesi kurulumu hizmeti. İşverence sağlanan ekipman ile yükleniciden beklenen imalatı ayrı listeleyin."
+      "description": "Ceyhan’da kazan dairesi için mekanik montaj talebinde, tesisin ısıya hangi saatlerde ihtiyaç duyduğunu ve iş için ayrılabilecek zamanı belirtin."
     },
     "fieldGuide": {
       "title": "Yeni tesis için ekipman tedariki",
@@ -2452,13 +3058,19 @@
       "triage": "Hangi ekipman sipariş edildi, hangi kalemler montaj teklifine girecek?",
       "photo": "Projedeki ekipman işaretlerini ve teslim alınacak odayı tarif edin.",
       "handoff": "Satın alma sorumlusu terminleri mekanik saha ekibiyle eşleştirebilir.",
-      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde ekipman listesi bilgisini paylaşabilirsiniz. Satın alma sorumlusu terminleri mekanik saha ekibiyle eşleştirebilir.",
+      "contact": "Ceyhan’da montaj görüşmesi için tesise hangi kapıdan girildiğini ve ısıtmanın hangi saatlerde yoğun kullanıldığını söyleyin.",
       "quote": "İşverence sağlanan ekipman ile yükleniciden beklenen imalatı ayrı listeleyin.",
       "checklist": [
         "Ekipman listesi",
         "Temin sorumlusu",
         "Teslim haftası"
-      ]
+      ],
+      "customer": {
+        "question": "Kazanı biz aldık. Sadece montaj için teklif alabilir miyiz?",
+        "answer": "Cihaz ve yardımcı ekipman listesini paylaşın. Pompa, kolektör, bağlantı elemanları ve yalıtımın hangilerinin sahada hazır olduğu teklif sınırını belirler.",
+        "example": "Kazan ve pompalar siparişte. Kolektörle boru bağlantıları için ayrıca montaj istiyoruz.",
+        "agreement": "İşverenin sağlayacağı ekipman ile teklif verecek ekibin temin edeceği malzemeyi listeleyin."
+      }
     }
   },
   {
@@ -2468,7 +3080,7 @@
     "region": "yenice",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus Yenice için kazan dairesi kurulumu hizmeti. Cihaz teslim günü ve saha içi taşıma sınırıyla montaj teklifi isteyin."
+      "description": "Yenice’de kazan dairesine yeni ekipman alınacaksa kapı ölçüsü, taşıma yolu ve cihazın yerleşimi birlikte ele alınmalıdır. Sahadaki erişimi bildirin."
     },
     "fieldGuide": {
       "title": "Sevkiyat yolundan mekanik odaya erişim",
@@ -2476,13 +3088,19 @@
       "triage": "Malzeme hangi zaman diliminde indirilebilir ve kapalı bekleme alanı var mı?",
       "photo": "Saha planında araç girişini ve mekanik odanın kabul kapısını işaretleyin.",
       "handoff": "Depo kabul birimi ile mekanik montaj sorumlusu sevkiyat sırasını kararlaştırabilir.",
-      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde boşaltma zamanı bilgisini paylaşabilirsiniz. Depo kabul birimi ile mekanik montaj sorumlusu sevkiyat sırasını kararlaştırabilir.",
+      "contact": "Yenice’de cihaz sevkiyatı görüşürken araç girişinden kazan dairesine kadar olan güzergâhta dar geçiş veya merdiven olup olmadığını belirtin.",
       "quote": "Cihaz teslim günü ve saha içi taşıma sınırıyla montaj teklifi isteyin.",
       "checklist": [
         "Boşaltma zamanı",
         "Bekleme alanı",
         "Oda girişi"
-      ]
+      ],
+      "customer": {
+        "question": "Cihaz sahaya montajdan önce gelirse nereye bırakılmalı?",
+        "answer": "İşletmenin belirlediği kabul noktasını, uygun bekleme alanını ve mekanik odaya geçişi tarif edin. Taşıma koşulları cihaz belgesiyle kontrol edilir.",
+        "example": "Sevkiyat sabah kabul ediliyor. Cihaz ilk gün depoda kalacak, ertesi gün odaya alınacak.",
+        "agreement": "Boşaltma, sahada bekletme ve odaya taşıma sorumlularını tarihleriyle birlikte teyit edin."
+      }
     }
   },
   {
@@ -2492,7 +3110,7 @@
     "region": "tarsus",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus için kazan dairesi kurulumu hizmeti. Devre sayısı, boru bağlantıları ve yalıtım için kapsamı ayrı isteyin."
+      "description": "Tarsus’ta tadilat nedeniyle ısıtma borularının dağıldığı kolektörü taşımak istiyorsanız mevcut ve yeni konumu görüşün. Bağlı hatların sayısını bilmeniz yardımcı olur."
     },
     "fieldGuide": {
       "title": "Tadilatta kolektörün yer değiştirmesi",
@@ -2500,13 +3118,19 @@
       "triage": "Var olan kolektör mü taşınacak, yeni bir grup mu kurulacak?",
       "photo": "Yerleşim çiziminde eski ve yeni konumu aynı devre adlarıyla gösterin.",
       "handoff": "Tadilat koordinatörü diğer ekiplerin yerleşimi kesinleştirdiği tarihi paylaşabilir.",
-      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde devre sayısı bilgisini paylaşabilirsiniz. Tadilat koordinatörü diğer ekiplerin yerleşimi kesinleştirdiği tarihi paylaşabilir.",
+      "contact": "Tarsus’taki tadilat için kazan dairesinin yerini, kolektörün taşınacağı bölümü ve çalışmayı koordine eden kişiyi yazın.",
       "quote": "Devre sayısı, boru bağlantıları ve yalıtım için kapsamı ayrı isteyin.",
       "checklist": [
         "Devre sayısı",
         "Yeni konum",
         "Proje revizyonu"
-      ]
+      ],
+      "customer": {
+        "question": "Kolektörün yerini değiştirirken hangi bilgiler gerekir?",
+        "answer": "Kolektör birkaç devreyi dağıtan boru grubudur. Ona bağlı bölümleri ve yeni yerini planda gösterin. Eski grubun kullanılabilirliği keşifte değerlendirilir.",
+        "example": "Üç ısıtma devresini besleyen grup başka duvara taşınacak. Yeni yerleşim çizimi hazır.",
+        "agreement": "Bağlı boruların uyarlanması, yalıtım ve değişen devre isimlerinin teslimini görüşün."
+      }
     }
   },
   {
@@ -2516,7 +3140,7 @@
     "region": "mezitli",
     "status": "active",
     "overrides": {
-      "description": "Mersin Mezitli için kazan dairesi kurulumu hizmeti. Bloklara göre çalışma ve kabul sırası içeren teklif talep edin."
+      "description": "Mezitli’de ortak bir kazan dairesinde çalışma planlarken bina yönetimi, erişim ve ısıtma kesintisi birlikte değerlendirilir. Talebi ilgili kişinin iletişim bilgisiyle iletin."
     },
     "fieldGuide": {
       "title": "Birden fazla bloğu besleyen kazan dairesi",
@@ -2524,13 +3148,19 @@
       "triage": "Etaplı yenilemede ilk teslim alınacak blok belli mi?",
       "photo": "Dağıtım şemasında blok isimlerini ve mekanik odayı işaretleyin.",
       "handoff": "Site yönetimi blok sorumluları ile kesinti bildirimini planlayabilir.",
-      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde beslenen bloklar bilgisini paylaşabilirsiniz. Site yönetimi blok sorumluları ile kesinti bildirimini planlayabilir.",
+      "contact": "Mezitli’de ortak kazan dairesini bina görevlisi veya yönetici açıyorsa keşif randevusunda kimin bulunacağını bildirin.",
       "quote": "Bloklara göre çalışma ve kabul sırası içeren teklif talep edin.",
       "checklist": [
         "Beslenen bloklar",
         "Etap sırası",
         "Kabul tarihi"
-      ]
+      ],
+      "customer": {
+        "question": "Ortak kazan dairesi blok blok yenilenebilir mi?",
+        "answer": "Hangi devrenin hangi bloğu beslediği netse etap seçeneği değerlendirilebilir. Hizmetin kesilebileceği aralığı her blok için ayrı yazın.",
+        "example": "Önce A blok devresini yenilemek istiyoruz. Diğer blokların kullanım saatleri farklı.",
+        "agreement": "Her etabın kontrolü ve sıcak su ya da ısıtmanın geri verileceği zamanı yönetime teyit ettirin."
+      }
     }
   },
   {
@@ -2540,7 +3170,7 @@
     "region": "seyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Seyhan için kazan dairesi kurulumu hizmeti. Pompa temini, bağlantı uyarlaması ve kontrol sorumluluğunu kalemlere ayırın."
+      "description": "Seyhan’da kullanılan bir binanın kazan dairesini yenilerken eski ekipmanın nasıl çıkacağı ve yeni parçaların nereye yerleşeceği keşifte görüşülebilir."
     },
     "fieldGuide": {
       "title": "Ortak mekanik odada pompa grubu",
@@ -2548,13 +3178,19 @@
       "triage": "Yalnız pompa grubu mu, bağlı hatlar da mı yenilenecek?",
       "photo": "Ekipman listesindeki pompa kodunu ve ilgili devrenin adını belirtin.",
       "handoff": "İş hanı yönetimi ortak alanın açılacağı zamanı mekanik ekibe bildirebilir.",
-      "contact": "Adana Seyhan için keşif veya servis görüşmesinde pompa grubu bilgisini paylaşabilirsiniz. İş hanı yönetimi ortak alanın açılacağı zamanı mekanik ekibe bildirebilir.",
+      "contact": "Seyhan’da eski cihazın çıkarılacağı güzergâh içeriden geçiyorsa kullanılabilecek kapı ve saat bilgisiyle iletişim kurun.",
       "quote": "Pompa temini, bağlantı uyarlaması ve kontrol sorumluluğunu kalemlere ayırın.",
       "checklist": [
         "Pompa grubu",
         "Bağlı devre",
         "Erişim zamanı"
-      ]
+      ],
+      "customer": {
+        "question": "Pompa grubu değişiminde komşu cihazlar da işlem görür mü?",
+        "answer": "Yeni grubun bağlantıları ve söküm alanı yerinde incelenir. Hangi boruların korunacağı ve hangi bağlantıların uyarlanacağı böylece ayrılabilir.",
+        "example": "Ortak mekanik odada iki pompa yan yana. Bir grup değişecek, yanındaki kazan yerinde kalacak.",
+        "agreement": "Söküm, yeni pompanın temini ve bağlı hatların montajını ayrı fiyatlandırmayı isteyin."
+      }
     }
   },
   {
@@ -2564,7 +3200,7 @@
     "region": "cukurova",
     "status": "active",
     "overrides": {
-      "description": "Adana Çukurova için kazan dairesi kurulumu hizmeti. Oda yerleşimi, bağlantı yönü ve planlanan servis alanıyla keşif isteyin."
+      "description": "Çukurova’da yeni bir kazan dairesi için cihaz yerleşimini değerlendirirken servis ve bakım için bırakılacak alanı da sorun."
     },
     "fieldGuide": {
       "title": "Kazan dairesinde bakım mesafesi",
@@ -2572,13 +3208,19 @@
       "triage": "Yeni ekipmanın yanında yerinde kalması gereken pano veya dolap var mı?",
       "photo": "Oda planında servis için boş kalacak tarafları ve kapı yönünü gösterin.",
       "handoff": "Mekanik proje sorumlusu üretici bakım ölçülerini yerleşimle karşılaştırabilir.",
-      "contact": "Adana Çukurova için keşif veya servis görüşmesinde oda yerleşimi bilgisini paylaşabilirsiniz. Mekanik proje sorumlusu üretici bakım ölçülerini yerleşimle karşılaştırabilir.",
+      "contact": "Çukurova’da yeni oda yerleşimi için plan veya cihaz ölçüsü elinizdeyse aradığınızda belirtin. Kesin ölçüleri keşiften sonra görüşebilirsiniz.",
       "quote": "Oda yerleşimi, bağlantı yönü ve planlanan servis alanıyla keşif isteyin.",
       "checklist": [
         "Oda yerleşimi",
         "Cihaz servis alanı",
         "Kapı yönü"
-      ]
+      ],
+      "customer": {
+        "question": "Yeni kazan yerleşince bakım kapağı açılabilecek mi?",
+        "answer": "Yerleşim hazırlanırken cihazın kullanım ve servis yönleri üreticinin ölçüleriyle kontrol edilir. Oda içindeki pano, kapı ve sabit borular plana eklenmelidir.",
+        "example": "Yeni cihazın sağında pano, solunda duvar var. Servis kapağı için yerin kontrolünü istiyoruz.",
+        "agreement": "Montaj çiziminde boş bırakılacak servis alanlarını ve erişim yolunu görmeyi isteyin."
+      }
     }
   },
   {
@@ -2588,7 +3230,7 @@
     "region": "yuregir",
     "status": "active",
     "overrides": {
-      "description": "Adana Yüreğir için kazan dairesi kurulumu hizmeti. Montaj bitişi, kontrol kayıtları ve işletmeye teslim için aşamalı plan isteyin."
+      "description": "Yüreğir’de işletmenin kazan dairesinde yapılacak montaj için kullanılacak cihazları ve mevcut bağlantıları bildirin. Mekanik işlerin kapsamını teklif öncesinde görüşebilirsiniz."
     },
     "fieldGuide": {
       "title": "Fabrikada montaj ve devreye alma takvimi",
@@ -2596,13 +3238,19 @@
       "triage": "Elektrik, otomasyon ve yetkili servis için sorumlular belirlendi mi?",
       "photo": "Proje listesinden kurulacak ekipmanları ve montaj bölümünü tarif edin.",
       "handoff": "Bakım müdürlüğü ile yetkili servis, kontrol dosyası ve ilk çalıştırma zamanını paylaşabilir.",
-      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde montaj bitişi bilgisini paylaşabilirsiniz. Bakım müdürlüğü ile yetkili servis, kontrol dosyası ve ilk çalıştırma zamanını paylaşabilir.",
+      "contact": "Yüreğir’deki işletme için mekanik montaj isterken kazan dairesine erişim saatini ve bakım sorumlusunu bildirin.",
       "quote": "Montaj bitişi, kontrol kayıtları ve işletmeye teslim için aşamalı plan isteyin.",
       "checklist": [
         "Montaj bitişi",
         "Kontrol kayıtları",
         "İlk çalıştırma sorumlusu"
-      ]
+      ],
+      "customer": {
+        "question": "Montaj bitince kazan aynı gün çalıştırılır mı?",
+        "answer": "Mekanik montajın yanı sıra elektrik, otomasyon ve ilgili yetkili servis işlemlerinin hazır olması gerekir. Her ekibin teslim tarihi aynı takvimde görülmelidir.",
+        "example": "Mekanik montaj için tarih belli. Elektrik ekibiyle ilk çalıştırma servisinin günü henüz eşleşmedi.",
+        "agreement": "Montaj bitişi, gerekli kontroller ve yetkili ilk çalıştırma için ayrı tarihler isteyin."
+      }
     }
   },
   {
@@ -2613,7 +3261,7 @@
     "status": "active",
     "serviceHub": true,
     "overrides": {
-      "description": "Adana merkez için endüstriyel metal bakım hizmeti. Muhafaza adedi, etkilenen kısmı ve çalışmaya dönüş onayını belirtin."
+      "description": "Atölye veya fabrikanızdaki bir metal parça çalışmayı aksatıyorsa ne işe yaradığını ve hasarın nerede göründüğünü bildirin. Yerinde bakım veya imalat ihtiyacı görüşülebilir."
     },
     "fieldGuide": {
       "title": "Atölye içindeki sabit muhafazalar",
@@ -2621,13 +3269,19 @@
       "triage": "Hangi muhafazada hasar var ve işletme inceleme için alanı ne zaman teslim edebilir?",
       "photo": "İzin verilen noktadan ekipman kodunu ve sabit muhafazanın konumunu aktarın.",
       "handoff": "Makine sorumlusu güvenli teslimi, bakım sorumlusu yapılacak kontrolü koordine etsin.",
-      "contact": "Adana merkez için keşif veya servis görüşmesinde ekipman kodu bilgisini paylaşabilirsiniz. Makine sorumlusu güvenli teslimi, bakım sorumlusu yapılacak kontrolü koordine etsin.",
+      "contact": "Adana merkezde onarılacak parçanın yerini, makinenin kullanım durumunu ve arızayı gören kişinin görevini yazın.",
       "quote": "Muhafaza adedi, etkilenen kısmı ve çalışmaya dönüş onayını belirtin.",
       "checklist": [
         "Ekipman kodu",
         "Etkilenen muhafaza",
         "Teslim aralığı"
-      ]
+      ],
+      "customer": {
+        "question": "Makine muhafazası hasarlıysa bakım talebine ne yazmalıyım?",
+        "answer": "Muhafazanın hangi ekipmana ait olduğunu ve bağlantının yerini yazın. Çalışan makineye yaklaşmadan işletmenin güvenli duruş ve teslim prosedürünü izleyin.",
+        "example": "Paketleme ünitesinin sabit muhafazasında bağlantı hasarı görüldü. Ekipman kodu elimizde.",
+        "agreement": "Saha teslimi, onarım sonrası kontrol ve çalıştırma onayını işletmeyle kararlaştırın."
+      }
     }
   },
   {
@@ -2637,7 +3291,7 @@
     "region": "mersin",
     "status": "active",
     "overrides": {
-      "description": "Mersin için endüstriyel metal bakım hizmeti. Onarım, parça değişimi ve yüzey korumasını ayrı kalemler olarak isteyin."
+      "description": "Mersin’de açık alandaki metal parçaların boyası kalkmış veya yüzeyinde pas görülmüş olabilir. Koruyucu kaplama ve parça yenileme seçeneklerini kullanım yerine göre görüşebilirsiniz."
     },
     "fieldGuide": {
       "title": "Açık sahada metal aksamın korunması",
@@ -2645,13 +3299,19 @@
       "triage": "Hangi aksam açılıp kapanıyor, hangisi yalnız sabit taşıyıcı veya kapama görevi görüyor?",
       "photo": "Genel konumu ve yüzeydeki değişimi üretim alanına girmeden tarif edin.",
       "handoff": "İşletme sorumlusu öncelikli bölümleri ve erişim saatlerini keşif öncesi iletebilir.",
-      "contact": "Mersin için keşif veya servis görüşmesinde aksam türü bilgisini paylaşabilirsiniz. İşletme sorumlusu öncelikli bölümleri ve erişim saatlerini keşif öncesi iletebilir.",
+      "contact": "Mersin’de açık sahadaki paslanmanın görüldüğü parçayı ve yağmur veya yıkama suyuna maruz kalan tarafı bildirin.",
       "quote": "Onarım, parça değişimi ve yüzey korumasını ayrı kalemler olarak isteyin.",
       "checklist": [
         "Aksam türü",
         "Yüzey durumu",
         "Öncelik sırası"
-      ]
+      ],
+      "customer": {
+        "question": "Dış sahadaki metal parçalarda pas varsa hepsi değişir mi?",
+        "answer": "Yüzey bozulmasıyla parçanın görevini yerine getirememesi farklı durumlardır. Sabit panel, hareketli kapı veya taşıyıcı parça olduğunu belirterek inceleme isteyin.",
+        "example": "Açık sahadaki iki kapakta boya kalktı. Birinin menteşesi de zor hareket ediyor.",
+        "agreement": "Yüzey koruması ile işlevi etkileyen onarımı veya parça değişimini ayrı kalemlerde görün."
+      }
     }
   },
   {
@@ -2661,7 +3321,7 @@
     "region": "ceyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Ceyhan için endüstriyel metal bakım hizmeti. Söküm, taşıma, onarım ve yeniden montaj kalemlerini ayrı isteyin."
+      "description": "Ceyhan’da şantiyenin servis alanı taşınacaksa mevcut metal bölmelerin ve geçici taşıyıcıların hangilerinin yeniden kullanılabileceğini görüşebilirsiniz."
     },
     "fieldGuide": {
       "title": "Şantiyede geçici servis sahası",
@@ -2669,13 +3329,19 @@
       "triage": "İş geçici yer değişimi mi, kalıcı bir metal imalat mı gerektiriyor?",
       "photo": "Güncel saha krokisinde eski ve yeni yerleşimi işaretleyebilirsiniz.",
       "handoff": "Şantiye şefi teslim edilecek alanı, depo sorumlusu saklanacak parçaları belirleyebilir.",
-      "contact": "Adana Ceyhan için keşif veya servis görüşmesinde şantiye etabı bilgisini paylaşabilirsiniz. Şantiye şefi teslim edilecek alanı, depo sorumlusu saklanacak parçaları belirleyebilir.",
+      "contact": "Ceyhan’da taşınacak şantiyenin mevcut ve yeni girişini, söküm takvimini ve eldeki parçaları gösterebilecek kişiyi paylaşın.",
       "quote": "Söküm, taşıma, onarım ve yeniden montaj kalemlerini ayrı isteyin.",
       "checklist": [
         "Şantiye etabı",
         "Yeniden kullanılacak parça",
         "Yeni konum"
-      ]
+      ],
+      "customer": {
+        "question": "Şantiye taşınırken mevcut metal bölmeler tekrar kullanılabilir mi?",
+        "answer": "Parçaların durumu, yeni yerdeki açıklık ve kullanım amacı incelenir. Sökülecek, saklanacak ve tekrar monte edilecek parçaları ayrı listeleyin.",
+        "example": "Geçici servis alanı başka bloğa taşınacak. Mevcut bölmelerin kullanılmasını istiyoruz.",
+        "agreement": "Sökümden sonra kimde kalacağını, taşıma ve yeniden montaj sorumlularını belirleyin."
+      }
     }
   },
   {
@@ -2685,7 +3351,7 @@
     "region": "yenice",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus Yenice için endüstriyel metal bakım hizmeti. Kapak adedi, çerçeve durumu ve yeniden kullanıma teslim saatini yazın."
+      "description": "Yenice’de depo ve yükleme alanındaki metal aksam için bakım isteyebilirsiniz. İşletme girişini ve yüklemenin devam ettiği saatleri bildirmeniz işe ayrılacak alanı belirlemeye yardımcı olur."
     },
     "fieldGuide": {
       "title": "Yük kabul alanında metal kapak bakımı",
@@ -2693,13 +3359,19 @@
       "triage": "Arızalı bölüm açık bırakıldığında işletme hangi güzergâhı kullanabiliyor?",
       "photo": "Hareketli araçlardan uzakta, kapağın yerini ve yanaşma yönünü tarif edin.",
       "handoff": "Yük kabul sorumlusu geçişin kapanabileceği süreyi vardiya ekibine bildirebilir.",
-      "contact": "Mersin Tarsus Yenice için keşif veya servis görüşmesinde kapak adedi bilgisini paylaşabilirsiniz. Yük kabul sorumlusu geçişin kapanabileceği süreyi vardiya ekibine bildirebilir.",
+      "contact": "Yenice’de yükleme sahasında metal onarımı gerekiyorsa depo adını ve hangi kapının açık olacağını paylaşın.",
       "quote": "Kapak adedi, çerçeve durumu ve yeniden kullanıma teslim saatini yazın.",
       "checklist": [
         "Kapak adedi",
         "Alternatif rota",
         "Teslim saati"
-      ]
+      ],
+      "customer": {
+        "question": "Yükleme kapısındaki metal servis kapağı ne zaman onarılabilir?",
+        "answer": "Yük kabulünü güvenli biçimde başka bir girişe alabileceğiniz saati belirtin. Kapağın ve çerçevesinin birlikte incelenmesi gerekebilir.",
+        "example": "Yük kabul kapağı araç yolunda. Öğleden sonra yan giriş kullanılabiliyor.",
+        "agreement": "Geçişin ne zaman kapanacağını ve onarım sonrası kullanıma kimin açacağını görüşün."
+      }
     }
   },
   {
@@ -2709,7 +3381,7 @@
     "region": "tarsus",
     "status": "active",
     "overrides": {
-      "description": "Mersin Tarsus için endüstriyel metal bakım hizmeti. Uyarlanacak parçaları ve yerinde ölçü alınacak zamanı listeleyin."
+      "description": "Tarsus’ta atölyenizin yerleşimini değiştiriyorsanız mevcut metal parçaların hangilerinin yeni ölçüye uyarlanacağını görüşebilirsiniz."
     },
     "fieldGuide": {
       "title": "Atölye yerleşiminde metal parçaların uyarlanması",
@@ -2717,13 +3389,19 @@
       "triage": "Eski parçalar tekrar kullanılacak mı, yoksa yeni imalat mı talep ediliyor?",
       "photo": "Eski ve yeni bölüm adlarını yerleşim krokisi üzerinde belirtin.",
       "handoff": "Üretim planlama ekibi taşınma tarihini, bakım ekibi kabul koşullarını aktarabilir.",
-      "contact": "Mersin Tarsus için keşif veya servis görüşmesinde taşınan bölüm bilgisini paylaşabilirsiniz. Üretim planlama ekibi taşınma tarihini, bakım ekibi kabul koşullarını aktarabilir.",
+      "contact": "Tarsus’taki atölyede yerleşim değişikliği için hangi makinelerin taşındığını ve yeni ölçülerin ne zaman alınabileceğini yazın.",
       "quote": "Uyarlanacak parçaları ve yerinde ölçü alınacak zamanı listeleyin.",
       "checklist": [
         "Taşınan bölüm",
         "Korunacak parçalar",
         "Ölçü günü"
-      ]
+      ],
+      "customer": {
+        "question": "Makine yer değiştirirken metal çerçeveyi uyarlamak mümkün mü?",
+        "answer": "Mevcut çerçevenin neyi koruduğunu veya taşıdığını ve yeni konumu anlatın. Eski parçanın kullanılabilirliği ölçü ve incelemeyle belirlenir.",
+        "example": "Tezgâh başka bölüme taşınacak. Yanındaki sabit çerçevenin yeni yere uyması gerekiyor.",
+        "agreement": "Ön ölçü, atölyedeki hazırlık ve sahadaki son montajı ayrı günlere göre planlayın."
+      }
     }
   },
   {
@@ -2733,7 +3411,7 @@
     "region": "mezitli",
     "status": "active",
     "overrides": {
-      "description": "Mersin Mezitli için endüstriyel metal bakım hizmeti. Blok bazında kontrol, onarım ile açık kalan işlerin raporunu isteyin."
+      "description": "Mezitli’de bir iş yerinde metal bakım ve onarım yapılırken çalışanların kullandığı girişler açık kalmak zorunda olabilir. Kullanımı kısıtlanabilecek alanı bildirin."
     },
     "fieldGuide": {
       "title": "Çok bloklu işletmede bakım turu",
@@ -2741,13 +3419,19 @@
       "triage": "Hangi işler ortak alanda, hangileri kiracının kullandığı bölümde?",
       "photo": "Her blok için aynı referansla kısa bir yer tarifi ve etkilenen parçayı yazın.",
       "handoff": "Yönetim erişim sırasını ve anahtar teslim edecek kişileri toplayabilir.",
-      "contact": "Mersin Mezitli için keşif veya servis görüşmesinde blok listesi bilgisini paylaşabilirsiniz. Yönetim erişim sırasını ve anahtar teslim edecek kişileri toplayabilir.",
+      "contact": "Mezitli’de çalışma sırasında kullanılmaya devam edecek iş yeri girişini ve bakım alanını gösterebilecek kişiyi belirtin.",
       "quote": "Blok bazında kontrol, onarım ile açık kalan işlerin raporunu isteyin.",
       "checklist": [
         "Blok listesi",
         "Giriş yetkisi",
         "Öncelikli parça"
-      ]
+      ],
+      "customer": {
+        "question": "Farklı bloklardaki küçük metal işleri tek listede verilebilir mi?",
+        "answer": "Evet. Her iş için blok, parça ve erişim sorumlusunu yazın. Ortak alan ile kiracının kullandığı bölümü ayırmak ziyaret sırasını kolaylaştırır.",
+        "example": "A blokta servis kapağı, B blokta iki metal çerçeve kontrol edilecek. Anahtarlar farklı kişilerde.",
+        "agreement": "Blok bazında biten işleri ve sonraki ziyaret için açık kalanları kayda aldırın."
+      }
     }
   },
   {
@@ -2757,7 +3441,7 @@
     "region": "seyhan",
     "status": "active",
     "overrides": {
-      "description": "Adana Seyhan için endüstriyel metal bakım hizmeti. Ölçü randevusu, ön imalat ve gece yapılacak işçilik için ayrı takvim isteyin."
+      "description": "Seyhan’da dükkân veya atölyenizdeki metal aksam için yerinde bakım talebi bırakabilirsiniz. Parçanın işlevini ve onarım için uygun zamanı yazın."
     },
     "fieldGuide": {
       "title": "İş yerinde mesai dışında bakım",
@@ -2765,13 +3449,19 @@
       "triage": "Hangi işler için işletmenin kapanması, hangileri için yalnız yerinde ölçü gerekiyor?",
       "photo": "Etkilenen metal aksamı ve malzeme girişini ortak alanı kapatmadan tarif edin.",
       "handoff": "İşletmeyi kapatan kişi ile ertesi gün teslim alacak kişiyi aynı bilgilendirmeye ekleyin.",
-      "contact": "Adana Seyhan için keşif veya servis görüşmesinde kapanış saati bilgisini paylaşabilirsiniz. İşletmeyi kapatan kişi ile ertesi gün teslim alacak kişiyi aynı bilgilendirmeye ekleyin.",
+      "contact": "Seyhan’da aradığınızda metal parçanın dükkân içinde mi sokağa bakan cephede mi olduğunu söyleyin.",
       "quote": "Ölçü randevusu, ön imalat ve gece yapılacak işçilik için ayrı takvim isteyin.",
       "checklist": [
         "Kapanış saati",
         "Ön imalat ihtiyacı",
         "Sabah teslimi"
-      ]
+      ],
+      "customer": {
+        "question": "Dükkân kapandıktan sonra metal bakım yapılabilir mi?",
+        "answer": "İşin ne kadarının gündüz ölçü ve atölye hazırlığıyla yapılabileceği görüşülür. Binanın gürültü ve malzeme giriş kuralları da çalışma saatini etkiler.",
+        "example": "Gündüz ölçü alınabilir. Müşteri girişini ancak kapanıştan sonra boş bırakabiliyoruz.",
+        "agreement": "İşletme kapanmadan önce hazır olması gereken malzemeyi ve sabah teslimini teyit edin."
+      }
     }
   },
   {
@@ -2781,7 +3471,7 @@
     "region": "cukurova",
     "status": "active",
     "overrides": {
-      "description": "Adana Çukurova için endüstriyel metal bakım hizmeti. Yerinde inceleme, gereken parça imalatı ve kabul belgelerini görüşün."
+      "description": "Çukurova’da ortak kullanılan bir iş alanındaki metal parça için bakım isterken işletme sorumlusunu ve güvenli çalışma alanını belirtin."
     },
     "fieldGuide": {
       "title": "Servis platformunda bakım planı",
@@ -2789,13 +3479,19 @@
       "triage": "İnceleme hangi bölümde gerekli ve güvenli erişimi kim düzenliyor?",
       "photo": "Yalnızca izinli alandan platform kodunu veya projedeki yerini paylaşın.",
       "handoff": "Tesis yönetimi alanın kullanımını düzenleyip inceleme ve kabul sorumlusunu belirleyebilir.",
-      "contact": "Adana Çukurova için keşif veya servis görüşmesinde platform kodu bilgisini paylaşabilirsiniz. Tesis yönetimi alanın kullanımını düzenleyip inceleme ve kabul sorumlusunu belirleyebilir.",
+      "contact": "Çukurova’da birden fazla işletmenin kullandığı alanda bakım için keşif isterken erişim iznini kimden alabileceğimizi yazın.",
       "quote": "Yerinde inceleme, gereken parça imalatı ve kabul belgelerini görüşün.",
       "checklist": [
         "Platform kodu",
         "İnceleme noktası",
         "Kabul koşulu"
-      ]
+      ],
+      "customer": {
+        "question": "Servis platformunda sallanan bir parça için nasıl talep açılır?",
+        "answer": "Parçanın korkuluk, kapak veya basamak olduğunu ve platformun yerini bildirin. Kullanım kararı ve güvenli erişim işletmenin yetkilisi tarafından düzenlenmelidir.",
+        "example": "Platformun girişindeki korkuluk bağlantısı için inceleme istiyoruz. Ekipman kodu planda var.",
+        "agreement": "İnceleme sonrası gereken imalatı ve platformun kullanıma dönüşünü onaylayacak kişiyi belirleyin."
+      }
     }
   },
   {
@@ -2805,7 +3501,7 @@
     "region": "yuregir",
     "status": "active",
     "overrides": {
-      "description": "Adana Yüreğir için endüstriyel metal bakım hizmeti. Hazır malzeme, bekleyen ölçü ve başka ekibe bağlı işleri ayrı listeleyin."
+      "description": "Yüreğir’de fabrika ve sanayi alanlarının planlı metal bakımında birden fazla işi aynı duruşta görüşebilirsiniz. Önceliği olan parçaları ilk talepte bildirin."
     },
     "fieldGuide": {
       "title": "Vardiya duruşunda toplu metal işleri",
@@ -2813,13 +3509,19 @@
       "triage": "Duruşun başlaması için önce hangi ekiplerin alan teslimi gerekiyor?",
       "photo": "İş numaralarını ve ilgili üretim bölümlerini tek bir planla aktarabilirsiniz.",
       "handoff": "Vardiya amiri iş sırasını, kalite veya bakım sorumlusu kabul kriterini teyit etsin.",
-      "contact": "Adana Yüreğir için keşif veya servis görüşmesinde duruş süresi bilgisini paylaşabilirsiniz. Vardiya amiri iş sırasını, kalite veya bakım sorumlusu kabul kriterini teyit etsin.",
+      "contact": "Yüreğir’de fabrika bakımı için planlı duruş tarihini ve öncelik listesini tutan kişinin görevini belirtin.",
       "quote": "Hazır malzeme, bekleyen ölçü ve başka ekibe bağlı işleri ayrı listeleyin.",
       "checklist": [
         "Duruş süresi",
         "Hazır malzeme",
         "İş bağımlılıkları"
-      ]
+      ],
+      "customer": {
+        "question": "Fabrika duruşundaki birçok metal işini nasıl önceliklendirelim?",
+        "answer": "Üretime dönüşü engelleyen işlerle duruş uzamadan sonraya kalabilecekleri ayırın. Başka ekibin sökümüne bağlı parçaları iş listesinde işaretleyin.",
+        "example": "Duruşta hat desteği ve iki koruyucu kapak incelenecek. Bir kapak ancak makine söküldükten sonra erişilebilir.",
+        "agreement": "Her iş için başlangıç koşulu, hazır malzeme ve kabul sorumlusunu ayrı belirtin."
+      }
     }
   }
 ]

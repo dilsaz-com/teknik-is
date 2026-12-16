@@ -175,3 +175,20 @@ footer{padding:32px 0}.foot{flex-wrap:wrap}.foot>span{color:var(--muted);font-si
 .measurement-buttons button{border:1px solid #a5ada7;padding:.45rem .65rem}
 .measurement-preferences [hidden],.measurement-preferences[hidden],.preference-button[hidden]{display:none}
 @media print{.measurement-preferences,.preference-button{display:none}}
+
+.service-profile{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:clamp(1.25rem,5vw,4rem)}
+.service-profile .field-case{padding-block:.75rem}
+.service-location{padding:clamp(1.1rem,3vw,2rem);background:#fff;border:1px solid var(--rule);border-inline-start:4px solid var(--accent);border-radius:.35rem}
+.service-location h3{font:700 1.65rem/1.12 'Barlow Condensed',sans-serif}
+.service-profile .text-link{display:inline-flex;gap:.5rem;align-items:center}
+.case-facts{display:flex;gap:.5rem 1.4rem;flex-wrap:wrap;margin:1.2rem 0;padding:1rem 1.5rem 1rem 2rem;background:white;border-inline-start:3px solid var(--accent)}
+.case-facts li{padding-inline-end:.5rem}
+.related-services{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:1.2rem;font-size:.95rem}
+.related-services a{text-decoration:underline;text-underline-offset:.16em}
+.message-example{margin:1.25rem 0;padding:1.2rem 1.5rem;background:#fff;border-inline-start:3px solid var(--accent)}
+.message-example figcaption{font-weight:700;color:var(--muted);font-size:.9rem}
+.message-example blockquote{margin:.4rem 0 0;font-size:1.1rem;max-width:60ch}
+.access-note{max-width:65ch;margin-top:1.25rem;padding:1rem 0;border-top:1px solid var(--rule)}
+.access-note h3{margin:0 0 .4rem;font:700 1.45rem/1.15 'Barlow Condensed',sans-serif}
+.access-note p{margin:0;color:var(--muted)}
+@media(max-width:700px){.service-profile{grid-template-columns:1fr}.case-facts{display:grid}.campaign-copy h1{max-width:100%;overflow-wrap:break-word}}

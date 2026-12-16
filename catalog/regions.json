@@ -3,53 +3,98 @@
     "id": "adana-merkez",
     "city": "Adana",
     "area": "merkez",
-    "locationNote": "Adana merkez için mahalleyle birlikte ilçeyi de yazın. Seyhan, Çukurova veya Yüreğir içindeyseniz doğrudan ilçenizin sayfasını da kullanabilirsiniz. Buluşma yeri bina girişinden farklıysa ikisini ayrı tarif edin."
+    "locationNote": "Adana merkez için mahalleyle birlikte ilçeyi de yazın. Seyhan, Çukurova veya Yüreğir içindeyseniz doğrudan ilçenizin sayfasını da kullanabilirsiniz. Buluşma yeri bina girişinden farklıysa ikisini ayrı tarif edin.",
+    "accessNotes": {
+      "building": "Adana merkezde adres verirken ilçeyi de yazın. Seyhan, Çukurova ve Yüreğir’de benzer sokak adları olabilir. Apartmanın araç girişi başka sokaktaysa bina kapısını ayrıca tarif edin.",
+      "worksite": "Adana merkezde fabrika veya şantiye için ilçe ve tesis adıyla başlayın. Ziyaretçi girişini, malzeme indirilecek kapıdan ayrı tarif edin.",
+      "vehicle": "Adana merkezde araç için ilçe, cadde ve gidiş yönüyle konum verin. Araç kapalı otoparktaysa sokak üzerindeki girişle park katını birlikte yazın."
+    }
   },
   {
     "id": "mersin",
     "city": "Mersin",
-    "locationNote": "Mersin genelinde ilçe ve mahalleyi birlikte yazın. Adres sahil yolundaysa kara tarafını veya deniz tarafını, araç içinse seyir yönünü belirtin."
+    "locationNote": "Mersin genelinde ilçe ve mahalleyi birlikte yazın. Adres sahil yolundaysa kara tarafını veya deniz tarafını, araç içinse seyir yönünü belirtin.",
+    "accessNotes": {
+      "building": "Mersin’de talep bırakırken ilçe ve mahalleyi birlikte söyleyin. Sahil yoluna bakan bir binada araç girişi arka sokaktaysa hangi kapının kullanılacağını belirtin.",
+      "worksite": "Mersin genelinde keşif için ilçe, işletme adı ve araç girişini paylaşın. Konum olarak ofisin kayıtlı adresi yerine çalışmanın yapılacağı binayı seçin.",
+      "vehicle": "Mersin’de sahil yolu üzerinde bekliyorsanız aracın kara tarafında mı deniz tarafında mı olduğunu bildirin. Konumun karşı şeridi göstermediğini kontrol edin."
+    }
   },
   {
     "id": "ceyhan",
     "city": "Adana",
     "locationNote": "Ceyhan merkezde mahalle ve cadde, ilçe dışındaki bir noktada ise bağlantı yolunun adı ve en yakın kavşak işe yarar. Konum pinini erişilebilen girişten paylaşın.",
-    "area": "Ceyhan"
+    "area": "Ceyhan",
+    "accessNotes": {
+      "building": "Ceyhan merkezde cadde, sokak ve bina girişini yazın. Merkez dışındaki bir adrese ulaşmak için ana yoldan nerede ayrılındığını belirtmek işe yarar.",
+      "worksite": "Ceyhan’da ana yoldan ayrılan bir tesise ulaşım için bağlantı yolunu ve sahada karşılayacak kişinin bulunduğu kapıyı belirtin.",
+      "vehicle": "Ceyhan dışında kalan bir yolda yaklaşma yönünü, son geçtiğiniz kavşağı ve varsa yol üzerindeki işaretli noktayı söyleyin. Bunları yalnızca güvenli bir yerden paylaşın."
+    }
   },
   {
     "id": "yenice",
     "city": "Mersin",
     "locationNote": "Yenice için adresi Mersin, Tarsus, Yenice sırasıyla yazın. İstasyon çevresinde veya bir iş yeri sahasında buluşulacaksa girişin hangi sokakta olduğunu da belirtin.",
-    "area": "Tarsus Yenice"
+    "area": "Tarsus Yenice",
+    "accessNotes": {
+      "building": "Yenice adresini Mersin, Tarsus, Yenice olarak verin. Bina istasyon çevresindeyse caddeye açılan girişin hangi tarafta kaldığını da söyleyin.",
+      "worksite": "Yenice’de depo ve atölye için ilçe bilgisini Tarsus olarak belirtin. Aynı sahada birden fazla bina varsa yükleme kapısını ve işin yapılacağı bölümü ayırt edin.",
+      "vehicle": "Yenice için konuma Tarsus bilgisini ekleyin. İstasyon veya bir işletme yakınındaysanız aracın beklediği sokağı ve araçla girişin hangi tarafta olduğunu bildirin."
+    }
   },
   {
     "id": "tarsus",
     "city": "Mersin",
     "locationNote": "Tarsus merkezde sokak adı ve bina girişi, mahalleler arasındaki yollarda ise ayrıldığınız ana yol ile son kavşak adresi netleştirir.",
-    "area": "Tarsus"
+    "area": "Tarsus",
+    "accessNotes": {
+      "building": "Tarsus’ta bina için sokak ve kapı numarasını paylaşın. Adres mahalleler arasındaki bir yoldaysa ana yoldan hangi noktada ayrılındığını yazın.",
+      "worksite": "Tarsus’ta saha keşfi için ana yoldan kullanılan dönüşü ve tesis içindeki bina veya atölyeyi tarif edin. Saha dışındaki yazışma adresi ekibi farklı yere götürebilir.",
+      "vehicle": "Tarsus’ta mahalle bağlantı yolunda kalan araç için son kavşağı ve ilerlediğiniz yönü bildirin. Araç bir otoparktaysa araç girişinin sokağını paylaşın."
+    }
   },
   {
     "id": "mezitli",
     "city": "Mersin",
     "locationNote": "Mezitli’de site adresi verirken blok ve araç girişinin bulunduğu caddeyi belirtin. Sahil yönündeki buluşmalarda konumu aracın bulunduğu yol tarafından gönderin.",
-    "area": "Mezitli"
+    "area": "Mezitli",
+    "accessNotes": {
+      "building": "Mezitli’de bir siteye giriş için blokla birlikte güvenlik kapısının bulunduğu caddeyi yazın. Daire veya iş yerine hangi girişten ulaşılabildiğini söyleyin.",
+      "worksite": "Mezitli’de ortak alan veya iş merkezi için keşif isterken servis aracının kullanabileceği kapıyı bildirin. Malzeme girişi ayrıysa yönetimle hangi saatlerde açılabildiğini görüşün.",
+      "vehicle": "Mezitli’de sahil yönünde bir konum paylaşırken aracın beklediği yol tarafını belirtin. Site otoparkında buluşulacaksa güvenlik kapısını ve katı ekleyin."
+    }
   },
   {
     "id": "seyhan",
     "city": "Adana",
     "locationNote": "Seyhan’da iş hanı, pasaj veya apartman adreslerinde caddeye açılan giriş önemlidir. Konum pininin yanında bina adını, katı ya da araç için uygun yaklaşma yönünü paylaşın.",
-    "area": "Seyhan"
+    "area": "Seyhan",
+    "accessNotes": {
+      "building": "Seyhan’da bir iş hanı veya pasaj için caddeye açılan kapıyı, katı ve varsa dükkân adını yazın. Bina konumu tek başına dükkânı göstermeyebilir.",
+      "worksite": "Seyhan’da atölye veya iş hanında çalışılacaksa malzeme indirilebilecek sokağı ve yükün geçeceği kapıyı bildirin. Ziyaretçi girişi farklı olabilir.",
+      "vehicle": "Seyhan’da aracınız pasaj veya iş hanı yakınındaysa caddeye açık araç girişini ve bulunduğunuz yol tarafını belirtin. Yaya geçidi ekipmanla ulaşıma uygun olmayabilir."
+    }
   },
   {
     "id": "cukurova",
     "city": "Adana",
     "locationNote": "Çukurova’da çok girişli sitelerde blok ile güvenlik kapısının adını birlikte yazın. Bulvar üzerindeki bir konum için en yakın dönüş ve seyir yönü yaklaşımı kolaylaştırır.",
-    "area": "Çukurova"
+    "area": "Çukurova",
+    "accessNotes": {
+      "building": "Çukurova’da birden fazla kapısı olan siteler için blok adıyla güvenlik noktasını birlikte verin. Bulvar üzerinde buluşulacaksa girişin açıldığı yan yolu belirtin.",
+      "worksite": "Çukurova’da ortak kullanılan bir binada teknik çalışma için blok ve servis girişini bildirin. Giriş izni gerekiyorsa görüşmeye yetkili kişiyi dahil edin.",
+      "vehicle": "Çukurova’da bulvar üzerinde konum verirken seyir yönünü ve en yakın dönüşü belirtin. Araç sitenin içindeyse girişte yükseklik sınırı olup olmadığını bildirin."
+    }
   },
   {
     "id": "yuregir",
     "city": "Adana",
     "locationNote": "Yüreğir’de bir işletme, depo veya konut için konumu giriş kapısından paylaşın. Ana yol üzerindeyseniz mahalle adıyla beraber yol yönünü ve son kavşağı yazın.",
-    "area": "Yüreğir"
+    "area": "Yüreğir",
+    "accessNotes": {
+      "building": "Yüreğir’de mahalle ve sokakla birlikte binanın giriş kapısını tarif edin. Aynı adreste depo ve satış yeri varsa hizmet gereken bölümü belirtin.",
+      "worksite": "Yüreğir’de üretim veya depo sahası için tesisin ana yol üzerindeki girişini tarif edin. İşin yapılacağı bina veya hat farklı kapıdan erişiliyorsa bunu baştan yazın.",
+      "vehicle": "Yüreğir’de ana yol üzerinde aracın beklediği şeridi güvenli bir noktadan tarif edin. Mahalle, son kavşak ve aracın ilerleme yönü yaklaşılacak yolu ayırt etmeye yardımcı olur."
+    }
   }
 ]

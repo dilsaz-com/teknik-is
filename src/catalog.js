@@ -116,6 +116,7 @@ export function validateCatalog(catalog) {
     if (p.fieldGuide !== undefined) {
       const guide = p.fieldGuide ?? {};
       required(guide,['title','home','triage','photo','handoff','contact','quote'],p.id + '.fieldGuide');
+      if (guide.customer !== undefined) required(guide.customer ?? {}, ['question','answer','example','agreement'],p.id + '.fieldGuide.customer');
       if (!Array.isArray(guide.checklist) || guide.checklist.length !== 3 || !guide.checklist.every(filled))
         fail(p.id,'hazırlık listesinde üç ayrı bilgi olmalı');
     }
@@ -148,8 +149,8 @@ export function buildSites(raw, previewId) {
     inRegion.push({id:service.id,name:service.name,domain:p.domain});
     regionalServices.set(p.region,inRegion);
     const locations = coverage.get(p.service) ?? [];
-    locations.push({domain:p.domain, city:region.city, label:regionName(region), note:region.locationNote,
-      description:expand(p.overrides?.description ?? service.description, service, region)});
+    locations.push({domain:p.domain, city:region.city, label:regionName(region), topic:p.fieldGuide?.title,
+      description:expand(p.fieldGuide?.home ?? p.overrides?.description ?? service.description, service, region)});
     coverage.set(p.service, locations);
   }
   for (const p of c.publications) {
