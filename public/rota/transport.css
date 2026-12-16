@@ -14,6 +14,25 @@
 .route-pin{border:2px solid white;box-shadow:0 2px 7px #0007;border-radius:50%;text-align:center;font:bold 14px/24px system-ui;background:#125d61;color:white}.route-pin.to{background:#923c18}
 .route-offer{padding:1.2rem;border-left:4px solid var(--accent);background:var(--paper);margin:1rem 0}.route-offer h3{font:700 2rem/1.1 'Barlow Condensed',sans-serif}
 .route-offer form{max-width:28rem;margin:.9rem 0}.route-offer .use-note{margin:.6rem 0}
+.trip-toolbar,.trip-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.trip-toolbar{justify-content:space-between}
+.trip-controls button,.trip-complete button{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;background:white;border:1px solid #9eaaa4;color:var(--ink);padding:.55rem .9rem;border-radius:.35rem}
+.trip-controls svg{width:1.12rem;height:1.12rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.trip-controls [data-cancel-trip]{color:#9e351f;border-color:#cea69e}
+.trip-controls [data-confirm-cancel]{background:#9e351f;color:white;border-color:#9e351f}
+.trip-controls button:hover,.trip-complete button:hover{border-color:currentColor}
+.trip-confirm{background:white;margin-top:.8rem;padding:1rem;border-radius:.4rem;border:1px solid #cea69e}
+.trip-confirm p{margin-bottom:.75rem;font-weight:600}
+.transport.is-complete{border-top-color:#117250;margin-top:clamp(1rem,4vw,3rem)}
+.inner-head:has(+ .transport.is-complete){display:none}
+.transport.is-complete + .inquiry-grid{display:none}
+.trip-complete{max-width:34rem;text-align:center;margin:auto;padding:clamp(.75rem,3vw,2rem) 0}
+.trip-complete svg{display:block;margin:0 auto 1rem;width:3.5rem;fill:#117250}
+.trip-complete h2{color:#105c42;line-height:1.1}
+.trip-reference{font-weight:650}
+.trip-total{margin:1.35rem 0;background:#eef7f2;color:#174938;padding:1.05rem;border-radius:.5rem}
+.trip-total strong:not(:empty){display:block;font-size:clamp(1.65rem,4vw,2rem);line-height:1.3;margin-top:.2rem}
+@media(max-width:520px){.route-offer{padding:1rem .8rem}.trip-controls{width:100%;gap:.4rem}.trip-controls button{flex:1 1 auto;font-size:.88rem;padding:.45rem}.trip-confirm{padding:.65rem}}
 .route-credit{margin-top:1.1rem;font-size:.78rem;color:var(--muted)}.route-credit a{text-decoration:underline}
 .transport [hidden]{display:none}
 @media(max-width:700px){.route-stops,.transport-heading{grid-template-columns:1fr}.transport-heading{gap:.6rem}.route-stops{gap:.6rem}.transport{padding:.85rem}.route-point{padding:.65rem}.route-rates{font-size:.85rem}}

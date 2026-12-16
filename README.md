@@ -192,7 +192,11 @@ Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını ta�
 
 ### Taşıma için SMS doğrulaması
 
-Taşıma sitelerinde teklif ve kampanya formları, geri arama talebi ve ödeme seçeneklerine ilk geçiş Türkiye cep numarasına gelen altı haneli kodu gerektirir. Fiyat hesaplanırken ve genel iletişim formunda SMS gönderilmez. Ödemeye geçildiğinde sipariş kayıtlıdır. Aynı sipariş için sayfa yenileme, kartı tekrar deneme, ödeme yöntemini değiştirme ve banka sonucu kod gerektirmez. Güzergâhı veya telefonu değiştirmek yeni bir talep başlatır.
+Taşıma sitelerinde teklif ve kampanya formları, geri arama talebi ve ödeme seçeneklerine ilk geçiş Türkiye cep numarasına gelen altı haneli kodu gerektirir. Fiyat hesaplanırken ve genel iletişim formunda SMS gönderilmez. Ödemeye geçildiğinde sipariş kayıtlıdır. Aynı sipariş için sayfa yenileme, kartı tekrar deneme, ödeme yöntemini değiştirme ve banka sonucu kod gerektirmez. Güzergâhı değiştiren müşteri aynı telefonla ilk ödeme adımından itibaren 10 dakika içinde doğrulamayı yeni fiyat için kullanabilir. Telefon değişirse yeni kod gerekir.
+
+### Taşıma teklifini değiştirme ve iptal
+
+Önce ödeme projesinin `0006_tow_cancellations.sql` geçişini ve `cancel` işlemini, ardından `METRICS_DB` için `migrations/0005-transport-closed.sql` dosyasını ve site kodunu yayımlayın. Düzenleme, ödeme bağlantısını kapatır ve iki konumu korur. İptal bağlantıyı kapatıp alanları sıfırlar. Bankadan yanıt beklenirken sonuç kesinleşene kadar düzenleme ve iptal durur. Onaylı siparişler bu işlevlerle iptal edilemez. Sipariş alındığında form ve ödeme oturumu temizlenir, numara ile son tutar gösterilir.
 
 Önce ödeme Worker’ında Organik gönderici başlığını, `ORGANIK_API_TOKEN` gizli değerini ve `TowPayments.sendCode` işlevini hazırlayın. `METRICS_DB` üzerinde `migrations/0004-transport-sms.sql` dosyasını uygulayın. `teknik-is` Worker’ına en az 32 rastgele bayttan üretilmiş ayrı bir `TRANSPORT_SMS_SECRET` gizli değeri ekleyin. Bu anahtar değiştiğinde bekleyen kodlar geçersiz olur.
 

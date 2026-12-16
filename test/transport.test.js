@@ -32,7 +32,9 @@ test('Taşıma hesaplayıcısı yalnız taşıma sunan 36 yayının teklif sayfa
   let n=0;
   for(const site of new Set(buildSites(readCatalog()).values())){
     const allowed=transportServices.has(site.service.id);
-    assert.equal(render(site,{type:'quote',path:'/teklif-iste/'}).includes('data-transport-request'),allowed);
+    const html=render(site,{type:'quote',path:'/teklif-iste/'});
+    for(const marker of ['data-transport-request','data-edit-trip','data-confirm-cancel','data-trip-complete','data-new-trip'])
+      assert.equal(html.includes(marker),allowed);
     assert.equal(render(site).includes('href="/teklif-iste/#tasima"'),allowed);
     if(allowed)n++;
   }
@@ -109,6 +111,58 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   assert.equal(env.METRICS_DB.prepare('SELECT count(*) AS n FROM transport_requests').first().n,2);
   assert.equal((await call('durum',{key:crypto.randomUUID()})).status,404);
   assert.equal((await call('tarife',{})).status,404);
+});
+
+test('Düzenleme eski bağlantıyı kapatır ve yalnız aynı telefona bir yeni ödeme izni verir',async()=>{
+  const env=localTransportEnv({},true),from=[36.9914,35.3213],to=[37.0294,35.2542];
+  const call=(action,data,target=site)=>transportApi(endpoint(action,data),target,env);
+  const quote=await (await call('fiyat',{from,to})).json();
+  const key=crypto.randomUUID(),phone='05000000000';
+  const input={from,to,...quote,key,phone,pickup:'Alış',dropoff:'Bırakış'};
+  const closed=new Set();
+  let pending=true;
+  env.PAYMENTS={async order({action,key}){
+    if(pending)return {state:'pending'};
+    if(action==='cancel')closed.add(key);
+    return {state:closed.has(key)?'cancelled':'open'};
+  }};
+  assert.equal((await call('odeme',{...input,...await proof(env,'odeme')})).status,200);
+  assert.equal((await (await call('iptal',{key})).json()).state,'pending');
+  assert.equal((await (await call('duzenle',{key})).json()).state,'pending');
+  assert.equal(env.METRICS_DB.prepare('SELECT COUNT(*) AS n FROM transport_closed').first().n,0);
+  pending=false;
+  const edited=await (await call('duzenle',{key})).json();
+  assert.equal(edited.state,'cancelled');assert.ok(edited.replacementKey);
+  assert.deepEqual(await (await call('duzenle',{key})).json(),edited);
+  for(const action of ['durum','kart','sonra'])
+    assert.deepEqual(await (await call(action,{key})).json(),{state:'cancelled'});
+  const newTo=[37.035,35.11],nextQuote=await (await call('fiyat',{from,to:newTo})).json();
+  const updated={...input,...nextQuote,to:newTo,key:edited.replacementKey,dropoff:'Başka nokta',resumeEdit:true};
+  assert.equal((await call('odeme',{...updated,phone:'05000000001'})).status,401);
+  assert.equal((await call('odeme',updated,{...site,domain:'tarsus-cekici.rainix.top'})).status,401);
+  assert.equal((await call('odeme',{...updated,key:crypto.randomUUID()})).status,401);
+  assert.equal((await call('odeme',{...updated,price:1})).status,409);
+  const reopened=await (await call('odeme',updated)).json();
+  assert.equal(reopened.state,'selecting');assert.equal(reopened.summary.price,3900);
+  assert.equal((await call('odeme',{...updated,phone:'05000000001'})).status,409);
+  assert.deepEqual(await (await call('iptal',{key:updated.key})).json(),{state:'cancelled'});
+  assert.deepEqual(await (await call('duzenle',{key:updated.key})).json(),{state:'cancelled'});
+  assert.equal(env.METRICS_DB.prepare('SELECT COUNT(*) AS n FROM transport_requests').first().n,0);
+  assert.equal((await call('iptal',{key:crypto.randomUUID()})).status,404);
+  assert.equal((await call('iptal',{key:'bad'})).status,422);
+});
+
+test('Süresi geçen düzenlemede doğrulama devredilmez',async()=>{
+  const env=localTransportEnv({PAYMENTS:{order:async()=>({state:'cancelled'})}},true);
+  const call=(action,body)=>transportApi(endpoint(action,body),site,env);
+  const from=[36.9914,35.3213],to=[37.0294,35.2542],key=crypto.randomUUID();
+  const quote=await (await call('fiyat',{from,to})).json();
+  const input={...quote,from,to,key,phone:'05000000000',pickup:'Test 1',dropoff:'Test 2'};
+  await call('odeme',{...input,...await proof(env,'odeme')});
+  const edit=await (await call('duzenle',{key})).json();
+  assert.ok(edit.replacementKey);
+  env.METRICS_DB.prepare('UPDATE transport_closed SET valid_until=unixepoch()-1').run();
+  assert.equal((await call('odeme',{...input,key:edit.replacementKey,resumeEdit:true})).status,401);
 });
 
 test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve ödeme bilgisi birlikte iletilir',async t=>{

@@ -67,7 +67,7 @@ async function deliver(row,site,env,origin) {
 export async function transportApi(request,site,env) {
   if(!transportServices.has(site.serviceId))return error('Sayfa bulunamadı.',404);
   const url=new URL(request.url),action=url.pathname.slice(transportPath.length);
-  if(!['fiyat','sms','talep','odeme','kart','sonra','durum'].includes(action))return error('Sayfa bulunamadı.',404);
+  if(!['fiyat','sms','talep','odeme','kart','sonra','durum','iptal','duzenle'].includes(action))return error('Sayfa bulunamadı.',404);
   if(request.method!=='POST')return error('İstek yöntemi geçersiz.',405);
   if(!env.METRICS_DB)return error('Taşıma hizmetine şu anda telefonla ulaşabilirsiniz.',503);
   try{
@@ -85,7 +85,7 @@ export async function transportApi(request,site,env) {
       return json(response,status);
     }
     const notify=async row=>{try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}};
-    if(action==='durum'||(['kart','sonra'].includes(action)&&data?.key&&Object.keys(data).length===1)){
+    if(['durum','iptal','duzenle'].includes(action)||(['kart','sonra'].includes(action)&&data?.key&&Object.keys(data).length===1)){
       if(!validKey(data?.key))return error('Sipariş numarası geçersiz.',422);
       return await transportOrder(action,data,site,env,{notify});
     }

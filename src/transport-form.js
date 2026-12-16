@@ -24,8 +24,8 @@ export function transportForm(region) {
     <div id="search-${key}" data-address-search hidden><label for="address-${key}">Adres veya yer adı</label><div class="route-search">
     <input id="address-${key}" type="search" maxlength="150" autocomplete="off" placeholder="Örn. cadde, mahalle veya servis">
     <button type="button" data-search>Ara</button></div><ul data-matches></ul></div><p data-picked role="status"></p></fieldset>`;
-  return `<section class="wrap transport" id="tasima" aria-labelledby="tasima-title"><div class="transport-heading"><div>
-    <span class="location">${escape(region)}</span><h2 id="tasima-title">Araç taşıma fiyatını hesapla</h2>
+  return `<section class="wrap transport" id="tasima" aria-labelledby="tasima-title"><div data-trip-editor><div class="transport-heading"><div>
+    <span class="location">${escape(region)}</span><h2 id="tasima-title" tabindex="-1">Araç taşıma fiyatını hesapla</h2>
     <p>Aracınız nereden alınacak, nereye bırakılacak? İki noktayı seçerek taşıma ücretini görebilirsiniz.</p></div>
     </div>
     <div class="route-stops">${point('from','Aracın alınacağı yer')}${point('to','Aracın bırakılacağı yer')}</div>
@@ -34,18 +34,34 @@ export function transportForm(region) {
     <input type="tel" id="route-phone" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="05xx xxx xx xx">
     <p class="use-note">Sipariş veya geri arama talebi oluşturduğunuzda seçtiğiniz noktalar ve telefonunuz Rainix’e iletilir.</p>
     <button class="button primary" data-calculate type="button">En uygun fiyatı bul</button></div><p data-route-status role="status"></p>
-    <div class="route-offer" data-offer hidden><h3 data-offer-title tabindex="-1"></h3>
+    <div class="route-offer" data-offer hidden><div class="trip-toolbar">
+    <h3 data-offer-title tabindex="-1"></h3>
+    <div class="trip-controls" data-trip-controls hidden>
+      <button type="button" data-edit-trip><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4-12 12H4zM13 7l4 4"/></svg>Düzenle</button>
+      <button type="button" data-cancel-trip aria-expanded="false" aria-controls="trip-cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>İptal et</button>
+    </div></div>
+    <div class="trip-confirm" id="trip-cancel" hidden><p data-cancel-message></p>
+      <div class="trip-controls"><button type="button" data-keep-trip>Vazgeç</button>
+      <button type="button" data-confirm-cancel>Evet, iptal et</button></div></div>
+    <p class="use-note" data-payment-lock hidden></p>
     <dl class="trip-summary"><dt>Aracın alınacağı yer</dt><dd data-trip-from></dd><dt>Aracın bırakılacağı yer</dt><dd data-trip-to></dd></dl>
     <p data-offer-note></p><form data-transport-request><p class="use-note" data-sms-note></p><button class="button primary" type="submit" data-buy>Hizmeti satın al</button></form>
     <section data-payment-options hidden aria-label="Ödeme seçenekleri"><h4>Nasıl ödemek istersiniz?</h4>
     <div class="payment-choices"><button type="button" data-card>Kartla şimdi öde <strong data-card-total></strong><small>%5 indirimli</small></button>
     <button type="button" data-later>Hizmet sonunda öde <strong data-later-total></strong><small>Taşıma tamamlandığında tahsil edilir</small></button></div>
-    <button type="button" data-edit-trip hidden>Güzergâhı veya telefonu değiştir</button>
     <div data-card-panel hidden><h4>Güvenli kart ödemesi</h4><iframe title="Rainix güvenli kart ödeme formu" referrerpolicy="no-referrer" allow="payment"></iframe>
     <a data-bank-link target="_blank" rel="noopener noreferrer">Ödemeyi ayrı sekmede aç</a></div></section>
     <p data-request-status role="status"></p><button type="button" data-check hidden>Ödeme durumunu kontrol et</button></div>
     <noscript>Konum seçimi için JavaScript’i açabilir veya çağrı merkezini arayabilirsiniz.</noscript>
-    <p class="route-credit">Harita ve yol verisi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> · Yer adları <a href="https://www.geonames.org/">GeoNames</a> · <a href="/rota/veri.txt">Veri ve lisanslar</a></p></section>`;
+    <p class="route-credit">Harita ve yol verisi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> · Yer adları <a href="https://www.geonames.org/">GeoNames</a> · <a href="/rota/veri.txt">Veri ve lisanslar</a></p></div>
+    <div class="trip-complete" data-trip-complete hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path d="m13 24 7 7 15-15" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <div role="status" aria-atomic="true"><h2 id="trip-complete-title" tabindex="-1"></h2>
+        <p class="trip-reference" data-trip-reference></p>
+        <p class="trip-total"><span data-total-label></span> <strong data-total-value></strong></p>
+      </div>
+      <button type="button" data-new-trip>Yeni fiyat hesapla</button>
+    </div></section>`;
 }
 
 export const smsDialog=`<dialog class="sms-dialog" aria-labelledby="sms-title" aria-describedby="sms-description">

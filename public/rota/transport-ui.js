@@ -21,6 +21,7 @@
   function invalidate(){
     if(!calc)return;
     version++;offer=null;key=null;el('[data-offer]').hidden=true;
+    toggleCancel(false);
     result.textContent='';form.hidden=false;status.textContent='';calc.disabled=false;calc.removeAttribute('aria-busy');el('[data-payment-options]').hidden=true;
   }
   function marker(which){
@@ -198,17 +199,96 @@
   }
   const phone=el('#route-phone'), options=el('[data-payment-options]'),card=el('[data-card]'),later=el('[data-later]');
   const frame=el('[data-card-panel] iframe'), check=el('[data-check]'), storageName='rainix-tasima-siparis';
-  let timer,finished=false,busy=false;
+  const edit=el('[data-edit-trip]'),cancel=el('[data-cancel-trip]'),confirmCancel=el('[data-confirm-cancel]');
+  const controls=el('[data-trip-controls]'),lockNote=el('[data-payment-lock]'),receipt=el('[data-trip-complete]');
+  const defaultPhoneHint=phone.placeholder;
+  let timer,finished=false,busy=false,replacementKey=null;
   function remember(value){try {if(value)sessionStorage.setItem(storageName,value);else sessionStorage.removeItem(storageName);}catch{}}
   function currentKey(){try{return sessionStorage.getItem(storageName);}catch{return null;}}
   function lockRoute(value){
     locked=value;
+    phone.placeholder=value&&!phone.value?'Telefon doğrulandı':defaultPhoneHint;
     for(const n of calculator.querySelectorAll('.route-stops button,.route-stops input,.route-contact input,[data-calculate]'))n.disabled=value;
     if(value)panel.hidden=true;
   }
+  function toggleCancel(open){
+    el('#trip-cancel').hidden=!open;
+    cancel.setAttribute('aria-expanded',String(open));
+    if(open){
+      el('[data-cancel-message]').textContent=locked
+        ?'Ödeme adımı kapatılacak ve güzergâh silinecek. İşlemi iptal etmek istiyor musunuz?'
+        :'Güzergâh, telefon ve fiyat bilgileri temizlensin mi?';
+      el('[data-keep-trip]').focus();
+    }
+  }
+  function tripActions(state){
+    const canEdit=['offer','selecting','failed','open','unavailable'].includes(state);
+    controls.hidden=!canEdit;
+    if(!canEdit)toggleCancel(false);
+    lockNote.hidden=canEdit&&state!=='open';
+    lockNote.textContent=state==='open'?'Düzenlerseniz açık ödeme bağlantısı kapanır.':
+      state==='review'?'Ödeme inceleniyor. Değişiklik için çağrı merkezine ulaşın.':
+      'Ödeme sonucu bekleniyor. Çift tahsilatı önlemek için işlem sonuçlanana kadar düzenleme ve iptal kapalı.';
+  }
+  function resetTrip(keepStops=false){
+    clearTimeout(timer);remember(null);replacementKey=null;submitting=false;
+    setFrame();lockRoute(false);invalidate();check.hidden=true;panel.hidden=true;
+    controls.hidden=true;lockNote.hidden=true;
+    for(const which of ['from','to']){
+      ++revisions[which];
+      const point=field(which);
+      point.querySelector('[data-address-search]').hidden=true;
+      point.querySelector('[data-search-toggle]').setAttribute('aria-expanded','false');
+      point.querySelector('[data-matches]').replaceChildren();
+      if(keepStops)sync(which);else clearStop(which);
+    }
+    if(!keepStops)phone.value='';
+    for(const name of ['offer-title','offer-note','card-total','later-total','sms-note'])el('[data-'+name+']').textContent='';
+    form.reset();
+  }
+  function focusTrip(title){
+    title.focus({preventScroll:true});
+    calculator.scrollIntoView({block:'start'});
+  }
+  function backToTrip(editing,nextKey){
+    resetTrip(editing);replacementKey=nextKey||null;
+    status.textContent=editing?'Güzergâhı veya telefonunuzu değiştirip fiyatı yeniden hesaplayabilirsiniz.':'İşlem iptal edildi. Yeni bir güzergâh seçebilirsiniz.';
+    focusTrip(el('#tasima-title'));
+  }
+  function complete(r){
+    finished=true;
+    resetTrip();
+    const callback=r.state==='callback',title=el('#trip-complete-title');
+    title.textContent=callback?'Geri arama talebiniz alındı':'Siparişiniz alındı';
+    el('[data-trip-reference]').textContent=(callback?'Talep no: ':'Sipariş no: ')+r.reference;
+    el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
+      r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';
+    el('[data-total-value]').textContent=callback?'':amount(r.finalMinor/100);
+    el('[data-trip-editor]').hidden=true;
+    calculator.classList.add('is-complete');calculator.setAttribute('aria-labelledby',title.id);
+    receipt.hidden=false;focusTrip(title);
+  }
+  el('[data-new-trip]').onclick=()=>{
+    finished=false;receipt.hidden=true;
+    for(const n of receipt.querySelectorAll('h2,[data-trip-reference],[data-total-label],[data-total-value]'))n.textContent='';
+    calculator.classList.remove('is-complete');calculator.setAttribute('aria-labelledby','tasima-title');
+    el('[data-trip-editor]').hidden=false;focusTrip(el('#tasima-title'));
+  };
+  function leaveOffer(editing){
+    if(busy||submitting||finished||controls.hidden)return;
+    toggleCancel(false);
+    if(locked)change(editing?'duzenle':'iptal');
+    else backToTrip(editing,editing?replacementKey:null);
+  }
+  edit.onclick=()=>leaveOffer(true);
+  cancel.onclick=()=>toggleCancel(el('#trip-cancel').hidden);
+  el('[data-keep-trip]').onclick=()=>{toggleCancel(false);cancel.focus();};
+  confirmCancel.onclick=()=>leaveOffer(false);
   function showOffer(q){
     offer=q;el('[data-offer]').hidden=false;form.hidden=false;
-    el('[data-sms-note]').textContent=q.kind==='fixed'?'Ödeme seçeneklerinden önce cep telefonunuzu SMS koduyla doğrulayın.':'Talebinizi göndermeden önce cep telefonunuzu SMS koduyla doğrulayın.';
+    if(!locked)tripActions('offer');
+    el('[data-sms-note]').textContent=q.kind!=='fixed'?'Talebinizi göndermeden önce cep telefonunuzu SMS koduyla doğrulayın.':
+      replacementKey?'Aynı telefon için doğrulamanız geçerliyse doğrudan ödemeye geçebilirsiniz.':'Ödeme seçeneklerinden önce cep telefonunuzu SMS koduyla doğrulayın.';
     el('[data-buy]').textContent=q.kind==='fixed'?'Hizmeti satın al':'Geri arama talebi oluştur';
     el('[data-offer-title]').textContent=q.kind==='fixed'?'Taşıma fiyatınız · '+amount(q.price):'Temsilciden fiyat alın';
     const km=q.metres===null?'':'Karayoluyla yaklaşık '+(q.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km. ';
@@ -217,7 +297,7 @@
       'Yol mesafesi doğrulanamadı. Talebinizi bırakın, fiyat için sizi arayalım.');
     if(q.kind==='fixed'){el('[data-card-total]').textContent=amount(q.price*95/100);el('[data-later-total]').textContent=amount(q.price);}
   }
-  phone.addEventListener('input',invalidate);
+  phone.addEventListener('input',()=>{if(!locked&&!submitting)invalidate();});
   calc.onclick=async()=>{
     if(!stops.from||!stops.to){status.textContent='Alış ve bırakış noktalarının ikisini de seçin.';return;}
     if(!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(phone.value.replace(/[ ().-]/g,''))){
@@ -225,42 +305,47 @@
     const v=++version;calc.disabled=true;calc.setAttribute('aria-busy','true');status.textContent='Güzergâh ve taşıma fiyatı hesaplanıyor…';
     el('[data-offer]').hidden=true;options.hidden=true;result.textContent='';
     try{const q=await call('fiyat',{from:stops.from.coords,to:stops.to.coords});if(v!==version)return;
-      status.textContent='';key=crypto.randomUUID();showOffer(q);el('[data-offer-title]').focus();}
+      status.textContent='';key=(q.kind==='fixed'&&replacementKey)||crypto.randomUUID();showOffer(q);el('[data-offer-title]').focus();}
     catch(e){if(v===version)status.textContent=e.message;}
     finally{if(v===version){calc.disabled=false;calc.removeAttribute('aria-busy');}}
   };
   const payload=()=>({from:stops.from.coords,to:stops.to.coords,pickup:stops.from.label,dropoff:stops.to.label,phone:phone.value.trim(),key,
     revision:offer.revision,price:offer.price,kind:offer.kind});
   form.onsubmit=async e=>{
-    e.preventDefault();if(!offer||submitting)return;
+    e.preventDefault();if(!offer||submitting||locked||finished)return;
     const action=offer.kind==='fixed'?'odeme':'talep';
     const order=payload();
-    submitting=true;el('[data-buy]').disabled=true;result.textContent='';
+    submitting=true;el('[data-buy]').disabled=true;result.textContent='';toggleCancel(false);
+    lockRoute(true);
     try{
-      const r=await window.rainixVerifyPhone(order.phone,action,proof=>call(action,{...order,...proof}));
+      let r;
+      if(action==='odeme'&&key===replacementKey){
+        try{r=await call(action,{...order,resumeEdit:true});}
+        catch(error){if(error.status!==401)throw error;}
+      }
+      if(!r)r=await window.rainixVerifyPhone(order.phone,action,proof=>call(action,{...order,...proof}));
       if(!r)return;
       form.hidden=true;
       if(action==='odeme'){
-        remember(key);lockRoute(true);renderOrder(r);
-        if(!card.hidden)card.focus();
-      }else result.textContent=r.message+' Talep no: '+r.reference;
+        replacementKey=null;remember(key);renderOrder(r);
+        if(!options.hidden&&!card.hidden)card.focus();
+      }else complete({...r,state:'callback'});
     }catch(e){
       if(e.quote){key=crypto.randomUUID();showOffer(e.quote);}
       result.textContent=e instanceof TypeError?'Telefon doğrulanamadı. Sayfayı yenileyip tekrar deneyin.':e.message;
-    }finally{submitting=false;el('[data-buy]').disabled=false;}
-  };
-  el('[data-edit-trip]').onclick=()=>{
-    remember(null);lockRoute(false);invalidate();phone.focus();
+    }finally{submitting=false;el('[data-buy]').disabled=false;if(!form.hidden)lockRoute(false);}
   };
   function setFrame(url){
     const panel=el('[data-card-panel]');panel.hidden=!url;
-    if(!url){frame.removeAttribute('src');return;}
+    if(!url){frame.removeAttribute('src');el('[data-bank-link]').removeAttribute('href');return;}
     if(!/^https:\/\/payment\.rainix\.top\/pay\/[a-f0-9]{32}$/.test(url))throw Error('Ödeme sayfası doğrulanamadı.');
     if(frame.getAttribute('src')!==url)frame.src=url;
     el('[data-bank-link]').href=url;
   }
-  function renderOrder(r){
+  function renderOrder(r,action){
     const {state,summary}=r;
+    if(state==='cancelled'){backToTrip(action==='duzenle',r.replacementKey);return;}
+    if(state==='later'||state==='paid'){complete(r);return;}
     if(summary){
       for(const which of ['from','to']){
         const coords=summary[which],label=summary[quoteKey(which)];
@@ -270,35 +355,31 @@
       }
       showOffer(summary);form.hidden=true;options.hidden=false;
     }
-    el('[data-edit-trip]').hidden=state!=='selecting';
+    tripActions(state);
     check.hidden=true;later.hidden=false;card.hidden=false;card.firstChild.textContent=state==='failed'?'Kartla tekrar dene ':'Kartla şimdi öde ';
-    if(state==='later'||state==='paid'){
-      finished=true;setFrame();options.hidden=true;
-      result.textContent='Siparişiniz alındı. Sipariş no: '+r.reference+'. '+(state==='paid'?'Kartla ödenen tutar: ':'Hizmet sonunda ödenecek tutar: ')+amount(r.finalMinor/100)+'.';
-      remember(null);return;
-    }
     const messages={failed:'Kart ödemesi başarısız oldu. Tekrar deneyebilir veya hizmet sonunda ödeyebilirsiniz.',
       unavailable:'Kartla ödeme şu anda açılamadı. Tekrar deneyebilir veya hizmet sonunda ödeyebilirsiniz.',
       review:'Ödeme tutarı kontrol ediliyor. Çağrı merkezi siparişinizi inceleyecek.',
       open:'Kartla ödemek için güvenli formu tamamlayın.',starting:'Ödeme oturumu açılıyor…',
       pending:'Bankadan ödeme sonucu bekleniyor.',selecting:'Ödeme yönteminizi seçin.'};
     result.textContent=messages[state]||'Ödeme durumu kontrol ediliyor.';
-    setFrame(r.url);card.hidden=Boolean(r.url)||state==='review';later.hidden=['pending','starting','review'].includes(state);
-    if(r.url||state==='review'){check.hidden=false;timer=setTimeout(()=>change('durum'),6000);}
+    setFrame(r.url);card.hidden=Boolean(r.url)||controls.hidden;later.hidden=controls.hidden;
+    options.querySelector('h4').hidden=card.hidden&&later.hidden;
+    if(r.url||controls.hidden){check.hidden=false;timer=setTimeout(()=>change('durum'),6000);}
   }
   async function change(action){
-    if(busy||finished)return;
-    clearTimeout(timer);busy=true;card.disabled=later.disabled=check.disabled=true;lockRoute(true);
+    if(busy||finished||!key)return;
+    clearTimeout(timer);busy=true;card.disabled=later.disabled=check.disabled=edit.disabled=cancel.disabled=confirmCancel.disabled=true;lockRoute(true);
     remember(key);
     try{
-      const r=await call(action,{key});renderOrder(r);
+      const r=await call(action,{key});renderOrder(r,action);
     }catch(e){
-      if(e.quote||e.status===404){
-        remember(null);lockRoute(false);options.hidden=true;check.hidden=true;
-        if(e.quote){key=crypto.randomUUID();showOffer(e.quote);}
-      }else{check.hidden=false;}
+      if(e.status===404){
+        resetTrip();status.textContent='Bu işlem bulunamadı. Yeni bir fiyat hesaplayabilirsiniz.';return;
+      }
+      check.hidden=false;
       result.textContent=e.message||'Sipariş durumu alınamadı. Yeniden kontrol edin.';
-    }finally{busy=false;card.disabled=later.disabled=check.disabled=false;}
+    }finally{busy=false;card.disabled=later.disabled=check.disabled=edit.disabled=cancel.disabled=confirmCancel.disabled=false;}
   }
   card.onclick=()=>change('kart');later.onclick=()=>change('sonra');check.onclick=()=>change('durum');
   key=currentKey();if(key){el('[data-offer]').hidden=false;form.hidden=true;change('durum');}
