@@ -182,6 +182,10 @@
         "answer": "Alış noktasıyla servisin kabul kapısını ayrı ayrı bildirin. Anahtarın kimde olduğu ve aracın park biçimi ekibin hazırlığını belirler.",
         "example": "Araç apartman önünde. Servis arka kapıdan teslim alacağını söyledi.",
         "agreement": "Taşıma bedelini, servis kabul saatini ve anahtarı teslim alacak kişiyi teyit edin."
+      },
+      "mapNotes": {
+        "0": "pickup",
+        "1": "dropoff"
       }
     }
   },
@@ -215,6 +219,9 @@
         "answer": "Alım noktasını ve biliniyorsa götürüleceği servisi ayrı gönderin. Siz güvenli bir yerde bekliyorsanız araçla aranızdaki konumu da belirtin.",
         "example": "Motor park cebinde. Ben yakındaki işletmedeyim. Servisin konumu elimde.",
         "agreement": "Motosikleti teslim alma ve bırakma noktalarıyla taşıma ücretini birlikte teyit edin."
+      },
+      "mapNotes": {
+        "0": "pickup"
       }
     }
   },
@@ -305,6 +312,9 @@
         "answer": "Gittiğiniz yönü ve geçtiğiniz son çıkışı yazın. Aracı görmek veya fotoğraf çekmek için taşıt yoluna girmeyin.",
         "example": "Şehir merkezine doğru giden taraftayım. Son geçtiğim çıkışın adını telefonda verebilirim.",
         "agreement": "Yardım aracının ulaşabileceği yol tarafını ve güvenli buluşma yerini teyit edin."
+      },
+      "mapNotes": {
+        "0": "pickup"
       }
     }
   },
@@ -425,6 +435,9 @@
         "answer": "Gittiğiniz yön, en son geçtiğiniz kavşak ve erişilebilir yol tarafı konum pinini tamamlar. Ekip için taşıt yoluna çıkmayın.",
         "example": "Motosiklet merkeze giden tarafta. Karşı şeritteki akaryakıt istasyonu pinin yanında görünüyor.",
         "agreement": "İlk aramada aracın bulunduğu yol tarafını ve beklediğiniz güvenli yeri netleştirin."
+      },
+      "mapNotes": {
+        "0": "pickup"
       }
     }
   },
@@ -515,6 +528,9 @@
         "answer": "Ekrandaki yazıyı hatırladığınız biçimde ve aracı nerede durdurduğunuzu söyleyin. Yardım görüşmesi için tekrar sürüş yapmanız gerekmez.",
         "example": "Bağlantı yolundan çıktıktan sonra uyarı gördüm ve aracı güvenli bir yerde durdurdum.",
         "agreement": "İlk yardım seçeneğini, taşıma gerekirse aracın bırakılacağı servisi belirtin."
+      },
+      "mapNotes": {
+        "2": "pickup"
       }
     }
   },
@@ -635,6 +651,9 @@
         "answer": "Motosikletin hareket ettirilmeden durduğu yeri ve gözlenen belirtiyi anlatın. Zinciri elle düzeltmeye ya da aracı sürerek denemeye gerek yoktur.",
         "example": "Zincir tarafında sorun fark ettim ve sürüşü bıraktım. Motosiklet yan yoldaki park alanında.",
         "agreement": "Sahadaki durum için uygun taşıma ve servise teslim seçeneğini görüşün."
+      },
+      "mapNotes": {
+        "2": "dropoff"
       }
     }
   },
@@ -725,6 +744,9 @@
         "answer": "Sadece yakınınızdaki binayı değil, aracın bulunduğu yol tarafını ve kullanılabilir yaklaşımı da söyleyin. Bekleme yeriniz araçtan farklıysa bunu ekleyin.",
         "example": "Araç yolun sağındaki cepte. Ben yakındaki işletmenin girişinde bekliyorum.",
         "agreement": "Ekip yaklaşırken aranacak numarayı ve araç başına kimin erişim sağlayacağını bildirin."
+      },
+      "mapNotes": {
+        "1": "pickup"
       }
     }
   },
@@ -815,6 +837,9 @@
         "answer": "Kapının açılma yönü, araçla yol arasındaki mesafe ve zeminin durumunu tarif edin. Dar kapının yaklaşık genişliği yararlı olur.",
         "example": "Araç bahçenin içinde. Kapı içeri açılıyor ve yola kadar kısa bir geçiş var.",
         "agreement": "Çekicinin yanaşacağı yeri ve anahtarın alım sırasında kimde olacağını söyleyin."
+      },
+      "mapNotes": {
+        "2": "dropoff"
       }
     }
   },
@@ -1265,6 +1290,9 @@
         "answer": "Motosikleti ve ekibin araçla erişebileceği en yakın güvenli yaklaşımı ayrı tarif edin. Yaya alanına araç girişini yönetim veya saha görevlisi teyit edebilir.",
         "example": "Motor site girişindeki yaya yolunun yanında. Araçlar yan taraftaki kapıya yanaşabiliyor.",
         "agreement": "Alım sırasında hangi kapının açık olacağını ve motoru teslim edecek kişiyi bildirin."
+      },
+      "mapNotes": {
+        "0": "pickup"
       }
     }
   },
@@ -1355,6 +1383,9 @@
         "answer": "Giriş yapılan caddeyi ve aracın yolun hangi yanında kaldığını söyleyin. Sokak numarasıyla birlikte bu bilgi yanlış yönden yaklaşmayı önler.",
         "example": "Araç tek yönlü sokakta sağda park hâlinde. Giriş ana cadde tarafından.",
         "agreement": "Yükleme veya bekleme sırasında kullanılabilecek alanı telefonda netleştirin."
+      },
+      "mapNotes": {
+        "1": "pickup"
       }
     }
   },
@@ -1565,6 +1596,9 @@
         "answer": "Bulunduğunuz yönü ve bilinen son dönüşü bildirin. Buluşmak için karşı şeride geçmeyin. Yol güvenli değilse önce güvenli bir konuma geçin.",
         "example": "Araç şehir dışı yönünde. Ekip için yakın dönüş noktasını konumla birlikte paylaşabilirim.",
         "agreement": "Yardımın yapılacağı güvenli noktayı ve araç başındaki kişiyi teyit edin."
+      },
+      "mapNotes": {
+        "2": "pickup"
       }
     }
   },
@@ -1895,6 +1929,9 @@
         "answer": "Güvenli bir yere geçip yol yönünü ve kavşağın hangi tarafında kaldığınızı söyleyin. Fotoğraf veya konum için tehlikeli bölgeye dönmeyin.",
         "example": "Kavşağı geçtikten sonra yan yoldayım. Motosiklet ana yoldan uzakta parkta.",
         "agreement": "Önce buluşma yerini, sonra taşıma gerekiyorsa servisin adresini görüşün."
+      },
+      "mapNotes": {
+        "2": "dropoff"
       }
     }
   },

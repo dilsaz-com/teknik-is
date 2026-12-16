@@ -127,3 +127,38 @@ test('Bölge dışından da okunan rehber ve dizinlerde iki doğrudan iletişim 
     assert.ok(!bar.includes(contact.contact.whatsapp));
   }
 });
+
+test('Yol yardım teklifinde seçilen konumlar doğrulanır ve e-postada harita bağlantısı olarak iletilir', async () => {
+  const vehicle={...site,serviceId:'cekici'};
+  const data={name:'Örnek',contact:'ornek@example.org',message:'Araç için çekici gerekli.',pickupCoords:'[36.9914,35.3213]',pickupLabel:'Cihaz konumu'};
+  const send=async (_url,opts)=>{
+    const mail=JSON.parse(opts.body);
+    assert.match(mail.text,/Aracın bulunduğu yer: Cihaz konumu · https:\/\/www.openstreetmap.org\/\?mlat=36.9914&mlon=35.3213/);
+    assert.ok(!mail.text.includes('Talep bölgesi:'));
+    assert.equal(mail.text.includes('Bırakış noktası: Servis · https://www.openstreetmap.org/?mlat=37.0294&mlon=35.2542'),Boolean(expectDropoff));
+    return Response.json({id:'local-test-id'});
+  };
+  let expectDropoff=false;
+  assert.equal((await submitLead(request('/teklif-iste/',data),vehicle,env,send)).status,200);
+  expectDropoff=true;
+  assert.equal((await submitLead(request('/teklif-iste/',{...data,dropoffCoords:'[37.0294,35.2542]',dropoffLabel:'Servis'}),vehicle,env,send)).status,200);
+  for(const bad of [{pickupCoords:''},{pickupCoords:'[0,0]'},{dropoffCoords:'[45,12]'},{dropoffLabel:'Seçimsiz yer'},{pickupCoords:'["36.9914","35.3213"]'}]){
+    assert.equal((await submitLead(request('/teklif-iste/',{...data,...bad}),vehicle,env,()=>assert.fail())).status,422);
+  }
+});
+
+test('Taşıma teklif ve kampanya formlarında adresler konum seçimiyle alınır',()=>{
+  for(const s of new Set(buildSites(readCatalog()).values())){
+    for(const page of publicationPages(s).filter(p=>p.type==='quote'||p.type==='campaign')){
+      const html=render(s,page);
+      const mapped=['cekici','yol-yardim','motosiklet-yardim','motosiklet-yol-yardim'].includes(s.service.id);
+      assert.equal(html.includes('data-quote-location'),mapped);
+      assert.equal(html.includes('name="area"'),!mapped);
+      if(mapped){
+        assert.equal((html.match(/id="route-map"/g)||[]).length,1);
+        assert.ok(html.includes('name="pickupCoords"')&&html.includes('name="dropoffCoords"'));
+        if(s.service.id==='cekici') assert.doesNotMatch(html,/name="detail[01]"/);
+      }
+    }
+  }
+});

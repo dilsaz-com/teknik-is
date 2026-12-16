@@ -7,9 +7,20 @@ async function load(){
   const rows=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
   return rows.map(([name,area,y,x])=>({name,area,y,x,label:normalize(name),terms:normalize(name+' '+area).split(' ')}));
 }
-self.onmessage=async({data:{id,query,center}})=>{
+self.onmessage=async({data:{id,query,center,near}})=>{
   try{
     index??=load().catch(e=>{index=undefined;throw e;});
+    if(near){
+      const [lat,lon]=near,lonScale=111320*Math.cos(lat*Math.PI/180);
+      let best=180**2,nearby='';
+      for(const row of await index){
+        const dy=(row.y-lat)*111132;
+        if(Math.abs(dy)>180)continue;
+        const d=dy*dy+((row.x-lon)*lonScale)**2;
+        if(d<best){best=d;nearby=row.name+' · '+row.area;}
+      }
+      self.postMessage({id,nearby});return;
+    }
     const words=normalize(query).split(' ').filter(Boolean);
     if(!words.length){self.postMessage({id,results:[]});return;}
     const hits=[];

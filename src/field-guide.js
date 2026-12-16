@@ -49,7 +49,11 @@ export function fieldTool(site, channel, region, displayPhone, escape) {
   }
   return `<section class="wrap field-tool" data-preparation><h2>Görüşme notlarınız</h2>
     <p>${escape(guide.quote)}</p>
-    <div class="prep-fields">${guide.checklist.map(item=>`<label>${escape(item)}<input data-note-label="${escape(item)}" maxlength="160" type="text"></label>`).join('')}</div>
+    <div class="prep-fields">${guide.checklist.map((item,i)=>{
+      const target=guide.mapNotes?.[i];
+      if(target==='pickup'||target==='dropoff')return `<div class="prep-location"><strong>${escape(item)}</strong><a class="text-link" data-prep-map="${target}" href="#teklif-${target}">Haritadan seç</a></div>`;
+      return `<label>${escape(item)}<input data-note-label="${escape(item)}" maxlength="160" type="text"></label>`;
+    }).join('')}</div>
     <button class="button secondary" type="button" data-transfer-notes hidden>Notlarımı teklif formuna ekle</button>
     <p role="status" data-note-status></p></section>`;
 }

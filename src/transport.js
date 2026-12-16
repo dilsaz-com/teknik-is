@@ -1,8 +1,9 @@
+import {transportServices,validLocation} from './locations.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {mailReady,submitLead} from './leads.js';
 
+export {transportServices};
 export const transportPath='/api/tasima/';
-export const transportServices=new Set(['cekici','yol-yardim','motosiklet-yol-yardim','motosiklet-yardim']);
 export const defaultTariff={first_km:20,first_price:1800,second_km:40,second_price:3900,revision:1};
 export const tariffSql='SELECT first_km,first_price,second_km,second_price,revision FROM transport_tariff WHERE id=1';
 export function priceFor(metres,t) {
@@ -22,9 +23,7 @@ export async function limitedBody(request,max=5000) {
     size+=value.byteLength;if(size>max){await reader.cancel();return null;}text+=decoder.decode(value,{stream:true});}}
   finally{reader.releaseLock();}
 }
-function point(p) {
-  return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=35.7&&p[0]<=42.2&&p[1]>=25.6&&p[1]<=45;
-}
+
 const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers});
 const error=(message,status)=>json({message},status);
@@ -72,7 +71,7 @@ export async function transportApi(request,site,env) {
     const raw=await limitedBody(request);
     if(raw===null)return error('İstek çok uzun.',413);
     let data;try{data=JSON.parse(raw);}catch{return error('Konumlar okunamadı.',400);}
-    if(!point(data?.from)||!point(data?.to)||Math.hypot(data.from[0]-data.to[0],data.from[1]-data.to[1])<.00005)
+    if(!validLocation(data?.from)||!validLocation(data?.to)||Math.hypot(data.from[0]-data.to[0],data.from[1]-data.to[1])<.00005)
       return error('Türkiye içinde birbirinden farklı iki nokta seçin.',422);
     const db=env.METRICS_DB;
     const t=await db.prepare(tariffSql).first();

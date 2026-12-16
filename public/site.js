@@ -53,6 +53,12 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
   const button = inquiry.querySelector('button[type=submit]');
   if (button.disabled) return;
   const result = inquiry.querySelector('.form-result');
+  const pickup = inquiry.elements.namedItem('pickupCoords');
+  if (pickup && !pickup.value) {
+    result.textContent='Aracın bulunduğu yeri konumunuzla veya haritadan seçin.';
+    inquiry.querySelector('[data-quote-gps]').focus();
+    return;
+  }
   const body = new URLSearchParams(new FormData(inquiry));
   button.disabled = true;
   result.textContent = 'Gönderiliyor…';

@@ -17,3 +17,9 @@
 .route-credit{margin-top:1.1rem;font-size:.78rem;color:var(--muted)}.route-credit a{text-decoration:underline}
 .transport [hidden]{display:none}
 @media(max-width:700px){.route-stops,.transport-heading{grid-template-columns:1fr}.transport-heading{gap:.6rem}.route-stops{gap:.6rem}.transport{padding:.85rem}.route-point{padding:.65rem}.route-rates{font-size:.85rem}}
+.quote-locations{margin:1rem 0}.quote-stop{padding:.75rem 0;border-top:1px solid var(--rule)}
+.quote-stop strong{font-size:.94rem}.quote-stop .route-actions{margin:.4rem 0 0}
+.quote-locations button{min-height:44px;font:600 .9rem/1.25 'DM Sans',sans-serif}
+.quote-stop [data-selection]:not(:empty),.quote-stop [role=status]:not(:empty){margin:.4rem 0 0;font-size:.9rem;overflow-wrap:anywhere}
+.quote-locations [hidden]{display:none}.quote-locations .leaflet-control a{color:#222}
+.prep-location{display:grid;gap:.35rem;padding:.8rem 1rem;background:white;border:1px solid var(--rule);border-radius:.3rem}.quote-stop{scroll-margin-block:1rem}

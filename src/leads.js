@@ -1,3 +1,4 @@
+import {selectedPlace,transportServices} from './locations.js';
 import {countDelivery} from './counters.js';
 import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {contactBar, escape} from './ui.js';
@@ -76,11 +77,16 @@ export async function submitLead(request, site, env, send = fetch) {
   const get = name => (form.get(name) || '').trim();
   const name = get('name'), contact = get('contact'), message = get('message'), area = get('area');
   const quote = url.pathname === '/teklif-iste/';
+  const mapped = quote && transportServices.has(site.serviceId) && form.has('pickupCoords');
+  const pickup = mapped && selectedPlace(form,'pickup');
+  const dropoff = mapped && selectedPlace(form,'dropoff');
+  if (mapped && (!pickup || ((get('dropoffCoords') || get('dropoffLabel')) && !dropoff)))
+    return reply(422,'Aracın konumunu telefondan veya haritadan seçin. Eklediğiniz bırakış noktasını kontrol edin.');
   const details = quote ? site.quoteFields.map((label,i)=>({label,value:get('detail'+i)})) : [];
   const phoneValid = /^\+?[\d() .-]+$/.test(contact) && /^\d{7,15}$/.test(contact.replace(/\D/g,''));
   if (get('website') || !name || name.length > 90 || /[\r\n]/.test(name) || contact.length > 160 ||
       (!emailPattern.test(contact) && !phoneValid) || message.length < 10 || message.length > 2400 ||
-      (quote && (!area || area.length > 120 || details.some(d=>d.value.length > 160))))
+      (quote && ((!mapped && (!area || area.length > 120)) || details.some(d=>d.value.length > 160))))
     return reply(422,'Adınızı, geçerli bir telefon veya e-posta adresini, mesajınızı ve istenen bölge bilgisini kontrol edin.');
   if (!mailReady(env)) return reply(503,unavailable);
   if (env.LEAD_LIMIT) {
@@ -91,7 +97,7 @@ export async function submitLead(request, site, env, send = fetch) {
   const text = [kind, 'Yayın: '+site.domain, 'Hizmet: '+site.serviceName, 'Bölge: '+site.regionName,
     ...(campaignSources.has(get('kaynak')) ? ['Açılış sayfası: '+get('kaynak')] : []),
     '', 'Ad: '+name, 'Geri dönüş: '+contact,
-    ...(quote ? ['Talep bölgesi: '+area, ...details.filter(d=>d.value).map(d=>d.label+': '+d.value)] : []), '', message].join('\n');
+    ...(quote ? [...(mapped ? ['Aracın bulunduğu yer: '+pickup,...(dropoff?['Bırakış noktası: '+dropoff]:[])] : ['Talep bölgesi: '+area]), ...details.filter(d=>d.value).map(d=>d.label+': '+d.value)] : []), '', message].join('\n');
   const payload = {from:env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL, to:[env.LEAD_TO_EMAIL],
     subject:kind+' · '+site.serviceName+' · '+site.regionName, text};
   if (emailPattern.test(contact)) payload.reply_to = contact;
