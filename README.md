@@ -251,7 +251,7 @@ Ana portalda konuma göre bölge önerisi, ihtiyaç metninden hizmet bulma ve uy
 
 Üretimde `migrations/0007-operations.sql` dosyasını önceki geçişlerin ardından `METRICS_DB` üzerinde uygulayın. Cloudflare’daki `admin.rnxyardim.com` için proxied DNS ve uygulamaya bağlı wildcard Worker rotası gerekir. `PAYMENTS` servisi `giris` SMS amacını desteklemelidir. Yeni iş ortağı başvuruları sistemin mevcut Resend ayarlarıyla bildirilir. Yönetim, müşteri ve iş ortağı ekranları dizine kapalıdır.
 
-Dosyalar D1 içinde parçalar halinde saklanır. Talep için bir görsel veya kısa video, başvuru için bir PDF veya görsel kabul edilir. Dosya başına 4 MiB, UTC günü başına 24 MiB, toplam yükleme için 700 MiB sınırı vardır. Yönetici erişimi 30 günle sınırlıdır. Otomatik kalıcı silme görevi etkin değildir. Saklama ve silme takvimini işletmenin veri politikası ile ayrıca belirleyin. Kimlik ve banka bilgileri yüklenmemelidir. `AI` Workers AI bağlantısı yalnız ayrı izinle hizmet önerisi ve yöneticinin başlattığı JPEG ön incelemesi için kullanılır. Günlük sınırlar 40 metin ve 10 görseldir. Görüşme özeti yerel olarak hazırlanır.
+Dosyalar D1 içinde parçalar halinde saklanır. Talep için bir görsel veya kısa video, başvuru için bir PDF veya görsel kabul edilir. Dosya başına 4 MiB, UTC günü başına 24 MiB, toplam yükleme için 700 MiB sınırı vardır. Yönetici erişimi 30 günle sınırlıdır. Otomatik kalıcı silme görevi etkin değildir. Saklama ve silme takvimini işletmenin veri politikası ile ayrıca belirleyin. Kimlik ve banka bilgileri yüklenmemelidir. `AI` Workers AI bağlantısı izinli hizmet önerileri, fotoğraf değerlendirmesi ve RNX Asistan için kullanılır. Hizmet önerisi için günlük sınır 40 istektir. Görüşme özeti yerel olarak hazırlanır.
 
 ### Taleplerim ekranına giriş
 
@@ -277,3 +277,13 @@ Cloudflare Worker değişkenlerini ve gizli anahtarlarını aşağıdaki adlarla
 | Search Console | `sc-domain:rnxyardim.com` mülküne yetkili `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET` ve `GSC_REFRESH_TOKEN` veya geçici `GSC_ACCESS_TOKEN`. Site haritası gönderimi için yazma izni gerekir. |
 
 `npm run build:cloudflare` katalog ve testleri çalıştırır, Worker paketini ve yönetim raporunu üretir. `test/operations.test.js` dış servisleri taklit ederek giriş, müşteri ve iş ortağı yetkileri, atama, tahsilat, Google sorguları, dosya erişimi ve fotoğraf iznini sınar.
+
+### RNX Asistan
+
+Önce `METRICS_DB` üzerinde `migrations/0009-assistant.sql` dosyasını ve ödeme Worker’ında `assistant` türündeki sabit bildirim şablonunu yayımlayın. Mevcut AI, D1 ve PAYMENTS bağlantıları kullanılır. Eski fotoğraf izinleri yalnızca yönetici değerlendirmesi içindir. Geçmiş notlar müşteriye açılmaz.
+
+- İletişim ve teklif formunda yeni izin veren müşteri cep telefonu kullanır. İlk analiz yalnızca açıklama ve seçili fotoğrafla yapılır. Video incelenmez. Taşıma siparişinde hizmet türü ve isteğe bağlı soru kullanılır. Sipariş kesinleşmeden veya geri arama talebi kaydedilmeden analiz başlamaz.
+- Müşteri SMS ile giriş yapar. Henüz doğrulanmamış talebini takip numarasıyla hesabına ekler. SMS bağlantısındaki numara yalnızca talebi seçer. Tek başına erişim sağlamaz. Asistan yanıtı, teknik gözlem ve görüşme önerisi yönetici panelinde görüntülenir. Atanan ekip yalnızca kabul ettiği ve halen yürüttüğü işin teknik özetini alır.
+- Mesaj başına bir JPEG gönderilebilir. Tarayıcı fotoğrafı en fazla 550.000 bayta küçültür. Sohbet fotoğrafları için erişim 30 gündür. Eski sohbet fotoğrafları bir sonraki fotoğraf yüklemesinde temizlenir. Metin geçmişi kayıtlı kalır. Son altı soru ve yanıt, yeni mesajla birlikte modele iletilir. İletişim ve konum alanları eklenmez.
+- Asistanın günlük metin kotası 100, yöneticiyle ortak görsel kotası 10 istektir. Bir talep en çok 100 mesaj içerir. Hazır yanıt için bir SMS gönderimi ayrılır. Numara başına saatlik sınır doğrulanmamış taleplerde 5, doğrulanmış taleplerde 20 bildirimdir. Belirsiz SMS sonuçları ücretli tekrarları önlemek için yeniden gönderilmez. SMS durumu yanıtın yanında yöneticiye gösterilir.
+- Model yanıt veremezse hizmet talebi korunur. Müşteri sohbetten yeniden deneyebilir. SMS’e özel mesaj, fotoğraf veya erişim anahtarı eklenmez.

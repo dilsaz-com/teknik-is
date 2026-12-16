@@ -284,6 +284,8 @@
   const frame=el('[data-card-panel] iframe'), check=el('[data-check]'), storageName='rainix-tasima-siparis';
   const edit=el('[data-edit-trip]'),cancel=el('[data-cancel-trip]'),confirmCancel=el('[data-confirm-cancel]');
   const controls=el('[data-trip-controls]'),lockNote=el('[data-payment-lock]'),receipt=el('[data-trip-complete]');
+  const towAi=el('[data-tow-ai]'),towQuestion=el('[data-tow-question]');
+  if(towAi)towAi.onchange=()=>{towQuestion.hidden=!towAi.checked;};
   const defaultPhoneHint=phone.placeholder;
   let timer,finished=false,busy=false,replacementKey=null;
   function remember(value){try {if(value)sessionStorage.setItem(storageName,value);else sessionStorage.removeItem(storageName);}catch{}}
@@ -322,7 +324,7 @@
     }
     if(!keepStops)phone.value='';
     for(const name of ['offer-title','offer-note','card-total','later-total','sms-note'])el('[data-'+name+']').textContent='';
-    form.reset();
+    form.reset();if(towQuestion)towQuestion.hidden=true;
   }
   function focusTrip(title){
     title.focus({preventScroll:true});
@@ -339,6 +341,9 @@
     const callback=r.state==='callback',title=el('#trip-complete-title');
     title.textContent=callback?'Geri arama talebiniz alındı':'Siparişiniz alındı';
     el('[data-trip-reference]').textContent='Takip no: '+r.reference;
+    const tracking=receipt.querySelector('a');
+    tracking.href='https://rnxyardim.com/taleplerim/#asistan-'+r.reference;
+    tracking.textContent='Taleplerim ve RNX Asistan';
     el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
       r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';
     el('[data-total-value]').textContent=callback?'':amount(r.finalMinor/100);
@@ -392,6 +397,7 @@
     e.preventDefault();if(!offer||submitting||locked||finished)return;
     const action=offer.kind==='fixed'?'odeme':'talep';
     const order=payload();
+    if(towAi?.checked){order.assistant=true;order.question=towQuestion.querySelector('textarea').value;}
     submitting=true;el('[data-buy]').disabled=true;result.textContent='';toggleCancel(false);
     lockRoute(true);
     try{

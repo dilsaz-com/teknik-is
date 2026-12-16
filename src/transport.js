@@ -3,6 +3,7 @@ import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {transportOrder} from './transport-order.js';
 import {trackingFor,confirmReceipt} from './tracking.js';
+import {startAssistant} from './ai-chat.js';
 import {channelOf,importTransport,one,run} from './ops-data.js';
 import {mailReady,sendTransportReceipt} from './leads.js';
 import {verifyMobile,withMobileCookie,codeError,sendChallenge} from './transport-sms.js';
@@ -101,6 +102,12 @@ export async function transportApi(request,site,env) {
       try{
         const attr=await one(env.METRICS_DB,'SELECT channel FROM ops_order_source WHERE request_key=?',row.request_key);
         await importTransport(env.METRICS_DB,site,row,attr?.channel||data.channel);
+        const opt=await one(env.METRICS_DB,'SELECT question FROM ops_ai_transport WHERE request_key=?',row.request_key);
+        if(opt){
+          const job=await one(env.METRICS_DB,'SELECT * FROM ops_jobs WHERE source_key=?','tow:'+row.id);
+          await startAssistant(env,job,opt.question);
+          await run(env.METRICS_DB,'DELETE FROM ops_ai_transport WHERE request_key=?',row.request_key);
+        }
       }catch{console.error('Order sync pending');}
       try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}
       return reference;
@@ -116,8 +123,15 @@ export async function transportApi(request,site,env) {
     if(action==='fiyat')return json(await estimate(data.from,data.to,t,env,url.origin));
     if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s().-]{7,24}$/.test(data.phone)||
       !/^\d{10,15}$/.test(data.phone.replace(/\D/g,'')))return error('Alış ve bırakış noktalarını ve ulaşılabilir telefon numaranızı kontrol edin.',422);
+    const rememberQuestion=async()=>{
+      if(data.assistant!==true)return;
+      const question=typeof data.question==='string'&&data.question.trim()?data.question.trim().slice(0,500):
+        'Araç için yol yardımı beklerken ekibe hangi bilgileri hazırlamalıyım?';
+      await run(db,'DELETE FROM ops_ai_transport WHERE created<unixepoch()-86400');
+      await run(db,'INSERT OR IGNORE INTO ops_ai_transport(request_key,question) VALUES(?,?)',data.key,question);
+    };
     if(['odeme','kart','sonra'].includes(action)){
-      const response=await transportOrder(action,data,site,env,{notify,request,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
+      const response=await transportOrder(action,data,site,env,{notify,request,rememberQuestion,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
       if(action==='odeme'&&response.ok&&data.channel)try{
         await run(db,'INSERT OR IGNORE INTO ops_order_source VALUES(?,?)',data.key,channelOf(data.channel));
       }catch{}
@@ -139,6 +153,7 @@ export async function transportApi(request,site,env) {
     }
     if(row.site!==site.domain||row.phone!==data.phone.trim()||row.pickup_lat!==data.from[0]||row.pickup_lng!==data.from[1]||row.dropoff_lat!==data.to[0]||row.dropoff_lng!==data.to[1])
       return error('Bu numara başka bir talebe ait. Yeni talep başlatın.',409);
+    if(cookie)await rememberQuestion().catch(()=>{});
     const reference=await notify(row);
     return withMobileCookie(json({reference,message:receiptText(row)}),cookie);
   }catch{return error('Sisteme şu anda ulaşılamıyor. Tekrar deneyin veya çağrı merkezini arayın.',503);}

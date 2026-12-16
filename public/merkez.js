@@ -177,7 +177,7 @@ function board(){
     (before?btn('newest','En yeni'):'')+(data.more?btn('older','Daha eski talepler',jobs.at(-1).id):''));
 }
 async function detail(id){
-  const {job:j,near,log}=await call('detail',{id});
+  const {job:j,near,log,assistant}=await call('detail',{id});
   clearInterval(poll);
   const p=data.partners.find(p=>p.id===j.partner);
   const next=['yeni','arandi','plan','bitti','iptal',j.stage];
@@ -187,7 +187,8 @@ async function detail(id){
     <p>${escape(j.address)} ${link(j.lat,j.lon)}</p><p class="copy">${escape(j.message)}</p>
     <p>${smsLabel(j.sms_state)}</p>
     <p>${j.notified?'Posta iletildi':'Panel kaydı'} ${data.jobs.find(r=>r.id===id)?.hasFile?file('j'+id):''}</p>
-    ${j.ai_consent?btn('vision','Fotoğrafı değerlendir',id):''}<p id="summary">${escape(j.summary)}</p>
+    ${adminNotes(assistant)}
+    ${j.ai_consent===1?btn('vision','Fotoğrafı değerlendir',id):''}<p id="summary">${escape(j.summary)}</p>
     <h3>${p?'Ekip · '+escape(p.name):'Müsait iş ortakları'}</h3>
     ${!p&&['yeni','arandi','plan'].includes(j.stage)?near.map(n=>`<div class="row">${escape(n.name)} · ${n.km==null?'Konum yok':n.km+' km kuş uçuşu'}${btn('assign','Teklif ilet',n.id)}</div>`).join('')||'<p>Şu anda uygun ekip yok.</p>':''}
     ${link(j.live_lat,j.live_lon,'Canlı konum')}<h3>İşlem geçmişi</h3>
@@ -242,17 +243,150 @@ async function reports(){
     ${r.audit.map(x=>'<p>'+escape(x.url)+' · '+escape(x.coverage)+' · '+time(x.checked)+'</p>').join('')}</form>`;
   if(r.heat.length)await plot(r.heat.map(h=>[h.lat,h.lon,h.n+' talep','#d25615',Math.min(45,8+4*Math.sqrt(h.n))]));
 }
+// The URL fragment selects a request only after the account check.
+const selectedRef=()=>mine&&location.hash.match(/^#asistan-([1-9]\d{5})$/)?.[1];
+const pendingAi=s=>['pending','upload'].includes(s);
+const aiLabel=s=>s==='ready'?'Yanıtı gör ve yaz':pendingAi(s)?'Yanıt hazırlanıyor…':s?'Sohbete dön':'Asistana sor';
+const stamp=t=>new Date(t*1000).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
+const spark='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3M19 0Q19.5 4.5 24 5Q19.5 5.5 19 10Q18.5 5.5 14 5Q18.5 4.5 19 0"/></svg>';
+let chatTimer;
+function clearChat(){
+  clearTimeout(chatTimer);
+  if(selectedRef())history.replaceState(null,'',location.pathname);
+}
+function assistantButton(j){
+  return `<button type="button" class="ask-rnx" data-act="assistant" data-id="${j.id}"><span>${spark} RNX Asistan</span><span>${aiLabel(j.aiState)} →</span></button>`;
+}
+function adminNotes(turns){
+  if(!turns?.length)return '';
+  return `<section class="ai-notes"><b>RNX Asistan</b>${turns.map(t=>t.answer?`<details ${t===turns[0]?'open':''}><summary>${stamp(t.answered)} · ${smsLabel(t.sms)}</summary>
+    <p>${escape(t.answer)}</p>${t.technical?'<b>Teknik ön değerlendirme</b><p>'+escape(t.technical)+'</p>':''}
+    ${t.operator?'<b>Görüşme için öneri</b><p>'+escape(t.operator)+'</p>':''}</details>`:
+    '<p>'+(pendingAi(t.state)?'Yanıt hazırlanıyor.':'Yanıt alınamadı. Müşteri tekrar deneyebilir.')+'</p>').join('')}</section>`;
+}
+async function openChat(j){
+  clearTimeout(chatTimer);clearInterval(poll);
+  history.replaceState(null,'',location.pathname+'#asistan-'+j.ref);
+  screen.innerHTML=`<section id="chat" class="box" aria-label="Talebe özel sohbet">
+    <div class="chat-top">${btn('closeChat','← Taleplerim','','light')}<span>Takip no · ${escape(j.ref)}</span></div>
+    <div class="chat-heading"><span>${spark}</span><div><h2 tabindex="-1">RNX Asistan</h2>${escape(service(j.service))}</div></div>
+    <p class="chat-info">Yapay zekâ yanıtları ön bilgi verir ve hatalı olabilir. Acil tehlikede 112’yi arayın.</p>
+    <div id="dialogue" role="log" aria-live="polite"><p>Sohbet yükleniyor…</p></div>
+    <form id="compose" data-id="${j.id}" hidden>
+      <label>Mesajınız<textarea name="message" rows="3" maxlength="1200" placeholder="Bir ayrıntı ekleyin veya soru sorun…"></textarea></label>
+      <div class="attachment" hidden><img alt="Eklenecek fotoğraf" width="80" height="70">${btn('removeImage','Kaldır','','link')}</div>
+      <p class="chat-info">Mesajınız, son yazışmalar ve eklediğiniz fotoğraf Cloudflare yapay zekâ modeliyle incelenir. RNX yanıtı, işi kabul eden ekip teknik özeti görür. Fotoğrafa 30 gün erişebilirsiniz. Kişisel bilgi eklemeyin.</p>
+      <label class="tick"><input type="checkbox" name="consent" required> İncelemeye ve yanıt hazır olunca SMS almaya izin veriyorum.</label>
+      <p role="alert" id="chat-error"></p>
+      <div class="chat-controls"><label class="pick">＋ Fotoğraf ekle<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-label="Bir fotoğraf ekle"></label>
+      <button type="submit">Gönder →</button></div>
+    </form></section>`;
+  $('#chat h2').focus({preventScroll:true});$('#chat').scrollIntoView({block:'start'});
+  const f=$('#compose');
+  f.elements.photo.onchange=async()=>{
+    const pick=f.elements.photo,file=pick.files[0];
+    resetPhoto(f,false);if(!file)return;
+    const button=f.querySelector('[type=submit]');
+    button.disabled=true;$('#chat-error').textContent='Fotoğraf hazırlanıyor…';
+    try{
+      const jpeg=await scalePhoto(file);
+      if(!f.isConnected||file!==pick.files[0])return;
+      $('.attachment img').src=jpeg;$('.attachment').hidden=false;$('#chat-error').textContent='';
+    }catch{
+      if(f.isConnected&&file===pick.files[0]){resetPhoto(f);$('#chat-error').textContent='Fotoğraf okunamadı. 10 MB veya daha küçük bir JPEG, PNG ya da WebP seçin.';}
+    }finally{if(!pick.files[0]||file===pick.files[0])button.disabled=false;}
+  };
+  await refreshChat(f);
+}
+function resetPhoto(f,clear=true){
+  if(clear)f.elements.photo.value='';
+  f.querySelector('.attachment').hidden=true;
+  f.querySelector('.attachment img').removeAttribute('src');
+  delete f.dataset.client;
+}
+async function scalePhoto(file){
+  if(file.size>10485760||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error();
+  const image=await createImageBitmap(file);
+  try{
+    const c=document.createElement('canvas'),ctx=c.getContext('2d');
+    const scale=Math.min(1,1080/Math.max(image.width,image.height));
+    c.width=Math.max(1,Math.round(image.width*scale));c.height=Math.max(1,Math.round(image.height*scale));
+    ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(image,0,0,c.width,c.height);
+    for(const q of [.8,.62,.45,.3]){
+      const jpeg=c.toDataURL('image/jpeg',q);
+      if(jpeg.length<733300)return jpeg;
+    }
+    throw Error();
+  }finally{image.close();}
+}
+async function refreshChat(f){
+  if(!f.isConnected)return;
+  try{renderChat(f,await call('conversation',{id:Number(f.dataset.id)}));}
+  catch(e){
+    if(!f.isConnected)return;
+    if(e.status===401)return handle(e);
+    $('#dialogue').innerHTML='<p>Sohbet yüklenemedi.</p>'+btn('refreshChat','Yeniden yükle');
+  }
+}
+function renderChat(f,{turns}){
+  if(!f.isConnected)return;
+  clearTimeout(chatTimer);
+  const last=turns.at(-1),waiting=pendingAi(last?.state);
+  const thread=$('#dialogue');
+  thread.innerHTML=turns.map(t=>`<div class="chat-message from-user"><b>Siz</b><time>${stamp(t.started)}</time>
+    ${t.hasPhoto?'<img loading="lazy" alt="Paylaştığınız fotoğraf" src="/api/merkez/chat-photo?turn='+t.id+'">':''}
+    <p>${escape(t.question)}</p></div>${t.answer?`<div class="chat-message from-ai"><b>RNX Asistan</b><time>${stamp(t.answered)}</time><p>${escape(t.answer)}</p></div>`:''}`).join('')||
+    '<p>Bu talep için ilk sorunuzu yazın. Dilerseniz mesajınıza bir fotoğraf ekleyin.</p>';
+  if(waiting){
+    thread.insertAdjacentHTML('beforeend','<p class="thinking">'+spark+(last.state==='upload'?'Fotoğraf bekleniyor…':'Yanıt hazırlanıyor…')+'</p>');
+    chatTimer=setTimeout(()=>refreshChat(f),3500);
+  }else if(last&&!last.answer){
+    thread.insertAdjacentHTML('beforeend','<p>'+(last.state==='limited'?'Günlük kapasite doldu. Yarın tekrar deneyebilirsiniz.':'Bu mesaja yanıt alınamadı. Talebiniz kayıtlı.')+'</p>'+btn('retryAi','Yanıtı tekrar iste',last.id));
+  }
+  f.dataset.after=last?.id||0;
+  f.hidden=waiting;
+  if(turns.length>1)thread.scrollTop=thread.scrollHeight;
+}
+async function sendChat(f,retry){
+  const error=$('#chat-error'),button=f.querySelector('button[type=submit]'),image=f.querySelector('.attachment img');
+  error.textContent='';
+  if(!f.elements.consent.checked){f.elements.consent.reportValidity();return;}
+  const message=f.elements.message.value.trim(),photo=image.getAttribute('src')?.split(',')[1];
+  if(!retry&&!message&&!photo){error.textContent='Mesaj yazın veya bir fotoğraf seçin.';return;}
+  if(!retry&&f.elements.photo.files.length&&!photo){error.textContent='Fotoğraf hazırlanıyor.';return;}
+  const id=Number(f.dataset.id);
+  f.dataset.client ||= crypto.randomUUID().replaceAll('-','');
+  const payload=retry?{id,turn:retry,consent:true}:{id,consent:true,after:Number(f.dataset.after),message,photo,client:f.dataset.client};
+  button.disabled=true;button.textContent='Gönderiliyor…';
+  f.elements.message.readOnly=true;f.elements.photo.disabled=true;
+  try{
+    const response=await call(retry?'retry-ai':'ask',payload);
+    if(!retry){resetPhoto(f);f.elements.message.value='';}
+    renderChat(f,response);
+  }catch(e){
+    if(e.status===401)throw e;
+    if(e.status===409)await refreshChat(f);
+    error.textContent=e instanceof TypeError?'Bağlantınızı kontrol edip tekrar deneyin.':e.message;
+  }finally{
+    button.disabled=false;button.textContent='Gönder →';f.elements.message.readOnly=false;f.elements.photo.disabled=false;
+  }
+}
+
 function customer(){
   if(tab==='Arkadaşını davet et'){
     screen.innerHTML=`<section class="box"><h2>Davet bağlantınız</h2><p>Arkadaşınız bağlantınızı açarak başvurduğunda davet kodunuz eklenir. İndirim aktif kampanya koşullarına bağlıdır.</p>${data.ref?'<a href="https://wa.me/?text='+encodeURIComponent('RNX Yardım · https://rnxyardim.com/?davet='+data.ref)+'">WhatsApp ile paylaş ↗</a> · '+escape(data.ref):btn('invite','Bağlantı oluştur')}</section>`;return;
   }
-  const claim=data.claim?'<form class="box" data-form="claim"><h2>Talebinizi ekleyin</h2><p>Talebiniz alındığında ekranda veya bilgilendirme SMS’inde gördüğünüz takip numarasını girin.</p>'+input('Takip numarası','ref','','placeholder="6 haneli takip numarası" autocomplete="off" required maxlength="20"')+'<button>Talebi görüntüle</button></form>':'';
+  const requested=selectedRef(),target=data.jobs.find(j=>j.ref===requested);
+  if(target)return openChat(target);
+  if(requested&&!data.claim)inform('Bu talep hesabınızda bulunamadı. Talepte kullandığınız numarayla giriş yapın.');
+  const claim=data.claim?'<form class="box" data-form="claim"><h2>Talebinizi ekleyin</h2><p>Talebiniz alındığında ekranda veya bilgilendirme SMS’inde gördüğünüz takip numarasını girin.</p>'+input('Takip numarası','ref',requested||'','placeholder="6 haneli takip numarası" autocomplete="off" required maxlength="20"')+'<button>Talebi görüntüle</button></form>':'';
   const history=data.past?.length?`<details class="box past" ${data.jobs.length?'':'open'}><summary>Geçmiş taşıma talepleri (${data.past.length})</summary><p>Bu kayıtlara ait canlı durum bilgisi bulunmuyor.</p>${data.past.map(j=>`<div class="row"><strong>Takip no: ${escape(j.ref)}</strong><small>${time(j.created)}</small></div>`).join('')}</details>`:'';
   const pins=data.jobs.filter(j=>j.live_lat!=null);
   const wa='https://wa.me/905425318856?text=';
   screen.innerHTML=claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
     <h3>${money(j.amount)} ${j.collected?'· Tahsil edildi':''}</h3>
     <a href="${wa+encodeURIComponent('Merhaba, '+j.ref+' numaralı talebimin durumunu öğrenmek istiyorum.')}">WhatsApp ile sor ↗</a>
+    ${assistantButton(j)}
     ${j.stage==='bitti'&&j.verified?(j.rating?'<p>Değerlendirmeniz · '+j.rating+'/5</p>':`<form data-form="review" data-id="${j.id}"><h3>Hizmetten memnun kaldınız mı?</h3>
     <label>Puanınız<select name="rating" required><option value="">Seçin</option>${[5,4,3,2,1].map(n=>'<option value="'+n+'">'+'★'.repeat(n)+'</option>').join('')}</select></label>
     <label>Yorumunuz<textarea name="review" maxlength="450"></textarea></label><p>Yorumunuz adınız olmadan yayımlanabilir. Kişisel bilgi yazmayın.</p><button>Değerlendir</button></form>`):''}
@@ -284,6 +418,7 @@ function teamView(){
     (watch?btn('stop','Konum paylaşımını durdur'):'')+`<div class="grid">${jobs.map(j=>`<article class="box">${title(j)}<p>Hizmet ${money(j.amount)} · Payınız ${money(share(j))}</p>
     <p class="call-brief"><b>Görüşme özeti</b><br>${escape([j.urgent?'Acil':null,j.callback?'Geri arama':null,service(j.service),j.region,j.appointment?.replace('T',' '),j.message?.split('\n').at(-1)?.slice(0,160)].filter(Boolean).join(' · '))}</p>
     <p>${escape(j.address)} ${link(j.lat,j.lon)}</p><p>${escape(j.contact)} ${escape(j.message)}</p>
+    ${j.technical?'<div class="ai-notes"><b>RNX Asistan · Teknik ön değerlendirme</b><p>'+escape(j.technical)+'</p></div>':''}
     ${j.stage==='teklif'?btn('accept','Kabul et',j.id)+btn('reject','Reddet',j.id,'light'):j.stage==='kabul'?btn('drive','Yola çıktım',j.id):j.stage==='yolda'?btn('arrive','Adrese ulaştım',j.id):j.stage==='sahada'?btn('finish','Tamamlama onayı iste',j.id):''}
     ${['sahada','yolda'].includes(j.stage)&&!watch?btn('live','Canlı konumumu paylaş',j.id,'light'):''}</article>`).join('')||empty('Bekleyen iş yok. Profilim bölümünden müsaitliğinizi güncelleyebilirsiniz.')}</div>`;
 }
@@ -294,7 +429,7 @@ async function load(quiet=false){
   if(admin&&tab==='Reklam ve SEO')return reports();
   const fresh=await call(admin?(tab==='Tarifeler'?'settings':'board'):team?'team':'mine',{before,ticket:!admin&&!quiet?readTicket():undefined});
   if(!admin&&!quiet)keepTicket(null);
-  if(quiet&&(busy||screen.querySelector('form[data-editing]')))return;
+  if(quiet&&(busy||screen.querySelector('form[data-editing],#chat')))return;
   if(quiet&&admin&&fresh.jobs.some(j=>j.stage==='yeni'&&!data.jobs.some(x=>x.id===j.id)))inform('Yeni bir talep alındı.');
   if(team){
     const offers=fresh.jobs.filter(j=>j.stage==='teklif').map(j=>j.id);
@@ -309,6 +444,7 @@ async function load(quiet=false){
   if(map){map.remove();map=null;}
   if(admin){if(tab==='Tarifeler')settings();else await board();}
   else if(team)teamView();else await customer();
+  if($('#chat'))return;
   if(['İşlerim','Taleplerim','Harita','Genel bakış'].includes(tab))poll=setInterval(()=>{
     if(!busy&&!document.hidden&&!screen.querySelector('input:focus,select:focus,textarea:focus,form[data-editing]'))load(true).catch(handle);
   },20000);
@@ -334,6 +470,11 @@ function live(j){
 window.addEventListener('pagehide',()=>{if(watch){navigator.geolocation.clearWatch(watch.num);watch=null;}});
 async function action(key,val){
   const id=Number(val);
+  if(key==='assistant')return openChat(data.jobs.find(j=>j.id===id));
+  if(key==='refreshChat')return refreshChat($('#compose'));
+  if(key==='retryAi')return sendChat($('#compose'),id);
+  if(key==='removeImage')return resetPhoto($('#compose'));
+  if(key==='closeChat'||key==='tab'||key==='logout')clearChat();
   if(key==='tab'){tab=val;before=undefined;filter='';search='';}
   if(key==='changePhone'){login();$('#login [name=phone]').focus();return;}
   if(key==='resend')return submitLogin($('#login'),true);
@@ -384,6 +525,7 @@ const minor=s=>s===''?null:Math.round(Number(s)*100);
 async function save(f){
   const key=f.id||f.dataset.form,id=Number(f.dataset.id),v=Object.fromEntries(new FormData(f));
   if(key==='login')return submitLogin(f);
+  if(key==='compose')return sendChat(f);
   if(key==='update'){
     if((v.collected||v.settled||v.apply||v.stage==='iptal'||v.stage==='bitti')&&!confirm('Durum ve mali kayıtlar kaydedilsin mi?'))return;
     await call('update',{...v,id,amount:minor(v.amount),revision:+f.dataset.revision});
@@ -398,7 +540,7 @@ async function save(f){
   }else if(key==='review')await call(key,{...v,id,rating:+v.rating});
   else if(['inspect','approve','claim'].includes(key))await call(key,{...v,id});
   else return;
-  await load();inform('Kaydedildi.');
+  await load();if(!$('#chat'))inform('Kaydedildi.');
 }
 async function task(fn){
   if(busy)return;busy=true;inform('');document.body.setAttribute('aria-busy','true');
@@ -411,6 +553,7 @@ document.addEventListener('submit',e=>{e.preventDefault();task(()=>save(e.target
 document.addEventListener('input',e=>{
   const f=e.target.form;
   if(f)f.dataset.editing='1';
+  if(f?.id==='compose'&&e.target.name==='message')delete f.dataset.client;
   if(e.target.name==='phone'&&f?.id==='login'&&!f.dataset.challenge&&f.dataset.retry){
     delete f.dataset.retry;
     $('#login-error').textContent='';
@@ -423,5 +566,6 @@ document.addEventListener('change',e=>{
   if(e.target.id==='month'){month=e.target.value;task(()=>reports());}
 });
 if(!admin&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(mine)window.addEventListener('hashchange',()=>{clearTimeout(chatTimer);tab='Taleplerim';task(()=>load());});
 task(()=>load());
 })();

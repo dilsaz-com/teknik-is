@@ -28,7 +28,7 @@ async function closeOrder(db,order,edit){
   return json({state:'cancelled'});
 }
 
-export async function transportOrder(action,data,site,env,{quote,notify,request}) {
+export async function transportOrder(action,data,site,env,{quote,notify,request,rememberQuestion}) {
   const db=env.METRICS_DB;
   const get=()=>db.prepare('SELECT * FROM transport_orders WHERE request_key=? AND site=?').bind(data.key,site.domain).first();
   let order=await get();
@@ -46,6 +46,7 @@ export async function transportOrder(action,data,site,env,{quote,notify,request}
         AND NOT EXISTS(SELECT 1 FROM transport_requests WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING`)
         .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.revision,q.revision,data.key).run();
       created=inserted.meta.changes===1;
+      if(created&&rememberQuestion)await rememberQuestion().catch(()=>console.error('RNX transport assistant unavailable'));
       order=await get();
     }
     if(!order||order.phone!==data.phone.trim()||order.price!==data.price||order.revision!==data.revision||

@@ -89,7 +89,12 @@ export function transportForm(region,headline,motorcycle,guide) {
       <button type="button" data-confirm-cancel>Evet, iptal et</button></div></div>
     <p class="use-note" data-payment-lock hidden></p>
     <dl class="trip-summary"><dt>${pickup}</dt><dd data-trip-from></dd><dt>${dropoff}</dt><dd data-trip-to></dd></dl>
-    <p data-offer-note></p><form data-transport-request><p class="use-note" data-sms-note></p><button class="button primary" type="submit" data-buy>Hizmeti satın al</button></form>
+    <p data-offer-note></p><form data-transport-request>
+      <div class="assistant-opt">
+        <label class="ai-choice"><input type="checkbox" data-tow-ai> <span><b>RNX Asistan’dan hazırlık önerisi al</b><br>Hizmet türümün ve sorumun Cloudflare yapay zekâ modeliyle incelenmesine izin veriyorum.</span></label>
+        <div data-tow-question hidden><label>Asistana sorunuz (isteğe bağlı)<textarea maxlength="500" rows="2" placeholder="Örneğin, aracım çalışmıyor. Ekip gelene kadar ne hazırlamalıyım?"></textarea></label>
+        <p class="use-note">Yanıt hazır olunca SMS gelir. Teknik özeti RNX ve işi kabul eden ekip görebilir. Adres, plaka veya kişisel bilgi yazmayın.</p></div>
+      </div><p class="use-note" data-sms-note></p><button class="button primary" type="submit" data-buy>Hizmeti satın al</button></form>
     <section data-payment-options hidden aria-label="Ödeme seçenekleri"><h4>Nasıl ödemek istersiniz?</h4>
     <div class="payment-choices"><button type="button" data-card>Kartla şimdi öde <strong data-card-total></strong><small>%5 indirimli</small></button>
     <button type="button" data-later>Hizmet sonunda öde <strong data-later-total></strong><small>Taşıma tamamlandığında tahsil edilir</small></button></div>

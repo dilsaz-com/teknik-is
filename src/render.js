@@ -123,10 +123,13 @@ export function render(site, page = {type:'home', path:'/'}) {
       <p class="use-note">Türkiye saatiyle seçin. Randevunuz ekibimiz teyit ettiğinde kesinleşir.</p>
       <label data-attachment hidden>Fotoğraf veya kısa video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"></label>
       <p class="use-note">Bir dosya, en fazla 4 MB. Kişisel bilgi içeren dosya yüklemeyin. Ekibimiz dosyaya 30 gün erişebilir.</p>
-      <label class="ai-choice" hidden><input type="checkbox" name="ai" value="1"> Fotoğrafımın ön değerlendirme için Cloudflare yapay zekâ modeliyle incelenmesine izin veriyorum.</label>
       <label>Kampanya veya davet kodu<input name="promo" maxlength="24" autocomplete="off"></label>
       <p class="use-note">Kampanya uygunluğu hizmet onayında kontrol edilir.</p>
     </details>
+    <div class="assistant-opt">
+      <label class="ai-choice"><input type="checkbox" name="ai" value="2" aria-describedby="ai-info"> <span><b>RNX Asistan’dan ön değerlendirme al</b><br>Açıklamamın ve varsa fotoğrafımın Cloudflare yapay zekâ modeliyle incelenmesine izin veriyorum.</span></label>
+      <p id="ai-info" class="use-note">Yanıt hazır olunca cep telefonunuza SMS gelir. Teknik özeti RNX ve işi kabul eden ekip görebilir. Kişisel bilgi eklemeyin. Video incelenmez.</p>
+    </div>
     ${quote?'<div data-estimate hidden><label><span></span><input name="quantity" type="number" min="1" max="1000" value="1" disabled></label><output></output></div>':''}
     <div class="trap" aria-hidden="true"><label>Web sitesi<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="use-note">${transport && quote ? 'İlk talebinizde SMS kodu istenir. Seçtiğiniz konumlar, iletişim bilginiz ve mesajınız' : 'İletişim bilginiz, mesajınız ve varsa paylaştığınız adres veya konum'}, talebinizi yanıtlamak üzere ${escape(b.name)} ekibine iletilir.</p>

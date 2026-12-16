@@ -156,7 +156,7 @@ test('Rapor ve Google bağlantıları yalnız doğru mülkü ve belirtilen kampa
 test('İzinli fotoğraf değerlendirmesi ve 30 günlük erişim sınırı',async t=>{
   const {admin,env,lead,call,db,auth}=await setup(t);
   let count=0;
-  env.AI={run:async(name,data)=>{assert.ok(data.image);count++;return {response:'Örnek değerlendirme'};}};
+  env.AI={run:async(name,data)=>{assert.match(data.messages[1].content[0].image_url.url,/^data:image\/jpeg;base64,/);count++;return {response:'Örnek değerlendirme'};}};
   const key='ac'.repeat(16);
   await lead({upload:key,ai:'1'});
   const bytes=new Uint8Array(32);bytes.set([255,216,255]);
@@ -295,4 +295,118 @@ test('Eski taşıma kayıtları yalnız doğrulanan numarada tarih ve takip numa
   db.prepare("UPDATE ops_jobs SET stage='yeni'").run();
   const live=await action('mine',{},token);
   assert.equal(live.jobs.length,1);assert.equal(live.past.length,1);
+});
+
+test('İzinli açıklama yanıtı kaydedildikten sonra bir SMS çıkar. Sohbet talep sahibiyle sınırlıdır',async t=>{
+  const {env,db,lead,action,login,admin,call}=await setup(t);
+  const sms=[],inputs=[];
+  env.PAYMENTS.sendReceipt=async data=>{
+    if(data.kind==='assistant'){
+      const turn=await one(db,"SELECT answer FROM ops_ai_turns WHERE state='ready' ORDER BY id DESC LIMIT 1");
+      sms.push({...data,saved:!!turn?.answer});
+    }
+    return true;
+  };
+  env.AI={run:async(name,input)=>{
+    inputs.push(input);
+    return {response:{answer:'Yanıt '+inputs.length,technical:'Teknik gözlem',operator:'Yönetici önerisi'}};
+  }};
+  const mobile='05000000000',customer=await login(mobile),other=await login('05000000001');
+  const a=await lead({ai:'2',message:'Su kaçağı oldu, 0500 000 00 00'});
+  await lead({ai:'2',message:'Su kaçağı oldu, 0500 000 00 00'});
+  assert.deepEqual(sms,[{kind:'assistant',reference:a.reference,phone:'905000000000',saved:true}]);
+  assert.equal(inputs.length,1);assert.doesNotMatch(JSON.stringify(inputs),/0500|Seyhan|Kat 3|Deneme/);
+  await action('conversation',{id:1},customer,404);
+  await action('claim',{ref:a.reference},customer);
+  assert.equal((await action('mine',{},customer)).jobs[0].aiState,'ready');
+  await action('conversation',{id:1},other,404);
+  await action('conversation',{id:1},'',401);
+  const initial=await action('conversation',{id:1},customer);
+  assert.doesNotMatch(JSON.stringify(initial),/Teknik gözlem|Yönetici|phone|operator/);
+  assert.equal(initial.turns[0].answer,'Yanıt 1');
+  assert.equal((await admin('detail',{id:1})).assistant[0].operator,'Yönetici önerisi');
+  const photo=btoa('\xff\xd8\xff'+'a'.repeat(15)+'\xff\xd9');
+  const msg={id:1,consent:true,client:'a'.repeat(32),after:initial.turns[0].id,message:'Evet, yalnız akşamları.',photo};
+  await action('ask',msg,other,404);
+  await action('ask',{...msg,consent:false},customer,403);
+  await action('ask',{...msg,photo:[photo,photo]},customer,422);
+  await action('ask',{...msg,photo:'nonjpeg'},customer,422);
+  await action('ask',{...msg,photos:[photo]},customer,422);
+  const result=await action('ask',msg,customer);
+  assert.equal(result.turns.length,2);assert.equal(result.turns[1].hasPhoto,1);
+  assert.equal(result.turns[1].answer,'Yanıt 2');
+  assert.match(JSON.stringify(inputs[1]),/Yanıt 1/);assert.match(JSON.stringify(inputs[1]),/image_url/);
+  await action('ask',msg,customer);
+  await action('ask',{...msg,client:'b'.repeat(32)},customer,409);
+  assert.equal(inputs.length,2);assert.equal(sms.length,2);
+  const path='/api/merkez/chat-photo?turn='+result.turns[1].id;
+  assert.equal((await call(rootHost,path,null,other)).status,404);
+  assert.equal((await call(rootHost,path)).status,401);
+  const own=await call(rootHost,path,null,customer);
+  assert.equal(own.status,200);assert.match(own.headers.get('Cache-Control'),/no-store/);
+  assert.equal(Buffer.from(await own.arrayBuffer()).toString('base64'),photo);
+  db.prepare('UPDATE ops_ai_photos SET created=unixepoch()-2592001').run();
+  assert.equal((await call(rootHost,path,null,customer)).status,404);
+  db.prepare("INSERT INTO ops_partners(id,phone,name,service,status,address,lat,lon) VALUES(7,'905000000001','Ekip','sihhi-tesisat','onay','Adana',37,35)").run();
+  db.prepare("UPDATE ops_jobs SET partner=7,stage='teklif'").run();
+  assert.equal((await action('team',{},other)).jobs[0].technical,null);
+  db.prepare("UPDATE ops_jobs SET stage='kabul'").run();
+  const active=await action('team',{},other);
+  assert.equal(active.jobs[0].technical,'Teknik gözlem');
+  assert.doesNotMatch(JSON.stringify(active),/Yönetici önerisi|Yanıt 2|akşamları/);
+  db.prepare("UPDATE ops_jobs SET stage='bitti'").run();
+  assert.equal((await action('team',{},other)).jobs[0].technical,null);
+  assert.doesNotMatch(await (await call(host,'/api/merkez/reviews')).text(),/Yanıt 2|Teknik gözlem/);
+});
+
+test('Fotoğraf yüklemesi beklenir, başarısız analize SMS gönderilmez, yeniden deneme ve bildirim tekildir',async t=>{
+  const {env,db,lead,call,action,login}=await setup(t);
+  const out=[],work=[];
+  const owner=await login('05000000000');
+  env.PAYMENTS.sendReceipt=async m=>{if(m.kind==='assistant'){out.push(m);throw Error('timeout');}return true;};
+  let calls=0;
+  env.AI={run:async(name,p)=>{
+    calls++;
+    if(calls===1)throw Error('temporarily unavailable');
+    assert.ok(p.messages[1].content[0].image_url.url.startsWith('data:image/jpeg;base64,'));
+    return {response:JSON.stringify({answer:'Fotoğraf geldi',technical:'Kontrol',operator:'Soru'})};
+  }};
+  const key='ab'.repeat(16);
+  const first=await lead({upload:key,ai:'2',aiPhoto:'1'});
+  await action('claim',{ref:first.reference},owner);
+  assert.equal(calls,0);assert.equal((await action('conversation',{id:1},owner)).turns[0].state,'upload');
+  const bytes=new Uint8Array(32);bytes.set([255,216,255]);bytes.set([255,217],30);
+  assert.equal((await call(host,'/api/merkez/upload',bytes,'',{'x-rnx-upload':key})).status,200);
+  const failed=(await action('conversation',{id:1},owner)).turns[0];
+  assert.equal(failed.state,'failed');assert.equal(out.length,0);
+  env.waitForReceipt=p=>work.push(p);
+  const again={id:1,turn:failed.id,consent:true};
+  await action('retry-ai',again,owner);await Promise.all(work);
+  await action('retry-ai',again,owner,409);
+  assert.equal(out.length,1);assert.equal(calls,2);
+  assert.equal((await one(db,'SELECT sms FROM ops_ai_turns')).sms,'unknown');
+  assert.equal((await action('conversation',{id:1},owner)).turns[0].answer,'Fotoğraf geldi');
+});
+
+test('Eski izinler otomatik sohbet başlatmaz. Müşteri onayıyla iki eşzamanlı gönderim bir yanıta dönüşür',async t=>{
+  const {env,login,action,lead,db}=await setup(t);
+  const owner=await login('05000000000'),ref=(await lead()).reference;
+  await action('claim',{ref},owner);
+  let n=0;
+  const work=[];
+  env.waitForReceipt=p=>work.push(p);
+  env.AI={run:async()=>{n++;return {response:'Merhaba'};}};
+  db.prepare("UPDATE ops_jobs SET ai_consent=1,summary='Eski not'").run();
+  assert.deepEqual((await action('conversation',{id:1},owner)).turns,[]);
+  const send={id:1,consent:true,client:'b'.repeat(32),after:0,message:'Ne hazırlamalıyım?'};
+  const r=await Promise.all(['b','c'].map(x=>action('ask',{...send,client:x.repeat(32)},owner,x==='b'?200:409)));
+  await Promise.all(work);
+  assert.equal(n,1);assert.equal(r.length,2);
+  assert.equal((await action('conversation',{id:1},owner)).turns.length,1);
+  db.prepare("INSERT INTO ops_usage VALUES(date('now'),'vision',10)").run();
+  const photo=btoa('\xff\xd8\xff'+'x'.repeat(14)+'\xff\xd9');
+  await action('ask',{...send,after:1,photo,client:'d'.repeat(32)},owner);
+  await Promise.all(work);
+  assert.equal((await action('conversation',{id:1},owner)).turns[1].state,'limited');
+  assert.equal(n,1);
 });

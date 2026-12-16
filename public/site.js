@@ -74,7 +74,13 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
   const attachment=inquiry.querySelector('[type=file]')?.files[0];
   if(attachment&&attachment.size>4194304){result.textContent='4 MB veya daha küçük bir dosya seçin.';return;}
   if(!body.has('kaynak'))body.set('kaynak',window.rnxSource());
+  const assistant=body.get('ai')==='2';
+  if(assistant&&!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(body.get('contact').replace(/[ ().-]/g,''))){
+    result.textContent='RNX Asistan için cep telefonunuzu yazın veya asistan seçimini kaldırın.';
+    inquiry.elements.namedItem('contact').focus();return;
+  }
   if(attachment){
+    if(assistant&&attachment.type.startsWith('image/'))body.set('aiPhoto','1');
     inquiry.dataset.upload ||= crypto.randomUUID().replaceAll('-','');
     body.set('upload',inquiry.dataset.upload);
   }
@@ -115,7 +121,8 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
         }catch{result.append(' Dosya eklenemedi. Dosyayı WhatsApp’tan takip numaranızla paylaşabilirsiniz.');}
       }
       if(data.reference){
-        const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/';a.textContent='Taleplerim →';
+        if(assistant)result.append(' Yanıt hazır olduğunda SMS ile bilgilendirileceksiniz.');
+        const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/'+(assistant?'#asistan-'+data.reference:'');a.textContent=assistant?'RNX Asistan ile konuş →':'Taleplerim →';
         result.append(document.createElement('br'),a);
       }
       delete inquiry.dataset.upload;
@@ -168,18 +175,21 @@ async function preparePhoto(file){
     const c=document.createElement('canvas');
     c.width=Math.round(pic.width*scale);c.height=Math.round(pic.height*scale);
     c.getContext('2d').drawImage(pic,0,0,c.width,c.height);pic.close();
-    return (await new Promise(ok=>c.toBlob(ok,'image/jpeg',.78)))||file;
+    for(const quality of [.78,.60,.42]){
+      const jpeg=await new Promise(ok=>c.toBlob(ok,'image/jpeg',quality));
+      if(jpeg&&jpeg.size<=550000)return jpeg;
+    }
+    return file;
   }catch{return file;}
 }
 if(inquiry){
   const key='rnx-draft:'+location.pathname,field=name=>inquiry.elements.namedItem(name);
   const fields=['name','contact','area','message','detail0','detail1'];
-  const attachment=inquiry.querySelector('[type=file]'),ai=inquiry.querySelector('.ai-choice');
+  const attachment=inquiry.querySelector('[type=file]');
   attachment.parentElement.hidden=false;
   attachment.onchange=()=>{
     delete inquiry.dataset.upload;
-    ai.hidden=!attachment.files[0]?.type.startsWith('image/');
-    field('ai').checked=false;
+    if(attachment.files.length)field('ai').checked=false;
     attachment.setCustomValidity(attachment.files[0]?.size>4194304?'En fazla 4 MB yüklenebilir.':'');
   };
   const notice=document.createElement('p');
@@ -209,7 +219,7 @@ if(inquiry){
       sessionStorage.setItem(key,JSON.stringify(draft));expire=setTimeout(remove,1800000);
     }catch{notice.hidden=true;}
   });
-  inquiry.addEventListener('reset',()=>{remove();ai.hidden=true;attachment.setCustomValidity('');delete inquiry.dataset.upload;});
+  inquiry.addEventListener('reset',()=>{remove();attachment.setCustomValidity('');delete inquiry.dataset.upload;});
   clear.onclick=()=>{inquiry.reset();field('name').focus();};
   if(incoming.get('ara')==='1'){
     field('callback').checked=true;

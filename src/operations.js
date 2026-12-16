@@ -3,6 +3,7 @@ import {authenticated} from './counters.js';
 import {validLocation} from './locations.js';
 import {checkChallenge,codeError,sendChallenge,mobileNumber,loginTicket,restoreLogin,pendingLogin} from './transport-sms.js';
 import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,num,string} from './ops-data.js';
+import {customerAi,customerPhoto,adminAi,finishUpload,stateSQL,teamSQL} from './ai-chat.js';
 import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
@@ -18,7 +19,7 @@ const current=async(req,db)=>{
   return id&&one(db,'SELECT token,phone FROM ops_sessions WHERE token=? AND expires>unixepoch()',await hash(id));
 };
 const withFile=(kind,alias)=>`EXISTS(SELECT 1 FROM ops_files WHERE owner='${kind}'||${alias}.id AND created>=unixepoch()-2592000) hasFile`;
-const publicJobs=`SELECT id,ref,service,region,created,stage,amount,appointment,rating,method,collected,discount,verified,
+const publicJobs=`SELECT id,ref,${stateSQL},service,region,created,stage,amount,appointment,rating,method,collected,discount,verified,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lat END live_lat,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lon END live_lon
   FROM ops_jobs WHERE phone=? AND verified=1 AND stage!='arsiv' ORDER BY id DESC LIMIT 100`;
@@ -52,6 +53,7 @@ async function partnerNotification(env,target,partner){
 async function account(env,who,action,d,sites){
   const db=env.METRICS_DB;
   const phone=who.phone;
+  if(['conversation','ask','retry-ai'].includes(action))return customerAi(env,phone,action,d);
   if(action==='mine'){
     const jobs=await rows(db,publicJobs,phone);
     const ref=await one(db,'SELECT code FROM ops_referrals WHERE phone=?',phone);
@@ -101,7 +103,7 @@ async function account(env,who,action,d,sites){
   if(action==='team'){
     await syncTowPartners(db);
     const partners=await rows(db,`SELECT p.*,t.code AS reference,${withFile('p','p')} FROM ops_partners p LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id WHERE phone=?`,phone);
-    const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,
+    const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,${teamSQL},
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.address END address,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.contact END contact,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.message END message,
@@ -259,8 +261,9 @@ async function adminAction(env,routes,action,d,sites){
     const {upload_hash,source_key,...job}=j;
     Object.assign(job,await one(db,'SELECT sms_state,prior FROM rnx_tracking WHERE subject=?',source_key));
     if(!job.live_time||job.live_time<=Date.now()/1000-120){job.live_lat=null;job.live_lon=null;}
-    return {job,near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
+    return {job,assistant:await adminAi(db,j.id),near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
   }
+  if(action==='vision'&&j.ai_consent===2)bad('Otomatik değerlendirme talep ekranındadır.',409);
   if(action==='vision')return analyze(env,j);
   if(j.revision!==d.revision)bad('Talep değişti. Yenileyin.',409);
   let event;
@@ -312,6 +315,10 @@ export async function operations(req,site,env,routes){
         return new Response(report.body,{headers:{...headers,'Content-Type':'application/json'}});
       }
       if(home&&homePaths.has(path))return page(homePaths.get(path),false);
+      if(home&&action==='chat-photo'){
+        const who=await current(req,db);if(!who)bad('Oturum açın.',401);
+        return await customerPhoto(db,who.phone,Number(url.searchParams.get('turn')));
+      }
       if(admin&&path==='/dosya'){
         const file=await readFile(db,url.searchParams.get('id')||'');
         return new Response(file,{headers:{...headers,'Content-Type':file.type,'Content-Disposition':'attachment; filename="rnx.'+file.type.split('/')[1].replace('quicktime','mov')+'"','Content-Security-Policy':"default-src 'none'; sandbox"}});
@@ -328,11 +335,15 @@ export async function operations(req,site,env,routes){
     if(req.headers.get('Origin')!==url.origin)return json({},403);
     if(!db)return json({message:'Panel bağlantısı kullanılamıyor.'},503);
     const ip=req.headers.get('CF-Connecting-IP')||'local';
-    const limit=['join','upload','document','sms','login'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
-    const bucket=action==='sms'||action==='login'?action+':':'';
+    const limit=['join','upload','document','sms','login','ask','retry-ai'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
+    const bucket=action==='sms'||action==='login'?action+':':['ask','retry-ai'].includes(action)?'assistant:':'';
     if(limit&&!(await limit.limit({key:'ops:'+bucket+ip})).success)
       return json({message:'Çok sayıda deneme yapıldı.',retryAfter:60},429,{'Retry-After':'60'});
-    if(action==='upload'&&!admin&&!home)return json(await storeFile(req,db,null));
+    if(action==='upload'&&!admin&&!home){
+      const {job,mime,size}=await storeFile(req,db,null);
+      await finishUpload(env,job,mime,size).catch(()=>console.error('RNX attachment assessment unavailable'));
+      return json({ok:true});
+    }
     if(action==='document'&&home){
       const who=await current(req,db);if(!who)bad('Oturum açın.',401);
       const partner=await one(db,'SELECT id,status FROM ops_partners WHERE phone=? AND id=?',who.phone,Number(req.headers.get('x-partner'))||0);
@@ -340,7 +351,9 @@ export async function operations(req,site,env,routes){
       return json(await storeFile(req,db,partner));
     }
     if(req.headers.get('Content-Type')?.split(';')[0]!=='application/json')return json({},415);
-    const raw=await limitedBody(req,13000);
+    if(home&&action==='ask'&&!await current(req,db))bad('Oturum açın.',401);
+    const raw=await limitedBody(req,home&&action==='ask'?750000:13000);
+    if(raw===null)bad('İstek çok büyük veya boş.',413);
     let d;try{d=JSON.parse(raw);}catch{}
     if(!d||typeof d!=='object'||Array.isArray(d))bad();
     if(admin)return json(await adminAction(env,routes,action,d,siteOptions(routes)));

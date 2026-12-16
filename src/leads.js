@@ -1,4 +1,5 @@
 import {selectedPlace,transportServices} from './locations.js';
+import {startAssistant} from './ai-chat.js';
 import {confirmReceipt} from './tracking.js';
 import {saveInquiry,appointment,run} from './ops-data.js';
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,mobileHint} from './transport-sms.js';
@@ -105,6 +106,8 @@ async function processLead(request,site,env,send,receipt) {
       (!mapped && (area.length > 120 || /[\r\n\t]/.test(area) || (quote && !servicePlace && !area))) ||
       details.some(d=>d.value.length > 160))
     return reply(422,'Adınızı, geçerli bir telefon veya e-posta adresini, mesajınızı ve istenen bölge bilgisini kontrol edin.');
+  const assistant=get('ai')==='2';
+  if(assistant&&!mobileNumber(contact))return reply(422,'Yapay zekâ yanıtını almak için cep telefonunuzu girin veya asistan seçimini kaldırın.');
   if (!mailReady(env)) return reply(503,unavailable);
   let cookie;
   if (mapped && !receipt) {
@@ -142,10 +145,12 @@ async function processLead(request,site,env,send,receipt) {
       const upload=/^[a-f0-9]{32}$/.test(get('upload'))?get('upload'):'';
       job=await saveInquiry(env,site,{name,contact,area:mapped?'':area,location:pickup||servicePlace,
         message:[...fields,message].join('\n'),verified:mapped,slot,urgent,callback,promo,quantity:quote?quantity:null,upload,
-        channel:get('kaynak'),consent:!!upload&&get('ai')==='1'});
+        channel:get('kaynak'),consent:assistant?2:!!upload&&get('ai')==='1'});
       if(site.serviceId&&env.METRICS_DB&&!job)throw Error('Missing receipt');
       if(job){
         await confirmReceipt(env,job.ref,job.phone,callback?'callback':'request');
+        if(assistant)await startAssistant(env,job,message,!!upload&&get('aiPhoto')==='1')
+          .catch(()=>console.error('RNX request assessment unavailable'));
         context.push('Takip no: '+job.ref);
         if(job.amount)fields.push('Tahmini ücret: '+(job.amount/100).toLocaleString('tr-TR')+' TL');
       }

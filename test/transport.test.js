@@ -268,3 +268,21 @@ test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve �
     for(const map of maps)assert.ok(text.includes(map.href));
   }
 });
+
+test('Taşıma asistanı yalnız onaylı siparişten sonra çalışır ve tam konumu modele vermez',async()=>{
+  const env=localTransportEnv({},true),from=[36.9914,35.3213],to=[37.0294,35.2542];
+  const call=(action,data)=>transportApi(endpoint(action,data),site,env);
+  const quote=await (await call('fiyat',{from,to})).json();
+  const key=crypto.randomUUID(),sms=[],prompts=[];
+  env.AI={run:async(model,p)=>{prompts.push(p);return {response:'Teknik yanıt'};}};
+  env.PAYMENTS={async sendReceipt(d){sms.push(d.kind);return true;},async order(){return {state:'later'};}};
+  const order={from,to,...quote,key,phone:'05000000000',pickup:'Alış noktası',dropoff:'Bırakış noktası',
+    assistant:true,question:'Araç için belge gerekli mi?',...await proof(env,'odeme')};
+  assert.equal((await call('odeme',order)).status,200);
+  assert.equal(prompts.length,0);
+  assert.equal((await call('sonra',{key})).status,200);
+  await call('durum',{key});
+  assert.deepEqual(sms,['order','assistant']);
+  assert.equal(prompts.length,1);assert.match(JSON.stringify(prompts),/belge gerekli/);
+  assert.doesNotMatch(JSON.stringify(prompts),/36.991|050000|Alış noktası|Bırakış noktası/);
+});
