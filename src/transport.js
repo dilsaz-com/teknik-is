@@ -1,4 +1,5 @@
-import {transportServices,validLocation} from './locations.js';
+import {transportServices,validLocation,partnerHost} from './locations.js';
+import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {transportOrder} from './transport-order.js';
 import {mailReady,sendTransportReceipt} from './leads.js';
@@ -67,18 +68,21 @@ async function deliver(row,site,env,origin) {
 export async function transportApi(request,site,env) {
   if(!transportServices.has(site.serviceId))return error('Sayfa bulunamadı.',404);
   const url=new URL(request.url),action=url.pathname.slice(transportPath.length);
-  if(!['fiyat','sms','talep','odeme','kart','sonra','durum','iptal','duzenle'].includes(action))return error('Sayfa bulunamadı.',404);
+  if(!['fiyat','sms','talep','odeme','kart','sonra','durum','iptal','duzenle','basvuru'].includes(action))return error('Sayfa bulunamadı.',404);
   if(request.method!=='POST')return error('İstek yöntemi geçersiz.',405);
   if(!env.METRICS_DB)return error('Taşıma hizmetine şu anda telefonla ulaşabilirsiniz.',503);
   try{
     if(request.headers.get('Origin')!==url.origin)return error('Hizmetin kendi sayfasını kullanın.',403);
     if(request.headers.get('Content-Type')?.split(';')[0]!=='application/json')return error('İstek biçimi geçersiz.',415);
-    const limiter=action==='talep'?env.LEAD_LIMIT:env.EVENT_LIMIT;
+    const limiter=['talep','basvuru'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
     if(limiter && !(await limiter.limit({key:request.headers.get('CF-Connecting-IP')||'local'})).success)
       return error('Çok sayıda istek geldi. Bir dakika sonra tekrar deneyin.',429);
     const raw=await limitedBody(request);
     if(raw===null)return error('İstek çok uzun.',413);
     let data;try{data=JSON.parse(raw);}catch{return error('Konumlar okunamadı.',400);}
+    if((action==='basvuru'||(action==='sms'&&data?.purpose==='basvuru'))&&site.domain!==partnerHost)
+      return error('Başvuru sayfasını kullanın.',404);
+    if(action==='basvuru')return await applyPartner(request,site,env,data);
     if(action==='sms'){
       const ip=request.headers.get('CF-Connecting-IP')||'local';
       const {status,...response}=await sendChallenge(data,site,ip,env,request);

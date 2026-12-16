@@ -1,4 +1,6 @@
 export const transportServices=new Set(['cekici','yol-yardim','motosiklet-yol-yardim','motosiklet-yardim']);
+export const partnerHost='cekici.rainix.top';
+export const partnerPath='/cekici-basvuru/';
 
 export function validLocation(point) {
   return Array.isArray(point) && point.length===2 && point.every(Number.isFinite) &&

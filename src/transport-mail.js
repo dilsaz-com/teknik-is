@@ -45,13 +45,17 @@ async function stopDetails(place,lookup,pickup) {
   return {point,text,html};
 }
 
-export async function transportMail({kind,context,name,contact,pickup,dropoff,details,message},env,origin) {
-  const lookup=createAddressLookup(async path=>{
+export function addressLookup(env,origin){
+  return createAddressLookup(async path=>{
     if(!env.ASSETS)return {areas:[],streets:[],places:[]};
     const response=await env.ASSETS.fetch(new Request(origin+path));
     if(!response.ok)throw Error('Adres verisi alınamadı');
     return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
   });
+}
+
+export async function transportMail({kind,context,name,contact,pickup,dropoff,details,message},env,origin) {
+  const lookup=addressLookup(env,origin);
   const stops=await Promise.all([pickup,dropoff].filter(Boolean).map((place,i)=>stopDetails(place,lookup,i===0)));
   const route=dropoff?googleMaps+'dir/?api=1&origin='+encodeURIComponent(stops[0].point)
     +'&destination='+encodeURIComponent(stops[1].point)+'&travelmode=driving':'';

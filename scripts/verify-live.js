@@ -85,6 +85,9 @@ async function verify(host, site) {
       for (const loc of site.locations) assert.ok(html.includes('href="https://'+loc.domain+'/teklif-iste/"'),url);
     } else if (item.type === 'article') {
       assert.ok(html.includes(escape(expand(item.article.title,s,r))),url);
+    } else if (item.type === 'partner') {
+      assert.ok(html.includes('data-partner-form') && html.includes('/api/tasima/basvuru') && html.includes('data-partner-result'),url);
+      if(item.channel)assert.ok(html.includes('data-channel="'+item.channel+'"'),url);
     } else if (item.type === 'transport') {
       assert.ok(bot.includes('class="route-entry" href="'+item.path+'"'),url);
       assert.ok(html.includes('data-transport-request') && html.includes('data-trip-complete') && !html.includes('data-inquiry'),url);

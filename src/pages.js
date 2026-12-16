@@ -1,4 +1,4 @@
-import {transportServices} from './locations.js';
+import {transportServices,partnerHost,partnerPath} from './locations.js';
 
 export const campaignChannels = ['google','instagram','facebook','landingpage'];
 export const transportPage = {path:'/tasima/',type:'transport'};
@@ -16,6 +16,10 @@ export function sitePages(service) {
 
 export function publicationPages(site) {
   const pages = sitePages(site.service);
+  if(site.publication.domain===partnerHost){
+    pages.push({path:partnerPath,type:'partner'});
+    for(const channel of ['instagram','facebook'])pages.push({path:partnerPath+channel+'/',type:'partner',channel});
+  }
   if (site.publication.domain === site.hubDomain && site.locations.length)
     pages.push({path:'/bolgeler/', type:'coverage'});
   return pages;

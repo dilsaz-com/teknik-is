@@ -15,14 +15,16 @@
   const root=calculator||quotePicker,el=s=>root.querySelector(s);
   const centers={'adana-merkez':[36.991,35.324],mersin:[36.812,34.641],tarsus:[36.918,34.896],ceyhan:[37.026,35.814],
     yenice:[36.976,35.047],mezitli:[36.741,34.513],seyhan:[36.986,35.321],cukurova:[37.051,35.283],yuregir:[36.986,35.355]};
-  const center=centers[document.body.dataset.region]||centers['adana-merkez'];
+  const partner=document.querySelector('[data-partner-form]');
+  const region=partner?new URLSearchParams(location.search).get('bolge'):document.body.dataset.region;
+  const center=Object.hasOwn(centers,region)?centers[region]:centers['adana-merkez'];
   const stops={from:null,to:null},revisions={from:0,to:0},markers={},jobs=new Map();
   let map,library,active='from',mapOwner=root,searchWorker,sequence=0,version=0,offer,key,submitting=false,locked=false;
   const amount=n=>n.toLocaleString('tr-TR')+' TL',panel=document.querySelector('[data-map-panel]'),status=el('[data-route-status]');
   const field=which=>calculator?.querySelector('[data-stop="'+which+'"]');
   const quoteKey=which=>which==='from'?'pickup':'dropoff';
   const quoteField=which=>quotePicker?.querySelector('[data-quote-stop="'+quoteKey(which)+'"]');
-  const where=which=>which==='from'?'Alış':'Bırakış';
+  const where=which=>partner?'Hizmet noktası':which==='from'?'Alış':'Bırakış';
   const calc=el('[data-calculate]'),form=el('[data-transport-request]'),result=el('[data-request-status]');
   function showStep(number,callback=false){
     el('[data-trip-inputs]').hidden=number!==1;
@@ -190,10 +192,12 @@
   if(quotePicker){
     for(const which of ['from','to']){
       const part=quoteField(which);
+      if(!part)continue;
       part.querySelector('[data-quote-map]').onclick=()=>showMap(which,quotePicker);
     }
     quotePicker.querySelector('[data-quote-gps]').onclick=()=>gps(quotePicker);
-    quotePicker.querySelector('[data-quote-clear]').onclick=()=>clearStop('to');
+    const clear=quotePicker.querySelector('[data-quote-clear]');
+    if(clear)clear.onclick=()=>clearStop('to');
     for(const link of document.querySelectorAll('[data-prep-map]'))link.onclick=event=>{
       if(quotePicker.closest('fieldset')?.disabled)return;
       event.preventDefault();showMap(link.dataset.prepMap==='pickup'?'from':'to',quotePicker);

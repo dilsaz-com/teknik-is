@@ -1,6 +1,6 @@
 import {escape,icon} from './ui.js';
 
-const mapPanel=`<div class="route-map-panel" data-map-panel hidden><p data-map-prompt></p><div id="route-map" aria-label="Alış ve bırakış noktası seçme haritası"></div>
+export const mapPanel=`<div class="route-map-panel" data-map-panel hidden><p data-map-prompt></p><div id="route-map" aria-label="Konum seçme haritası"></div>
     <div class="route-actions"><button type="button" data-center>Haritanın ortasını seç</button><button type="button" data-hide-map>Haritayı kapat</button></div></div>`;
 
 export function quoteLocations() {

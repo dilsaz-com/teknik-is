@@ -1,5 +1,9 @@
 const encoder=new TextEncoder();
-const purposes=new Set(['teklif','talep','odeme']);
+const purposes=new Set(['teklif','talep','odeme','basvuru']);
+// Applications share the request category and its rate limits. The server-only
+// ID prefix keeps the two challenges distinct even with the same phone and site.
+const category=purpose=>purpose==='basvuru'?'talep':purpose;
+const challengeId=(purpose,id)=>purpose==='basvuru'?'partner:'+id:id;
 export const mobileHint='Türkiye’deki cep telefonu numaranızı 05xx xxx xx xx biçiminde girin.';
 
 export function mobileNumber(value){
@@ -78,7 +82,7 @@ export async function sendChallenge(data,site,ip,env,request){
         AND (SELECT count(*) FROM transport_sms WHERE phone_hash=?)<5
         AND (SELECT count(*) FROM transport_sms WHERE ip_hash=?)<15
         AND (SELECT count(*) FROM transport_sms WHERE created>unixepoch()-60)<40`)
-      .bind(challenge,site.domain,purpose,phoneHash,ipHash,codeHash,phoneHash,phoneHash,ipHash)
+      .bind(challengeId(purpose,challenge),site.domain,category(purpose),phoneHash,ipHash,codeHash,phoneHash,phoneHash,ipHash)
   ]);
   if(!reserved.meta.changes){
     const last=await db.prepare('SELECT max(created)+60-unixepoch() AS wait FROM transport_sms WHERE phone_hash=?').bind(phoneHash).first();
@@ -88,13 +92,13 @@ export async function sendChallenge(data,site,ip,env,request){
   let sent=false;
   try{sent=await env.PAYMENTS.sendCode({phone,code,purpose});}catch{ /* Never log the phone or code. */ }
   if(!sent)return {status:503,retryAfter:60,message:'SMS gönderimi onaylanamadı. Tekrar deneyin veya çağrı merkezini arayın.'};
-  await db.prepare('UPDATE transport_sms SET sent=1 WHERE id=?').bind(challenge).run();
+  await db.prepare('UPDATE transport_sms SET sent=1 WHERE id=?').bind(challengeId(purpose,challenge)).run();
   return {status:200,challenge,retryAfter:60};
 }
 
 export async function checkChallenge(env,site,purpose,phone,{smsChallenge:id,smsCode:code},request){
   const number=mobileNumber(phone);
-  if(!number||typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)||typeof code!=='string'||!/^\d{6}$/.test(code))return false;
+  if(!number||!purposes.has(purpose)||typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)||typeof code!=='string'||!/^\d{6}$/.test(code))return false;
   const [phoneHash,codeHash,requestHash]=await Promise.all([
     sign(env,'phone',number),sign(env,'code',id,code),sign(env,'request',request)
   ]);
@@ -105,7 +109,7 @@ export async function checkChallenge(env,site,purpose,phone,{smsChallenge:id,sms
       AND ((used_for IS NULL AND attempts<5) OR (used_for=? AND code_hash=?))
       AND NOT EXISTS(SELECT 1 FROM transport_sms newer
         WHERE newer.phone_hash=transport_sms.phone_hash AND newer.sent=1 AND newer.created>transport_sms.created)
-    RETURNING used_for`).bind(codeHash,requestHash,id,site.domain,purpose,phoneHash,requestHash,codeHash).first();
+    RETURNING used_for`).bind(codeHash,requestHash,challengeId(purpose,id),site.domain,category(purpose),phoneHash,requestHash,codeHash).first();
   return row?.used_for===requestHash;
 }
 

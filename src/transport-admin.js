@@ -1,6 +1,7 @@
 import {adminHost,authenticated,adminHeaders} from './counters.js';
 import {escape} from './ui.js';
 import {limitedBody,tariffSql,validTariff} from './transport.js';
+import {partnerList,partnerUpdate} from './partners.js';
 
 const path='/admin/tasima/';
 export async function transportAdmin(request,env) {
@@ -10,11 +11,13 @@ export async function transportAdmin(request,env) {
   if(!env.METRICS_ADMIN_SHA256||!env.METRICS_DB)return respond('Yönetim paneli yapılandırılmadı.',503);
   if(!await authenticated(request,env.METRICS_ADMIN_SHA256))return respond(null,401,{'WWW-Authenticate':'Basic realm="Rainix raporu", charset="UTF-8"'});
   const db=env.METRICS_DB;
+  const partners=url.searchParams.get('basvurular')==='1';
   if(request.method==='POST'){
     if(request.headers.get('Origin')!==url.origin)return respond('Kaydı yönetim panelinden yapın.',403);
     if(request.headers.get('Content-Type')?.split(';')[0]!=='application/x-www-form-urlencoded')return respond('Geçersiz biçim.',415);
     const raw=await limitedBody(request,1024);if(raw===null)return respond('Form okunamadı.',400);
     const fields=new URLSearchParams(raw);
+    if(partners)return partnerUpdate(env,fields,respond);
     const val=k=>/^\d{1,10}$/.test(fields.get(k)||'')?Number(fields.get(k)):NaN;
     const t={first_km:val('first_km'),first_price:val('first_price'),second_km:val('second_km'),second_price:val('second_price')};
     if(!validTariff(t))return respond('Pozitif tam sayı girin. İkinci sınır ilkinden büyük ve en fazla 5000 km olmalı. <a href="./">Tarifeye dön</a>',422);
@@ -25,13 +28,14 @@ export async function transportAdmin(request,env) {
   }
   if(!['GET','HEAD'].includes(request.method))return respond(null,405,{Allow:'GET, HEAD, POST'});
   if(request.method==='HEAD')return respond(null);
+  if(partners)return partnerList(env,url,respond);
   const tariff=await db.prepare(tariffSql).first();
   const before=Number(url.searchParams.get('once'))||Number.MAX_SAFE_INTEGER;
   const {results}=await db.prepare('SELECT r.*,o.method,o.final_minor FROM transport_requests r LEFT JOIN transport_orders o ON r.request_key=o.request_key WHERE r.id<? ORDER BY r.id DESC LIMIT 31').bind(before).all();
   const fields=(key,value,max)=>'<input type="number" name="'+key+'" value="'+value+'" min="1" max="'+max+'" step="1" required>';
   const place=(label,y,x)=>'<a rel="noreferrer" href="https://www.openstreetmap.org/?mlat='+y+'&amp;mlon='+x+'#map=17/'+y+'/'+x+'">'+escape(label)+'</a>';
   return respond(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rainix · Taşıma tarifesi ve talepler</title><link rel="stylesheet" href="/admin.css"></head><body><main>
-    <p><a href="/admin/">Kullanım raporu</a></p><h1>Araç taşıma tarifesi</h1>
+    <p><a href="/admin/">Kullanım raporu</a> · <a href="?basvurular=1">Çekici başvuruları</a></p><h1>Araç taşıma tarifesi</h1>
     <p>Bu tarife tüm çekici ve yol yardım sitelerinde araç taşımasına uygulanır. Her dilimin üst kilometre sınırı fiyata dahildir.</p>
     ${url.searchParams.get('kaydedildi')==='1'?'<p role="status">Tarife kaydedildi.</p>':''}
     <form action="${path}" method="post"><input type="hidden" name="revision" value="${tariff.revision}">

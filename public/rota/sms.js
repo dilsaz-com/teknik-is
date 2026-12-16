@@ -54,7 +54,7 @@
     const initial=await requestCode(Boolean(challenge));
     if(initial.verified){recent.delete(key);return submit();}
     phoneLabel.textContent=phone;
-    confirm.textContent=purpose==='odeme'?'Doğrula ve ödemeye geç':'Doğrula ve talebi gönder';
+    confirm.textContent=purpose==='odeme'?'Doğrula ve ödemeye geç':purpose==='basvuru'?'Doğrula ve başvur':'Doğrula ve talebi gönder';
     input.value='';
     inform(initial.message,initial.error);
     return new Promise((resolve,reject)=>{

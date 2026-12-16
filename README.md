@@ -203,3 +203,16 @@ Başarılı doğrulama sonrasında `__Host-rainix-mobile` çerezi yalnız o site
 Önce ödeme Worker’ında Organik gönderici başlığını, `ORGANIK_API_TOKEN` gizli değerini ve `TowPayments.sendCode` işlevini hazırlayın. `METRICS_DB` üzerinde `migrations/0004-transport-sms.sql` dosyasını uygulayın. `teknik-is` Worker’ına en az 32 rastgele bayttan üretilmiş ayrı bir `TRANSPORT_SMS_SECRET` gizli değeri ekleyin. Bu anahtar değiştiğinde bekleyen kodlar geçersiz olur.
 
 Kod 5 dakika geçerlidir. En fazla 5 denemeye izin verilir. Aynı numaraya yeni kod için 60 saniye beklenir. Saatte numara başına 5, IP başına 15 ve tüm taşıma sitelerinde dakikada toplam 40 gönderim sınırı vardır. Geçici doğrulama tablosunda telefon, IP ve kodun yalnız anahtarlı özetleri tutulur. Bir saatten eski kayıtlar sonraki kod isteğinde temizlenir. Testler yerel veritabanı ve sahte SMS sağlayıcısı ile çalışır.
+
+## Çekici iş ortaklığı
+
+36 çekici ve yol yardım ana sayfası [başvuru formuna](https://cekici.rainix.top/cekici-basvuru/) yönlendirir. Bölge bağlantılarındaki `bolge` yalnız haritanın ilk konumunu belirler. Başvuran hizmet noktasını kendisi seçer. Araç sahibi veya firma seçimi her sayfada değiştirilebilir.
+
+| Reklam | Başlık | Önerilen metin |
+| --- | --- | --- |
+| [Instagram](https://cekici.rainix.top/cekici-basvuru/instagram/) | Çekicinizle Rainix’e katılın | Adana veya Mersin’de kendi çekicinizle mi çalışıyorsunuz? Hizmet noktanızı haritada seçin, telefonunuzu doğrulayın. İş ortaklığı koşullarını görüşmek için sizi arayalım. |
+| [Facebook](https://cekici.rainix.top/cekici-basvuru/facebook/) | Çekici firmanız için iş ortaklığı | Adana ve Mersin’de çalışan çekici firmalarını Rainix’e davet ediyoruz. Firma adınızı ve hizmet noktanızı paylaşın. Filonuzun hizmet verdiği bölgeleri ve çalışma saatlerini telefonda görüşelim. |
+
+Yeni kurulumda `METRICS_DB` için `migrations/0006-transport-partners.sql` dosyasını çalıştırın. Ödeme Worker’ındaki SMS hizmeti `basvuru` türünü desteklemelidir. Müşteri ve başvuru kodları birbirinin yerine kullanılamaz. Aynı tarayıcıda önceden doğrulanmış numara için mevcut doğrulama geçerlidir. Numara hangi biçimde girilirse girilsin tüm kanallarda tek kayıt açılır.
+
+[Başvuru yönetimi](https://cekici.rainix.top/admin/tasima/?basvurular=1) taşıma paneliyle aynı yönetici girişini kullanır. İletişim ve konum bilgileri yalnızca yetkili inceleme için kayıt altına alınır. Resend, bildirimi `LEAD_TO_EMAIL` adresine iletir. İletim onayı alınamayan kayıtları buradan tekrar gönderebilirsiniz. İşlem sonunda başvuru sahibi otomatik olarak hizmet sağlayıcısı yapılmaz. Takip durumu değişiklikleri arama ekibi içindir.

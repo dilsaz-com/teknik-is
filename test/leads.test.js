@@ -77,7 +77,7 @@ test('Her yerel yayın kendi hizmet, iletişim, teklif ve kampanya sayfalarını
         assert.ok(home.includes('href="https://'+site.hubDomain+p.path+'"'));
         continue;
       }
-      if(p.path!=='/' && p.type!=='coverage') assert.ok(home.includes('href="'+p.path+'"'),host+p.path);
+      if(p.path!=='/' && p.type!=='coverage' && !(p.type==='partner'&&p.channel)) assert.ok(home.includes('href="'+p.path+'"'),host+p.path);
       const html=render(site,p), url='https://'+host+p.path;
       assert.ok(html.includes('rel="canonical" href="'+url+'"'));
       assert.equal(map.includes('<loc>'+url+'</loc>'), isIndexable(site,p));
