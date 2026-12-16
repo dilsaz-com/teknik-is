@@ -8,7 +8,7 @@ import {defaultTariff,priceFor,validTariff,transportApi,transportServices} from 
 import {transportAdmin} from '../src/transport-admin.js';
 import {localTransportEnv} from '../src/transport-local.js';
 
-const host='cekici.rainix.top',origin='https://'+host;
+const host='cekici.rnxyardim.com',origin='https://'+host;
 const site={domain:host,serviceId:'cekici',serviceName:'Çekici',regionName:'Adana',quoteFields:[]};
 const password='test-only',hash=createHash('sha256').update(password).digest('hex');
 const auth={Authorization:'Basic '+Buffer.from('admin:'+password).toString('base64')};
@@ -81,7 +81,7 @@ test('Telefon doğrulaması aynı tarayıcı ve numarada tekrar kullanılır, si
     assert.equal((await call('odeme',again,value)).status,401);
   }
   assert.equal((await call('odeme',{...again,phone:'05000000001'},cookie)).status,401);
-  assert.equal((await call('odeme',again,cookie,{...site,domain:'mersin-cekici.rainix.top'})).status,401);
+  assert.equal((await call('odeme',again,cookie,{...site,domain:'mersin-cekici.rnxyardim.com'})).status,401);
   assert.equal((await call('odeme',again,cookie)).status,200);
   assert.equal((await call('durum',{key:order.key})).headers.get('Set-Cookie'),null);
   const callback={...again,key:crypto.randomUUID(),to:[36.812,34.641]};
@@ -188,7 +188,7 @@ test('Düzenleme eski bağlantıyı kapatır ve yalnız aynı telefona bir yeni 
   const newTo=[37.035,35.11],nextQuote=await (await call('fiyat',{from,to:newTo})).json();
   const updated={...input,...nextQuote,to:newTo,key:edited.replacementKey,dropoff:'Başka nokta',resumeEdit:true};
   assert.equal((await call('odeme',{...updated,phone:'05000000001'})).status,401);
-  assert.equal((await call('odeme',updated,{...site,domain:'tarsus-cekici.rainix.top'})).status,401);
+  assert.equal((await call('odeme',updated,{...site,domain:'tarsus-cekici.rnxyardim.com'})).status,401);
   assert.equal((await call('odeme',{...updated,key:crypto.randomUUID()})).status,401);
   assert.equal((await call('odeme',{...updated,price:1})).status,409);
   const reopened=await (await call('odeme',updated)).json();

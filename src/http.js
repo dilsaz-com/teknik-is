@@ -12,6 +12,7 @@ import {extname} from 'node:path';
 import {publicDir,leadContext} from './catalog.js';
 import {render} from './render.js';
 import {robots, sitemap} from './discovery.js';
+import {portalRoute,portalHosts,renderPortal} from './portal.js';
 
 const types = {'.gz':'application/octet-stream','.txt':'text/plain; charset=utf-8','.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2'};
 function loadAssets() {
@@ -26,6 +27,7 @@ function loadAssets() {
 
 export function makeServer(sites, previewDomain) {
   const assets = loadAssets();
+  const portal=!previewDomain&&[...sites.values()].some(s=>s.publication.serviceHub&&s.publication.domain.endsWith('.'+portalRoute.domain))?renderPortal(sites):null;
   const ASSETS={fetch:async request=>new Response(assets.get(new URL(request.url).pathname)?.body)};
   let transportEnv;
   return createServer(async (req, res) => {
@@ -36,6 +38,17 @@ export function makeServer(sites, previewDomain) {
     const rawHost = req.headers.host || '';
     if (!/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(rawHost)) return send(404, 'Yayın bulunamadı.');
     const host = rawHost.toLowerCase().split(':')[0].replace(/\.$/,'');
+    if(portal && portalHosts.includes(host)){
+      const path=req.url.split('?')[0];
+      if(host!==portalRoute.domain)return send(['GET','HEAD'].includes(req.method)?301:308,'',undefined,{Location:'https://'+portalRoute.domain+req.url});
+      if(!['GET','HEAD'].includes(req.method))return send(405,'Yöntem desteklenmiyor.');
+      if(path==='/')return send(200,portal,'text/html; charset=utf-8');
+      if(path==='/robots.txt')return send(200,robots(host));
+      if(path==='/sitemap.xml')return send(200,sitemap(host),'application/xml; charset=utf-8');
+      if(path===configPath)return send(200,googleConfigScript(process.env),'application/javascript; charset=utf-8');
+      const asset=assets.get(path);
+      return asset?send(200,asset.body,asset.type):send(404,'Sayfa bulunamadı.');
+    }
     const localPreview = previewDomain && ['localhost','127.0.0.1'].includes(host);
     const site = sites.get(localPreview ? previewDomain : host);
     if (!site) return send(404, 'Yayın bulunamadı.');

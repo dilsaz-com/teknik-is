@@ -1,6 +1,6 @@
 import {escape} from './ui.js';
 
-export const adminHost = 'cekici.rainix.top';
+export const adminHost = 'cekici.rnxyardim.com';
 const labels = {
   page_view:'Görüntüleme', phone_click:'Telefon', whatsapp_click:'WhatsApp', generate_lead:'İletilen form',
   consent_accept:'Tamam', consent_close:'Çarpı', consent_reject:'Reddet', consent_custom:'Özel tercih'
@@ -72,7 +72,7 @@ export async function adminReport(request,env,routes) {
   if (url.hostname !== adminHost || url.pathname !== '/admin/') return new Response(null,{status:302,headers:{...headers,Location:'https://'+adminHost+'/admin/'}});
   if (!env.METRICS_DB || !env.METRICS_ADMIN_SHA256) return new Response('Rapor henüz yapılandırılmadı.',{status:503,headers});
   if (!await authenticated(request,env.METRICS_ADMIN_SHA256))
-    return new Response(null,{status:401,headers:{...headers,'WWW-Authenticate':'Basic realm="Rainix raporu", charset="UTF-8"'}});
+    return new Response(null,{status:401,headers:{...headers,'WWW-Authenticate':'Basic realm="RNX raporu", charset="UTF-8"'}});
   headers['Content-Type'] = 'text/html; charset=utf-8';
   if (request.method === 'HEAD') return new Response(null,{headers});
   const hosts = [...new Set([...routes.values()].map(site=>site.domain))].sort();
@@ -93,8 +93,8 @@ export async function adminReport(request,env,routes) {
   const cells = row=>events.map(key=>'<td>'+number(row[key])+'</td>').join('');
   const options = (entries,selected)=>entries.map(([key,label])=>'<option value="'+escape(key)+'"'+(key===selected?' selected':'')+'>'+escape(label)+'</option>').join('');
   const rows = results.map(row=>'<tr><th scope="row">'+escape(row.site)+'</th><td>'+escape(row.path)+'</td>'+cells(row)+'</tr>').join('');
-  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rainix · Kullanım raporu</title><link rel="stylesheet" href="/admin.css"></head><body><main>
-    <p><a href="/admin/tasima/">Taşıma tarifesi ve talepler</a></p><h1>Rainix kullanım raporu</h1><p>Türkiye saatine göre günlük toplamlar. Aynı kişinin birden fazla ziyareti ayrı görüntüleme sayılır.</p>
+  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RNX Yardım · Kullanım raporu</title><link rel="stylesheet" href="/admin.css"></head><body><main>
+    <p><a href="/admin/tasima/">Taşıma tarifesi ve talepler</a></p><h1>RNX Yardım kullanım raporu</h1><p>Türkiye saatine göre günlük toplamlar. Aynı kişinin birden fazla ziyareti ayrı görüntüleme sayılır.</p>
     <form method="get"><label>Dönem<select name="days">${options(Object.entries(periods),period)}</select></label>
     <label>Hizmet sitesi<select name="site">${options([['','Tüm siteler'],...hosts.map(h=>[h,h])],site)}</select></label><button>Göster</button></form>
     <div class="table-wrap" tabindex="0" aria-label="Sayfa bazında ölçüm tablosu"><table><caption>Seçilen dönem ve sitelerdeki etkinlikler</caption><thead><tr><th>Site</th><th>Sayfa</th>${Object.values(labels).map(label=>'<th>'+label+'</th>').join('')}</tr></thead>

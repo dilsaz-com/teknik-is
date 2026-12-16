@@ -5,9 +5,9 @@ import {createHash} from 'node:crypto';
 import {createWorker} from '../src/edge.js';
 import {countDelivery} from '../src/counters.js';
 
-const domain = 'cekici.rainix.top', base = 'https://'+domain;
+const domain = 'cekici.rnxyardim.com', base = 'https://'+domain;
 const site = {domain,hubDomain:domain,paths:['/','/teklif-iste/']};
-const routes = new Map([[domain,site],['tarsus-cekici.rainix.top',{...site,domain:'tarsus-cekici.rainix.top'}]]);
+const routes = new Map([[domain,site],['tarsus-cekici.rnxyardim.com',{...site,domain:'tarsus-cekici.rnxyardim.com'}]]);
 const worker = createWorker(routes,new Set());
 const password = 'test-only', digest = createHash('sha256').update(password).digest('hex');
 const headers = {Origin:base,'X-Rainix-Event':'1'};
@@ -49,7 +49,7 @@ test('Anonim artışlar, tekil teslim ve yönetici raporu birlikte çalışır',
   const get = (suffix,headers)=>worker.fetch(new Request(base+suffix,{headers}),env);
   assert.equal((await get('/admin/')).status,401);
   assert.equal((await get('/admin/',{Authorization:'Basic bad'})).status,401);
-  assert.equal((await worker.fetch(new Request('https://tarsus-cekici.rainix.top/admin/'),env)).headers.get('Location'),base+'/admin/');
+  assert.equal((await worker.fetch(new Request('https://tarsus-cekici.rnxyardim.com/admin/'),env)).headers.get('Location'),base+'/admin/');
   const report=await get('/admin/?days=all',auth);
   assert.equal(report.status,200);
   assert.match(report.headers.get('Cache-Control'),/no-store/);
@@ -57,5 +57,5 @@ test('Anonim artışlar, tekil teslim ve yönetici raporu birlikte çalışır',
   const html=await report.text();
   assert.match(html,/<th colspan="2">Toplam<\/th><td>2<\/td><td>1<\/td><td>1<\/td><td>2<\/td>/);
   assert.doesNotMatch(html,/google-measurement|dataLayer|googletagmanager/);
-  assert.match(await (await get('/admin/?site=tarsus-cekici.rainix.top',auth)).text(),/henüz kayıt yok/);
+  assert.match(await (await get('/admin/?site=tarsus-cekici.rnxyardim.com',auth)).text(),/henüz kayıt yok/);
 });

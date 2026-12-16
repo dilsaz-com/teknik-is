@@ -82,7 +82,7 @@ test('Başvuru yalnız doğru SMS ve konumla yapılır. Aynı numaraya tek kayı
   const {env,sms,mail,post,apply,proof}=setup(t);
   assert.equal((await apply(data)).status,401);
   assert.equal((await apply(data,{Origin:'https://other.example'})).status,403);
-  assert.equal((await post('basvuru',data,{}, {...site,domain:'tarsus-cekici.rainix.top'})).status,404);
+  assert.equal((await post('basvuru',data,{}, {...site,domain:'tarsus-cekici.rnxyardim.com'})).status,404);
   for(const bad of [{coords:[0,0]},{coords:null},{phone:'02120000000'},{name:'Tek'},{name:'<script>'},{source:'email'},{kind:'test'},{kind:['arac']},{source:['site']}])
     assert.equal((await apply({...data,...bad})).status,422);
   const otp=await proof();

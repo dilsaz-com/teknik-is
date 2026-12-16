@@ -121,8 +121,8 @@
   }
   if (!config.ga4 || !config.ads) {
     panel.querySelector('p').textContent = config.ga4
-      ? 'Rainix, ziyaretleri, iletişim tıklamalarını ve iletilen form sayılarını kimlik bilgisi kaydetmeden sayar. Tamam ile sayfa, kampanya ve etkileşim bilgilerini Google Analytics ile paylaşmayı kabul edersiniz. Çarpı ile yalnızca anonim sayım sürer.'
-      : 'Rainix, ziyaretleri, iletişim tıklamalarını ve iletilen form sayılarını kimlik bilgisi kaydetmeden sayar. Tamam ile kampanya ve dönüşüm bilgilerini Google Ads ile paylaşmayı kabul edersiniz. Çarpı ile yalnızca anonim sayım sürer.';
+      ? 'RNX Yardım, ziyaretleri, iletişim tıklamalarını ve iletilen form sayılarını kimlik bilgisi kaydetmeden sayar. Tamam ile sayfa, kampanya ve etkileşim bilgilerini Google Analytics ile paylaşmayı kabul edersiniz. Çarpı ile yalnızca anonim sayım sürer.'
+      : 'RNX Yardım, ziyaretleri, iletişim tıklamalarını ve iletilen form sayılarını kimlik bilgisi kaydetmeden sayar. Tamam ile kampanya ve dönüşüm bilgilerini Google Ads ile paylaşmayı kabul edersiniz. Çarpı ile yalnızca anonim sayım sürer.';
     panel.querySelector('.measurement-options').hidden = true;
     panel.querySelector('[data-choice="save"]').hidden = true;
   }

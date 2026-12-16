@@ -20,11 +20,11 @@ async function verify(host, site) {
   const base = 'https://' + host + '/';
   const canonical = 'https://' + p.domain + '/';
   if (host !== p.domain) {
-    const status = host.endsWith('.dilsaz.com') && p.domain.endsWith('.rainix.top') ? 301 : 308;
+    const status = p.domain.endsWith('.rnxyardim.com') ? 301 : 308;
     for (const {path} of publicationPages(site)) {
       const redirect = await get(new URL(path + query, base));
       assert.equal(redirect.status,status,host + path);
-      assert.equal(redirect.headers.get('Location'),new URL(path + query,canonical).href);
+      assert.equal(redirect.headers.get('Location'),new URL(path + query,path.startsWith('/rehber/') ? 'https://'+site.hubDomain+'/' : canonical).href);
       await redirect.body?.cancel();
     }
     return status + ' · yol ve reklam parametreleri korundu';

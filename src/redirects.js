@@ -1,6 +1,6 @@
 // The catalog supplies the canonical host and its published page paths.
 export function domainRedirect(host, domain, method, target, paths) {
-  const migrated = host.endsWith('.dilsaz.com') && domain.endsWith('.rainix.top');
+  const migrated = (domain === 'rnxyardim.com' || domain.endsWith('.rnxyardim.com')) && host !== domain;
   const status = migrated && (method === 'GET' || method === 'HEAD') ? 301 : 308;
   if (migrated) {
     const path = target.split('?', 1)[0];

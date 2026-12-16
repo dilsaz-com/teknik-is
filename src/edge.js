@@ -20,6 +20,13 @@ export function createWorker(routes, publicPaths) {
       if (!site) return new Response('Yayın bulunamadı.', {status:404});
 
       const paths = site.paths || ['/'];
+      // The payment Worker signs off orders against the exact origin recorded at checkout.
+      // Only existing checkouts can use these RPCs on the pre-migration origin.
+      if(request.method==='POST'&&url.protocol==='https:'&&host.endsWith('.rainix.top')&&
+          site.domain===host.replace(/\.rainix\.top$/,'.rnxyardim.com')&&
+          /^\/api\/tasima\/(durum|iptal|duzenle|kart|sonra)$/.test(url.pathname)){
+        return transportApi(request,{...site,domain:host},env);
+      }
       const shared = sharedDestination(site.domain, site.hubDomain, url.pathname + url.search, paths);
       if (shared) return Response.redirect(shared, ['GET','HEAD'].includes(request.method) ? 301 : 308);
       if (url.protocol !== 'https:' || host !== site.domain) {

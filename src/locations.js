@@ -1,5 +1,5 @@
 export const transportServices=new Set(['cekici','yol-yardim','motosiklet-yol-yardim','motosiklet-yardim']);
-export const partnerHost='cekici.rainix.top';
+export const partnerHost='cekici.rnxyardim.com';
 export const partnerPath='/cekici-basvuru/';
 
 export function validLocation(point) {

@@ -30,7 +30,7 @@ export const preferencePanel = `<section class="measurement-preferences" aria-la
     <button type="button" class="measurement-close" data-choice="close" aria-label="Google ile paylaşmadan kapat" title="Paylaşmadan kapat">×</button>
   </div>
   <div id="measurement-details" hidden>
-    <p>Rainix ziyaretleri, iletişim tıklamalarını ve iletilen formları anonim sayar. Tamam ile sayfa, kampanya ve etkileşim bilgileri Google Analytics ve Google Ads ile paylaşılır. Çarpı ile yalnızca anonim sayım sürer.</p>
+    <p>RNX Yardım ziyaretleri, iletişim tıklamalarını ve iletilen formları anonim sayar. Tamam ile sayfa, kampanya ve etkileşim bilgileri Google Analytics ve Google Ads ile paylaşılır. Çarpı ile yalnızca anonim sayım sürer.</p>
     <div class="measurement-options">
       <label hidden><input type="checkbox" name="analytics">Google Analytics ile site kullanımını ölç</label>
       <label hidden><input type="checkbox" name="ads">Google Ads ile reklam dönüşümlerini ölç</label>

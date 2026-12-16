@@ -57,7 +57,7 @@ export function transportForm(region,headline,motorcycle) {
     <input type="tel" id="route-phone" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="05xx xxx xx xx">
     </div><button class="button primary" data-calculate type="button">En uygun fiyatı bul ${icon('arrow')}</button></div>
     <p data-route-status role="status"></p>
-    <p class="use-note">Fiyatı görmek için SMS gerekmez. Talebinizi onayladığınızda telefonunuz ve seçtiğiniz konumlar Rainix’e iletilir.</p>
+    <p class="use-note">Fiyatı görmek için SMS gerekmez. Talebinizi onayladığınızda telefonunuz ve seçtiğiniz konumlar RNX Yardım’a iletilir.</p>
     </div>
     <div class="route-offer" data-offer hidden><div class="trip-toolbar">
     <h2 data-offer-title tabindex="-1"></h2>
@@ -74,7 +74,7 @@ export function transportForm(region,headline,motorcycle) {
     <section data-payment-options hidden aria-label="Ödeme seçenekleri"><h4>Nasıl ödemek istersiniz?</h4>
     <div class="payment-choices"><button type="button" data-card>Kartla şimdi öde <strong data-card-total></strong><small>%5 indirimli</small></button>
     <button type="button" data-later>Hizmet sonunda öde <strong data-later-total></strong><small>Taşıma tamamlandığında tahsil edilir</small></button></div>
-    <div data-card-panel hidden><h4>Güvenli kart ödemesi</h4><iframe title="Rainix güvenli kart ödeme formu" referrerpolicy="no-referrer" allow="payment"></iframe>
+    <div data-card-panel hidden><h4>Güvenli kart ödemesi</h4><iframe title="RNX Yardım güvenli kart ödeme formu" referrerpolicy="no-referrer" allow="payment"></iframe>
     <a data-bank-link target="_blank" rel="noopener noreferrer">Ödemeyi ayrı sekmede aç</a></div></section>
     <p data-request-status role="status"></p><button type="button" data-check hidden>Ödeme durumunu kontrol et</button></div>
     <noscript>Konum seçimi için JavaScript’i açabilir veya çağrı merkezini arayabilirsiniz.</noscript>

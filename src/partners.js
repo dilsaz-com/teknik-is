@@ -5,7 +5,7 @@ import {mobileNumber,mobileHint,verifyMobile,withMobileCookie,codeError} from '.
 import {addressLookup} from './transport-mail.js';
 import {mailReady} from './leads.js';
 
-const sources={site:'Rainix',instagram:'Instagram',facebook:'Facebook'};
+const sources={site:'RNX Yardım',instagram:'Instagram',facebook:'Facebook'};
 const kinds={arac:'Araç sahibi',firma:'Çekici firması'};
 const statuses={yeni:'Yeni',arandi:'Arandı',tekrar:'Tekrar ara',uygun:'Uygun',kapali:'Kapalı'};
 const time=row=>new Date(row.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
@@ -101,7 +101,7 @@ export async function partnerList(env,url,respond){
   const {results}=await env.METRICS_DB.prepare('SELECT * FROM transport_partners WHERE id<? ORDER BY id DESC LIMIT 31').bind(before).all();
   const feedback=url.searchParams.get('posta');
   return respond(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Rainix · Çekici başvuruları</title><link rel="stylesheet" href="/admin.css"></head><body><main>
+    <title>RNX Yardım · Çekici başvuruları</title><link rel="stylesheet" href="/admin.css"></head><body><main>
     <a href="/admin/tasima/">Taşıma yönetimi</a><h1>Çekici başvuruları</h1>
     <p>Numaralar SMS ile doğrulandı. Durum değişikliği yalnızca takip içindir. Başvuru sahibine bildirim gitmez.</p>
     ${feedback?'<p role="status">'+(feedback==='gonderildi'?'E-posta iletim için kabul edildi.':'E-posta durumunu kontrol edin.')+'</p>':''}

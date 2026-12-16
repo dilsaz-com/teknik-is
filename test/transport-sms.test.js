@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {localTransportEnv} from '../src/transport-local.js';
 import {sendChallenge,checkChallenge,mobileNumber} from '../src/transport-sms.js';
 
-const host={domain:'cekici.rainix.top'},other={domain:'tarsus-cekici.rainix.top'};
+const host={domain:'cekici.rnxyardim.com'},other={domain:'tarsus-cekici.rnxyardim.com'};
 const phone='05000000000',ip='192.0.2.100';
 function setup(){
   const messages=[];

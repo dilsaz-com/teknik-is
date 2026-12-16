@@ -22,3 +22,6 @@ export function contactActions({tel, whatsapp}) {
 export function contactBar(links) {
   return `<aside class="dock" aria-label="Hızlı iletişim"><div class="dock-inner">${contactActions(links)}</div></aside>`;
 }
+
+export const mainHost='rnxyardim.com';
+export const portalLogo=`<a class="rnx-logo" href="https://${mainHost}/" aria-label="RNX Yardım ana sayfa"><img width="244" height="52" src="/rnx-yardim.svg" alt="RNX Yardım"></a>`;

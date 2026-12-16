@@ -35,9 +35,9 @@ test('Worker HTTP ve alternatif adları aynı HTTPS hedefine kalıcı yönlendir
   }
 });
 
-test('Eski Dilsaz adresi tek adımda Rainix sayfasına taşınır', async () => {
+test('Eski Dilsaz adresi tek adımda RNX Yardım sayfasına taşınır', async () => {
   const old = 'motorsiklet-yol-yardim.dilsaz.com';
-  const domain = 'motosiklet-yol-yardim.rainix.top';
+  const domain = 'motosiklet-yol-yardim.rnxyardim.com';
   const site = {id:'moto',domain,paths:['/','/teklif-iste/']};
   const migrated = createWorker(new Map([[old,site],[domain,site]]),new Set());
   const query = '?gclid=a%2Bb&utm_content=x%26y&utm_content=iki';

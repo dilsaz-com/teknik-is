@@ -6,7 +6,7 @@ import {fieldTool, guideTools, toolIntro} from './field-guide.js';
 import {isIndexable,transportPage} from './pages.js';
 import { contactLinks, digits, expand, regionName } from './catalog.js';
 
-import {contactActions, contactBar, escape, icon} from './ui.js';
+import {contactActions, contactBar, escape, icon,portalLogo,mainHost} from './ui.js';
 export {escape} from './ui.js';
 
 export function render(site, page = {type:'home', path:'/'}) {
@@ -17,7 +17,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   const motorcycle = s.id.startsWith('motosiklet-');
   const routeLink = transport ? `<a class="route-entry" href="${transportPage.path}">${icon('route')}<span>Fiyat al ve çekici çağır</span>${icon('arrow')}</a>` : '';
   const brandName = s.brand ?? b.name;
-  const brand = `<a class="brand" href="/" aria-label="${escape(brandName)} ana sayfa"><span class="brand-icon" aria-hidden="true"></span><span class="brand-copy">${s.brand ? '<small>' + escape(b.name) + '</small>' : ''}<span>${escape(brandName)}</span></span></a>`;
+  const brand = p.domain.endsWith('.'+mainHost) ? portalLogo : `<a class="brand" href="/">${escape(brandName)}</a>`;
   const o = p.overrides ?? {}, region = regionName(r);
   const t = value => expand(value, s, r);
   const h = value => escape(t(value));
@@ -67,7 +67,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   }
   const meta = sharedPage || partner ? description : region + ' · ' + (campaign && guide ? guideTools[channel].label + '. ' : '') + description;
   const url = 'https://' + p.domain + page.path;
-  const title = (isForm || (guide && campaign) ? s.name + ' – ' + headline : headline) + ' | ' + (sharedPage ? '' : partner?'Adana ve Mersin · ':region + ' · ') + brandName;
+  const title = (isForm || booking || (guide && campaign) ? s.name + ' – ' + headline : headline) + ' | ' + (sharedPage ? '' : partner?'Adana ve Mersin · ':region + ' · ') + brandName;
   const img = o.image ?? s.image, alt = o.imageAlt ?? s.imageAlt;
   const phone = digits(b.phone);
   const contact = contactLinks(site,sharedPage);
@@ -81,7 +81,8 @@ export function render(site, page = {type:'home', path:'/'}) {
     name:headline, serviceType:s.name, description, image:new URL(img,url).href,
     areaServed:{'@type':'Place',name:region,address:{'@type':'PostalAddress',addressLocality:r.city}},
     brand:{'@type':'Brand', name:brandName},
-    provider:{'@type':'Organization', name:b.name, telephone:'+' + phone}
+    provider:{'@type':'Organization', name:b.name, telephone:'+' + phone,
+      ...(p.domain.endsWith('.'+mainHost)?{'@id':'https://'+mainHost+'/#kurum',url:'https://'+mainHost+'/',logo:'https://'+mainHost+'/rnx-yardim.svg'}:{})}
   };
   const website = {'@context':'https://schema.org','@type':'WebSite', name:brandName, url:'https://' + p.domain + '/', publisher:serviceData.provider};
   const structured = page.type === 'home' ? serviceData : {
@@ -148,7 +149,7 @@ export function render(site, page = {type:'home', path:'/'}) {
     <a class="text-link" href="https://www.openstreetmap.org/search?query=${encodeURIComponent([r.area === 'merkez' ? '' : r.area,r.city,'Türkiye'].filter(Boolean).join(', '))}">Bölgeyi haritada aç ${icon('arrow')}</a></aside></section>
     <section class="wrap local-note"><h2>Talebinizi nasıl iletmek istersiniz?</h2><div class="resource-list">${Object.entries(guideTools).filter(([id])=>!customer || id!=='google').map(([id,tool])=>`<a href="/${id}/">${escape(s.campaigns?.[id]?.label ?? tool.label)} ${icon('arrow')}</a>`).join('')}</div></section>
     ${p.serviceHub ? `<section class="wrap local-note"><h2>Diğer hizmet bölgeleri</h2><a class="text-link" href="${areaUrl}">${escape(coverageLabel)} için bölgenizi seçin</a></section>` : ''}
-    <details class="wrap local-note service-directory"><summary>${escape(region)} için diğer Rainix hizmetleri</summary>
+    <details class="wrap local-note service-directory"><summary>${escape(region)} için diğer RNX Yardım hizmetleri</summary>
     <div class="resource-list">${site.regionalServices.filter(item=>item.id!==s.id).map(item=>`<a href="https://${item.domain}/">${escape(item.name)}</a>`).join('')}</div></details>
     <section class="wrap local-note" id="rehber"><h2>${escape(s.name)} rehberleri</h2><div class="resource-list">${(s.articles ?? []).map(item=>`<a href="${hub}/rehber/${item.slug}/">${h(item.title)} ${icon('arrow')}</a>`).join('')}</div></section>`;
   const schemaScript = data => '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g,'\\u003c') + '</script>';
@@ -165,7 +166,7 @@ ${transport && (quote || booking || partner) ? '<link rel="stylesheet" href="/ro
 ${schemaScript(structured)}${page.type === 'home' ? schemaScript(website) : ''}${measurementScripts}</head>
 <body style="--accent:${s.color}" data-page-type="${page.type}" data-publication="${p.id}" data-service="${s.id}" data-region="${r.id}" data-channel="${channel ?? ''}">
 <a class="skip" href="#icerik">İçeriğe geç</a>
-<header><div class="wrap top"><div class="masthead">${brand}</div>
+<header><div class="wrap top"><div class="masthead">${brand}${page.type!=='home'?'<a class="service-home" href="/">Hizmet ana sayfası</a>':''}</div>
 ${booking || partner ? '' : `<nav aria-label="Ana menü">${network ? '<a href="'+areaUrl+'">Bölgeler</a>' : ''}<a href="/#rehber">Hizmet rehberi</a><a href="${sharedPage ? tel : '/iletisim/'}" ${page.type==='contact'?'aria-current="page"':''}>${sharedPage ? 'Çağrı merkezi' : 'İletişim'}</a><a class="nav-quote" href="${sharedPage ? areaUrl : '/teklif-iste/'}" ${page.type==='quote'?'aria-current="page"':''}>Teklif iste ${icon('arrow')}</a></nav>`}
 <a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(displayPhone)}</a></div></header>
 <main id="icerik">${partner ? partnerPage(channel) : booking ? transportForm(region,headline,motorcycle) : coverage ? areaPage() : campaign ? campaignPage() : isForm ? formPage() : article ? articlePage() : `<section class="hero"><div class="hero-grid wrap"><div class="hero-copy">

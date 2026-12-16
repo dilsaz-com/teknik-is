@@ -353,7 +353,7 @@
     el('[data-buy]').textContent=q.kind==='fixed'?'Hizmeti satın al':'Geri arama talebi oluştur';
     el('[data-offer-title]').textContent=q.kind==='fixed'?'Taşıma fiyatınız · '+amount(q.price):'Temsilciden fiyat alın';
     const km=q.metres===null?'':'Karayoluyla yaklaşık '+(q.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km. ';
-    el('[data-offer-note]').textContent=km+(q.kind==='fixed'?'Seçtiğiniz güzergâha uygulanan Rainix taşıma tarifesi.':q.kind==='long'?
+    el('[data-offer-note]').textContent=km+(q.kind==='fixed'?'Seçtiğiniz güzergâha uygulanan RNX Yardım taşıma tarifesi.':q.kind==='long'?
       'Bu güzergâh için fiyatı müşteri temsilcimiz belirler. Talebinizi bırakın, sizi arayalım.':
       'Yol mesafesi doğrulanamadı. Talebinizi bırakın, fiyat için sizi arayalım.');
     if(q.kind==='fixed'){el('[data-card-total]').textContent=amount(q.price*95/100);el('[data-later-total]').textContent=amount(q.price);}

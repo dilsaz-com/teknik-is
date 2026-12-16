@@ -9,7 +9,7 @@ export async function transportAdmin(request,env) {
   const respond=(body,status=200,extra={})=>new Response(request.method==='HEAD'?null:body,{status,headers:{...headers,...extra}});
   if(url.hostname!==adminHost||url.pathname!==path)return respond(null,302,{Location:'https://'+adminHost+path});
   if(!env.METRICS_ADMIN_SHA256||!env.METRICS_DB)return respond('Yönetim paneli yapılandırılmadı.',503);
-  if(!await authenticated(request,env.METRICS_ADMIN_SHA256))return respond(null,401,{'WWW-Authenticate':'Basic realm="Rainix raporu", charset="UTF-8"'});
+  if(!await authenticated(request,env.METRICS_ADMIN_SHA256))return respond(null,401,{'WWW-Authenticate':'Basic realm="RNX raporu", charset="UTF-8"'});
   const db=env.METRICS_DB;
   const partners=url.searchParams.get('basvurular')==='1';
   if(request.method==='POST'){
@@ -34,7 +34,7 @@ export async function transportAdmin(request,env) {
   const {results}=await db.prepare('SELECT r.*,o.method,o.final_minor FROM transport_requests r LEFT JOIN transport_orders o ON r.request_key=o.request_key WHERE r.id<? ORDER BY r.id DESC LIMIT 31').bind(before).all();
   const fields=(key,value,max)=>'<input type="number" name="'+key+'" value="'+value+'" min="1" max="'+max+'" step="1" required>';
   const place=(label,y,x)=>'<a rel="noreferrer" href="https://www.openstreetmap.org/?mlat='+y+'&amp;mlon='+x+'#map=17/'+y+'/'+x+'">'+escape(label)+'</a>';
-  return respond(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rainix · Taşıma tarifesi ve talepler</title><link rel="stylesheet" href="/admin.css"></head><body><main>
+  return respond(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RNX Yardım · Taşıma tarifesi ve talepler</title><link rel="stylesheet" href="/admin.css"></head><body><main>
     <p><a href="/admin/">Kullanım raporu</a> · <a href="?basvurular=1">Çekici başvuruları</a></p><h1>Araç taşıma tarifesi</h1>
     <p>Bu tarife tüm çekici ve yol yardım sitelerinde araç taşımasına uygulanır. Her dilimin üst kilometre sınırı fiyata dahildir.</p>
     ${url.searchParams.get('kaydedildi')==='1'?'<p role="status">Tarife kaydedildi.</p>':''}

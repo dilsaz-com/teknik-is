@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { leadContext, buildSites, publicDir, readCatalog } from '../src/catalog.js';
 import { render } from '../src/render.js';
 import { robots, sitemap } from '../src/discovery.js';
+import {portalRoute,portalHosts,renderPortal} from '../src/portal.js';
 
 const out = 'dist';
 const manifest = {};
@@ -24,7 +25,11 @@ for (const file of files) asset(file, readFileSync(publicDir + file));
 files.push('/rota/address-details.js');
 asset('/rota/address-details.js', readFileSync(new URL('../src/address-details.js',import.meta.url)));
 const sites = buildSites(readCatalog());
-const routes = [];
+const routes = portalHosts.map(host=>[host,portalRoute]);
+const portalDir='/_sites/'+portalRoute.id+'/';
+asset(portalDir+'index.html',Buffer.from(renderPortal(sites)));
+asset(portalDir+'robots.txt',Buffer.from(robots(portalRoute.domain)));
+asset(portalDir+'sitemap.xml',Buffer.from(sitemap(portalRoute.domain)));
 for (const [host, site] of sites) {
   const {id, domain} = site.publication;
   const pages = publicationPages(site);

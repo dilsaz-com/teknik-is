@@ -1,6 +1,12 @@
-# Rainix teknik hizmet siteleri
+# RNX Yardım teknik hizmet siteleri
 
-Üretimdeki tek Cloudflare Worker her istekte tam alan adını katalogdan üretilen tabloda arar. Node.js yerel önizlemeyi ve dağıtım paketini hazırlar. İçerik hizmetten, konum bölgeden ve iletişim numarası işletme kaydından gelir. Adana ve Mersin’deki dokuz bölgenin her birinde çelik konstrüksiyon ve çatı, demir doğrama ve çelik imalat, borulama, kazan dairesi ve metal bakım dahil on üç hizmet ayrı `rainix.top` alt alan adlarında sunulur. `rainix.top` ana sayfasını Komuta sunar. Sekiz eski `dilsaz.com` hizmet adresinde sayfa ziyaretleri (GET ve HEAD) ilgili Rainix sayfasına 301 ile yönlenir. Sorgu parametreleri korunur. POST gibi diğer istekler ve `motorsiklet-yol-yardim.rainix.top` yazım alternatifi 308 kullanır.
+[RNX Yardım](https://rnxyardim.com/) ana sayfası 13 hizmeti ve Adana ile Mersin’deki dokuz bölgeyi bir araya getirir. Ana sayfayı `src/portal.js`, etkileşimleri `public/portal.js` ve kartları `public/portal.css` yönetir. Tüm bölge bağlantıları HTML içinde yer alır. Katalogdaki 117 yayının her biri kendi alt alan adında bağımsız bir site haritası ve robots.txt sunar.
+
+## Alan adı geçişi
+
+Katalogdaki `aliases` listeleri 118 eski rainix.top hizmet adresini ve sekiz dilsaz.com hizmet adresini korur. Eski adreslerdeki GET ve HEAD istekleri yeni karşılıklarına HTTP 301 ile gider. Ortak rehberler doğrudan hizmet merkezine yönlenir. Reklam parametreleri korunur. Eski ödeme oturumlarına ait durum ve tamamlama çağrıları eski kayıtla eşleşir. Tarayıcı doğrulama çerezi ve yerel depolama yeni alan adına aktarılamaz.
+
+DNS kayıtlarını, sertifikaları ve eski bağlantıları en az bir yıl, mümkünse süresiz koruyun. Search Console’da yeni alan adı mülkünü doğrulayıp alt alanların site haritalarını izleyin. Ana oyun alanı ile ödeme uygulaması bu taşımanın dışındadır. Reklamlarda `reklam-adresleri.csv` içindeki yeni nihai adresleri kullanın.
 
 ## Yerelde çalıştırma
 
@@ -17,7 +23,7 @@ npm run preview -- cekici-adana
 Üretim davranışını yerelde kontrol etmek için `npm start` çalıştırın. Başka bir terminalden gerçek `Host` başlığı ile deneyin.
 
 ```sh
-curl -sS -H 'Host: cekici.rainix.top' 'http://127.0.0.1:8080/?utm_source=google&gclid=ornek'
+curl -sS -H 'Host: cekici.rnxyardim.com' 'http://127.0.0.1:8080/?utm_source=google&gclid=ornek'
 curl -I -H 'Host: motorsiklet-yol-yardim.dilsaz.com' 'http://127.0.0.1:8080/?utm_medium=cpc&fbclid=ornek'
 curl -I -H 'Host: bilinmeyen.example.net' http://127.0.0.1:8080/
 ```
@@ -75,7 +81,7 @@ Aşağıdaki kayıtlar doküman ve test örneğidir. `example.net` dokümantasyo
 }
 ```
 
-Ardından `publications.json` dizisine `{"id":"gider-adana","domain":"gider.rainix.top","service":"gider-acma","region":"adana-merkez","status":"draft"}` ekleyin. `npm run preview -- gider-adana` ile hizmete özel sayfayı görüntüleyin.
+Ardından `publications.json` dizisine `{"id":"gider-adana","domain":"gider.rnxyardim.com","service":"gider-acma","region":"adana-merkez","status":"draft"}` ekleyin. `npm run preview -- gider-adana` ile hizmete özel sayfayı görüntüleyin.
 
 ### Başka bir alan adı veya alternatif adres ekleme
 
@@ -114,7 +120,7 @@ npm run verify:live
 
 1. **Katalog** — Taslağı `npm run preview -- yayın-kimliği` ile açın. Gerçek alan adını girin, `status` değerini `active` yapın. Katalog değişikliklerini ve varsa yeni görseli `main` dalına kaydedin.
 2. **Dağıtım** — Workers Builds bağlıysa `main` güncellemesinin başarılı olmasını bekleyin. Elle dağıtmak için ortamda `CLOUDFLARE_ACCOUNT_ID` ve Workers Scripts Edit yetkili `CLOUDFLARE_API_TOKEN` tanımlıyken `npm run deploy:cloudflare` çalıştırın. Anahtarları Git’e eklemeyin.
-3. **Alan adı ve DNS** — Cloudflare’da **Workers & Pages → teknik-is → Settings → Domains & Routes → Add → Custom Domain** yolundan tam alan adını ekleyin. Her alternatif adres için tekrarlayın. Alana ait DNS bölgesi Cloudflare’da aktif olmalıdır. Custom Domain bağlantısı DNS kaydını yönetir. `rainix.top` bölgesindeki 100 Custom Domain kapasitesi dolduğunda, yeni hizmet için tam adresi kapsayan `<alan-adı>/*` rotasını `teknik-is` Worker’ına bağlayın. Bu Worker bütün yanıtları ürettiğinden, ilgili yeni adres için proxy etkin bir AAAA kaydı (`100::`) kullanılır. Mevcut bir kaydın üzerine yazma uyarısı çıkarsa kaydın hâlen hangi hizmete trafik taşıdığını kontrol edin.
+3. **Alan adı ve DNS** — Cloudflare’da `rnxyardim.com/*` ve `*.rnxyardim.com/*` rotaları `teknik-is` Worker’ına bağlıdır. Ana alan adı, www ve her hizmet için Cloudflare proxy etkin AAAA kaydı (`100::`) bulunur. Yeni hizmetlerde katalogla birlikte tam ad için DNS kaydını da ekleyin. Katalog dışındaki alan adlarına Worker 404 yanıtı verir.
 4. **HTTPS** — Sertifika etkinleştiğinde `npm run verify:live` ile ana ve alternatif adresleri doğrulayın. Reklamın nihai URL’sinde katalogdaki ana adresi kullanın.
 
 ### GitHub main dalından otomatik dağıtım
@@ -148,7 +154,7 @@ Ziyaretçi bu hizmet sitesinde Analytics ve reklam ölçümüne ayrı izin verir
 
 ## Çok sayfalı hizmet siteleri ve e-posta talepleri
 
-Her aktif Rainix alan adının kendi `robots.txt` ve `sitemap.xml` dosyası vardır. Ana sayfa, iletişim, teklif, ilk değerlendirme (`/google/`), fotoğraf hazırlığı (`/instagram/`), paylaşılabilir hizmet kartı (`/facebook/`) ve görüşme notları (`/landingpage/`) aynı alan adında dizine açıktır. Katalogdaki `fieldGuide` her hizmet ve bölge için örnek durumu, iletişim ve teklif kapsamını, kanal içeriklerini ve hazırlık sorularını belirler. Her hizmetin `serviceHub: true` olarak seçilen yayını ayrıca bölge dizinini ve özgün rehberleri kendi haritasında sunar. Eski bölgesel rehber URL’leri tek ana kaynağa 301 ile yönlenir. Yeni bir rehber eklemek için `catalog/services.json` içinde ilgili hizmetin `articles` dizisine benzersiz `slug`, `label`, `title`, `intro`, `sections` (her öğede `heading` ve `text`) ve isteğe bağlı `example` ekleyin. `quoteFields` aynı hizmetin teklif formundaki ek soruları belirler.
+Her aktif RNX Yardım alan adının kendi `robots.txt` ve `sitemap.xml` dosyası vardır. Ana sayfa, iletişim, teklif, ilk değerlendirme (`/google/`), fotoğraf hazırlığı (`/instagram/`), paylaşılabilir hizmet kartı (`/facebook/`) ve görüşme notları (`/landingpage/`) aynı alan adında dizine açıktır. Katalogdaki `fieldGuide` her hizmet ve bölge için örnek durumu, iletişim ve teklif kapsamını, kanal içeriklerini ve hazırlık sorularını belirler. Her hizmetin `serviceHub: true` olarak seçilen yayını ayrıca bölge dizinini ve özgün rehberleri kendi haritasında sunar. Eski bölgesel rehber URL’leri tek ana kaynağa 301 ile yönlenir. Yeni bir rehber eklemek için `catalog/services.json` içinde ilgili hizmetin `articles` dizisine benzersiz `slug`, `label`, `title`, `intro`, `sections` (her öğede `heading` ve `text`) ve isteğe bağlı `example` ekleyin. `quoteFields` aynı hizmetin teklif formundaki ek soruları belirler.
 
 Formları etkinleştirmek için **Cloudflare → Workers & Pages → teknik-is → Settings → Variables and Secrets** altında üretim ortamına aşağıdaki değerleri ekleyin. Cloudflare değişikliği kaydederken **Deploy** sunuyorsa uygulayın.
 
@@ -170,11 +176,11 @@ Yerel önizlemede gerçek e-posta gönderimi kapalıdır. Node sunucusundan gön
 
 Üretim Worker’ı, D1 `METRICS_DB` bağlantısında Türkiye gününe, katalog alan adına, sayfa yoluna ve olay adına göre sayaç tutar. Tarayıcı görüntülemeleri, telefon ve WhatsApp tıklamaları, tercih düğmeleri ve Resend’in kabul ettiği formlar sayılır. Tarayıcıdaki sayaç uç noktası çerez, reklam parametresi, ziyaretçi kimliği veya form alanı göndermez. Tekrar iletilen formlar için sağlayıcı teslim kimliğinin özeti ayrı tutulur. İki gün geçtikten sonra sonraki başarılı teslimde temizlenir.
 
-`https://cekici.rainix.top/admin/` tüm hizmet sitelerinin toplu raporudur. Kullanıcı adı `admin`, parola doğrulaması Worker secret `METRICS_ADMIN_SHA256` ile yapılır. Parolayı değiştirmek için yeni, rastgele bir parolanın UTF-8 SHA-256 özetini (64 küçük onaltılık karakter) bu secret’a yazın. Veritabanı ilk kurulumunda `migrations/0001-measurement.sql` uygulanır. Site ve dönem yönetim ekranından seçilebilir. “Tamam” yapılandırılmış Google ölçümünü açar. Çarpı veya “Paylaşmadan devam et” yalnızca Rainix sayaçlarını açık bırakır. Sayfanın altındaki çerez tercihleri bu seçimi yeniden açar.
+`https://cekici.rnxyardim.com/admin/` tüm hizmet sitelerinin toplu raporudur. Kullanıcı adı `admin`, parola doğrulaması Worker secret `METRICS_ADMIN_SHA256` ile yapılır. Parolayı değiştirmek için yeni, rastgele bir parolanın UTF-8 SHA-256 özetini (64 küçük onaltılık karakter) bu secret’a yazın. Veritabanı ilk kurulumunda `migrations/0001-measurement.sql` uygulanır. Site ve dönem yönetim ekranından seçilebilir. “Tamam” yapılandırılmış Google ölçümünü açar. Çarpı veya “Paylaşmadan devam et” yalnızca RNX Yardım sayaçlarını açık bırakır. Sayfanın altındaki çerez tercihleri bu seçimi yeniden açar.
 
 ### Araç taşıma tarifesi
 
-Çekici, otomobil yol yardım, motosiklet yol yardım ve motosiklet teknik destek yayınlarında “Fiyat al ve çekici çağır” bağlantısı `/tasima/` sayfasını açar. Müşteri bu sayfada güzergâh seçer, teklifi görür ve sipariş verir. Eski `/teklif-iste/#tasima` bağlantısı aynı sitedeki yeni ekrana gider ve kampanya parametrelerini korur. Tarife yalnız araç taşımasına uygulanır. Yönetici `https://cekici.rainix.top/admin/tasima/` ekranında iki dilimin üst kilometre sınırlarını ve TL tutarlarını düzenler. İkinci sınırı aşan veya yolu doğrulanamayan talepler müşterinin onayı ve telefonuyla fiyat belirtilmeden kaydedilir. Panelde kayıt anındaki fiyat, iki konum ve geri dönüş numarası görünür. Resend yapılandırıldığında ekibe bir bildirim de gönderilir.
+Çekici, otomobil yol yardım, motosiklet yol yardım ve motosiklet teknik destek yayınlarında “Fiyat al ve çekici çağır” bağlantısı `/tasima/` sayfasını açar. Müşteri bu sayfada güzergâh seçer, teklifi görür ve sipariş verir. Eski `/teklif-iste/#tasima` bağlantısı aynı sitedeki yeni ekrana gider ve kampanya parametrelerini korur. Tarife yalnız araç taşımasına uygulanır. Yönetici `https://cekici.rnxyardim.com/admin/tasima/` ekranında iki dilimin üst kilometre sınırlarını ve TL tutarlarını düzenler. İkinci sınırı aşan veya yolu doğrulanamayan talepler müşterinin onayı ve telefonuyla fiyat belirtilmeden kaydedilir. Panelde kayıt anındaki fiyat, iki konum ve geri dönüş numarası görünür. Resend yapılandırıldığında ekibe bir bildirim de gönderilir.
 
 İlk yayında D1 üzerinde `migrations/0002-transport.sql` uygulanır. Başlangıç tarifesi 20 km dahil 1.800 TL, 20 km üzeri ve 40 km dahil 3.900 TL’dir. Sonraki katalog yayınları tarifeyi sıfırlamaz. Node sürümü veriyi `TRANSPORT_DB_PATH` dosyasında (varsayılan `data/transport.sqlite`), yerel önizleme ise bellekte tutar. Kalıcı bir Node dağıtımında bu dosyayı kalıcı diske bağlayın.
 
@@ -208,13 +214,13 @@ Kod 5 dakika geçerlidir. En fazla 5 denemeye izin verilir. Aynı numaraya yeni 
 
 ## Çekici iş ortaklığı
 
-36 çekici ve yol yardım ana sayfası [başvuru formuna](https://cekici.rainix.top/cekici-basvuru/) yönlendirir. Bölge bağlantılarındaki `bolge` yalnız haritanın ilk konumunu belirler. Başvuran hizmet noktasını kendisi seçer. Araç sahibi veya firma seçimi her sayfada değiştirilebilir.
+36 çekici ve yol yardım ana sayfası [başvuru formuna](https://cekici.rnxyardim.com/cekici-basvuru/) yönlendirir. Bölge bağlantılarındaki `bolge` yalnız haritanın ilk konumunu belirler. Başvuran hizmet noktasını kendisi seçer. Araç sahibi veya firma seçimi her sayfada değiştirilebilir.
 
 | Reklam | Başlık | Önerilen metin |
 | --- | --- | --- |
-| [Instagram](https://cekici.rainix.top/cekici-basvuru/instagram/) | Çekicinizle Rainix’e katılın | Adana veya Mersin’de kendi çekicinizle mi çalışıyorsunuz? Hizmet noktanızı haritada seçin, telefonunuzu doğrulayın. İş ortaklığı koşullarını görüşmek için sizi arayalım. |
-| [Facebook](https://cekici.rainix.top/cekici-basvuru/facebook/) | Çekici firmanız için iş ortaklığı | Adana ve Mersin’de çalışan çekici firmalarını Rainix’e davet ediyoruz. Firma adınızı ve hizmet noktanızı paylaşın. Filonuzun hizmet verdiği bölgeleri ve çalışma saatlerini telefonda görüşelim. |
+| [Instagram](https://cekici.rnxyardim.com/cekici-basvuru/instagram/) | Çekicinizle RNX Yardım’a katılın | Adana veya Mersin’de kendi çekicinizle mi çalışıyorsunuz? Hizmet noktanızı haritada seçin, telefonunuzu doğrulayın. İş ortaklığı koşullarını görüşmek için sizi arayalım. |
+| [Facebook](https://cekici.rnxyardim.com/cekici-basvuru/facebook/) | Çekici firmanız için iş ortaklığı | Adana ve Mersin’de çalışan çekici firmalarını RNX Yardım’a davet ediyoruz. Firma adınızı ve hizmet noktanızı paylaşın. Filonuzun hizmet verdiği bölgeleri ve çalışma saatlerini telefonda görüşelim. |
 
 Yeni kurulumda `METRICS_DB` için `migrations/0006-transport-partners.sql` dosyasını çalıştırın. Ödeme Worker’ındaki SMS hizmeti `basvuru` türünü desteklemelidir. Müşteri ve başvuru kodları birbirinin yerine kullanılamaz. Aynı tarayıcıda önceden doğrulanmış numara için mevcut doğrulama geçerlidir. Numara hangi biçimde girilirse girilsin tüm kanallarda tek kayıt açılır.
 
-[Başvuru yönetimi](https://cekici.rainix.top/admin/tasima/?basvurular=1) taşıma paneliyle aynı yönetici girişini kullanır. İletişim ve konum bilgileri yalnızca yetkili inceleme için kayıt altına alınır. Resend, bildirimi `LEAD_TO_EMAIL` adresine iletir. İletim onayı alınamayan kayıtları buradan tekrar gönderebilirsiniz. İşlem sonunda başvuru sahibi otomatik olarak hizmet sağlayıcısı yapılmaz. Takip durumu değişiklikleri arama ekibi içindir.
+[Başvuru yönetimi](https://cekici.rnxyardim.com/admin/tasima/?basvurular=1) taşıma paneliyle aynı yönetici girişini kullanır. İletişim ve konum bilgileri yalnızca yetkili inceleme için kayıt altına alınır. Resend, bildirimi `LEAD_TO_EMAIL` adresine iletir. İletim onayı alınamayan kayıtları buradan tekrar gönderebilirsiniz. İşlem sonunda başvuru sahibi otomatik olarak hizmet sağlayıcısı yapılmaz. Takip durumu değişiklikleri arama ekibi içindir.

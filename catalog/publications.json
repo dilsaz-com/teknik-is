@@ -1,11 +1,12 @@
 [
   {
     "id": "sihhi-tesisat-adana",
-    "domain": "sihhi-tesisat.rainix.top",
+    "domain": "sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "adana-merkez",
     "serviceHub": true,
     "aliases": [
+      "sihhi-tesisat.rainix.top",
       "sihhi-tesisat.dilsaz.com"
     ],
     "status": "active",
@@ -32,11 +33,12 @@
   },
   {
     "id": "elektrik-ustasi-adana",
-    "domain": "elektrik-ustasi.rainix.top",
+    "domain": "elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "adana-merkez",
     "serviceHub": true,
     "aliases": [
+      "elektrik-ustasi.rainix.top",
       "elektrik-ustasi.dilsaz.com"
     ],
     "status": "active",
@@ -63,11 +65,12 @@
   },
   {
     "id": "yol-yardim-adana",
-    "domain": "yol-yardim.rainix.top",
+    "domain": "yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "adana-merkez",
     "serviceHub": true,
     "aliases": [
+      "yol-yardim.rainix.top",
       "yol-yardim.dilsaz.com"
     ],
     "status": "active",
@@ -94,11 +97,12 @@
   },
   {
     "id": "motosiklet-tamircisi-adana",
-    "domain": "motosiklet-tamircisi.rainix.top",
+    "domain": "motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "adana-merkez",
     "serviceHub": true,
     "aliases": [
+      "motosiklet-tamircisi.rainix.top",
       "motosiklet-tamircisi.dilsaz.com"
     ],
     "status": "active",
@@ -125,11 +129,12 @@
   },
   {
     "id": "motosiklet-yardim-adana",
-    "domain": "motosiklet-yardim.rainix.top",
+    "domain": "motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "adana-merkez",
     "serviceHub": true,
     "aliases": [
+      "motosiklet-yardim.rainix.top",
       "motosiklet-yardim.dilsaz.com"
     ],
     "status": "active",
@@ -156,11 +161,12 @@
   },
   {
     "id": "cekici-adana",
-    "domain": "cekici.rainix.top",
+    "domain": "cekici.rnxyardim.com",
     "service": "cekici",
     "region": "adana-merkez",
     "serviceHub": true,
     "aliases": [
+      "cekici.rainix.top",
       "cekici.dilsaz.com"
     ],
     "status": "active",
@@ -191,11 +197,12 @@
   },
   {
     "id": "motosiklet-yol-yardim-adana",
-    "domain": "motosiklet-yol-yardim.rainix.top",
+    "domain": "motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "adana-merkez",
     "serviceHub": true,
     "aliases": [
+      "motosiklet-yol-yardim.rainix.top",
       "motosiklet-yol-yardim.dilsaz.com",
       "motorsiklet-yol-yardim.dilsaz.com",
       "motorsiklet-yol-yardim.rainix.top"
@@ -227,7 +234,7 @@
   },
   {
     "id": "mersin-sihhi-tesisat",
-    "domain": "mersin-sihhi-tesisat.rainix.top",
+    "domain": "mersin-sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "mersin",
     "status": "active",
@@ -253,11 +260,14 @@
         "example": "Mutfakta soğuk su normal akıyor. Banyoda sadece sıcak tarafta akış zayıflıyor.",
         "agreement": "Kontrolün hangi muslukları kapsadığını ve parça gerekirse fiyatın nasıl bildirileceğini sorun."
       }
-    }
+    },
+    "aliases": [
+      "mersin-sihhi-tesisat.rainix.top"
+    ]
   },
   {
     "id": "mersin-elektrik-ustasi",
-    "domain": "mersin-elektrik-ustasi.rainix.top",
+    "domain": "mersin-elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "mersin",
     "status": "active",
@@ -283,11 +293,14 @@
         "example": "Dairede elektrik yok. Ortak merdiven ışığı yanıyor ve yan dairede elektrik var.",
         "agreement": "Ortak alanla ilgili işlem gerekirse bina yönetimine kimin ulaşacağını netleştirin."
       }
-    }
+    },
+    "aliases": [
+      "mersin-elektrik-ustasi.rainix.top"
+    ]
   },
   {
     "id": "mersin-yol-yardim",
-    "domain": "mersin-yol-yardim.rainix.top",
+    "domain": "mersin-yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "mersin",
     "status": "active",
@@ -316,11 +329,14 @@
       "mapNotes": {
         "0": "pickup"
       }
-    }
+    },
+    "aliases": [
+      "mersin-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "mersin-motosiklet-tamircisi",
-    "domain": "mersin-motosiklet-tamircisi.rainix.top",
+    "domain": "mersin-motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "mersin",
     "status": "active",
@@ -346,11 +362,14 @@
         "example": "Hafta içi motosikleti kullanıyorum. Cumartesi servise bırakabilirim.",
         "agreement": "Aracı bırakma zamanı ile inceleme sonunda bildirilecek teslim tarihini ayrı konuşun."
       }
-    }
+    },
+    "aliases": [
+      "mersin-motosiklet-tamircisi.rainix.top"
+    ]
   },
   {
     "id": "mersin-motosiklet-yardim",
-    "domain": "mersin-motosiklet-yardim.rainix.top",
+    "domain": "mersin-motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "mersin",
     "status": "active",
@@ -376,11 +395,14 @@
         "example": "Son yolculuk sırasında bir uyarı belirdi. Güvenli yerde durduktan sonra ekranda görünmedi.",
         "agreement": "Servise iletilecek notu ve araç kullanılmadan nasıl kontrol edilebileceğini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "mersin-motosiklet-yardim.rainix.top"
+    ]
   },
   {
     "id": "mersin-cekici",
-    "domain": "mersin-cekici.rainix.top",
+    "domain": "mersin-cekici.rnxyardim.com",
     "service": "cekici",
     "region": "mersin",
     "status": "active",
@@ -406,11 +428,14 @@
         "example": "Araç Mersin’de park hâlinde. Gideceği servisin ilçesi ve konumu hazır.",
         "agreement": "Alım ile bırakma noktalarının ve özel erişim ihtiyacının teklife girdiğini teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "mersin-cekici.rainix.top"
+    ]
   },
   {
     "id": "mersin-motosiklet-yol-yardim",
-    "domain": "mersin-motosiklet-yol-yardim.rainix.top",
+    "domain": "mersin-motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "mersin",
     "status": "active",
@@ -439,11 +464,14 @@
       "mapNotes": {
         "0": "pickup"
       }
-    }
+    },
+    "aliases": [
+      "mersin-motosiklet-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-sihhi-tesisat",
-    "domain": "ceyhan-sihhi-tesisat.rainix.top",
+    "domain": "ceyhan-sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "ceyhan",
     "status": "active",
@@ -469,11 +497,14 @@
         "example": "Sulamanın yapılmadığı gün de geçiş yolunun yanındaki toprak ıslak kalıyor.",
         "agreement": "Hattın yerinin tespiti, gerekirse açılması ve zeminin kapatılması için ayrı kalem isteyin."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-sihhi-tesisat.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-elektrik-ustasi",
-    "domain": "ceyhan-elektrik-ustasi.rainix.top",
+    "domain": "ceyhan-elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "ceyhan",
     "status": "active",
@@ -499,11 +530,14 @@
         "example": "Tezgâh tarafındaki prizler çalışmıyor. Vitrin ve arka oda aydınlatması açık.",
         "agreement": "Kontrol sırasında enerjisi kesilebilecek bölümü ve müşteri kabul saatlerinizi paylaşın."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-elektrik-ustasi.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-yol-yardim",
-    "domain": "ceyhan-yol-yardim.rainix.top",
+    "domain": "ceyhan-yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "ceyhan",
     "status": "active",
@@ -532,11 +566,14 @@
       "mapNotes": {
         "2": "pickup"
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-motosiklet-tamircisi",
-    "domain": "ceyhan-motosiklet-tamircisi.rainix.top",
+    "domain": "ceyhan-motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "ceyhan",
     "status": "active",
@@ -562,11 +599,14 @@
         "example": "Her gün işe gidiyorum. Son günlerde ilk hareket sırasında seste değişiklik fark ettim.",
         "agreement": "İşe gidişi aksatabilecek işlemleri ve servis süresini inceleme sonrası teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-motosiklet-tamircisi.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-motosiklet-yardim",
-    "domain": "ceyhan-motosiklet-yardim.rainix.top",
+    "domain": "ceyhan-motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "ceyhan",
     "status": "active",
@@ -592,11 +632,14 @@
         "example": "Sabah normal çalıştı. Bir süre sonra durdu ve şu an işletmenin girişinde park hâlinde.",
         "agreement": "Yerinde değerlendirme ile servise nakil seçeneklerini bulunduğunuz yere göre konuşun."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-motosiklet-yardim.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-cekici",
-    "domain": "ceyhan-cekici.rainix.top",
+    "domain": "ceyhan-cekici.rnxyardim.com",
     "service": "cekici",
     "region": "ceyhan",
     "status": "active",
@@ -622,11 +665,14 @@
         "example": "Araç işletme otoparkında. Güvenlik girişinde isim bildirilmesi gerekiyor.",
         "agreement": "Saha iznini, anahtar teslimini ve alım saatini aynı görüşmede kararlaştırın."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-cekici.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-motosiklet-yol-yardim",
-    "domain": "ceyhan-motosiklet-yol-yardim.rainix.top",
+    "domain": "ceyhan-motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "ceyhan",
     "status": "active",
@@ -655,11 +701,14 @@
       "mapNotes": {
         "2": "dropoff"
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-motosiklet-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "yenice-sihhi-tesisat",
-    "domain": "yenice-sihhi-tesisat.rainix.top",
+    "domain": "yenice-sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "yenice",
     "status": "active",
@@ -685,11 +734,14 @@
         "example": "Musluk kapalı. Damla uçtan değil, duvar dibinde görülüyor.",
         "agreement": "Mevcut musluğun kontrolü ile duvar bağlantısında gerekebilecek işlemi ayrı değerlendirin."
       }
-    }
+    },
+    "aliases": [
+      "yenice-sihhi-tesisat.rainix.top"
+    ]
   },
   {
     "id": "yenice-elektrik-ustasi",
-    "domain": "yenice-elektrik-ustasi.rainix.top",
+    "domain": "yenice-elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "yenice",
     "status": "active",
@@ -715,11 +767,14 @@
         "example": "Sevkiyat kapısından bakınca sağdaki ikinci raf sırası karanlık.",
         "agreement": "Yüksek armatürlere erişim hazırlığını ve koridorun ne zaman boşaltılabileceğini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "yenice-elektrik-ustasi.rainix.top"
+    ]
   },
   {
     "id": "yenice-yol-yardim",
-    "domain": "yenice-yol-yardim.rainix.top",
+    "domain": "yenice-yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "yenice",
     "status": "active",
@@ -748,11 +803,14 @@
       "mapNotes": {
         "1": "pickup"
       }
-    }
+    },
+    "aliases": [
+      "yenice-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "yenice-motosiklet-tamircisi",
-    "domain": "yenice-motosiklet-tamircisi.rainix.top",
+    "domain": "yenice-motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "yenice",
     "status": "active",
@@ -778,11 +836,14 @@
         "example": "Ön tarafta yavaşlarken farklı bir ses duydum. Kontrol ettirmek istiyorum.",
         "agreement": "Servise güvenli taşıma gerekip gerekmediğini ve kontrol kapsamını görüşün."
       }
-    }
+    },
+    "aliases": [
+      "yenice-motosiklet-tamircisi.rainix.top"
+    ]
   },
   {
     "id": "yenice-motosiklet-yardim",
-    "domain": "yenice-motosiklet-yardim.rainix.top",
+    "domain": "yenice-motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "yenice",
     "status": "active",
@@ -808,11 +869,14 @@
         "example": "Gösterge açılıyor. Son denemede marştan ses gelmedi. Motosiklet depo içinde.",
         "agreement": "Teknik inceleme yapılacak yerle motosikleti teslim edecek kişiyi belirleyin."
       }
-    }
+    },
+    "aliases": [
+      "yenice-motosiklet-yardim.rainix.top"
+    ]
   },
   {
     "id": "yenice-cekici",
-    "domain": "yenice-cekici.rainix.top",
+    "domain": "yenice-cekici.rnxyardim.com",
     "service": "cekici",
     "region": "yenice",
     "status": "active",
@@ -841,11 +905,14 @@
       "mapNotes": {
         "2": "dropoff"
       }
-    }
+    },
+    "aliases": [
+      "yenice-cekici.rainix.top"
+    ]
   },
   {
     "id": "yenice-motosiklet-yol-yardim",
-    "domain": "yenice-motosiklet-yol-yardim.rainix.top",
+    "domain": "yenice-motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "yenice",
     "status": "active",
@@ -871,11 +938,14 @@
         "example": "Arka lastik indi. Motor trafiğin dışında, işletme önünde bekliyor.",
         "agreement": "Servis açık mı ve alım için kimle temas kurulacak, taşıma öncesinde teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "yenice-motosiklet-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "tarsus-sihhi-tesisat",
-    "domain": "tarsus-sihhi-tesisat.rainix.top",
+    "domain": "tarsus-sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "tarsus",
     "status": "active",
@@ -901,11 +971,14 @@
         "example": "Mutfak lavabosu birkaç dakika dolu kalıyor, banyo giderinde aynı durum yok.",
         "agreement": "Önce hangi giderin inceleneceğini ve ortak hatta geçilirse kimin onay vereceğini belirleyin."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-sihhi-tesisat.rainix.top"
+    ]
   },
   {
     "id": "tarsus-elektrik-ustasi",
-    "domain": "tarsus-elektrik-ustasi.rainix.top",
+    "domain": "tarsus-elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "tarsus",
     "status": "active",
@@ -931,11 +1004,14 @@
         "example": "Son iki kesintide fırın açıktı. Mutfaktaki ışık da söndü.",
         "agreement": "Kontrolün sabit tesisatı mı yoksa cihaz servisini mi gerektirdiğini inceleme sonrasında sorun."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-elektrik-ustasi.rainix.top"
+    ]
   },
   {
     "id": "tarsus-yol-yardim",
-    "domain": "tarsus-yol-yardim.rainix.top",
+    "domain": "tarsus-yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "tarsus",
     "status": "active",
@@ -961,11 +1037,14 @@
         "example": "Araç alt katta. Otopark girişi binanın ana girişinin arka sokağında.",
         "agreement": "Görevlinin bariyeri açabileceği saati ve girişte yazan yükseklik sınırını paylaşın."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "tarsus-motosiklet-tamircisi",
-    "domain": "tarsus-motosiklet-tamircisi.rainix.top",
+    "domain": "tarsus-motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "tarsus",
     "status": "active",
@@ -991,11 +1070,14 @@
         "example": "Motoru yeni aldım. Önceki yağ değişiminin tarihi belli, diğer bakım kayıtları yok.",
         "agreement": "Öncelikli kontrollerle daha sonra yapılabilecek işleri ayrı listeletin."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-motosiklet-tamircisi.rainix.top"
+    ]
   },
   {
     "id": "tarsus-motosiklet-yardim",
-    "domain": "tarsus-motosiklet-yardim.rainix.top",
+    "domain": "tarsus-motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "tarsus",
     "status": "active",
@@ -1021,11 +1103,14 @@
         "example": "Geçen kullanımda yavaşlarken sol tarafta yeni bir ses duydum. Motor şu anda parkta.",
         "agreement": "Sesi inceleme sırasında nasıl tarif edeceğinizi ve servise taşıma ihtiyacını görüşün."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-motosiklet-yardim.rainix.top"
+    ]
   },
   {
     "id": "tarsus-cekici",
-    "domain": "tarsus-cekici.rainix.top",
+    "domain": "tarsus-cekici.rnxyardim.com",
     "service": "cekici",
     "region": "tarsus",
     "status": "active",
@@ -1051,11 +1136,14 @@
         "example": "Araç sokağın sonunda. Köşedeki parklar yüzünden dönüş alanı dar.",
         "agreement": "Alımın tam konumdan mı yoksa belirlenen başka bir noktadan mı yapılabileceğini sorun."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-cekici.rainix.top"
+    ]
   },
   {
     "id": "tarsus-motosiklet-yol-yardim",
-    "domain": "tarsus-motosiklet-yol-yardim.rainix.top",
+    "domain": "tarsus-motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "tarsus",
     "status": "active",
@@ -1081,11 +1169,14 @@
         "example": "Motosiklet kilitli ve anahtar bende. Alım sırasında otoparkta bulunabilirim.",
         "agreement": "Teslim yetkisini, anahtarın kime verileceğini ve servis kabul saatini kararlaştırın."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-motosiklet-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "mezitli-sihhi-tesisat",
-    "domain": "mezitli-sihhi-tesisat.rainix.top",
+    "domain": "mezitli-sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "mezitli",
     "status": "active",
@@ -1111,11 +1202,14 @@
         "example": "Banyonun kapıya yakın köşesinde tavanda iz var. Üst kattaki kişi görüşme saatinde evde olabilir.",
         "agreement": "Üst ve alt daireye giriş saatini ve tespit sonrasında yüzey onarımının kapsamını teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-sihhi-tesisat.rainix.top"
+    ]
   },
   {
     "id": "mezitli-elektrik-ustasi",
-    "domain": "mezitli-elektrik-ustasi.rainix.top",
+    "domain": "mezitli-elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "mezitli",
     "status": "active",
@@ -1141,11 +1235,14 @@
         "example": "Balkon ışığı yanmıyor. Aynı cephedeki ortak giriş lambası yanıyor.",
         "agreement": "Ortak alana girilecekse izin verecek kişiyi ve erişim saatini önceden belirleyin."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-elektrik-ustasi.rainix.top"
+    ]
   },
   {
     "id": "mezitli-yol-yardim",
-    "domain": "mezitli-yol-yardim.rainix.top",
+    "domain": "mezitli-yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "mezitli",
     "status": "active",
@@ -1171,11 +1268,14 @@
         "example": "Garaj rampası dar. Aracın arka tarafında duvar, önünde bir araçlık boşluk var.",
         "agreement": "Yerinde destek ve garajdan çıkarma için kapsamı konuma göre teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "mezitli-motosiklet-tamircisi",
-    "domain": "mezitli-motosiklet-tamircisi.rainix.top",
+    "domain": "mezitli-motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "mezitli",
     "status": "active",
@@ -1201,11 +1301,14 @@
         "example": "Scooter ilk kalkışta titriyor. Dün motor sıcakken de aynı şeyi fark ettim.",
         "agreement": "Kontrol sonrası yapılacak işlem ve parça için önce fiyat verilmesini isteyin."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-motosiklet-tamircisi.rainix.top"
+    ]
   },
   {
     "id": "mezitli-motosiklet-yardim",
-    "domain": "mezitli-motosiklet-yardim.rainix.top",
+    "domain": "mezitli-motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "mezitli",
     "status": "active",
@@ -1231,11 +1334,14 @@
         "example": "İki gün bekledikten sonra geç çalıştı. Aynı gün kısa duruşta bu sorun olmadı.",
         "agreement": "Motorun soğukken incelenmesi isteniyorsa uygun servis zamanını teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-motosiklet-yardim.rainix.top"
+    ]
   },
   {
     "id": "mezitli-cekici",
-    "domain": "mezitli-cekici.rainix.top",
+    "domain": "mezitli-cekici.rnxyardim.com",
     "service": "cekici",
     "region": "mezitli",
     "status": "active",
@@ -1261,11 +1367,14 @@
         "example": "Ana kapı ziyaretçi girişi. Araç B blok yanındaki açık otoparkta.",
         "agreement": "Güvenlik onayını ve çekici geldiğinde aracı teslim edecek kişinin telefonunu hazırlayın."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-cekici.rainix.top"
+    ]
   },
   {
     "id": "mezitli-motosiklet-yol-yardim",
-    "domain": "mezitli-motosiklet-yol-yardim.rainix.top",
+    "domain": "mezitli-motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "mezitli",
     "status": "active",
@@ -1294,11 +1403,14 @@
       "mapNotes": {
         "0": "pickup"
       }
-    }
+    },
+    "aliases": [
+      "mezitli-motosiklet-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "seyhan-sihhi-tesisat",
-    "domain": "seyhan-sihhi-tesisat.rainix.top",
+    "domain": "seyhan-sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "seyhan",
     "status": "active",
@@ -1324,11 +1436,14 @@
         "example": "İki komşu dükkânın gideri aynı sabah geri bastı. Ortak koridor girişini gösterebilirim.",
         "agreement": "Ortak alanın açılmasını ve dükkânların hangi sırayla kontrol edileceğini yönetimle görüşün."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-sihhi-tesisat.rainix.top"
+    ]
   },
   {
     "id": "seyhan-elektrik-ustasi",
-    "domain": "seyhan-elektrik-ustasi.rainix.top",
+    "domain": "seyhan-elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "seyhan",
     "status": "active",
@@ -1354,11 +1469,14 @@
         "example": "Vitrin ışıkları çalışıyor. Dışarıdaki tabelanın tamamı karanlık.",
         "agreement": "Elektrik beslemesi kontrolüyle tabelanın kendi parçasında gerekebilecek onarımı ayrı sorun."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-elektrik-ustasi.rainix.top"
+    ]
   },
   {
     "id": "seyhan-yol-yardim",
-    "domain": "seyhan-yol-yardim.rainix.top",
+    "domain": "seyhan-yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "seyhan",
     "status": "active",
@@ -1387,11 +1505,14 @@
       "mapNotes": {
         "1": "pickup"
       }
-    }
+    },
+    "aliases": [
+      "seyhan-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "seyhan-motosiklet-tamircisi",
-    "domain": "seyhan-motosiklet-tamircisi.rainix.top",
+    "domain": "seyhan-motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "seyhan",
     "status": "active",
@@ -1417,11 +1538,14 @@
         "example": "Motosiklet her gün dağıtımda. Son bakımın kilometresi ve değişen parçaların listesi var.",
         "agreement": "Bakım süresini, aynı ziyarette yapılabilecek işleri ve teslim saatini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-motosiklet-tamircisi.rainix.top"
+    ]
   },
   {
     "id": "seyhan-motosiklet-yardim",
-    "domain": "seyhan-motosiklet-yardim.rainix.top",
+    "domain": "seyhan-motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "seyhan",
     "status": "active",
@@ -1447,11 +1571,14 @@
         "example": "Yoğun trafikte sıcaklık uyarısı çıktı. Motor güvenli bir yerde duruyor.",
         "agreement": "Bekleyeceğiniz yeri, ekibin yaklaşma yönünü ve servis incelemesi seçeneğini sorun."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-motosiklet-yardim.rainix.top"
+    ]
   },
   {
     "id": "seyhan-cekici",
-    "domain": "seyhan-cekici.rainix.top",
+    "domain": "seyhan-cekici.rnxyardim.com",
     "service": "cekici",
     "region": "seyhan",
     "status": "active",
@@ -1477,11 +1604,14 @@
         "example": "Araç ana caddede sağ şeride yakın parkta. Servis araçları yan kapıdan kabul ediyor.",
         "agreement": "Servis kapanmadan teslim mümkün mü ve teslim kaydını kim alacak, görüşün."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-cekici.rainix.top"
+    ]
   },
   {
     "id": "seyhan-motosiklet-yol-yardim",
-    "domain": "seyhan-motosiklet-yol-yardim.rainix.top",
+    "domain": "seyhan-motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "seyhan",
     "status": "active",
@@ -1507,11 +1637,14 @@
         "example": "Motor ara sokakta. Ben köşedeki dükkânın önündeyim, sokağa tek yönden giriliyor.",
         "agreement": "Ekibin yaklaşımını ve servise hangi saatlerde teslim yapılabileceğini teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-motosiklet-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "cukurova-sihhi-tesisat",
-    "domain": "cukurova-sihhi-tesisat.rainix.top",
+    "domain": "cukurova-sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "cukurova",
     "status": "active",
@@ -1537,11 +1670,14 @@
         "example": "Sabah mutfak ve banyo muslukları yavaş akıyor. Alt kattaki komşumda aynı şikâyet yok.",
         "agreement": "Daire içi incelemeyle bina ortak sisteminin kontrolünü kimin talep edeceğini ayırın."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-sihhi-tesisat.rainix.top"
+    ]
   },
   {
     "id": "cukurova-elektrik-ustasi",
-    "domain": "cukurova-elektrik-ustasi.rainix.top",
+    "domain": "cukurova-elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "cukurova",
     "status": "active",
@@ -1567,11 +1703,14 @@
         "example": "Klimanın ekranı söndü. Odadaki diğer cihazlar çalışmaya devam ediyor.",
         "agreement": "Tesisat kontrolü sonrası cihaz servisi gerekirse hangi bulgunun paylaşılacağını sorun."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-elektrik-ustasi.rainix.top"
+    ]
   },
   {
     "id": "cukurova-yol-yardim",
-    "domain": "cukurova-yol-yardim.rainix.top",
+    "domain": "cukurova-yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "cukurova",
     "status": "active",
@@ -1600,11 +1739,14 @@
       "mapNotes": {
         "2": "pickup"
       }
-    }
+    },
+    "aliases": [
+      "cukurova-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "cukurova-motosiklet-tamircisi",
-    "domain": "cukurova-motosiklet-tamircisi.rainix.top",
+    "domain": "cukurova-motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "cukurova",
     "status": "active",
@@ -1630,11 +1772,14 @@
         "example": "Motosiklet kış boyunca garajda kaldı. Tekrar kullanmadan önce serviste kontrol istiyorum.",
         "agreement": "Servise nasıl ulaştırılacağını ve ilk incelemenin hangi bölümleri kapsadığını sorun."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-motosiklet-tamircisi.rainix.top"
+    ]
   },
   {
     "id": "cukurova-motosiklet-yardim",
-    "domain": "cukurova-motosiklet-yardim.rainix.top",
+    "domain": "cukurova-motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "cukurova",
     "status": "active",
@@ -1660,11 +1805,14 @@
         "example": "Daha önce kullandığım rampada çekiş azaldı. O sırada yolcu yoktu.",
         "agreement": "Teknik ekiple görüşürken kullanım koşulunu ve motosikletin mevcut konumunu birlikte paylaşın."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-motosiklet-yardim.rainix.top"
+    ]
   },
   {
     "id": "cukurova-cekici",
-    "domain": "cukurova-cekici.rainix.top",
+    "domain": "cukurova-cekici.rnxyardim.com",
     "service": "cekici",
     "region": "cukurova",
     "status": "active",
@@ -1690,11 +1838,14 @@
         "example": "Araç rampanın alt katında. Tavandaki yükseklik levhasını güvenli noktadan okuyabiliyorum.",
         "agreement": "Garajdan çıkarma ile servise taşıma kalemlerini ve yönetim iznini teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-cekici.rainix.top"
+    ]
   },
   {
     "id": "cukurova-motosiklet-yol-yardim",
-    "domain": "cukurova-motosiklet-yol-yardim.rainix.top",
+    "domain": "cukurova-motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "cukurova",
     "status": "active",
@@ -1720,11 +1871,14 @@
         "example": "Site girişinden sonra kapalı otoparka geçiliyor. Motor giriş katında B blok tarafında.",
         "agreement": "Yönetimden giriş iznini ve alım aracı için uygun alanı öğrenin."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-motosiklet-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "yuregir-sihhi-tesisat",
-    "domain": "yuregir-sihhi-tesisat.rainix.top",
+    "domain": "yuregir-sihhi-tesisat.rnxyardim.com",
     "service": "sihhi-tesisat",
     "region": "yuregir",
     "status": "active",
@@ -1750,11 +1904,14 @@
         "example": "Yağmurda avlunun kapı tarafında su birikiyor. Mutfak gideri normal boşalıyor.",
         "agreement": "Süzgeç, bağlı hat ve çıkış noktasından hangilerinin inceleneceğini sorun."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-sihhi-tesisat.rainix.top"
+    ]
   },
   {
     "id": "yuregir-elektrik-ustasi",
-    "domain": "yuregir-elektrik-ustasi.rainix.top",
+    "domain": "yuregir-elektrik-ustasi.rnxyardim.com",
     "service": "elektrik-ustasi",
     "region": "yuregir",
     "status": "active",
@@ -1780,11 +1937,14 @@
         "example": "Kesim bölümündeki makineler durmuş durumda. Depo tarafının aydınlatması çalışıyor.",
         "agreement": "Güvenli saha teslimini, kesintiden etkilenen vardiyayı ve yeniden çalıştırma onayını görüşün."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-elektrik-ustasi.rainix.top"
+    ]
   },
   {
     "id": "yuregir-yol-yardim",
-    "domain": "yuregir-yol-yardim.rainix.top",
+    "domain": "yuregir-yol-yardim.rnxyardim.com",
     "service": "yol-yardim",
     "region": "yuregir",
     "status": "active",
@@ -1810,11 +1970,14 @@
         "example": "Hafif ticari araç yüklü. Depo girişinde bekliyor ve geniş araç girişi kullanılabiliyor.",
         "agreement": "Yükün araçta kalıp kalamayacağını ve taşıma isteniyorsa varış yerini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "yuregir-motosiklet-tamircisi",
-    "domain": "yuregir-motosiklet-tamircisi.rainix.top",
+    "domain": "yuregir-motosiklet-tamircisi.rnxyardim.com",
     "service": "motosiklet-tamircisi",
     "region": "yuregir",
     "status": "active",
@@ -1840,11 +2003,14 @@
         "example": "Son sürüşte hızlanırken arka taraftan yeni bir ses duydum. Park edince kesildi.",
         "agreement": "İnceleme için motorun bırakılacağı yeri ve onarım öncesi onay adımını görüşün."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-motosiklet-tamircisi.rainix.top"
+    ]
   },
   {
     "id": "yuregir-motosiklet-yardim",
-    "domain": "yuregir-motosiklet-yardim.rainix.top",
+    "domain": "yuregir-motosiklet-yardim.rnxyardim.com",
     "service": "motosiklet-yardim",
     "region": "yuregir",
     "status": "active",
@@ -1870,11 +2036,14 @@
         "example": "Yağmurdan sonra park ettim. Bir sonraki kullanımda motor düzensiz çalıştı.",
         "agreement": "Teknik inceleme için nereye bırakılacağını ve aracı kullanmadan ulaşım seçeneğini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-motosiklet-yardim.rainix.top"
+    ]
   },
   {
     "id": "yuregir-cekici",
-    "domain": "yuregir-cekici.rainix.top",
+    "domain": "yuregir-cekici.rnxyardim.com",
     "service": "cekici",
     "region": "yuregir",
     "status": "active",
@@ -1900,11 +2069,14 @@
         "example": "Çekici depo araç kapısından girebiliyor. Anahtar vardiya sorumlusunda.",
         "agreement": "Vardiya devrini, araç alım saatini ve servisteki teslim kişisini birlikte bildirin."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-cekici.rainix.top"
+    ]
   },
   {
     "id": "yuregir-motosiklet-yol-yardim",
-    "domain": "yuregir-motosiklet-yol-yardim.rainix.top",
+    "domain": "yuregir-motosiklet-yol-yardim.rnxyardim.com",
     "service": "motosiklet-yol-yardim",
     "region": "yuregir",
     "status": "active",
@@ -1933,11 +2105,14 @@
       "mapNotes": {
         "2": "dropoff"
       }
-    }
+    },
+    "aliases": [
+      "yuregir-motosiklet-yol-yardim.rainix.top"
+    ]
   },
   {
     "id": "guvenlik-kamerasi-adana",
-    "domain": "guvenlik-kamerasi.rainix.top",
+    "domain": "guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "adana-merkez",
     "serviceHub": true,
@@ -1964,11 +2139,14 @@
         "example": "Dükkân kapısı akşam içeriden aydınlanıyor. Kendi girişimizi görecek bir kamera istiyoruz.",
         "agreement": "Cihaz, kayıt kapasitesi, kablo ve montajın teklif içinde ayrı gösterilmesini isteyin."
       }
-    }
+    },
+    "aliases": [
+      "guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "mersin-guvenlik-kamerasi",
-    "domain": "mersin-guvenlik-kamerasi.rainix.top",
+    "domain": "mersin-guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "mersin",
     "status": "active",
@@ -1994,11 +2172,14 @@
         "example": "Gündüz görüntü net. Akşam dış aydınlatma açılınca kapı kamerasında parlama oluşuyor.",
         "agreement": "Önce mevcut kameranın incelenmesini, parça veya cihaz gerekirse ayrıca fiyat verilmesini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "mersin-guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-guvenlik-kamerasi",
-    "domain": "ceyhan-guvenlik-kamerasi.rainix.top",
+    "domain": "ceyhan-guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "ceyhan",
     "status": "active",
@@ -2024,11 +2205,14 @@
         "example": "Kayıt cihazı ana binada olacak. İkinci binanın kapısı da sistemde görünsün istiyoruz.",
         "agreement": "Binalar arası bağlantıyı kimin yapacağını ve iki noktada kayıt kontrolünü teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "yenice-guvenlik-kamerasi",
-    "domain": "yenice-guvenlik-kamerasi.rainix.top",
+    "domain": "yenice-guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "yenice",
     "status": "active",
@@ -2054,11 +2238,14 @@
         "example": "Depo kapısının kaydı açılıyor, ancak ekrandaki saat gerçek saatten geride.",
         "agreement": "Saklanması gereken eski kayıt varsa işlem öncesi bildirin ve sonrasında saat kontrolü isteyin."
       }
-    }
+    },
+    "aliases": [
+      "yenice-guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "tarsus-guvenlik-kamerasi",
-    "domain": "tarsus-guvenlik-kamerasi.rainix.top",
+    "domain": "tarsus-guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "tarsus",
     "status": "active",
@@ -2084,11 +2271,14 @@
         "example": "Asma tavan henüz kapanmadı. İki kapının ve kayıt cihazının yeri planda belli.",
         "agreement": "Kablo hazırlığı, cihaz montajı ve teslim denemesi için tarihleri ayrı belirleyin."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "mezitli-guvenlik-kamerasi",
-    "domain": "mezitli-guvenlik-kamerasi.rainix.top",
+    "domain": "mezitli-guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "mezitli",
     "status": "active",
@@ -2114,11 +2304,14 @@
         "example": "A blokta iki, B blokta bir giriş var. Üç kapı için ortak keşif istiyoruz.",
         "agreement": "Teklifte blok başına cihaz, hat ve kayıt kapsamını görebilmeyi isteyin."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "seyhan-guvenlik-kamerasi",
-    "domain": "seyhan-guvenlik-kamerasi.rainix.top",
+    "domain": "seyhan-guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "seyhan",
     "status": "active",
@@ -2144,11 +2337,14 @@
         "example": "Dükkân girişini şimdi görebiliyorum. Dün öğleden sonraki aynı kanalın kaydı bulunmuyor.",
         "agreement": "Korumak istediğiniz tarihleri bildirin ve incelemenin mevcut kayıtları nasıl etkileyeceğini sorun."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "cukurova-guvenlik-kamerasi",
-    "domain": "cukurova-guvenlik-kamerasi.rainix.top",
+    "domain": "cukurova-guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "cukurova",
     "status": "active",
@@ -2174,11 +2370,14 @@
         "example": "Otopark lambası yanınca giriş bariyerinin önünde beyaz bir alan görünüyor.",
         "agreement": "Bakım sonrasında hem gece görüntüsünü hem de örnek kaydın açıldığını kontrol etmeyi görüşün."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "yuregir-guvenlik-kamerasi",
-    "domain": "yuregir-guvenlik-kamerasi.rainix.top",
+    "domain": "yuregir-guvenlik-kamerasi.rnxyardim.com",
     "service": "guvenlik-kamerasi",
     "region": "yuregir",
     "status": "active",
@@ -2204,11 +2403,14 @@
         "example": "Yük kabulü sabah yoğun. Önce ofis kameralarının, sonra depo girişinin kontrolünü istiyoruz.",
         "agreement": "Bakım saatini, kayıt ekranını açacak yetkiliyi ve teslim edilecek kanal listesini netleştirin."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-guvenlik-kamerasi.rainix.top"
+    ]
   },
   {
     "id": "celik-konstruksiyon-adana",
-    "domain": "celik-konstruksiyon.rainix.top",
+    "domain": "celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "adana-merkez",
     "status": "active",
@@ -2235,11 +2437,14 @@
         "example": "Depoda yüksek raf kullanılacak. Forkliftin geçeceği kapı ile ilk raf sırası planda işaretli.",
         "agreement": "İmalat ölçülerini hangi çizimin belirlediğini ve sahada ölçüyü kimin doğrulayacağını görüşün."
       }
-    }
+    },
+    "aliases": [
+      "celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "mersin-celik-konstruksiyon",
-    "domain": "mersin-celik-konstruksiyon.rainix.top",
+    "domain": "mersin-celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "mersin",
     "status": "active",
@@ -2265,11 +2470,14 @@
         "example": "Deponun yükleme kapısı yanında yağmurdan sonra duvarda iz kalıyor. İniş borusu aynı köşede.",
         "agreement": "Kaplama, oluk ve duvarla birleşen kenarın hangilerinin yenileneceğini yazılı olarak netleştirin."
       }
-    }
+    },
+    "aliases": [
+      "mersin-celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-celik-konstruksiyon",
-    "domain": "ceyhan-celik-konstruksiyon.rainix.top",
+    "domain": "ceyhan-celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "ceyhan",
     "status": "active",
@@ -2295,11 +2503,14 @@
         "example": "İki yapı arasına yükleme örtüsü istiyoruz. Kamyonlar ortadaki kapıya geri yanaşıyor.",
         "agreement": "Teklifte geçiş açıklığını, kapatılacak alanı ve yağmur suyunun gideceği yeri teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "yenice-celik-konstruksiyon",
-    "domain": "yenice-celik-konstruksiyon.rainix.top",
+    "domain": "yenice-celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "yenice",
     "status": "active",
@@ -2325,11 +2536,14 @@
         "example": "Depo kapısı öğlene kadar sevkiyatta. Öğleden sonra malzeme indirme alanı boşalabiliyor.",
         "agreement": "Saha teslim saatinin montaj gününe ve nakliye sırasına uyduğunu kontrol edin."
       }
-    }
+    },
+    "aliases": [
+      "yenice-celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "tarsus-celik-konstruksiyon",
-    "domain": "tarsus-celik-konstruksiyon.rainix.top",
+    "domain": "tarsus-celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "tarsus",
     "status": "active",
@@ -2355,11 +2569,14 @@
         "example": "Yeni depo mevcut atölyeye bitişecek. Arka yükleme kapısı kullanıma açık kalmalı.",
         "agreement": "Eski çatıyla birleşim, kaplama ve taşıyıcı işlerinin hangilerinin teklife girdiğini sorun."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "mezitli-celik-konstruksiyon",
-    "domain": "mezitli-celik-konstruksiyon.rainix.top",
+    "domain": "mezitli-celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "mezitli",
     "status": "active",
@@ -2385,11 +2602,14 @@
         "example": "Montaj C blokta. Ana kapıdan sonraki servis yolu dar ve iki dönüş var.",
         "agreement": "Malzeme teslim noktası ile blok önüne taşıma sorumluluğunu ayrı görüşün."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "seyhan-celik-konstruksiyon",
-    "domain": "seyhan-celik-konstruksiyon.rainix.top",
+    "domain": "seyhan-celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "seyhan",
     "status": "active",
@@ -2415,11 +2635,14 @@
         "example": "Atölyenin arka kısmı hafta sonu boşalabiliyor. Ön satış alanı açık kalacak.",
         "agreement": "Söküm, geçici koruma ve bölümün işletmeye geri verileceği zamanı aynı planda görün."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "cukurova-celik-konstruksiyon",
-    "domain": "cukurova-celik-konstruksiyon.rainix.top",
+    "domain": "cukurova-celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "cukurova",
     "status": "active",
@@ -2445,11 +2668,14 @@
         "example": "İki park sırası örtülecek. Sağdaki yaya yolunun ve giriş dönüşünün açık kalması gerekiyor.",
         "agreement": "Kolon yerlerinin, geçiş yüksekliğinin ve su inişlerinin çizimde gösterilmesini isteyin."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "yuregir-celik-konstruksiyon",
-    "domain": "yuregir-celik-konstruksiyon.rainix.top",
+    "domain": "yuregir-celik-konstruksiyon.rnxyardim.com",
     "service": "celik-konstruksiyon",
     "region": "yuregir",
     "status": "active",
@@ -2475,11 +2701,14 @@
         "example": "Malzeme sabah teslim alınabiliyor. Üretim bölümünü ise akşam vardiya değişiminde boşaltabiliyoruz.",
         "agreement": "İşin hangi bölümünün ne zaman teslim edileceğini ve kabulü kimin yapacağını belirleyin."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-celik-konstruksiyon.rainix.top"
+    ]
   },
   {
     "id": "profil-dograma-adana",
-    "domain": "profil-dograma.rainix.top",
+    "domain": "profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "adana-merkez",
     "status": "active",
@@ -2506,11 +2735,14 @@
         "example": "Dükkân girişini gün içinde müşteriler kullanıyor. Teslimat geldiğinde iki kanadın da açılması gerekiyor.",
         "agreement": "Kapı açıkken kalan net genişliği, eşiği, kilidi ve montaj kalemlerini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "mersin-profil-dograma",
-    "domain": "mersin-profil-dograma.rainix.top",
+    "domain": "mersin-profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "mersin",
     "status": "active",
@@ -2536,11 +2768,14 @@
         "example": "Dış kapının alt kenarında boya dökülüyor. Kanat şimdilik açılıp kapanıyor.",
         "agreement": "Yüzey hazırlığı ve boyama ile gerekebilecek metal parça onarımını ayrı isteyin."
       }
-    }
+    },
+    "aliases": [
+      "mersin-profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-profil-dograma",
-    "domain": "ceyhan-profil-dograma.rainix.top",
+    "domain": "ceyhan-profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "ceyhan",
     "status": "active",
@@ -2566,11 +2801,14 @@
         "example": "Ortadaki bahçe kapısı kalacak. Sağ ve sol duvara kapının desenine uygun panel istiyoruz.",
         "agreement": "Her bölümün adedini, kaplama rengini ve eski panellerin sökümünü birlikte teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "yenice-profil-dograma",
-    "domain": "yenice-profil-dograma.rainix.top",
+    "domain": "yenice-profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "yenice",
     "status": "active",
@@ -2596,11 +2834,14 @@
         "example": "Depo paneline oturan bir çerçeve numunemiz var. Aynı yere takılacak dört tane istiyoruz.",
         "agreement": "İlk parçanın onayından sonra kalan adedin üretileceği ve teslim şekli üzerinde anlaşın."
       }
-    }
+    },
+    "aliases": [
+      "yenice-profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "tarsus-profil-dograma",
-    "domain": "tarsus-profil-dograma.rainix.top",
+    "domain": "tarsus-profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "tarsus",
     "status": "active",
@@ -2626,11 +2867,14 @@
         "example": "Atölyenin ara katına çıkılacak. Üst kapı sahanlığa doğru açılıyor ve zeminin kaplaması henüz bitmedi.",
         "agreement": "Merdiven, korkuluk, sahanlık ve montajın hangi kalemlere ayrıldığını sorun."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "mezitli-profil-dograma",
-    "domain": "mezitli-profil-dograma.rainix.top",
+    "domain": "mezitli-profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "mezitli",
     "status": "active",
@@ -2656,11 +2900,14 @@
         "example": "B blok girişinde dışa açılan kapının önüne sundurma istiyoruz. İniş borusu sol tarafta.",
         "agreement": "Kaplama, bağlantı ve yağmur suyu çıkışının teklifte gösterilmesini isteyin."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "seyhan-profil-dograma",
-    "domain": "seyhan-profil-dograma.rainix.top",
+    "domain": "seyhan-profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "seyhan",
     "status": "active",
@@ -2686,11 +2933,14 @@
         "example": "İş yeri girişindeki sabit metal bağlantıda çatlak fark ettik. Kasa duvara bağlı.",
         "agreement": "Onarım ile parça değişimi seçeneklerini ve iş sonrası açılma kontrolünü görüşün."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "cukurova-profil-dograma",
-    "domain": "cukurova-profil-dograma.rainix.top",
+    "domain": "cukurova-profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "cukurova",
     "status": "active",
@@ -2716,11 +2966,14 @@
         "example": "Kapı açılırken orta noktada zeminde iz bırakıyor. İlk bölümde rahat hareket ediyor.",
         "agreement": "Metal işinin sınırını ve otomasyon servisi gerekirse onu kimin çağıracağını netleştirin."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "yuregir-profil-dograma",
-    "domain": "yuregir-profil-dograma.rainix.top",
+    "domain": "yuregir-profil-dograma.rnxyardim.com",
     "service": "profil-dograma",
     "region": "yuregir",
     "status": "active",
@@ -2746,11 +2999,14 @@
         "example": "Araç geri yanaştıktan sonra arka kapaklar açılıyor. Örtü altında bu boşluğun korunmasını istiyoruz.",
         "agreement": "Alt geçişi, örtünün dış kenarını ve yükleme sırasında açık kalacak tarafı teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-profil-dograma.rainix.top"
+    ]
   },
   {
     "id": "endustriyel-borulama-adana",
-    "domain": "endustriyel-borulama.rainix.top",
+    "domain": "endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "adana-merkez",
     "status": "active",
@@ -2777,11 +3033,14 @@
         "example": "Makine yeni hatta bağlanacak. Mevcut çıkış diğer duvarda ve arada forklift yolu var.",
         "agreement": "Boru, bağlantı parçaları, destekler ve makineye son bağlantının kapsamını yazılı isteyin."
       }
-    }
+    },
+    "aliases": [
+      "endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "mersin-endustriyel-borulama",
-    "domain": "mersin-endustriyel-borulama.rainix.top",
+    "domain": "mersin-endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "mersin",
     "status": "active",
@@ -2807,11 +3066,14 @@
         "example": "Paketleme alanındaki soğuk borunun kaplaması vardiya sonunda ıslanıyor. Yerini plana işaretledim.",
         "agreement": "Boru kontrolü, gerekiyorsa onarım ve yalıtımın yenilenmesini ayrı kalemler hâlinde görüşün."
       }
-    }
+    },
+    "aliases": [
+      "mersin-endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-endustriyel-borulama",
-    "domain": "ceyhan-endustriyel-borulama.rainix.top",
+    "domain": "ceyhan-endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "ceyhan",
     "status": "active",
@@ -2837,11 +3099,14 @@
         "example": "Hattın çıkışı ana binada, bağlantı diğer yapıda. Aradaki araç yolu kapanmamalı.",
         "agreement": "Güzergâhı, taşıyıcı destekleri ve binalara girişteki işleri çizim üzerinde teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "yenice-endustriyel-borulama",
-    "domain": "yenice-endustriyel-borulama.rainix.top",
+    "domain": "yenice-endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "yenice",
     "status": "active",
@@ -2867,11 +3132,14 @@
         "example": "Yükleme kapısı önünde su birikiyor. Mevcut çıkışın yeri saha planında işaretli.",
         "agreement": "Zemin açılması, borunun döşenmesi ve yüzeyin geri kapatılmasını ayrı sorun."
       }
-    }
+    },
+    "aliases": [
+      "yenice-endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "tarsus-endustriyel-borulama",
-    "domain": "tarsus-endustriyel-borulama.rainix.top",
+    "domain": "tarsus-endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "tarsus",
     "status": "active",
@@ -2897,11 +3165,14 @@
         "example": "Bölme duvarı değişecek. Eski hat yeni makinenin servis kapağının önünde kalıyor.",
         "agreement": "Eski hattın sökümünü, yeni bağlantıları ve çalışmaya geri teslimi birlikte değerlendirin."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "mezitli-endustriyel-borulama",
-    "domain": "mezitli-endustriyel-borulama.rainix.top",
+    "domain": "mezitli-endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "mezitli",
     "status": "active",
@@ -2927,11 +3198,14 @@
         "example": "Sadece C blok hattı yenilenecek. Dağıtım ortak mekanik odadan yapılıyor.",
         "agreement": "Kesintinin kapsamını, blokların bilgilendirilmesini ve bölüm teslimini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "seyhan-endustriyel-borulama",
-    "domain": "seyhan-endustriyel-borulama.rainix.top",
+    "domain": "seyhan-endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "seyhan",
     "status": "active",
@@ -2957,11 +3231,14 @@
         "example": "Hat iki kat arasından geçiyor. Alt kattaki iş yeri sabah, üst kat öğleden sonra açık.",
         "agreement": "Gerekli kat girişlerini, çalışma saatini ve ortak alana verilecek onayı önceden teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "cukurova-endustriyel-borulama",
-    "domain": "cukurova-endustriyel-borulama.rainix.top",
+    "domain": "cukurova-endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "cukurova",
     "status": "active",
@@ -2987,11 +3264,14 @@
         "example": "Yeni pompa satın alındı. Mevcut hat duvar tarafından geliyor. Üreticinin ölçü çizimi hazır.",
         "agreement": "Pompa montajıyla boru uyarlaması, destek ve yalıtım kalemlerini ayırın."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "yuregir-endustriyel-borulama",
-    "domain": "yuregir-endustriyel-borulama.rainix.top",
+    "domain": "yuregir-endustriyel-borulama.rnxyardim.com",
     "service": "endustriyel-borulama",
     "region": "yuregir",
     "status": "active",
@@ -3017,11 +3297,14 @@
         "example": "Sorun paketleme bölümüne giden kolda. Bakım ekibimiz hat etiketini ve uygun duruş saatini bildirebilir.",
         "agreement": "Hattı kimin güvenli teslim edeceğini ve onarım sonrası hangi kontrolün kayda alınacağını görüşün."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-endustriyel-borulama.rainix.top"
+    ]
   },
   {
     "id": "kazan-dairesi-adana",
-    "domain": "kazan-dairesi.rainix.top",
+    "domain": "kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "adana-merkez",
     "status": "active",
@@ -3048,11 +3331,14 @@
         "example": "Bodrum kapısının arkasında dar bir dönüş var. Cihazın taşıma çizimi elimizde.",
         "agreement": "Saha içi taşıma, yerine koyma ve mekanik bağlantının teklifte ayrı görünmesini isteyin."
       }
-    }
+    },
+    "aliases": [
+      "kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "mersin-kazan-dairesi",
-    "domain": "mersin-kazan-dairesi.rainix.top",
+    "domain": "mersin-kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "mersin",
     "status": "active",
@@ -3078,11 +3364,14 @@
         "example": "Hafta içi sıcak su talebi yüksek. Pazar günü daha uzun bir kesinti mümkün.",
         "agreement": "Hizmetin hangi saatte duracağını ve kontroller bittikten sonra kimin teslim alacağını teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "mersin-kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-kazan-dairesi",
-    "domain": "ceyhan-kazan-dairesi.rainix.top",
+    "domain": "ceyhan-kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "ceyhan",
     "status": "active",
@@ -3108,11 +3397,14 @@
         "example": "Kazan ve pompalar siparişte. Kolektörle boru bağlantıları için ayrıca montaj istiyoruz.",
         "agreement": "İşverenin sağlayacağı ekipman ile teklif verecek ekibin temin edeceği malzemeyi listeleyin."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "yenice-kazan-dairesi",
-    "domain": "yenice-kazan-dairesi.rainix.top",
+    "domain": "yenice-kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "yenice",
     "status": "active",
@@ -3138,11 +3430,14 @@
         "example": "Sevkiyat sabah kabul ediliyor. Cihaz ilk gün depoda kalacak, ertesi gün odaya alınacak.",
         "agreement": "Boşaltma, sahada bekletme ve odaya taşıma sorumlularını tarihleriyle birlikte teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "yenice-kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "tarsus-kazan-dairesi",
-    "domain": "tarsus-kazan-dairesi.rainix.top",
+    "domain": "tarsus-kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "tarsus",
     "status": "active",
@@ -3168,11 +3463,14 @@
         "example": "Üç ısıtma devresini besleyen grup başka duvara taşınacak. Yeni yerleşim çizimi hazır.",
         "agreement": "Bağlı boruların uyarlanması, yalıtım ve değişen devre isimlerinin teslimini görüşün."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "mezitli-kazan-dairesi",
-    "domain": "mezitli-kazan-dairesi.rainix.top",
+    "domain": "mezitli-kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "mezitli",
     "status": "active",
@@ -3198,11 +3496,14 @@
         "example": "Önce A blok devresini yenilemek istiyoruz. Diğer blokların kullanım saatleri farklı.",
         "agreement": "Her etabın kontrolü ve sıcak su ya da ısıtmanın geri verileceği zamanı yönetime teyit ettirin."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "seyhan-kazan-dairesi",
-    "domain": "seyhan-kazan-dairesi.rainix.top",
+    "domain": "seyhan-kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "seyhan",
     "status": "active",
@@ -3228,11 +3529,14 @@
         "example": "Ortak mekanik odada iki pompa yan yana. Bir grup değişecek, yanındaki kazan yerinde kalacak.",
         "agreement": "Söküm, yeni pompanın temini ve bağlı hatların montajını ayrı fiyatlandırmayı isteyin."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "cukurova-kazan-dairesi",
-    "domain": "cukurova-kazan-dairesi.rainix.top",
+    "domain": "cukurova-kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "cukurova",
     "status": "active",
@@ -3258,11 +3562,14 @@
         "example": "Yeni cihazın sağında pano, solunda duvar var. Servis kapağı için yerin kontrolünü istiyoruz.",
         "agreement": "Montaj çiziminde boş bırakılacak servis alanlarını ve erişim yolunu görmeyi isteyin."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "yuregir-kazan-dairesi",
-    "domain": "yuregir-kazan-dairesi.rainix.top",
+    "domain": "yuregir-kazan-dairesi.rnxyardim.com",
     "service": "kazan-dairesi",
     "region": "yuregir",
     "status": "active",
@@ -3288,11 +3595,14 @@
         "example": "Mekanik montaj için tarih belli. Elektrik ekibiyle ilk çalıştırma servisinin günü henüz eşleşmedi.",
         "agreement": "Montaj bitişi, gerekli kontroller ve yetkili ilk çalıştırma için ayrı tarihler isteyin."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-kazan-dairesi.rainix.top"
+    ]
   },
   {
     "id": "endustriyel-bakim-adana",
-    "domain": "endustriyel-bakim.rainix.top",
+    "domain": "endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "adana-merkez",
     "status": "active",
@@ -3319,11 +3629,14 @@
         "example": "Paketleme ünitesinin sabit muhafazasında bağlantı hasarı görüldü. Ekipman kodu elimizde.",
         "agreement": "Saha teslimi, onarım sonrası kontrol ve çalıştırma onayını işletmeyle kararlaştırın."
       }
-    }
+    },
+    "aliases": [
+      "endustriyel-bakim.rainix.top"
+    ]
   },
   {
     "id": "mersin-endustriyel-bakim",
-    "domain": "mersin-endustriyel-bakim.rainix.top",
+    "domain": "mersin-endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "mersin",
     "status": "active",
@@ -3349,11 +3662,14 @@
         "example": "Açık sahadaki iki kapakta boya kalktı. Birinin menteşesi de zor hareket ediyor.",
         "agreement": "Yüzey koruması ile işlevi etkileyen onarımı veya parça değişimini ayrı kalemlerde görün."
       }
-    }
+    },
+    "aliases": [
+      "mersin-endustriyel-bakim.rainix.top"
+    ]
   },
   {
     "id": "ceyhan-endustriyel-bakim",
-    "domain": "ceyhan-endustriyel-bakim.rainix.top",
+    "domain": "ceyhan-endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "ceyhan",
     "status": "active",
@@ -3379,11 +3695,14 @@
         "example": "Geçici servis alanı başka bloğa taşınacak. Mevcut bölmelerin kullanılmasını istiyoruz.",
         "agreement": "Sökümden sonra kimde kalacağını, taşıma ve yeniden montaj sorumlularını belirleyin."
       }
-    }
+    },
+    "aliases": [
+      "ceyhan-endustriyel-bakim.rainix.top"
+    ]
   },
   {
     "id": "yenice-endustriyel-bakim",
-    "domain": "yenice-endustriyel-bakim.rainix.top",
+    "domain": "yenice-endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "yenice",
     "status": "active",
@@ -3409,11 +3728,14 @@
         "example": "Yük kabul kapağı araç yolunda. Öğleden sonra yan giriş kullanılabiliyor.",
         "agreement": "Geçişin ne zaman kapanacağını ve onarım sonrası kullanıma kimin açacağını görüşün."
       }
-    }
+    },
+    "aliases": [
+      "yenice-endustriyel-bakim.rainix.top"
+    ]
   },
   {
     "id": "tarsus-endustriyel-bakim",
-    "domain": "tarsus-endustriyel-bakim.rainix.top",
+    "domain": "tarsus-endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "tarsus",
     "status": "active",
@@ -3439,11 +3761,14 @@
         "example": "Tezgâh başka bölüme taşınacak. Yanındaki sabit çerçevenin yeni yere uyması gerekiyor.",
         "agreement": "Ön ölçü, atölyedeki hazırlık ve sahadaki son montajı ayrı günlere göre planlayın."
       }
-    }
+    },
+    "aliases": [
+      "tarsus-endustriyel-bakim.rainix.top"
+    ]
   },
   {
     "id": "mezitli-endustriyel-bakim",
-    "domain": "mezitli-endustriyel-bakim.rainix.top",
+    "domain": "mezitli-endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "mezitli",
     "status": "active",
@@ -3469,11 +3794,14 @@
         "example": "A blokta servis kapağı, B blokta iki metal çerçeve kontrol edilecek. Anahtarlar farklı kişilerde.",
         "agreement": "Blok bazında biten işleri ve sonraki ziyaret için açık kalanları kayda aldırın."
       }
-    }
+    },
+    "aliases": [
+      "mezitli-endustriyel-bakim.rainix.top"
+    ]
   },
   {
     "id": "seyhan-endustriyel-bakim",
-    "domain": "seyhan-endustriyel-bakim.rainix.top",
+    "domain": "seyhan-endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "seyhan",
     "status": "active",
@@ -3499,11 +3827,14 @@
         "example": "Gündüz ölçü alınabilir. Müşteri girişini ancak kapanıştan sonra boş bırakabiliyoruz.",
         "agreement": "İşletme kapanmadan önce hazır olması gereken malzemeyi ve sabah teslimini teyit edin."
       }
-    }
+    },
+    "aliases": [
+      "seyhan-endustriyel-bakim.rainix.top"
+    ]
   },
   {
     "id": "cukurova-endustriyel-bakim",
-    "domain": "cukurova-endustriyel-bakim.rainix.top",
+    "domain": "cukurova-endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "cukurova",
     "status": "active",
@@ -3529,11 +3860,14 @@
         "example": "Platformun girişindeki korkuluk bağlantısı için inceleme istiyoruz. Ekipman kodu planda var.",
         "agreement": "İnceleme sonrası gereken imalatı ve platformun kullanıma dönüşünü onaylayacak kişiyi belirleyin."
       }
-    }
+    },
+    "aliases": [
+      "cukurova-endustriyel-bakim.rainix.top"
+    ]
   },
   {
     "id": "yuregir-endustriyel-bakim",
-    "domain": "yuregir-endustriyel-bakim.rainix.top",
+    "domain": "yuregir-endustriyel-bakim.rnxyardim.com",
     "service": "endustriyel-bakim",
     "region": "yuregir",
     "status": "active",
@@ -3559,6 +3893,9 @@
         "example": "Duruşta hat desteği ve iki koruyucu kapak incelenecek. Bir kapak ancak makine söküldükten sonra erişilebilir.",
         "agreement": "Her iş için başlangıç koşulu, hazır malzeme ve kabul sorumlusunu ayrı belirtin."
       }
-    }
+    },
+    "aliases": [
+      "yuregir-endustriyel-bakim.rainix.top"
+    ]
   }
 ]

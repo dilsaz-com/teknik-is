@@ -40,7 +40,7 @@ export function fieldTool(site, channel, region, displayPhone, escape) {
   if (channel === 'facebook') {
     const access = site.region.accessNotes?.[service.accessType];
     const card = [region + ' · ' + (service.brand ?? service.name), guide.title, ...guide.checklist.map(label => '• ' + label),
-      'Rainix çağrı merkezi ' + displayPhone, 'https://' + publication.domain + '/'].join('\n');
+      'RNX Yardım çağrı merkezi ' + displayPhone, 'https://' + publication.domain + '/'].join('\n');
     return `<section class="wrap field-tool"><h2>Paylaşılacak hizmet kartı</h2>
       <blockquote class="share-note" data-share-card>${escape(card)}</blockquote>
       <div class="actions"><a class="button secondary" href="https://wa.me/?text=${encodeURIComponent(card)}">WhatsApp ile paylaş</a>
