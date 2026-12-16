@@ -174,11 +174,11 @@ Yerel önizlemede gerçek e-posta gönderimi kapalıdır. Node sunucusundan gön
 
 ### Araç taşıma tarifesi
 
-Çekici, otomobil yol yardım, motosiklet yol yardım ve motosiklet teknik destek yayınlarında `/teklif-iste/#tasima` iki nokta arasında taşıma talebi alır. Tarife yalnız araç taşımasına uygulanır. Yönetici `https://cekici.rainix.top/admin/tasima/` ekranında iki dilimin üst kilometre sınırlarını ve TL tutarlarını düzenler. İkinci sınırı aşan veya yolu doğrulanamayan talepler müşterinin onayı ve telefonuyla fiyat belirtilmeden kaydedilir. Panelde kayıt anındaki fiyat, iki konum ve geri dönüş numarası görünür. Resend yapılandırıldığında ekibe bir bildirim de gönderilir.
+Çekici, otomobil yol yardım, motosiklet yol yardım ve motosiklet teknik destek yayınlarında “Fiyat al ve çekici çağır” bağlantısı `/tasima/` sayfasını açar. Müşteri bu sayfada güzergâh seçer, teklifi görür ve sipariş verir. Eski `/teklif-iste/#tasima` bağlantısı aynı sitedeki yeni ekrana gider ve kampanya parametrelerini korur. Tarife yalnız araç taşımasına uygulanır. Yönetici `https://cekici.rainix.top/admin/tasima/` ekranında iki dilimin üst kilometre sınırlarını ve TL tutarlarını düzenler. İkinci sınırı aşan veya yolu doğrulanamayan talepler müşterinin onayı ve telefonuyla fiyat belirtilmeden kaydedilir. Panelde kayıt anındaki fiyat, iki konum ve geri dönüş numarası görünür. Resend yapılandırıldığında ekibe bir bildirim de gönderilir.
 
 İlk yayında D1 üzerinde `migrations/0002-transport.sql` uygulanır. Başlangıç tarifesi 20 km dahil 1.800 TL, 20 km üzeri ve 40 km dahil 3.900 TL’dir. Sonraki katalog yayınları tarifeyi sıfırlamaz. Node sürümü veriyi `TRANSPORT_DB_PATH` dosyasında (varsayılan `data/transport.sqlite`), yerel önizleme ise bellekte tutar. Kalıcı bir Node dağıtımında bu dosyayı kalıcı diske bağlayın.
 
-Taşıma sitelerinin teklif ve kampanya formlarında alış noktası cihaz konumundan veya haritadan seçilir. Bırakış noktası isteğe bağlıdır. Aynı sayfadaki fiyat hesaplayıcısı seçilen noktaları paylaşır. Teklif e-postasında seçilen her konumun harita bağlantısı bulunur.
+Taşıma sitelerinin ayrı yazılı teklif ve kampanya formlarında alış noktası cihaz konumundan veya haritadan seçilir. Bırakış noktası isteğe bağlıdır. Teklif e-postasında seçilen her konumun harita bağlantısı bulunur.
 
 Adres araması müşterinin tarayıcısında yapılır. Yerel yol grafiği, kamuya açık araç yolları, tek yön ve dönüş kısıtlarıyla mesafeyi belirler. Yola yakın bir nokta bulunamadığında sabit fiyat gösterilmez. İki noktanın coğrafi uzaklığı bile ikinci sınırı kesin olarak geçiyorsa uzun mesafe için temsilciye yönlendirilir. Rota koordinatları ve telefon bilgisi analiz olaylarına eklenmez. Harita yalnız ziyaretçi açtığında OpenStreetMap karolarını yükler.
 
@@ -192,7 +192,9 @@ Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını ta�
 
 ### Taşıma için SMS doğrulaması
 
-Taşıma sitelerinde teklif ve kampanya formları, geri arama talebi ve ödeme seçeneklerine ilk geçiş Türkiye cep numarasına gelen altı haneli kodu gerektirir. Fiyat hesaplanırken ve genel iletişim formunda SMS gönderilmez. Ödemeye geçildiğinde sipariş kayıtlıdır. Aynı sipariş için sayfa yenileme, kartı tekrar deneme, ödeme yöntemini değiştirme ve banka sonucu kod gerektirmez. Güzergâhı değiştiren müşteri aynı telefonla ilk ödeme adımından itibaren 10 dakika içinde doğrulamayı yeni fiyat için kullanabilir. Telefon değişirse yeni kod gerekir.
+Taşıma sitelerinde teklif ve kampanya formları, geri arama talebi ve ödeme seçeneklerine geçiş için ilk doğrulama Türkiye cep numarasına gelen altı haneli kodla yapılır. Fiyat hesaplanırken ve genel iletişim formunda SMS gönderilmez. Aynı sipariş için sayfa yenileme, kartı tekrar deneme, ödeme yöntemini değiştirme ve banka sonucu kod gerektirmez.
+
+Başarılı doğrulama sonrasında `__Host-rainix-mobile` çerezi yalnız o sitenin HTTPS adresinde kullanılır. Çerezde son geçerlilik zamanı, rastgele bir değer ve sunucu imzası bulunur. Telefon numarası ve kod çereze yazılmaz. Sunucu her yeni talepte imzayı site ve girilen numarayla yeniden doğrular. Çerez son başarılı kullanımdan itibaren 365 gün geçerlidir. Başka numara doğrulanırsa çerez yenilenir. Çerez silinir veya süresi dolarsa yeni talepte SMS gerekir. Çerez olmadan da mevcut siparişin güzergâh düzeltmesi aynı numarayla ilk ödeme adımından itibaren 10 dakika içinde yapılabilir.
 
 ### Taşıma teklifini değiştirme ve iptal
 

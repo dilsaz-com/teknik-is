@@ -157,7 +157,12 @@ test('Yol yardım teklifinde seçilen konumlar doğrulanır ve e-postada harita 
   assert.equal((await submitLead(request('/teklif-iste/',data),vehicle,local,()=>assert.fail())).status,401);
   assert.equal((await submitLead(request('/teklif-iste/',values),vehicle,local,()=>assert.fail())).status,422);
   const verified={...data,...await proof(data.contact)};
-  assert.equal((await submitLead(request('/teklif-iste/',verified),vehicle,local,send)).status,200);
+  const first=await submitLead(request('/teklif-iste/',verified),vehicle,local,send);
+  assert.equal(first.status,200);
+  const Cookie=first.headers.get('Set-Cookie').split(';')[0];
+  const another={...data,contact:'+905000000000',message:'Başka bir talep'};
+  assert.equal((await submitLead(request('/teklif-iste/',another,{Cookie}),vehicle,local,send)).status,200);
+  assert.equal((await submitLead(request('/teklif-iste/',{...another,contact:'05000000001'},{Cookie}),vehicle,local,()=>assert.fail())).status,401);
   assert.equal((await submitLead(request('/teklif-iste/',{...verified,message:'Başka bir talep'}),vehicle,local,()=>assert.fail())).status,401);
   expectDropoff=true;
   assert.equal((await submitLead(request('/teklif-iste/',{...data,...await proof('05000000001'),dropoffCoords:'[37.0294,35.2542]',dropoffLabel:'Servis'}),vehicle,local,send)).status,200);

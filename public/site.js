@@ -65,7 +65,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
   }
   const body = new URLSearchParams(new FormData(inquiry));
   button.disabled = true;
-  result.textContent = '';
+  result.textContent = pickup ? 'Telefon kontrol ediliyor…' : '';
   async function send(proof) {
     if (proof) {
       body.set('smsChallenge',proof.smsChallenge);

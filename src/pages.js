@@ -1,4 +1,7 @@
+import {transportServices} from './locations.js';
+
 export const campaignChannels = ['google','instagram','facebook','landingpage'];
+export const transportPage = {path:'/tasima/',type:'transport'};
 
 export function sitePages(service) {
   return [
@@ -6,6 +9,7 @@ export function sitePages(service) {
     ...(service.articles ?? []).map(article => ({path:'/rehber/' + article.slug + '/', type:'article', article})),
     {path:'/iletisim/', type:'contact'},
     {path:'/teklif-iste/', type:'quote'},
+    ...(transportServices.has(service.id) ? [transportPage] : []),
     ...(service.campaigns ? campaignChannels.map(channel => ({path:'/' + channel + '/', type:'campaign', channel})) : [])
   ];
 }

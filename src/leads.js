@@ -1,5 +1,5 @@
 import {selectedPlace,transportServices} from './locations.js';
-import {checkChallenge,codeError,mobileNumber,mobileHint} from './transport-sms.js';
+import {verifyMobile,withMobileCookie,codeError,mobileNumber,mobileHint} from './transport-sms.js';
 import {transportMail} from './transport-mail.js';
 import {countDelivery} from './counters.js';
 import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
@@ -100,12 +100,14 @@ async function processLead(request,site,env,send,receipt) {
       (quote && ((!mapped && (!area || area.length > 120)) || details.some(d=>d.value.length > 160))))
     return reply(422,'Adınızı, geçerli bir telefon veya e-posta adresini, mesajınızı ve istenen bölge bilgisini kontrol edin.');
   if (!mailReady(env)) return reply(503,unavailable);
+  let cookie;
   if (mapped && !receipt) {
     if (!mobileNumber(contact)) return reply(422,mobileHint);
     const proof={smsChallenge:get('smsChallenge'),smsCode:get('smsCode')};
     const fields=[name,contact,message,pickup,dropoff,details,get('kaynak')];
     try {
-      if (!await checkChallenge(env,site,'teklif',contact,proof,fields)) return reply(401,codeError);
+      cookie=await verifyMobile(request,env,site,'teklif',contact,proof,fields);
+      if (!cookie) return reply(401,codeError);
     } catch {
       return reply(503,'Telefon doğrulanamadı. Biraz sonra tekrar deneyin.');
     }
@@ -145,7 +147,7 @@ async function processLead(request,site,env,send,receipt) {
       const receipt = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
       try { await countDelivery(env.METRICS_DB,site.domain,url.pathname,receipt); }
       catch { console.error('Rainix delivery counter unavailable'); }
-      return reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt);
+      return withMobileCookie(reply(200,'Talebiniz alındı. Paylaştığınız iletişim bilgisi üzerinden size dönüş yapılabilir.',receipt),cookie);
     }
     // Keep the provider's raw response and visitor data out of the logs.
     console.error('Resend delivery failed', {status:result.status, reason:deliveryError(data)});

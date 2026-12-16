@@ -2,7 +2,7 @@ import {transportServices,validLocation} from './locations.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {transportOrder} from './transport-order.js';
 import {mailReady,sendTransportReceipt} from './leads.js';
-import {checkChallenge,codeError,sendChallenge} from './transport-sms.js';
+import {verifyMobile,withMobileCookie,codeError,sendChallenge} from './transport-sms.js';
 
 export {transportServices};
 export const transportPath='/api/tasima/';
@@ -81,7 +81,7 @@ export async function transportApi(request,site,env) {
     let data;try{data=JSON.parse(raw);}catch{return error('Konumlar okunamadı.',400);}
     if(action==='sms'){
       const ip=request.headers.get('CF-Connecting-IP')||'local';
-      const {status,...response}=await sendChallenge(data,site,ip,env);
+      const {status,...response}=await sendChallenge(data,site,ip,env,request);
       return json(response,status);
     }
     const notify=async row=>{try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}};
@@ -96,16 +96,16 @@ export async function transportApi(request,site,env) {
     if(action==='fiyat')return json(await estimate(data.from,data.to,t,env,url.origin));
     if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s().-]{7,24}$/.test(data.phone)||
       !/^\d{10,15}$/.test(data.phone.replace(/\D/g,'')))return error('Alış ve bırakış noktalarını ve ulaşılabilir telefon numaranızı kontrol edin.',422);
-    if(['odeme','kart','sonra'].includes(action))return await transportOrder(action,data,site,env,{notify,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
+    if(['odeme','kart','sonra'].includes(action))return await transportOrder(action,data,site,env,{notify,request,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
     if(await db.prepare('SELECT 1 FROM transport_orders WHERE request_key=?').bind(data.key).first())return error('Bu siparişin ödeme adımını kullanın.',409);
     const get=()=>db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
-    let row=await get();
+    let row=await get(),cookie;
     if(!row){
       const q=await estimate(data.from,data.to,t,env,url.origin);
       if(data.revision!==q.revision||data.price!==q.price||data.kind!==q.kind)
         return json({message:'Güncel değerlendirmeyi kontrol edip talebinizi tekrar onaylayın.',quote:q},409);
-      if(!await checkChallenge(env,site,'talep',data.phone,data,[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision]))
-        return error(codeError,401);
+      cookie=await verifyMobile(request,env,site,'talep',data.phone,data,[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision]);
+      if(!cookie)return error(codeError,401);
       await db.prepare('INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=? AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING')
         .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.kind,q.revision,q.revision,data.key).run();
       row=await get();
@@ -114,6 +114,6 @@ export async function transportApi(request,site,env) {
     if(row.site!==site.domain||row.phone!==data.phone.trim()||row.pickup_lat!==data.from[0]||row.pickup_lng!==data.from[1]||row.dropoff_lat!==data.to[0]||row.dropoff_lng!==data.to[1])
       return error('Bu numara başka bir talebe ait. Yeni talep başlatın.',409);
     await notify(row);
-    return json({reference:row.id,message:receiptText(row)});
+    return withMobileCookie(json({reference:row.id,message:receiptText(row)}),cookie);
   }catch{return error('Sisteme şu anda ulaşılamıyor. Tekrar deneyin veya çağrı merkezini arayın.',503);}
 }

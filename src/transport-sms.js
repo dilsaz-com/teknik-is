@@ -15,18 +15,55 @@ function randomCode(){
   return String(sample[0]%1000000).padStart(6,'0');
 }
 
-async function sign(env,...values){
+async function signingKey(env){
   const secret=env.TRANSPORT_SMS_SECRET;
   if(!secret||secret.length<32)throw Error('SMS verification unavailable');
-  const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  return crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+}
+
+async function sign(env,...values){
+  const key=await signingKey(env);
   const bytes=await crypto.subtle.sign('HMAC',key,encoder.encode(JSON.stringify(values)));
   return btoa(String.fromCharCode(...new Uint8Array(bytes)));
 }
 
-export async function sendChallenge(data,site,ip,env){
+const cookieName='__Host-rainix-mobile';
+const lifetime=365*24*60*60;
+const browserProof=(site,number,expiry,nonce)=>['browser-v1',site.domain,number,expiry,nonce];
+
+// No number or SMS code is stored in the browser. The host and normalized number
+// are authenticated on every request and only the server can issue a new proof.
+async function remembered(request,site,env,number){
+  if(!request||!number||request.headers.get('Origin')!==new URL(request.url).origin)return false;
+  const cookie=request.headers.get('Cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(cookieName+'='));
+  const match=cookie?.slice(cookieName.length+1).match(/^(\d{10})\.([a-f0-9-]{36})\.([A-Za-z0-9+/]{43}=)$/);
+  if(!match||Number(match[1])<=Date.now()/1000)return false;
+  const [,expiry,nonce,token]=match;
+  const signature=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
+  return crypto.subtle.verify('HMAC',await signingKey(env),signature,
+    encoder.encode(JSON.stringify(browserProof(site,number,expiry,nonce))));
+}
+
+export async function verifyMobile(request,env,site,purpose,phone,proof,fields){
+  const number=mobileNumber(phone);
+  if(!number||!purposes.has(purpose))return null;
+  if(!await remembered(request,site,env,number)&&!await checkChallenge(env,site,purpose,phone,proof,fields))return null;
+  const expiry=String(Math.floor(Date.now()/1000)+lifetime),nonce=crypto.randomUUID();
+  const token=await sign(env,...browserProof(site,number,expiry,nonce));
+  return `${cookieName}=${expiry}.${nonce}.${token}; Max-Age=${lifetime}; Path=/; Secure; HttpOnly; SameSite=Strict`;
+}
+
+export function withMobileCookie(response,cookie){
+  if(cookie&&response.ok)response.headers.set('Set-Cookie',cookie);
+  return response;
+}
+
+export async function sendChallenge(data,site,ip,env,request){
   const phone=mobileNumber(data?.phone);
   const purpose=data?.purpose;
   if(!phone||!purposes.has(purpose))return {status:422,message:mobileHint};
+  if(await remembered(request,site,env,phone))return {status:200,verified:true};
+  if(data.checkOnly===true)return {status:200,verified:false};
   const db=env.METRICS_DB;
   const challenge=crypto.randomUUID(),code=randomCode();
   const [phoneHash,ipHash,codeHash]=await Promise.all([

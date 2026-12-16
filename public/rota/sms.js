@@ -15,17 +15,13 @@
     status.toggleAttribute('data-error',error);
   }
 
-  window.rainixVerifyPhone=(phone,purpose,submit)=>{
+  window.rainixVerifyPhone=async(phone,purpose,submit)=>{
     const compact=phone.replace(/[ ().-]/g,'');
     if(!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(compact)){
       throw Error('Türkiye’deki cep telefonu numaranızı 05xx xxx xx xx biçiminde girin.');
     }
-    if(dialog.open)return Promise.resolve(null);
+    if(dialog.open)return null;
     const key=purpose+':'+compact.slice(-10);
-    phoneLabel.textContent=phone;
-    confirm.textContent=purpose==='odeme'?'Doğrula ve ödemeye geç':'Doğrula ve talebi gönder';
-    input.value='';
-    cancel.disabled=false;
     let sending=false,checking=false,closed=false;
     let challenge=recent.get(key);
     if(challenge?.expires<=Date.now())challenge=null;
@@ -39,41 +35,55 @@
       input.disabled=checking||!challenge;
       confirm.disabled=checking||sending||!challenge;
     }
-    async function send(){
-      sending=true;update();inform('SMS gönderiliyor…');
+    async function requestCode(checkOnly=false){
       try{
         const r=await fetch('/api/tasima/sms',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({phone,purpose})});
+          body:JSON.stringify({phone,purpose,checkOnly})});
         const data=await r.json();
-        nextSend=Date.now()+(data.retryAfter||0)*1000;
-        if(!r.ok||!data.challenge){
-          if(!closed)inform(data.message||'SMS gönderilemedi.',true);
-          return;
-        }
+        if(r.ok&&data.verified===true)return {verified:true};
+        if(r.ok&&checkOnly)return {message:'Son gelen SMS kodunu kullanabilirsiniz.'};
+        if(data.retryAfter)nextSend=Date.now()+data.retryAfter*1000;
+        if(!r.ok||!data.challenge)return {message:data.message||'SMS gönderilemedi.',error:true};
         challenge={id:data.challenge,nextSend,expires:Date.now()+300000};
         recent.set(key,challenge);
-        if(!closed){input.value='';inform('Kod gönderildi.');}
+        return {message:'Kod gönderildi.'};
       }catch{
-        if(!closed)inform('SMS gönderimi doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.',true);
-      }finally{
-        sending=false;
-        if(!closed){update();if(challenge)input.focus();}
+        return {message:'Telefon doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.',error:true};
       }
     }
+    const initial=await requestCode(Boolean(challenge));
+    if(initial.verified){recent.delete(key);return submit();}
+    phoneLabel.textContent=phone;
+    confirm.textContent=purpose==='odeme'?'Doğrula ve ödemeye geç':'Doğrula ve talebi gönder';
+    input.value='';
+    inform(initial.message,initial.error);
     return new Promise((resolve,reject)=>{
       const timer=setInterval(update,1000);
       function finish(value,error){
         closed=true;
         clearInterval(timer);
-        input.value='';
+        input.value='';phoneLabel.textContent='';
         dialog.close();
-        form.onsubmit=null;
+        form.onsubmit=cancel.onclick=resend.onclick=dialog.oncancel=null;
         if(error)reject(error);
         else resolve(value);
       }
       cancel.onclick=()=>finish(null);
       dialog.oncancel=event=>{event.preventDefault();if(!checking)finish(null);};
-      resend.onclick=send;
+      resend.onclick=async()=>{
+        sending=true;update();inform('SMS gönderiliyor…');
+        const reply=await requestCode();
+        if(closed)return;
+        sending=false;
+        if(reply.verified){
+          checking=true;update();recent.delete(key);
+          try{finish(await submit());}catch(error){finish(null,error);}
+          return;
+        }
+        if(!reply.error)input.value='';
+        inform(reply.message,reply.error);update();
+        if(challenge)input.focus();
+      };
       form.onsubmit=async event=>{
         event.preventDefault();
         if(!challenge||checking||sending)return;
@@ -91,8 +101,7 @@
       };
       update();
       dialog.showModal();
-      if(challenge){inform('Son gelen SMS kodunu kullanabilirsiniz.');input.focus();}
-      else send();
+      if(challenge)input.focus();
     });
   };
 })();

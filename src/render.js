@@ -2,7 +2,7 @@ import {transportServices} from './locations.js';
 import {transportForm,quoteLocations,smsDialog} from './transport-form.js';
 import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {fieldTool, guideTools, toolIntro} from './field-guide.js';
-import {isIndexable} from './pages.js';
+import {isIndexable,transportPage} from './pages.js';
 import { contactLinks, digits, expand, regionName } from './catalog.js';
 
 import {contactActions, contactBar, escape, icon} from './ui.js';
@@ -11,7 +11,9 @@ export {escape} from './ui.js';
 export function render(site, page = {type:'home', path:'/'}) {
   const { publication:p, service:s, region:r, business:b } = site;
   const transport = transportServices.has(s.id);
-  const routeLink = transport ? '<a class="route-entry" href="/teklif-iste/#tasima">Araç taşıma fiyatını hesapla ' + icon('arrow') + '</a>' : '';
+  const booking = transport && page.type==='transport';
+  const motorcycle = s.id.startsWith('motosiklet-');
+  const routeLink = transport ? `<a class="route-entry" href="${transportPage.path}">${icon('route')}<span>Fiyat al ve çekici çağır</span>${icon('arrow')}</a>` : '';
   const brandName = s.brand ?? b.name;
   const brand = `<a class="brand" href="/" aria-label="${escape(brandName)} ana sayfa"><span class="brand-icon" aria-hidden="true"></span><span class="brand-copy">${s.brand ? '<small>' + escape(b.name) + '</small>' : ''}<span>${escape(brandName)}</span></span></a>`;
   const o = p.overrides ?? {}, region = regionName(r);
@@ -37,7 +39,10 @@ export function render(site, page = {type:'home', path:'/'}) {
   const quote = page.type === 'quote' || campaign;
   const access = r.accessNotes?.[s.accessType];
   let headline = serviceTitle, description = t(o.description ?? s.description);
-  if (coverage) {
+  if (booking) {
+    headline = motorcycle ? 'Motosiklet için çekici çağır' : 'Çekici çağır';
+    description = s.name + ' için alış ve bırakış noktalarını seçin. Yol mesafesine göre fiyat alın, taşıma siparişi verin veya geri arama isteyin.';
+  } else if (coverage) {
     headline = s.name + ' hizmet bölgeleri';
     description = coverageLabel + ' için ' + s.name.toLocaleLowerCase('tr') + ' talebinizi bölgenize iletin. ' + t(s.guide[0].text);
   } else if (campaign) {
@@ -86,7 +91,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   const side = `<aside class="contact-side"><div class="section-label"><b></b> ${escape(b.name)} çağrı merkezi</div><h2>${escape(displayPhone)}</h2><p>${escape(s.name)} · ${escape(region)}</p><div class="actions">${actions}</div><hr>${guide && isForm ? `<h3>${escape(guide.title)}</h3><p>${escape(quote ? (customer?.agreement ?? guide.home) : guide.triage)}</p>${quote ? '<ul>'+guide.checklist.map(item=>'<li>'+escape(item)+'</li>').join('')+'</ul>' : ''}` : `<h3>${h(s.guideTitle)}</h3><ul>${s.guide.map(g=>'<li>'+h(g.text)+'</li>').join('')}</ul>`}</aside>`;
   const localHeading = `<h1 class="local-heading"><span class="location">${icon('pin')}${escape(region)} · ${escape(brandName)}</span>${escape(headline)}</h1>`;
   const formPage = () => `<div class="wrap inner-head">${breadcrumb}${localHeading}<p>${escape(description)}</p></div>
-    ${transport && quote ? transportForm(region) : routeLink ? '<div class="wrap">'+routeLink+'</div>' : ''}
+    ${routeLink ? '<div class="wrap route-shortcut">'+routeLink+'</div>' : ''}
     <section class="wrap inquiry-grid"><div class="contact-column">${side}${!quote && access ? `<div class="access-note"><h3>${escape(region)} için adres tarifi</h3><p>${escape(access)}</p></div>` : ''}
     ${quote && customer ? `<div class="access-note"><h3>Tekliften önce</h3><a class="text-link" href="/google/">${escape(customer.question)} ${icon('arrow')}</a></div>` : ''}</div>${inquiryForm()}</section>`;
   const inquiryForm = () => `<form class="inquiry" id="talep-formu" action="${campaign ? '/teklif-iste/?kaynak=' + channel : page.path}" method="post" data-inquiry>
@@ -94,14 +99,14 @@ export function render(site, page = {type:'home', path:'/'}) {
     <!--mail-availability--><fieldset data-mail-fields><legend class="sr-only">Talep bilgileri</legend>
     <div class="field-grid"><label>Adınız<input name="name" required maxlength="90" autocomplete="name"></label>
     ${transport && quote ? '<label>Cep telefonu<input type="tel" name="contact" required maxlength="24" autocomplete="tel" placeholder="05xx xxx xx xx"></label>' : '<label>Telefon veya e-posta<input name="contact" required maxlength="160" autocomplete="off" placeholder="Size nasıl ulaşalım?"></label>'}</div>
-    ${quote ? (transport ? quoteLocations(campaign) : `<label>Mahalle veya bölge<input name="area" maxlength="120" required placeholder="${escape(region)} içinde"></label>`) : ''}
+    ${quote ? (transport ? quoteLocations() : `<label>Mahalle veya bölge<input name="area" maxlength="120" required placeholder="${escape(region)} içinde"></label>`) : ''}
     ${quote ? '<div class="field-grid">'+(s.quoteFields ?? []).map((label,i)=>{
       if(s.id==='cekici' || (s.id==='yol-yardim' && i===1))return '';
       return `<label>${h(label)} <small>(isteğe bağlı)</small><input name="detail${i}" maxlength="160"></label>`;
     }).join('')+'</div>' : ''}
     <label>${quote ? 'İhtiyacınızı anlatın' : 'Mesajınız'}<textarea name="message" rows="5" required minlength="10" maxlength="2400" placeholder="${escape(customer ? 'Örneğin: ' + customer.example : quote ? s.guide[0].text : 'Size hangi konuda yardımcı olabiliriz?')}"></textarea></label>
     <div class="trap" aria-hidden="true"><label>Web sitesi<input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <p class="use-note">${transport && quote ? 'Talebinizi SMS koduyla doğrulayacaksınız. Seçtiğiniz konumlar, iletişim bilginiz ve mesajınız' : 'İletişim bilginiz ve mesajınız'}, talebinizi yanıtlamak üzere ${escape(b.name)} ekibine iletilir.</p>
+    <p class="use-note">${transport && quote ? 'İlk talebinizde SMS kodu istenir. Seçtiğiniz konumlar, iletişim bilginiz ve mesajınız' : 'İletişim bilginiz ve mesajınız'}, talebinizi yanıtlamak üzere ${escape(b.name)} ekibine iletilir.</p>
     <button class="button primary" type="submit">${quote ? 'Teklif talebini gönder' : 'Mesajı gönder'} ${icon('arrow')}</button></fieldset>
     <p class="form-result" role="status" aria-live="polite"></p></form>`;
   const requestOptions = () => s.requestOptions?.length ? `<section id="hizmet-kapsami" class="wrap local-note"><h2>Hangi hizmeti istemeliyim?</h2><div class="coverage-grid">${s.requestOptions.map(option => {
@@ -150,23 +155,23 @@ ${isIndexable(site,page) ? '' : '<meta name="robots" content="noindex,follow">'}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(meta)}"><meta name="twitter:image" content="${escape(new URL(img,url).href)}">
 <link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
 <link rel="preload" href="/fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-${transport && quote ? '<link rel="stylesheet" href="/rota/transport.css"><script defer src="/rota/sms.js"></script><script defer src="/rota/transport-ui.js"></script>' : ''}
+${transport && (quote || booking) ? '<link rel="stylesheet" href="/rota/transport.css"><script defer src="/rota/sms.js"></script><script defer src="/rota/transport-ui.js"></script>' : ''}
 ${schemaScript(structured)}${page.type === 'home' ? schemaScript(website) : ''}${measurementScripts}</head>
 <body style="--accent:${s.color}" data-page-type="${page.type}" data-publication="${p.id}" data-service="${s.id}" data-region="${r.id}" data-channel="${channel ?? ''}">
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <header><div class="wrap top"><div class="masthead">${brand}</div>
-<nav aria-label="Ana menü">${network ? '<a href="'+areaUrl+'">Bölgeler</a>' : ''}<a href="/#rehber">Hizmet rehberi</a><a href="${sharedPage ? tel : '/iletisim/'}" ${page.type==='contact'?'aria-current="page"':''}>${sharedPage ? 'Çağrı merkezi' : 'İletişim'}</a><a class="nav-quote" href="${sharedPage ? areaUrl : '/teklif-iste/'}" ${page.type==='quote'?'aria-current="page"':''}>Teklif iste ${icon('arrow')}</a></nav>
+${booking ? '' : `<nav aria-label="Ana menü">${network ? '<a href="'+areaUrl+'">Bölgeler</a>' : ''}<a href="/#rehber">Hizmet rehberi</a><a href="${sharedPage ? tel : '/iletisim/'}" ${page.type==='contact'?'aria-current="page"':''}>${sharedPage ? 'Çağrı merkezi' : 'İletişim'}</a><a class="nav-quote" href="${sharedPage ? areaUrl : '/teklif-iste/'}" ${page.type==='quote'?'aria-current="page"':''}>Teklif iste ${icon('arrow')}</a></nav>`}
 <a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(displayPhone)}</a></div></header>
-<main id="icerik">${coverage ? areaPage() : campaign ? campaignPage() : isForm ? formPage() : article ? articlePage() : `<section class="hero"><div class="hero-grid wrap"><div class="hero-copy">
+<main id="icerik">${booking ? transportForm(region,headline,motorcycle) : coverage ? areaPage() : campaign ? campaignPage() : isForm ? formPage() : article ? articlePage() : `<section class="hero"><div class="hero-grid wrap"><div class="hero-copy">
 <h1><span class="location">${icon('pin')}${escape(region)}</span> <span class="headline">${escape(headline)}</span></h1>
-<p class="intro">${escape(description)}</p><div class="actions">${actions}</div>
-${routeLink || '<a class="jump" href="/teklif-iste/">Yazılı teklif iste '+icon('arrow')+'</a>'}</div>
+<p class="intro">${escape(description)}</p>${routeLink}<div class="actions">${actions}</div>
+${transport ? '' : '<a class="jump" href="/teklif-iste/">Yazılı teklif iste '+icon('arrow')+'</a>'}</div>
 <div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"><div class="visual-foot" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section>
 ${guide ? localHome() : `${network && p.serviceHub ? `<section class="wrap local-note"><h2>Hangi bölgede hizmet gerekiyor?</h2><p>${escape(coverageLabel)} için ilçenizi seçerek ${escape(s.name.toLocaleLowerCase('tr'))} talebinizi iletebilirsiniz.</p><a class="text-link" href="${areaUrl}">Hizmet bölgelerini gör ${icon('arrow')}</a></section>` : localSection}${requestOptions()}${stories}<section class="guide wrap" id="hizmet"><div class="section-label"><b></b> Talep bilgileri</div><h2>${h(s.guideTitle)}</h2>
 <div class="cards">${s.guide.map((g,i)=>`<article><span class="card-symbol">${icon(['pin','message','chat'][i%3])}</span><h3>${h(g.title)}</h3><p>${h(g.text)}</p></article>`).join('')}</div></section>
 <section class="faq" id="sorular"><div class="wrap faq-grid"><h2>Sık sorulanlar</h2><div>${s.faq.map(f=>`<details><summary>${h(f.question)}${icon('plus')}</summary><p>${h(f.answer)}</p></details>`).join('')}</div></div></section>`}
 ${contactStrip}`}</main><footer><div class="wrap foot">${brand}<span>${escape(sharedPage ? coverageLabel : region)} · ${escape(s.name)}<br>Hizmet taleplerinizi ${escape(b.name)} alır.${network ? ' <a href="'+areaUrl+'">Tüm bölgeler</a>' : ''}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a>${preferenceButton}</div></footer>${preferencePanel}
 ${contactBar(contact)}
-${transport && quote ? smsDialog : ''}
+${transport && (quote || booking) ? smsDialog : ''}
 </body></html>`;
 }

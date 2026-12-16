@@ -85,6 +85,10 @@ async function verify(host, site) {
       for (const loc of site.locations) assert.ok(html.includes('href="https://'+loc.domain+'/teklif-iste/"'),url);
     } else if (item.type === 'article') {
       assert.ok(html.includes(escape(expand(item.article.title,s,r))),url);
+    } else if (item.type === 'transport') {
+      assert.ok(bot.includes('class="route-entry" href="'+item.path+'"'),url);
+      assert.ok(html.includes('data-transport-request') && html.includes('data-trip-complete') && !html.includes('data-inquiry'),url);
+      assert.ok(html.includes('href="tel:+'+digits(b.phone)+'"') && html.includes('https://wa.me/'+digits(b.whatsappPhone ?? b.phone)),url);
     } else {
       const action = item.type === 'campaign' ? '/teklif-iste/?kaynak='+item.channel : item.path;
       assert.ok(html.includes('action="'+action+'" method="post"'),url);

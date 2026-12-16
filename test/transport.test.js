@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import { readCatalog,buildSites } from '../src/catalog.js';
 import {render} from '../src/render.js';
+import {publicationPages} from '../src/pages.js';
 import {defaultTariff,priceFor,validTariff,transportApi,transportServices} from '../src/transport.js';
 import {transportAdmin} from '../src/transport-admin.js';
 import {localTransportEnv} from '../src/transport-local.js';
@@ -28,17 +29,61 @@ test('Tam 20 ve 40 km dahil, bir desimetre fazlası sonraki dilimdedir',()=>{
   assert.deepEqual([19999.9,20000,20000.1,40000,40000.1,null].map(n=>priceFor(n,defaultTariff)),[1800,1800,3900,3900,null,null]);
   assert.ok(!validTariff({...defaultTariff,second_km:20}));
 });
-test('Taşıma hesaplayıcısı yalnız taşıma sunan 36 yayının teklif sayfasında yer alır',()=>{
+test('36 ana sayfa yalnız kendi taşıma ekranına gider, genel teklif formu ayrı kalır',()=>{
   let n=0;
   for(const site of new Set(buildSites(readCatalog()).values())){
     const allowed=transportServices.has(site.service.id);
-    const html=render(site,{type:'quote',path:'/teklif-iste/'});
-    for(const marker of ['data-transport-request','data-edit-trip','data-confirm-cancel','data-trip-complete','data-new-trip'])
-      assert.equal(html.includes(marker),allowed);
-    assert.equal(render(site).includes('href="/teklif-iste/#tasima"'),allowed);
+    const page=publicationPages(site).find(p=>p.path==='/tasima/');
+    const home=render(site),quote=render(site,{type:'quote',path:'/teklif-iste/'});
+    assert.equal(!!page,allowed);
+    assert.equal(home.includes('href="/tasima/"'),allowed);
+    assert.equal(quote.includes('href="/tasima/"'),allowed);
+    assert.ok(!quote.includes('data-transport-request')&&quote.includes('data-inquiry'));
+    if(allowed){
+      const html=render(site,page);
+      assert.ok(home.indexOf('href="/tasima/"')<home.indexOf('<div class="actions">'));
+      assert.ok(!html.includes('data-inquiry')&&!html.includes('data-quote-location'));
+      assert.equal((html.match(/id="route-map"/g)||[]).length,1);
+      for(const marker of ['data-transport-request','data-edit-trip','data-confirm-cancel','data-trip-complete','data-new-trip','data-trip-inputs','id="sms-code"'])
+        assert.ok(html.includes(marker));
+    }
     if(allowed)n++;
   }
   assert.equal(n,36);
+});
+
+test('Telefon doğrulaması aynı tarayıcı ve numarada tekrar kullanılır, sipariş anahtarı çerez vermez',async()=>{
+  const env=localTransportEnv({},true),from=[36.9914,35.3213],to=[37.0294,35.2542],phone='05000000000';
+  const call=(action,body,cookie,target=site)=>{
+    const req=endpoint(action,body);
+    if(cookie)req.headers.set('Cookie','other=one; '+cookie);
+    return transportApi(req,target,env);
+  };
+  const quote=await (await call('fiyat',{from,to})).json();
+  const order={...quote,from,to,key:crypto.randomUUID(),phone,pickup:'Alış',dropoff:'Bırakış'};
+  const verified=await call('odeme',{...order,...await proof(env,'odeme')});
+  assert.equal(verified.status,200);
+  const header=verified.headers.get('set-cookie');
+  assert.match(header,/^__Host-rainix-mobile=.*Max-Age=31536000; Path=\/; Secure; HttpOnly; SameSite=Strict$/);
+  assert.ok(!header.includes(phone)&&!header.includes('Domain='));
+  const cookie=header.split(';')[0],modified=cookie.slice(0,-6)+'!bad!=';
+  env.PAYMENTS={sendCode:()=>assert.fail('İkinci SMS istenmemeli'),order:async()=>({state:'selecting'})};
+  const number='+90 500 000 00 00',again={...order,key:crypto.randomUUID(),phone:number};
+  const check={phone:number,purpose:'odeme',checkOnly:true};
+  for(const purpose of ['odeme','teklif','talep'])
+    assert.deepEqual(await (await call('sms',{phone:number,purpose},cookie)).json(),{verified:true});
+  for(const value of [undefined,modified,cookie.replace(/=\d{10}\./,'=1000000000.')]){
+    assert.equal((await (await call('sms',check,value)).json()).verified,false);
+    assert.equal((await call('odeme',again,value)).status,401);
+  }
+  assert.equal((await call('odeme',{...again,phone:'05000000001'},cookie)).status,401);
+  assert.equal((await call('odeme',again,cookie,{...site,domain:'mersin-cekici.rainix.top'})).status,401);
+  assert.equal((await call('odeme',again,cookie)).status,200);
+  assert.equal((await call('durum',{key:order.key})).headers.get('Set-Cookie'),null);
+  const callback={...again,key:crypto.randomUUID(),to:[36.812,34.641]};
+  Object.assign(callback,await (await call('fiyat',{from,to:callback.to})).json());
+  assert.equal((await call('talep',callback,cookie)).status,200);
+  assert.equal(env.METRICS_DB.prepare('SELECT COUNT(*) AS n FROM transport_sms').first().n,1);
 });
 test('Yerel yol ağı, gerçek güzergâhlar, yönetilen tarife ve tekil geri arama talebi',async()=>{
   const env=localTransportEnv({METRICS_ADMIN_SHA256:hash},true), call=(name,data)=>transportApi(endpoint(name,data),site,env);
