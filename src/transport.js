@@ -1,5 +1,6 @@
 import {transportServices,validLocation} from './locations.js';
 import {beyondBand,roadNetwork} from './road-network.js';
+import {transportOrder} from './transport-order.js';
 import {mailReady,submitLead} from './leads.js';
 
 export {transportServices};
@@ -48,7 +49,7 @@ async function deliver(row,site,env,origin) {
   const lines=['Taşıma talebi #'+row.id,'Alış: '+place(row.pickup,row.pickup_lat,row.pickup_lng),
     'Bırakış: '+place(row.dropoff,row.dropoff_lat,row.dropoff_lng),
     row.metres!==null?'Karayolu: '+row.metres+' m':'Mesafe temsilci tarafından teyit edilecek.',
-    row.price!==null?'Taşıma fiyatı: '+money(row.price):'Fiyat için müşteri geri aranacak.'];
+    row.paymentMethod?(row.paymentMethod==='paid'?'Kartla tahsil edildi: ':'Hizmet sonunda tahsil edilecek: ')+money(row.finalMinor/100):row.price!==null?'Taşıma fiyatı: '+money(row.price):'Fiyat için müşteri geri aranacak.'];
   const req=new Request(origin+'/teklif-iste/',{method:'POST',headers:{Accept:'application/json'},
     body:new URLSearchParams({name:'Taşıma müşterisi',contact:row.phone,area:site.regionName,message:lines.join('\n')})});
   const res=await submitLead(req,site,{...env,LEAD_LIMIT:undefined});
@@ -58,11 +59,10 @@ async function deliver(row,site,env,origin) {
 export async function transportApi(request,site,env) {
   if(!transportServices.has(site.serviceId))return error('Sayfa bulunamadı.',404);
   const url=new URL(request.url),action=url.pathname.slice(transportPath.length);
-  if(!['tarife','fiyat','talep'].includes(action))return error('Sayfa bulunamadı.',404);
-  if(request.method!==(action==='tarife'?'GET':'POST'))return error('İstek yöntemi geçersiz.',405);
+  if(!['fiyat','talep','kart','sonra','durum'].includes(action))return error('Sayfa bulunamadı.',404);
+  if(request.method!=='POST')return error('İstek yöntemi geçersiz.',405);
   if(!env.METRICS_DB)return error('Taşıma hizmetine şu anda telefonla ulaşabilirsiniz.',503);
   try{
-    if(action==='tarife')return json(await env.METRICS_DB.prepare(tariffSql).first());
     if(request.headers.get('Origin')!==url.origin)return error('Hizmetin kendi sayfasını kullanın.',403);
     if(request.headers.get('Content-Type')?.split(';')[0]!=='application/json')return error('İstek biçimi geçersiz.',415);
     const limiter=action==='talep'?env.LEAD_LIMIT:env.EVENT_LIMIT;
@@ -71,6 +71,11 @@ export async function transportApi(request,site,env) {
     const raw=await limitedBody(request);
     if(raw===null)return error('İstek çok uzun.',413);
     let data;try{data=JSON.parse(raw);}catch{return error('Konumlar okunamadı.',400);}
+    const notify=async row=>{try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}};
+    if(action==='durum'||(['kart','sonra'].includes(action)&&data?.key&&Object.keys(data).length===1)){
+      if(!validKey(data?.key))return error('Sipariş numarası geçersiz.',422);
+      return await transportOrder(action,data,site,env,{notify});
+    }
     if(!validLocation(data?.from)||!validLocation(data?.to)||Math.hypot(data.from[0]-data.to[0],data.from[1]-data.to[1])<.00005)
       return error('Türkiye içinde birbirinden farklı iki nokta seçin.',422);
     const db=env.METRICS_DB;
@@ -78,20 +83,22 @@ export async function transportApi(request,site,env) {
     if(action==='fiyat')return json(await estimate(data.from,data.to,t,env,url.origin));
     if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s()-]{7,24}$/.test(data.phone)||
       !/^\d{10,15}$/.test(data.phone.replace(/\D/g,'')))return error('Alış ve bırakış noktalarını ve ulaşılabilir telefon numaranızı kontrol edin.',422);
+    if(action==='kart'||action==='sonra')return await transportOrder(action,data,site,env,{notify,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
+    if(await db.prepare('SELECT 1 FROM transport_orders WHERE request_key=?').bind(data.key).first())return error('Bu siparişin ödeme adımını kullanın.',409);
     const get=()=>db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
     let row=await get();
     if(!row){
       const q=await estimate(data.from,data.to,t,env,url.origin);
       if(data.revision!==q.revision||data.price!==q.price||data.kind!==q.kind)
         return json({message:'Güncel değerlendirmeyi kontrol edip talebinizi tekrar onaylayın.',quote:q},409);
-      await db.prepare('INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=? ON CONFLICT(request_key) DO NOTHING')
-        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.kind,q.revision,q.revision).run();
+      await db.prepare('INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=? AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING')
+        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.kind,q.revision,q.revision,data.key).run();
       row=await get();
       if(!row)return error('Tarife güncellendi. Fiyatı yeniden hesaplayın.',409);
     }
     if(row.site!==site.domain||row.phone!==data.phone.trim()||row.pickup_lat!==data.from[0]||row.pickup_lng!==data.from[1]||row.dropoff_lat!==data.to[0]||row.dropoff_lng!==data.to[1])
       return error('Bu numara başka bir talebe ait. Yeni talep başlatın.',409);
-    try{await deliver(row,site,env,url.origin);}catch{console.error('Rainix transport notification unavailable');}
+    await notify(row);
     return json({reference:row.id,message:receiptText(row)});
   }catch{return error('Sisteme şu anda ulaşılamıyor. Tekrar deneyin veya çağrı merkezini arayın.',503);}
 }

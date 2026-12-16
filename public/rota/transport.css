@@ -23,3 +23,11 @@
 .quote-stop [data-selection]:not(:empty),.quote-stop [role=status]:not(:empty){margin:.4rem 0 0;font-size:.9rem;overflow-wrap:anywhere}
 .quote-locations [hidden]{display:none}.quote-locations .leaflet-control a{color:#222}
 .prep-location{display:grid;gap:.35rem;padding:.8rem 1rem;background:white;border:1px solid var(--rule);border-radius:.3rem}.quote-stop{scroll-margin-block:1rem}
+.transport-heading{display:block}.route-contact{max-width:33rem}.route-contact input{max-width:22rem;display:block}
+.transport .use-note,.trip-summary dt,.payment-choices small{font-size:.88rem}
+.trip-summary{display:grid;gap:.15rem;margin:1rem 0}.trip-summary dt{color:var(--muted);font-weight:650}.trip-summary dd{margin:0 0 .45rem;overflow-wrap:anywhere}
+.payment-choices{display:flex;gap:.65rem;flex-wrap:wrap}.payment-choices button{display:grid;align-content:start;gap:.3rem;flex:1 1 13rem;text-align:left;padding:.8rem;background:white;color:var(--ink);border:1px solid var(--accent);border-radius:.35rem}
+.payment-choices strong{font-size:1.25rem}.payment-choices small{font-weight:400}.transport button:disabled{opacity:.65;cursor:wait}
+[data-card-panel] iframe{width:100%;height:min(78vh,48rem);min-height:24rem;background:white;border:1px solid var(--rule);border-radius:.3rem}
+[data-card-panel] a{text-decoration:underline}.transport [data-calculate][aria-busy=true]::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.6em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:trip-search .8s linear infinite}
+@keyframes trip-search{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.transport [data-calculate][aria-busy=true]::before{animation:none}}

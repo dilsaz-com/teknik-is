@@ -183,3 +183,7 @@ Taşıma sitelerinin teklif ve kampanya formlarında alış noktası cihaz konum
 Adres araması müşterinin tarayıcısında yapılır. Yerel yol grafiği, kamuya açık araç yolları, tek yön ve dönüş kısıtlarıyla mesafeyi belirler. Yola yakın bir nokta bulunamadığında sabit fiyat gösterilmez. İki noktanın coğrafi uzaklığı bile ikinci sınırı kesin olarak geçiyorsa uzun mesafe için temsilciye yönlendirilir. Rota koordinatları ve telefon bilgisi analiz olaylarına eklenmez. Harita yalnız ziyaretçi açtığında OpenStreetMap karolarını yükler.
 
 Yol ve adres verisini güncellemek için `osmium` Python paketiyle `python3 scripts/build-road-data.py mediterranean.osm.pbf TR.zip admin1CodesASCII.txt` çalıştırılır. Bölgesel OSM kaynağı ile GeoNames Türkiye yer adları ve il kodları kullanılır. Kaynak ve lisans bilgileri `public/rota/veri.txt` dosyasındadır.
+
+Çekici ve yol yardım tekliflerinde müşteri iki konumu seçip telefonunu girerek güzergâh fiyatını görür. Sabit ücretli güzergâhlarda hizmet sonunda tam tutar veya kartla peşin ödemede %5 indirim geçerlidir. Tarife dışındaki güzergâhlar geri arama talebi olarak kaydedilir. Yönetim paneli tahsil edilen veya hizmet sonunda alınacak tutarı gösterir.
+
+Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını taşıma D1 veritabanına uygulayın. `PAYMENTS` hizmet bağlantısı `rainix-payment` Worker’ının `TowPayments` giriş noktasını kullanır. Ödeme projesinin taşıma şemasını ve giriş noktasını önce yayımlayın.

@@ -63,3 +63,26 @@ test('Yerel yol ağı, gerçek güzergâhlar, yönetilen tarife ve tekil geri ar
   const page=await transportAdmin(admin({headers:auth}),env);
   assert.match(await page.text(),/Fiyat için geri arayın/);
 });
+
+test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle bir kez kaydolur',async()=>{
+  const env=localTransportEnv({},true),from=[36.9914,35.3213],to=[37.0294,35.2542];
+  const call=(action,data)=>transportApi(endpoint(action,data),site,env);
+  const quote=await (await call('fiyat',{from,to})).json();
+  const payload={from,to,...quote,key:crypto.randomUUID(),phone:'05000000000',pickup:'Alış noktası',dropoff:'Bırakış noktası'};
+  let state='open',invocations=0;
+  env.PAYMENTS={async order(input){invocations++;assert.equal(input.origin,origin);assert.equal(input.cardMinor,171000);return {state};}};
+  assert.equal((await call('kart',{...payload,price:1})).status,409);assert.equal(invocations,0);
+  assert.equal((await (await call('kart',payload)).json()).state,'open');
+  const status={key:payload.key};
+  assert.equal((await call('talep',payload)).status,409);
+  assert.equal(env.METRICS_DB.prepare('SELECT count(*) AS n FROM transport_requests').first().n,0);
+  state='paid';const paid=await (await call('durum',status)).json();
+  assert.equal(paid.finalMinor,171000);assert.ok(paid.reference);
+  const retry=await (await call('sonra',status)).json();assert.equal(retry.reference,paid.reference);assert.equal(retry.state,'paid');
+  const second=crypto.randomUUID();state='later';
+  const cash=await (await call('sonra',{...payload,key:second})).json();assert.equal(cash.finalMinor,180000);
+  assert.equal((await (await call('kart',{key:second})).json()).state,'later');
+  assert.equal(env.METRICS_DB.prepare('SELECT count(*) AS n FROM transport_requests').first().n,2);
+  assert.equal((await call('durum',{key:crypto.randomUUID()})).status,404);
+  assert.equal((await call('tarife',{})).status,404);
+});

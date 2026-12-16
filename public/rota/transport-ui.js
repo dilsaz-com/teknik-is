@@ -7,7 +7,7 @@
     yenice:[36.976,35.047],mezitli:[36.741,34.513],seyhan:[36.986,35.321],cukurova:[37.051,35.283],yuregir:[36.986,35.355]};
   const center=centers[document.body.dataset.region]||centers['adana-merkez'];
   const stops={from:null,to:null},revisions={from:0,to:0},markers={},jobs=new Map();
-  let map,library,active='from',mapOwner=root,searchWorker,sequence=0,version=0,offer,key,submitting=false;
+  let map,library,active='from',mapOwner=root,searchWorker,sequence=0,version=0,offer,key,submitting=false,locked=false;
   const amount=n=>n.toLocaleString('tr-TR')+' TL',panel=document.querySelector('[data-map-panel]'),status=el('[data-route-status]');
   const field=which=>calculator?.querySelector('[data-stop="'+which+'"]');
   const quoteKey=which=>which==='from'?'pickup':'dropoff';
@@ -22,7 +22,7 @@
   function invalidate(){
     if(!calc)return;
     version++;offer=null;key=null;el('[data-offer]').hidden=true;
-    result.textContent='';form.hidden=false;status.textContent='';calc.disabled=false;
+    result.textContent='';form.hidden=false;status.textContent='';calc.disabled=false;calc.removeAttribute('aria-busy');el('[data-payment-options]').hidden=true;
   }
   function marker(which){
     markers[which]?.remove();markers[which]=null;
@@ -40,7 +40,7 @@
     const clear=part.querySelector('[data-quote-clear]');if(clear)clear.hidden=!stop;
   }
   function clearStop(which,keepSearch=false){
-    if(submitting)return;
+    if(submitting||locked)return;
     ++revisions[which];stops[which]=null;marker(which);invalidate();sync(which);
     const part=field(which);
     if(part){
@@ -59,7 +59,7 @@
     }catch{done({error:true});}
   }
   function select(which,coords,label,locateNearby=false){
-    if(submitting)return false;
+    if(submitting||locked)return false;
     const [lat,lon]=coords;
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<35.7||lat>42.2||lon<25.6||lon>45)return false;
     const rev=++revisions[which];invalidate();
@@ -83,7 +83,7 @@
   }
   const mapText=text=>{panel.querySelector('[data-map-prompt]').textContent=text;};
   function onMap(coords){
-    if(submitting)return;
+    if(submitting||locked)return;
     if(!select(active,coords,null,true)){mapText('Türkiye içinde bir nokta seçin.');return;}
     if(mapOwner===calculator&&active==='from'&&!stops.to){active='to';mapText('Şimdi aracın bırakılacağı noktaya dokunun.');}
     else{panel.hidden=true;if(mapOwner===calculator)status.textContent='Seçiminiz kaydedildi. İki nokta hazır olduğunda fiyatı hesaplayın.';
@@ -98,7 +98,7 @@
     return library;
   }
   async function showMap(which,owner){
-    if(submitting)return;
+    if(submitting||locked)return;
     active=which;mapOwner=owner;revisions[which]++;
     const slot=owner.querySelector('[data-map-slot]');if(slot&&slot!==panel.parentElement)slot.append(panel);
     panel.hidden=false;mapText(where(which)+' için haritaya dokunun veya haritanın ortasını seçin.');
@@ -117,7 +117,7 @@
     }catch{mapText('Harita yüklenemedi. Yeniden deneyebilir veya çağrı merkezine ulaşabilirsiniz.');}
   }
   function gps(owner){
-    if(submitting)return;
+    if(submitting||locked)return;
     if(!navigator.geolocation){setStatus('from',owner,'Bu cihazda konum alınamadı. Haritadan seçebilirsiniz.');return;}
     const rev=++revisions.from;setStatus('from',owner,'Cihaz konumu bekleniyor…');
     navigator.geolocation.getCurrentPosition(p=>{
@@ -175,42 +175,96 @@
   el('[data-gps]').onclick=()=>gps(calculator);
   async function call(endpoint,payload){
     const r=await fetch('/api/tasima/'+endpoint,payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{});
-    const data=await r.json();if(!r.ok)throw Object.assign(Error(data.message||'İşlem tamamlanamadı.'),{quote:data.quote});return data;
+    const data=await r.json();if(!r.ok)throw Object.assign(Error(data.message||'İşlem tamamlanamadı.'),{quote:data.quote,status:r.status});return data;
   }
-  function tariffs(t){
-    const box=el('[data-rates]');box.replaceChildren();
-    for(const line of [t.first_km+' km dahil · '+amount(t.first_price),t.first_km+' km üzeri – '+t.second_km+' km dahil · '+amount(t.second_price),t.second_km+' km üzeri · Temsilci fiyatlandırır']){
-      const span=document.createElement('span');span.textContent=line;box.append(span);
-    }
+  const phone=el('#route-phone'), options=el('[data-payment-options]'),card=el('[data-card]'),later=el('[data-later]');
+  const frame=el('[data-card-panel] iframe'), check=el('[data-check]'), storageName='rainix-tasima-siparis';
+  let timer,orderStarted=false,finished=false,busy=false;
+  function remember(value){try {if(value)sessionStorage.setItem(storageName,value);else sessionStorage.removeItem(storageName);}catch{}}
+  function currentKey(){try{return sessionStorage.getItem(storageName);}catch{return null;}}
+  function lockRoute(value){
+    locked=value;
+    for(const n of calculator.querySelectorAll('.route-stops button,.route-stops input,.route-contact input,[data-calculate]'))n.disabled=value;
+    if(value)panel.hidden=true;
   }
-  call('tarife').then(tariffs).catch(()=>{el('[data-rates]').textContent='Güncel fiyatı iki noktayı seçerek kontrol edin.';});
   function showOffer(q){
     offer=q;el('[data-offer]').hidden=false;form.hidden=false;
-    el('[data-offer-title]').textContent=q.price!==null?amount(q.price):'Temsilciden fiyat alın';
-    const km=q.metres===null?'':'Karayoluyla yaklaşık '+(Math.ceil(q.metres/10)/100).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km. ';
-    el('[data-offer-note]').textContent=km+(q.kind==='fixed'?'Bu güzergâh için araç taşıma ücreti.':q.kind==='long'?
-      'Güzergâh '+q.limit+' km sınırını aşıyor. Talebinizi gönderdiğinizde fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
-      'Bu noktalar arasında yol mesafesi doğrulanamadı. Talebinizi gönderdiğinizde müşteri temsilcimiz fiyat için sizi arayacak.');
+    el('[data-buy]').textContent=q.kind==='fixed'?'Hizmeti satın al':'Geri arama talebi oluştur';
+    el('[data-offer-title]').textContent=q.kind==='fixed'?'Taşıma fiyatınız · '+amount(q.price):'Temsilciden fiyat alın';
+    for(const which of ['from','to']){
+      const place=stops[which];el('[data-trip-'+which+']').textContent=place.label+' · '+coordsLabel(place.coords);
+    }
+    const km=q.metres===null?'':'Karayoluyla yaklaşık '+(q.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km. ';
+    el('[data-offer-note]').textContent=km+(q.kind==='fixed'?'Seçtiğiniz güzergâha uygulanan Rainix taşıma tarifesi.':q.kind==='long'?
+      'Bu güzergâh için fiyatı müşteri temsilcimiz belirler. Talebinizi bırakın, sizi arayalım.':
+      'Yol mesafesi doğrulanamadı. Talebinizi bırakın, fiyat için sizi arayalım.');
+    if(q.kind==='fixed'){el('[data-card-total]').textContent=amount(q.price*95/100);el('[data-later-total]').textContent=amount(q.price);}
   }
+  phone.addEventListener('input',invalidate);
   calc.onclick=async()=>{
     if(!stops.from||!stops.to){status.textContent='Alış ve bırakış noktalarının ikisini de seçin.';return;}
-    const v=++version;calc.disabled=true;status.textContent='Karayolu mesafesi hesaplanıyor…';el('[data-offer]').hidden=true;
-    try{
-      const q=await call('fiyat',{from:stops.from.coords,to:stops.to.coords});if(v!==version)return;
-      status.textContent='';key=crypto.randomUUID();showOffer(q);
-    }catch(e){if(v===version)status.textContent=e.message||'Fiyat alınamadı. Tekrar deneyin.';}
-    finally{if(v===version)calc.disabled=false;}
+    if(!/^\+?[\d\s()-]{7,24}$/.test(phone.value.trim())||!/^\d{10,15}$/.test(phone.value.replace(/\D/g,''))){
+      status.textContent='Alan koduyla birlikte ulaşılabilir telefon numaranızı yazın.';phone.focus();return;}
+    const v=++version;calc.disabled=true;calc.setAttribute('aria-busy','true');status.textContent='Güzergâh ve taşıma fiyatı hesaplanıyor…';
+    el('[data-offer]').hidden=true;options.hidden=true;result.textContent='';
+    try{const q=await call('fiyat',{from:stops.from.coords,to:stops.to.coords});if(v!==version)return;
+      status.textContent='';key=crypto.randomUUID();showOffer(q);el('[data-offer-title]').focus();}
+    catch(e){if(v===version)status.textContent=e.message;}
+    finally{if(v===version){calc.disabled=false;calc.removeAttribute('aria-busy');}}
   };
+  const payload=()=>({from:stops.from.coords,to:stops.to.coords,pickup:stops.from.label,dropoff:stops.to.label,phone:phone.value.trim(),key,
+    revision:offer.revision,price:offer.price,kind:offer.kind});
   form.onsubmit=async e=>{
     e.preventDefault();if(!offer||submitting)return;
-    const phone=el('#route-phone').value.trim();
-    if(!/^\+?[\d\s()-]{7,24}$/.test(phone)||!/^\d{10,15}$/.test(phone.replace(/\D/g,''))){result.textContent='Alan koduyla birlikte geçerli bir telefon numarası yazın.';return;}
-    submitting=true;root.querySelectorAll('button,input').forEach(n=>n.disabled=true);result.textContent='Talebiniz kaydediliyor…';
-    try{
-      const r=await call('talep',{from:stops.from.coords,to:stops.to.coords,pickup:stops.from.label,dropoff:stops.to.label,phone,key,
-        revision:offer.revision,price:offer.price,kind:offer.kind});
-      form.hidden=true;offer=null;result.textContent=r.message+' Talep no: '+r.reference;
-    }catch(e){if(e.quote)showOffer(e.quote);result.textContent=e.message||'Gönderim onayı alınamadı. Tekrar deneyebilirsiniz.';}
-    finally{submitting=false;root.querySelectorAll('button,input').forEach(n=>n.disabled=false);}
+    if(offer.kind==='fixed'){form.hidden=true;options.hidden=false;card.focus();return;}
+    submitting=true;el('[data-buy]').disabled=true;
+    try{const r=await call('talep',payload());form.hidden=true;result.textContent=r.message+' Talep no: '+r.reference;}
+    catch(e){if(e.quote)showOffer(e.quote);result.textContent=e.message;}
+    finally{submitting=false;el('[data-buy]').disabled=false;}
   };
+  function setFrame(url){
+    const panel=el('[data-card-panel]');panel.hidden=!url;
+    if(!url){frame.removeAttribute('src');return;}
+    if(!/^https:\/\/payment\.rainix\.top\/pay\/[a-f0-9]{32}$/.test(url))throw Error('Ödeme sayfası doğrulanamadı.');
+    if(frame.getAttribute('src')!==url)frame.src=url;
+    el('[data-bank-link]').href=url;
+  }
+  function renderOrder(r){
+    const {state,summary}=r;
+    if(summary){
+      stops.from={coords:summary.from,label:summary.pickup};stops.to={coords:summary.to,label:summary.dropoff};
+      showOffer(summary);form.hidden=true;options.hidden=false;
+    }
+    check.hidden=true;later.hidden=false;card.hidden=false;card.firstChild.textContent=state==='failed'?'Kartla tekrar dene ':'Kartla şimdi öde ';
+    if(state==='later'||state==='paid'){
+      finished=true;setFrame();options.hidden=true;
+      result.textContent='Siparişiniz alındı. Sipariş no: '+r.reference+'. '+(state==='paid'?'Kartla ödenen tutar: ':'Hizmet sonunda ödenecek tutar: ')+amount(r.finalMinor/100)+'.';
+      remember(null);return;
+    }
+    const messages={failed:'Kart ödemesi başarısız oldu. Tekrar deneyebilir veya hizmet sonunda ödeyebilirsiniz.',
+      unavailable:'Kartla ödeme şu anda açılamadı. Tekrar deneyebilir veya hizmet sonunda ödeyebilirsiniz.',
+      review:'Ödeme tutarı kontrol ediliyor. Çağrı merkezi siparişinizi inceleyecek.',
+      open:'Kartla ödemek için güvenli formu tamamlayın.',starting:'Ödeme oturumu açılıyor…',
+      pending:'Bankadan ödeme sonucu bekleniyor.',selecting:'Ödeme yönteminizi seçin.'};
+    result.textContent=messages[state]||'Ödeme durumu kontrol ediliyor.';
+    setFrame(r.url);card.hidden=Boolean(r.url)||state==='review';later.hidden=['pending','starting','review'].includes(state);
+    if(r.url||state==='review'){check.hidden=false;timer=setTimeout(()=>change('durum'),6000);}
+  }
+  async function change(action){
+    if(busy||finished)return;
+    clearTimeout(timer);busy=true;card.disabled=later.disabled=check.disabled=true;lockRoute(true);
+    const initial=!orderStarted&&action!=='durum';
+    const body=initial?payload():{key};remember(key);
+    try{
+      const r=await call(action,body);orderStarted=true;renderOrder(r);
+    }catch(e){
+      if(e.quote||e.status===404){
+        remember(null);orderStarted=false;lockRoute(false);options.hidden=true;check.hidden=true;
+        if(e.quote){key=crypto.randomUUID();showOffer(e.quote);}
+      }else{check.hidden=false;}
+      result.textContent=e.message||'Sipariş durumu alınamadı. Yeniden kontrol edin.';
+    }finally{busy=false;card.disabled=later.disabled=check.disabled=false;}
+  }
+  card.onclick=()=>change('kart');later.onclick=()=>change('sonra');check.onclick=()=>change('durum');
+  key=currentKey();if(key){el('[data-offer]').hidden=false;form.hidden=true;change('durum');}
 })();
