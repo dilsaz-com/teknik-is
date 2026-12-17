@@ -147,6 +147,15 @@ html:has(.route-map-panel[open]){overflow:hidden}
 .trip-summary{display:grid;gap:.15rem;margin:1rem 0;padding:1rem;background:var(--paper);border-radius:.4rem}.trip-summary dt{color:var(--muted);font-weight:650}.trip-summary dd{margin:0;overflow-wrap:anywhere}.trip-summary dd+dt{margin-top:.65rem}
 [data-card-panel] iframe{display:block;width:100%;background:white;border:0;border-radius:.3rem;box-shadow:0 0 0 1px var(--rule)}
 [data-card-panel] iframe:not([height]){height:min(78vh,48rem);min-height:24rem}
+@media(max-width:700px),(pointer:coarse){
+  /* Keep both sets of controls accessible below the checkout. Restore
+     their fixed placement as soon as the payment panel closes. */
+  html.tow-checkout-open{--dock-space:0px;scroll-padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px))}
+  .tow-checkout-open .dock,.tow-checkout-open .measurement-preferences{position:static}
+  .tow-checkout-open .measurement-preferences{margin:.75rem auto;max-height:none;overflow:visible}
+  .tow-checkout-open [data-card-panel] iframe:not([height]){height:1400px}
+  .tow-checkout-open [data-card-panel] iframe{scroll-margin-block:1rem}
+}
 @media(max-width:700px){
   [data-page-type=transport] .top{min-height:62px;padding:0;display:flex;gap:.5rem}
   .transport{

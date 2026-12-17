@@ -433,6 +433,7 @@
   function setFrame(url){
     const panel=el('[data-card-panel]');
     if(!url){
+      document.documentElement.classList.remove('tow-checkout-open');
       activeFrame=null;panel.hidden=true;
       frame.removeAttribute('src');frame.removeAttribute('height');el('[data-bank-link]').removeAttribute('href');return;
     }
@@ -441,6 +442,7 @@
     const id=url.slice(-32);
     if(id===returnedId)return setFrame();
     panel.hidden=false;
+    document.documentElement.classList.add('tow-checkout-open');
     if(activeFrame?.id!==id){
       rememberReturn('');pollCount=0;
       activeFrame={id,origin:new URL(url).origin};
@@ -466,7 +468,8 @@
     if(data.type==='rnx.tow.ready'&&checkoutPhone){
       event.source.postMessage({type:'rnx.tow.contact',id:activeFrame.id,phone:checkoutPhone},activeFrame.origin);
     }else if(data.type==='rnx.tow.size'&&Number.isInteger(data.height)&&data.height>0){
-      frame.height=String(Math.min(2000,Math.max(240,data.height)));
+      // Allow the full bank form (up to 3000px) plus the RNX summary.
+      frame.height=String(Math.min(4096,Math.max(240,data.height)));
     }else if(data.type==='rnx.tow.return'){
       // A browser return never confirms a charge. Keep this frame closed even
       // across a reload or a delayed response from an earlier status check.
