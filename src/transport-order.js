@@ -1,4 +1,4 @@
-import {verifyMobile,withMobileCookie,codeError,mobileNumber} from './transport-sms.js';
+import {verifyMobile,withMobileCookie,codeError,mobileNumber,remembered} from './transport-sms.js';
 import {hash} from './ops-data.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
 export const cardTotal=price=>price*95;
@@ -61,7 +61,16 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   if(state.state==='cancelled')return closeOrder(db,order,action==='duzenle');
   const summary={pickup:order.pickup,dropoff:order.dropoff,from:[order.pickup_lat,order.pickup_lng],to:[order.dropoff_lat,order.dropoff_lng],
     metres:order.metres,price:order.price,kind:'fixed',revision:order.revision};
-  if(!['paid','later'].includes(state.state))return withMobileCookie(json({...state,summary}),cookie);
+  if(!['paid','later'].includes(state.state)){
+    const response={...state,summary};
+    // Recover the number after a reload only for the browser that verified
+    // this site's number. The order key and public payment URL are insufficient.
+    if(state.state==='open'&&state.url&&(action==='kart'||(action==='durum'&&data.restoreContact===true))){
+      const number=mobileNumber(order.phone);
+      if(await remembered(request,site,env,number))response.checkoutPhone='0'+number.slice(-10);
+    }
+    return withMobileCookie(json(response),cookie);
+  }
   const later=state.state==='later',finalMinor=later?order.price*100:cardMinor;
   if(!order.method)await db.batch([
     db.prepare(`INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision)

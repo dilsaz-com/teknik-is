@@ -114,7 +114,7 @@ export async function transportApi(request,site,env) {
     };
     if(['durum','iptal','duzenle'].includes(action)||(['kart','sonra'].includes(action)&&data?.key&&Object.keys(data).length===1)){
       if(!validKey(data?.key))return error('Sipariş numarası geçersiz.',422);
-      return await transportOrder(action,data,site,env,{notify});
+      return await transportOrder(action,data,site,env,{notify,request});
     }
     if(!validLocation(data?.from)||!validLocation(data?.to)||Math.hypot(data.from[0]-data.to[0],data.from[1]-data.to[1])<.00005)
       return error('Türkiye içinde birbirinden farklı iki nokta seçin.',422);

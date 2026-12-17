@@ -38,7 +38,7 @@ const browserProof=(site,number,expiry,nonce)=>['browser-v1',site.domain,number,
 
 // No number or SMS code is stored in the browser. The host and normalized number
 // are authenticated on every request and only the server can issue a new proof.
-async function remembered(request,site,env,number){
+export async function remembered(request,site,env,number){
   if(!request||!number||request.headers.get('Origin')!==new URL(request.url).origin)return false;
   const cookie=request.headers.get('Cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(cookieName+'='));
   const match=cookie?.slice(cookieName.length+1).match(/^(\d{10})\.([a-f0-9-]{36})\.([A-Za-z0-9+/]{43}=)$/);

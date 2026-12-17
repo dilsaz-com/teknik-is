@@ -277,7 +277,8 @@
     if(gps)gps.onclick=()=>showMap(which,'gps');
   }
   async function call(endpoint,payload){
-    const r=await fetch('/api/tasima/'+endpoint,payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{});
+    const r=await fetch('/api/tasima/'+endpoint,payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),
+      signal:endpoint==='durum'?AbortSignal.timeout?.(15000):undefined}:{});
     const data=await r.json();if(!r.ok)throw Object.assign(Error(data.message||'İşlem tamamlanamadı.'),{quote:data.quote,status:r.status});return data;
   }
   const phone=el('#route-phone'), options=el('[data-payment-options]'),card=el('[data-card]'),later=el('[data-later]');
@@ -288,6 +289,12 @@
   if(towAi)towAi.onchange=()=>{towQuestion.hidden=!towAi.checked;};
   const defaultPhoneHint=phone.placeholder;
   let timer,finished=false,busy=false,replacementKey=null;
+  let checkoutPhone='',activeFrame=null,returnedId='',pollCount=0,refreshQueued=false;
+  const returnedStorage=storageName+'-donus';
+  function rememberReturn(id){
+    returnedId=id;
+    try{if(id)sessionStorage.setItem(returnedStorage,id);else sessionStorage.removeItem(returnedStorage);}catch{}
+  }
   function remember(value){try {if(value)sessionStorage.setItem(storageName,value);else sessionStorage.removeItem(storageName);}catch{}}
   function currentKey(){try{return sessionStorage.getItem(storageName);}catch{return null;}}
   function lockRoute(value){
@@ -313,10 +320,11 @@
     lockNote.hidden=canEdit&&state!=='open';
     lockNote.textContent=state==='open'?'Düzenlerseniz açık ödeme bağlantısı kapanır.':
       state==='review'?'Ödeme inceleniyor. Değişiklik için çağrı merkezine ulaşın.':
-      'Ödeme sonucu bekleniyor. Çift tahsilatı önlemek için işlem sonuçlanana kadar düzenleme ve iptal kapalı.';
+      'Çift tahsilatı önlemek için ödeme sonuçlanana kadar düzenleme ve iptal kapalı.';
   }
   function resetTrip(keepStops=false){
     clearTimeout(timer);remember(null);replacementKey=null;submitting=false;
+    checkoutPhone='';rememberReturn('');pollCount=0;refreshQueued=false;delete result.dataset.payment;
     setFrame();lockRoute(false);invalidate();check.hidden=true;closePicker();
     controls.hidden=true;lockNote.hidden=true;
     for(const which of ['from','to']){
@@ -413,6 +421,7 @@
       if(!r){result.textContent='';return;}
       form.hidden=true;
       if(action==='odeme'){
+        checkoutPhone='0'+order.phone.replace(/\D/g,'').slice(-10);
         replacementKey=null;remember(key);renderOrder(r);
         if(!options.hidden&&!card.hidden)card.focus();
       }else complete({...r,state:'callback'});
@@ -422,17 +431,60 @@
     }finally{submitting=false;el('[data-buy]').disabled=false;if(!form.hidden)lockRoute(false);}
   };
   function setFrame(url){
-    const panel=el('[data-card-panel]');panel.hidden=!url;
-    if(!url){frame.removeAttribute('src');el('[data-bank-link]').removeAttribute('href');return;}
+    const panel=el('[data-card-panel]');
+    if(!url){
+      activeFrame=null;panel.hidden=true;
+      frame.removeAttribute('src');frame.removeAttribute('height');el('[data-bank-link]').removeAttribute('href');return;
+    }
     // Accept pre-migration links while the payment Worker switches domains.
     if(!/^https:\/\/payment\.(?:rnxyardim\.com|rainix\.top)\/pay\/[a-f0-9]{32}$/.test(url))throw Error('Ödeme sayfası doğrulanamadı.');
-    if(frame.getAttribute('src')!==url)frame.src=url;
+    const id=url.slice(-32);
+    if(id===returnedId)return setFrame();
+    panel.hidden=false;
+    if(activeFrame?.id!==id){
+      rememberReturn('');pollCount=0;
+      activeFrame={id,origin:new URL(url).origin};
+      frame.removeAttribute('height');frame.src=url;
+    }
     el('[data-bank-link]').href=url;
   }
+  function poll(delay){
+    clearTimeout(timer);
+    if(!document.hidden)timer=setTimeout(()=>change('durum'),delay);
+  }
+  function refresh(){
+    if(!key||finished||submitting||check.hidden||document.hidden)return;
+    if(busy){refreshQueued=true;return;}
+    change('durum');
+  }
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
+  window.addEventListener('online',refresh);
+  window.addEventListener('message',event=>{
+    const data=event.data;
+    if(!activeFrame||event.source!==frame.contentWindow||event.origin!==activeFrame.origin||data?.id!==activeFrame.id)return;
+    if(data.type==='rnx.tow.ready'&&checkoutPhone){
+      event.source.postMessage({type:'rnx.tow.contact',id:activeFrame.id,phone:checkoutPhone},activeFrame.origin);
+    }else if(data.type==='rnx.tow.size'&&Number.isInteger(data.height)&&data.height>0){
+      frame.height=String(Math.min(2000,Math.max(240,data.height)));
+    }else if(data.type==='rnx.tow.return'){
+      // A browser return never confirms a charge. Keep this frame closed even
+      // across a reload or a delayed response from an earlier status check.
+      rememberReturn(activeFrame.id);setFrame();pollCount=0;
+      tripActions('pending');options.hidden=true;check.hidden=false;
+      result.dataset.payment='waiting';
+      result.textContent='Ödeme sonucu kontrol ediliyor…';
+      result.scrollIntoView({block:'center'});
+      refresh();
+    }
+  });
   function renderOrder(r,action){
-    const {state,summary}=r;
+    const {summary}=r;
+    const returned=returnedId&&r.url?.endsWith('/'+returnedId);
+    const state=returned?'pending':r.state;
     if(state==='cancelled'){backToTrip(action==='duzenle',r.replacementKey);return;}
     if(state==='later'||state==='paid'){complete(r);return;}
+    if(r.checkoutPhone)checkoutPhone=r.checkoutPhone;
     if(summary){
       for(const which of ['from','to']){
         const coords=summary[which],label=summary[quoteKey(which)];
@@ -444,31 +496,51 @@
     }
     tripActions(state);
     check.hidden=true;later.hidden=false;card.hidden=false;card.firstChild.textContent=state==='failed'?'Kartla tekrar dene ':'Kartla şimdi öde ';
-    const messages={failed:'Kart ödemesi başarısız oldu. Tekrar deneyebilir veya hizmet sonunda ödeyebilirsiniz.',
+    const messages={failed:'Yeni bir kart ödemesi başlatabilir veya hizmet sonunda ödeyebilirsiniz.',
       unavailable:'Kartla ödeme şu anda açılamadı. Tekrar deneyebilir veya hizmet sonunda ödeyebilirsiniz.',
       review:'Ödeme tutarı kontrol ediliyor. Çağrı merkezi siparişinizi inceleyecek.',
       open:'Kartla ödemek için güvenli formu tamamlayın.',starting:'Ödeme oturumu açılıyor…',
-      pending:'Bankadan ödeme sonucu bekleniyor.',selecting:'Ödeme yönteminizi seçin.'};
-    result.textContent=messages[state]||'Ödeme durumu kontrol ediliyor.';
+      pending:returned||!r.url?'Ödeme sonucu bekleniyor. Bu sayfa otomatik güncellenecek.':'Bankadan ödeme sonucu bekleniyor.',selecting:'Ödeme yönteminizi seçin.'};
+    result.dataset.payment=state==='pending'&&(returned||!r.url)?'waiting':state;
+    const message=messages[state]||'Ödeme durumu kontrol ediliyor.';
+    if(result.textContent!==message)result.textContent=message;
     setFrame(r.url);card.hidden=Boolean(r.url)||controls.hidden;later.hidden=controls.hidden;
-    options.querySelector('h4').hidden=card.hidden&&later.hidden;
-    if(r.url||controls.hidden){check.hidden=false;timer=setTimeout(()=>change('durum'),6000);}
+    const heading=options.querySelector('h4');
+    heading.hidden=card.hidden;
+    heading.textContent=state==='failed'?'Kart ödemesi başarısız oldu':'Nasıl ödemek istersiniz?';
+    options.hidden=!activeFrame&&card.hidden&&later.hidden;
+    if(r.url||controls.hidden){
+      check.hidden=false;
+      const delay=returned||!r.url?[1500,2500,4000,6000,10000,15000][pollCount++]||30000:6000;
+      poll(delay);
+    }else{
+      pollCount=0;
+      if(state==='failed')options.scrollIntoView({block:'center'});
+    }
   }
   async function change(action){
     if(busy||finished||!key)return;
     clearTimeout(timer);busy=true;card.disabled=later.disabled=check.disabled=edit.disabled=cancel.disabled=confirmCancel.disabled=true;lockRoute(true);
     remember(key);
     try{
-      const r=await call(action,{key});renderOrder(r,action);
-      if(action==='kart'&&r.url)el('[data-card-panel]').scrollIntoView({block:'start'});
+      const restore=action==='durum'&&!checkoutPhone&&!activeFrame&&!returnedId;
+      const r=await call(action,restore?{key,restoreContact:true}:{key});renderOrder(r,action);
+      if(action==='kart'&&activeFrame)el('[data-card-panel]').scrollIntoView({block:'start'});
     }catch(e){
       if(e.status===404){
         resetTrip();status.textContent='Bu işlem bulunamadı. Yeni bir fiyat hesaplayabilirsiniz.';return;
       }
       check.hidden=false;
-      result.textContent=e.message||'Sipariş durumu alınamadı. Yeniden kontrol edin.';
-    }finally{busy=false;card.disabled=later.disabled=check.disabled=edit.disabled=cancel.disabled=confirmCancel.disabled=false;}
+      result.textContent='Ödeme durumu alınamadı. Otomatik olarak tekrar kontrol edilecek.';
+      poll(e.status===429?60000:10000);
+    }finally{
+      busy=false;card.disabled=later.disabled=check.disabled=edit.disabled=cancel.disabled=confirmCancel.disabled=false;
+      if(refreshQueued){refreshQueued=false;refresh();}
+    }
   }
   card.onclick=()=>change('kart');later.onclick=()=>change('sonra');check.onclick=()=>change('durum');
-  key=currentKey();if(key){showStep(3);form.hidden=true;result.textContent='Siparişiniz kontrol ediliyor…';change('durum');}
+  key=currentKey();if(key){
+    try{returnedId=sessionStorage.getItem(returnedStorage)||'';}catch{}
+    showStep(3);form.hidden=true;result.textContent='Siparişiniz kontrol ediliyor…';change('durum');
+  }
 })();

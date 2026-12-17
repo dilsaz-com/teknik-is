@@ -88,6 +88,13 @@ html:has(.route-map-panel[open]){overflow:hidden}
 .route-offer [data-buy],.route-contact [data-calculate]{font-size:1.04rem;min-height:3.25rem}
 .route-offer [data-check]{border:1px solid var(--rule);background:white;color:var(--accent);padding:.55rem .8rem;border-radius:.4rem}
 .route-offer [data-card-panel]{scroll-margin-block:1rem}
+.route-offer [data-request-status][data-payment=waiting]{
+  display:flex;gap:.75rem;align-items:center;background:var(--paper);border-radius:.4rem;padding:.85rem 1rem;font-weight:600
+}
+.route-offer [data-payment=waiting]::before{
+  content:"";flex:none;width:1rem;height:1rem;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%
+}
+@media(prefers-reduced-motion:no-preference){.route-offer [data-payment=waiting]::before{animation:trip-search 1s linear infinite}}
 .route-offer form{max-width:28rem;margin:.9rem 0}.route-offer .use-note{margin:.6rem 0}
 .trip-toolbar,.trip-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
 .trip-toolbar{justify-content:space-between}
@@ -102,6 +109,7 @@ html:has(.route-map-panel[open]){overflow:hidden}
 .trip-complete{max-width:34rem;text-align:center;margin:auto;padding:clamp(.75rem,3vw,2rem) 0}
 .trip-complete svg{display:block;margin:0 auto 1rem;width:3.5rem;fill:#117250}
 .trip-complete h2{color:#105c42;line-height:1.1}
+.trip-complete .text-link{display:block;margin:0 auto 1rem;text-decoration:underline;text-underline-offset:.2em}
 .trip-reference{font-weight:650}
 .trip-total{margin:1.35rem 0;background:#eef7f2;color:#174938;padding:1.05rem;border-radius:.5rem}
 .trip-total strong:not(:empty){display:block;font-size:clamp(1.65rem,4vw,2rem);line-height:1.3;margin-top:.2rem}
@@ -137,9 +145,19 @@ html:has(.route-map-panel[open]){overflow:hidden}
 .route-contact input{height:3.25rem;display:block;padding-inline:1rem}
 .transport .use-note,.trip-summary dt,.payment-choices small{font-size:.88rem}
 .trip-summary{display:grid;gap:.15rem;margin:1rem 0;padding:1rem;background:var(--paper);border-radius:.4rem}.trip-summary dt{color:var(--muted);font-weight:650}.trip-summary dd{margin:0;overflow-wrap:anywhere}.trip-summary dd+dt{margin-top:.65rem}
+[data-card-panel] iframe{display:block;width:100%;background:white;border:0;border-radius:.3rem;box-shadow:0 0 0 1px var(--rule)}
+[data-card-panel] iframe:not([height]){height:min(78vh,48rem);min-height:24rem}
 @media(max-width:700px){
   [data-page-type=transport] .top{min-height:62px;padding:0;display:flex;gap:.5rem}
-  .transport{width:calc(100% - 1.25rem);margin-block:.8rem 1.4rem;padding:.9rem}
+  .transport{
+    --trip-margin:.625rem;--trip-padding:.9rem;
+    width:calc(100% - 2 * var(--trip-margin));margin-block:.8rem 1.4rem;padding:var(--trip-padding)
+  }
+  .transport [data-card-panel] iframe{
+    /* Extend across the transport card's padding, border and outer margin. */
+    --inset:calc(var(--trip-padding) + 1px + var(--trip-margin));
+    width:calc(100% + 2 * var(--inset));margin-inline:calc(-1 * var(--inset));box-shadow:none;border-radius:0
+  }
   .transport-heading{gap:.9rem;padding-bottom:.9rem}
   .trip-steps{width:100%;gap:.35rem;font-size:.8rem;justify-content:space-between}
   .trip-steps span{width:1.35rem;height:1.35rem;font-size:.75rem}
@@ -159,7 +177,6 @@ html:has(.route-map-panel[open]){overflow:hidden}
 @media(max-width:355px){.trip-steps{font-size:.73rem}.trip-steps li+li:before{display:none}.route-point .route-actions button{font-size:.8rem}}
 .payment-choices{display:flex;gap:.65rem;flex-wrap:wrap}.payment-choices button{display:grid;align-content:start;gap:.3rem;flex:1 1 13rem;text-align:left;padding:.8rem;background:white;color:var(--ink);border:1px solid var(--accent);border-radius:.35rem}
 .payment-choices strong{font-size:1.25rem}.payment-choices small{font-weight:400}.transport button:disabled{opacity:.65;cursor:wait}
-[data-card-panel] iframe{width:100%;height:min(78vh,48rem);min-height:24rem;background:white;border:1px solid var(--rule);border-radius:.3rem}
 [data-card-panel] a{text-decoration:underline}.transport [data-calculate][aria-busy=true]::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.6em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:trip-search .8s linear infinite}
 @keyframes trip-search{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.transport [data-calculate][aria-busy=true]::before{animation:none}}
 

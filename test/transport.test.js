@@ -84,6 +84,17 @@ test('Telefon doğrulaması aynı tarayıcı ve numarada tekrar kullanılır, si
   assert.equal((await call('odeme',again,cookie,{...site,domain:'mersin-cekici.rnxyardim.com'})).status,401);
   assert.equal((await call('odeme',again,cookie)).status,200);
   assert.equal((await call('durum',{key:order.key})).headers.get('Set-Cookie'),null);
+  env.PAYMENTS.order=async()=>({state:'open',url:'https://payment.rnxyardim.com/pay/'+'a'.repeat(32)});
+  const restore={key:again.key,restoreContact:true};
+  assert.equal((await (await call('durum',restore,cookie)).json()).checkoutPhone,phone);
+  assert.equal((await (await call('kart',{key:again.key},cookie)).json()).checkoutPhone,phone);
+  for(const proof of [undefined,modified,cookie.replace(/=\d{10}\./,'=1000000000.')]){
+    assert.ok(!(await (await call('durum',restore,proof)).text()).includes(phone));
+    assert.ok(!(await (await call('kart',{key:again.key},proof)).text()).includes(phone));
+  }
+  assert.ok(!(await (await call('durum',{key:again.key},cookie)).text()).includes(phone));
+  env.PAYMENTS.order=async()=>({state:'pending',url:'https://payment.rnxyardim.com/pay/'+'a'.repeat(32)});
+  assert.ok(!(await (await call('durum',restore,cookie)).text()).includes(phone));
   const callback={...again,key:crypto.randomUUID(),to:[36.812,34.641]};
   Object.assign(callback,await (await call('fiyat',{from,to:callback.to})).json());
   assert.equal((await call('talep',callback,cookie)).status,200);
