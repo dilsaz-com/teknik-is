@@ -283,6 +283,13 @@
   }
   const phone=el('#route-phone'), options=el('[data-payment-options]'),card=el('[data-card]'),later=el('[data-later]');
   const frame=el('[data-card-panel] iframe'), check=el('[data-check]'), storageName='rainix-tasima-siparis';
+  const hideBank=document.createElement('button'),resumeBank=document.createElement('button');
+  for(const button of [hideBank,resumeBank]){
+    button.type='button';button.className='bank-control';button.hidden=true;
+  }
+  hideBank.textContent='Ödeme ekranını kapat ve sonucu kontrol et';
+  resumeBank.textContent='Mevcut ödeme ekranına dön';
+  frame.before(hideBank);check.after(resumeBank);
   const edit=el('[data-edit-trip]'),cancel=el('[data-cancel-trip]'),confirmCancel=el('[data-confirm-cancel]');
   const controls=el('[data-trip-controls]'),lockNote=el('[data-payment-lock]'),receipt=el('[data-trip-complete]');
   const towAi=el('[data-tow-ai]'),towQuestion=el('[data-tow-question]');
@@ -325,6 +332,7 @@
   function resetTrip(keepStops=false){
     clearTimeout(timer);remember(null);replacementKey=null;submitting=false;
     checkoutPhone='';rememberReturn('');pollCount=0;refreshQueued=false;delete result.dataset.payment;
+    hideBank.hidden=resumeBank.hidden=true;
     setFrame();lockRoute(false);invalidate();check.hidden=true;closePicker();
     controls.hidden=true;lockNote.hidden=true;
     for(const which of ['from','to']){
@@ -433,6 +441,7 @@
   function setFrame(url){
     const panel=el('[data-card-panel]');
     if(!url){
+      hideBank.hidden=true;
       document.documentElement.classList.remove('tow-checkout-open');
       activeFrame=null;panel.hidden=true;
       frame.removeAttribute('src');frame.removeAttribute('height');el('[data-bank-link]').removeAttribute('href');return;
@@ -462,6 +471,14 @@
   document.addEventListener('visibilitychange',refresh);
   window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
   window.addEventListener('online',refresh);
+  hideBank.onclick=()=>{
+    if(!activeFrame)return;
+    setFrame();pollCount=0;
+    result.textContent='Ödeme sonucu kontrol ediliyor…';
+    result.scrollIntoView({block:'center'});
+    refresh();
+  };
+  resumeBank.onclick=()=>change('durum',resumeBank.dataset.attempt);
   window.addEventListener('message',event=>{
     const data=event.data;
     if(!activeFrame||event.source!==frame.contentWindow||event.origin!==activeFrame.origin||data?.id!==activeFrame.id)return;
@@ -481,10 +498,13 @@
       refresh();
     }
   });
-  function renderOrder(r,action){
+  function renderOrder(r,action,resumeId){
     const {summary}=r;
     const returned=returnedId&&r.url?.endsWith('/'+returnedId);
     const state=returned?'pending':r.state;
+    // Never reopen a potentially spent bank token on refresh. Only the
+    // customer's explicit request may resume the very same active attempt.
+    const paused=state==='pending'&&r.url&&!returned&&!activeFrame&&r.url.slice(-32)!==resumeId;
     if(state==='cancelled'){backToTrip(action==='duzenle',r.replacementKey);return;}
     if(state==='later'||state==='paid'){complete(r);return;}
     if(r.checkoutPhone)checkoutPhone=r.checkoutPhone;
@@ -503,32 +523,35 @@
       unavailable:'Kartla ödeme şu anda açılamadı. Tekrar deneyebilir veya hizmet sonunda ödeyebilirsiniz.',
       review:'Ödeme tutarı kontrol ediliyor. Çağrı merkezi siparişinizi inceleyecek.',
       open:'Kartla ödemek için güvenli formu tamamlayın.',starting:'Ödeme oturumu açılıyor…',
-      pending:returned||!r.url?'Ödeme sonucu bekleniyor. Bu sayfa otomatik güncellenecek.':'Bankadan ödeme sonucu bekleniyor.',selecting:'Ödeme yönteminizi seçin.'};
-    result.dataset.payment=state==='pending'&&(returned||!r.url)?'waiting':state;
+      pending:returned||paused||!r.url?'Banka sonucu bekleniyor. Bu sayfa otomatik güncellenecek. Lütfen yeni bir ödeme başlatmayın.':'Bankadan ödeme sonucu bekleniyor.',selecting:'Ödeme yönteminizi seçin.'};
+    result.dataset.payment=state==='pending'&&(returned||paused||!r.url)?'waiting':state;
     const message=messages[state]||'Ödeme durumu kontrol ediliyor.';
     if(result.textContent!==message)result.textContent=message;
-    setFrame(r.url);card.hidden=Boolean(r.url)||controls.hidden;later.hidden=controls.hidden;
+    setFrame(paused?null:r.url);card.hidden=Boolean(r.url)||controls.hidden;later.hidden=controls.hidden;
+    hideBank.hidden=state!=='pending'||!activeFrame;
+    resumeBank.hidden=!paused;
+    resumeBank.dataset.attempt=paused?r.url.slice(-32):'';
     const heading=options.querySelector('h4');
     heading.hidden=card.hidden;
     heading.textContent=state==='failed'?'Kart ödemesi başarısız oldu':'Nasıl ödemek istersiniz?';
     options.hidden=!activeFrame&&card.hidden&&later.hidden;
     if(r.url||controls.hidden){
       check.hidden=false;
-      const delay=returned||!r.url?[1500,2500,4000,6000,10000,15000][pollCount++]||30000:6000;
+      const delay=returned||paused||!r.url?[1500,2500,4000,6000,10000,15000][pollCount++]||30000:6000;
       poll(delay);
     }else{
       pollCount=0;
       if(state==='failed')options.scrollIntoView({block:'center'});
     }
   }
-  async function change(action){
+  async function change(action,resumeId){
     if(busy||finished||!key)return;
     clearTimeout(timer);busy=true;card.disabled=later.disabled=check.disabled=edit.disabled=cancel.disabled=confirmCancel.disabled=true;lockRoute(true);
     remember(key);
     try{
       const restore=action==='durum'&&!checkoutPhone&&!activeFrame&&!returnedId;
-      const r=await call(action,restore?{key,restoreContact:true}:{key});renderOrder(r,action);
-      if(action==='kart'&&activeFrame)el('[data-card-panel]').scrollIntoView({block:'start'});
+      const r=await call(action,restore?{key,restoreContact:true}:{key});renderOrder(r,action,resumeId);
+      if((action==='kart'||resumeId)&&activeFrame)el('[data-card-panel]').scrollIntoView({block:'start'});
     }catch(e){
       if(e.status===404){
         resetTrip();status.textContent='Bu işlem bulunamadı. Yeni bir fiyat hesaplayabilirsiniz.';return;
