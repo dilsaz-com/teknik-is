@@ -131,9 +131,13 @@ Cloudflare **Workers & Pages** GitHub uygulamasına `dilsaz-com/teknik-is` depos
 
 `Dockerfile` ve `komuta.yaml` önceki Komuta kurulumu için depoda korunur. O yapılandırma mevcut `teknik-is` projesinde bir `dz-dev` servisine, HTTP 8080 portuna ve TCP sağlık kontrollerine göre düzenlenmiştir. Güncel reklam adreslerinin barındırması ve DNS bağlantıları Cloudflare Worker üzerindedir.
 
-## Google Ads ve GA4 kurulumu
+## Google Tag Manager, Google Ads ve GA4 kurulumu
 
-Cloudflare’da **Workers & Pages → teknik-is → Settings → Variables and Secrets** bölümünde üretim ortamına aşağıdaki **Text** değerlerini ekleyip **Deploy** ile kaydedin. Ayarlar 117 hizmet alt alanına birlikte uygulanır. Ölçüm kodu kimlikleri çalışma anında okur. Boş kurulumda Google etiketi yüklenmez. Yerel önizleme üretim etiketlerini kapatır.
+`rnxyardim.com` ve 117 hizmet alt alanının herkese açık sayfalarında `GTM-5W8WCR8K` kodu HTML kaynağında, `<head>` içindeki bir `<template>` etiketinde bulunur. Tarayıcı, Analytics izni verildiğinde veya kayıtlı onay varsa bu kodu etkinleştirir. Çarpı ile kapatıldığında yerel anonim sayım sürer. Yönetim ve kişisel hesap ekranlarında bu kod bulunmaz. Yerel önizlemede üretim etiketleri çalışmaz.
+
+GTM kurulurken kapsayıcının yayımlanan Analytics hedefi `G-GE05W5Y8SE` idi. Cloudflare’daki `GA4_MEASUREMENT_ID` ek bir akışa ölçüm göndermeyi sağlar. Yalnızca GTM ile devam etmek için bu değişken kaldırılabilir. Uygulama varsayılan Analytics grubuna tek bir `page_view` gönderir. GTM’de aynı olay için ikinci bir gönderim tanımlamayın. Yeni etiketlerde Analytics ve reklam izinlerini ayrı kontrol edin.
+
+Cloudflare’da **Workers & Pages → teknik-is → Settings → Variables and Secrets** bölümünde gereken **Text** değerlerini ekleyip **Deploy** ile kaydedin. Ölçüm kodu kimlikleri çalışma anında okur.
 
 | Cloudflare değişkeni | Google hesabından alınacak değer |
 | --- | --- |

@@ -1,6 +1,6 @@
 import {digits,regionName} from './catalog.js';
 import {contactBar,escape,icon,mainHost,portalLogo} from './ui.js';
-import {measurementScripts,preferenceButton,preferencePanel} from './measurement.js';
+import {googleTagHead, measurementScripts,preferenceButton,preferencePanel} from './measurement.js';
 
 const categories={road:'Araç ve yol',home:'Ev ve iş yeri',industry:'Sanayi ve yapı'};
 const entries=[
@@ -54,7 +54,7 @@ export function renderPortal(sites){
       const host=choices.get(r.id+'/'+s.id);
       return host?`<a data-destination="${s.id}" href="https://${host}/">${s.name}${icon('arrow')}</a>`:'';
     }).join('')}</div></details>`).join('');
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8">${googleTagHead}<meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title}</title><meta name="description" content="${description}"><link rel="canonical" href="${url}">
   <meta property="og:locale" content="tr_TR"><meta property="og:type" content="website"><meta property="og:title" content="${title}">
   <meta property="og:site_name" content="RNX Yardım"><meta property="og:url" content="${url}"><meta property="og:description" content="${description}">

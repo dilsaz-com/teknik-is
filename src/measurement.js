@@ -21,6 +21,16 @@ export function googleConfigScript(env) {
     (env.METRICS_DB ? 'window.rainixLocalMetrics=true;\n' : '');
 }
 
+// Template contents are inert until analytics consent. Never add a noscript tracking iframe.
+export const googleTagHead = `<template id="rnx-gtm">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5W8WCR8K"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</template>`;
+
 export const measurementScripts = '<script defer src="'+configPath+'"></script><script defer src="/google-measurement.js"></script><script defer src="/site.js"></script>';
 
 export const preferenceButton = '<button class="preference-button" type="button" data-open-preferences hidden>Çerez tercihleri</button>';

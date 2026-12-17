@@ -1,7 +1,7 @@
 import {transportServices} from './locations.js';
 import {transportForm,quoteLocations,serviceLocation,mapPanel,smsDialog} from './transport-form.js';
 import {partnerCopy,partnerLink,partnerPage} from './partner-page.js';
-import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
+import {googleTagHead, measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {fieldTool, guideTools, toolIntro} from './field-guide.js';
 import {isIndexable,transportPage} from './pages.js';
 import { contactLinks, digits, expand, regionName } from './catalog.js';
@@ -173,7 +173,7 @@ export function render(site, page = {type:'home', path:'/'}) {
     <section class="wrap local-note" id="rehber"><h2>${escape(s.name)} rehberleri</h2><div class="resource-list">${(s.articles ?? []).map(item=>`<a href="${hub}/rehber/${item.slug}/">${h(item.title)} ${icon('arrow')}</a>`).join('')}</div></section>`;
   const schemaScript = data => '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g,'\\u003c') + '</script>';
   return `<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="tr"><head><meta charset="utf-8">${googleTagHead}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${isIndexable(site,page) ? '' : '<meta name="robots" content="noindex,follow">'}<title>${escape(title)}</title><meta name="description" content="${escape(meta)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="${escape(brandName)}">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(meta)}"><meta property="og:url" content="${url}">

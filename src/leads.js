@@ -5,7 +5,7 @@ import {saveInquiry,appointment,run} from './ops-data.js';
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,mobileHint} from './transport-sms.js';
 import {locationMail} from './transport-mail.js';
 import {countDelivery} from './counters.js';
-import {measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
+import {googleTagHead, measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {contactBar, escape} from './ui.js';
 
 const formPaths = new Set(['/iletisim/', '/teklif-iste/']);
@@ -40,7 +40,7 @@ function feedback(request, status, message, site, receipt,reference) {
   const path = new URL(request.url).pathname;
   const back = isLeadPage(path) ? path : '/iletisim/';
   headers['Content-Type'] = 'text/html; charset=utf-8';
-  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Talep durumu</title><link rel="stylesheet" href="/site.css">${measurementScripts}</head><body data-page-type="form_result" data-publication="${escape(site.id ?? '')}" data-service="${escape(site.serviceId ?? '')}" data-region="${escape(site.regionId ?? '')}" data-receipt="${receipt ?? ''}"><main class="wrap inner-head"><h1>Talep durumu</h1><p>${message}</p><p><a class="text-link" href="${back}">Forma dön</a> · <a href="/">Ana sayfa</a></p>${preferenceButton}</main>${preferencePanel}${site.contact ? contactBar(site.contact) : ''}</body></html>`, {status,headers});
+  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8">${googleTagHead}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Talep durumu</title><link rel="stylesheet" href="/site.css">${measurementScripts}</head><body data-page-type="form_result" data-publication="${escape(site.id ?? '')}" data-service="${escape(site.serviceId ?? '')}" data-region="${escape(site.regionId ?? '')}" data-receipt="${receipt ?? ''}"><main class="wrap inner-head"><h1>Talep durumu</h1><p>${message}</p><p><a class="text-link" href="${back}">Forma dön</a> · <a href="/">Ana sayfa</a></p>${preferenceButton}</main>${preferencePanel}${site.contact ? contactBar(site.contact) : ''}</body></html>`, {status,headers});
 }
 
 async function readFields(request) {
