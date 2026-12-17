@@ -424,7 +424,8 @@
   function setFrame(url){
     const panel=el('[data-card-panel]');panel.hidden=!url;
     if(!url){frame.removeAttribute('src');el('[data-bank-link]').removeAttribute('href');return;}
-    if(!/^https:\/\/payment\.rainix\.top\/pay\/[a-f0-9]{32}$/.test(url))throw Error('Ödeme sayfası doğrulanamadı.');
+    // Accept pre-migration links while the payment Worker switches domains.
+    if(!/^https:\/\/payment\.(?:rnxyardim\.com|rainix\.top)\/pay\/[a-f0-9]{32}$/.test(url))throw Error('Ödeme sayfası doğrulanamadı.');
     if(frame.getAttribute('src')!==url)frame.src=url;
     el('[data-bank-link]').href=url;
   }
