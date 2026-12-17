@@ -1,11 +1,17 @@
 (() => {
   const config = window.rainixGoogleConfig;
   const panel = document.querySelector('.measurement-preferences');
-  const container = /(^|\.)rnxyardim\.com$/.test(location.hostname) && document.querySelector('#rnx-gtm');
+  const rnxHost = /(^|\.)rnxyardim\.com$/.test(location.hostname);
+  const container = rnxHost && document.querySelector('#rnx-gtm');
   const analyticsEnabled = Boolean(container || config?.ga4);
   if (!panel || !config || (!analyticsEnabled && !config.ads && !config.meta)) return;
 
-  const preferencesKey = config.meta?'rnx.google-meta.v2':'rainix.measurement.v1', receiptKey = 'rainix.sent-leads.v1';
+  const receiptKey = 'rainix.sent-leads.v1';
+  const consentCookie = '__Secure-rnx_consent';
+  const reloadKey = 'rnx.consent-withdrawn';
+  // A change in measurement providers requires a fresh choice. Never promote
+  // an older, single-origin localStorage choice to network-wide consent.
+  const scope = 'v1' + (analyticsEnabled?'a':'') + (config.ads?'g':'') + (config.meta?'m':'') + '.';
   const settings = document.querySelector('[data-open-preferences]');
   const analyticsBox = panel.querySelector('[name="analytics"]');
   const adsBox = panel.querySelector('[name="ads"]');
@@ -17,6 +23,28 @@
   function gtag() { window.dataLayer.push(arguments); }
   function allowed(choice) {
     return {analytics:analyticsEnabled && choice?.analytics === true, ads:Boolean((config.ads||config.meta) && choice?.ads === true)};
+  }
+  function readGrant() {
+    try {
+      const entries = document.cookie.split(/;\s*/).filter(entry=>entry.startsWith(consentCookie+'='));
+      if (entries.length !== 1) return '';
+      const value = entries[0].slice(consentCookie.length+1);
+      if (!value.startsWith(scope)) return '';
+      const grants = value.slice(scope.length);
+      return ['a','d','ad'].includes(grants) ? grants : '';
+    } catch { return ''; }
+  }
+  function writeGrant(choice) {
+    const grants = (choice.analytics?'a':'') + (choice.ads?'d':'');
+    const domain = rnxHost ? '; Domain=rnxyardim.com' : '';
+    const lifetime = grants ? 180*24*60*60 : 0;
+    try {
+      document.cookie = consentCookie+'='+(grants ? scope+grants : '')+domain+
+        '; Path=/; Secure; SameSite=Lax; Max-Age='+lifetime;
+    } catch { /* If cookies are blocked, consent applies to this document only. */ }
+  }
+  function fromGrant(grants) {
+    return allowed({analytics:grants.includes('a'),ads:grants.includes('d')});
   }
   function consent() {
     return {
@@ -67,6 +95,8 @@
     // An already running container cannot be unloaded. Restart with only the permitted tags.
     if (loaded && !choices.analytics && (previous.analytics || !choices.ads)) {
       gtag('consent','update',consent());
+      // Unload third-party code without reopening the prompt on this automatic reload.
+      if (!choices.ads) storeValue('sessionStorage',reloadKey,location.pathname);
       location.reload();
       return;
     }
@@ -115,6 +145,7 @@
       body:JSON.stringify({name,id,consent:true,path:location.pathname,ref:params.transaction_id}),keepalive:true}).catch(()=>{});
   }
   window.rainixGoogleEvent = (event,params,receipt) => {
+    syncGrant();
     if (!['phone_click','whatsapp_click','generate_lead','purchase'].includes(event) || (!choices.analytics && !choices.ads)) return;
     if (event === 'generate_lead' && !/^[a-f0-9]{64}$/.test(receipt || '')) return;
     const fields = {...pageFields(), ...params};
@@ -153,6 +184,12 @@
     panel.querySelector('.measurement-options').hidden = true;
     panel.querySelector('[data-choice="save"]').hidden = true;
   }
+  if (rnxHost) {
+    disclosure.firstChild.textContent = config.meta
+      ? 'RNX sitelerinde ölçüm ve reklam paylaşımı açılsın mı? '
+      : 'RNX sitelerinde Google ölçümü açılsın mı? ';
+    panel.querySelector('p').textContent += ' Onayınız bu tarayıcıda rnxyardim.com ve tüm hizmet sitelerinde 180 gün geçerlidir. Çerez tercihlerinden geri alabilirsiniz.';
+  }
   settings.hidden = false;
   analyticsBox.parentElement.hidden = !analyticsEnabled;
   adsBox.parentElement.hidden = !config.ads&&!config.meta;
@@ -166,22 +203,37 @@
       ads:action === 'accept' || (action === 'save' && adsBox.checked)
     });
     window.rainixCount?.({accept:'consent_accept',close:'consent_close',reject:'consent_reject',save:'consent_custom'}[action]);
-    storeValue('localStorage',preferencesKey,choice);
+    writeGrant(choice);
+    lastGrant = readGrant();
     apply(choice);
     const restoreFocus = document.activeElement === button;
     panel.hidden = true;
     if (restoreFocus) settings.focus({preventScroll:true});
   });
-  const saved = readStored('localStorage',preferencesKey);
-  if (typeof saved?.analytics === 'boolean' && typeof saved?.ads === 'boolean') apply(saved);
-  else show();
-  window.addEventListener('storage',event => {
-    if (event.key !== preferencesKey && event.key !== null) return;
-    try {
-      const next = JSON.parse(event.newValue);
-      apply(next);
-      if (next) panel.hidden = true;
-      else show();
-    } catch { apply(null); show(); }
+  let lastGrant = readGrant();
+  const withdrawn = readStored('sessionStorage',reloadKey);
+  if (withdrawn) {
+    try { window.sessionStorage.removeItem(reloadKey); } catch { /* Storage unavailable. */ }
+  }
+  const saved = fromGrant(lastGrant);
+  if (saved.analytics || saved.ads) apply(saved);
+  else if (withdrawn !== location.pathname || window.performance?.getEntriesByType('navigation')[0]?.type !== 'reload') show();
+
+  // Cookies are shared across RNX hosts, but localStorage events are not.
+  function syncGrant() {
+    const next = readGrant();
+    if (next === lastGrant) return;
+    lastGrant = next;
+    apply(fromGrant(next));
+    if (choices.analytics || choices.ads) panel.hidden = true;
+    else show();
+  }
+  window.cookieStore?.addEventListener('change',event=>{
+    if ([...event.changed,...event.deleted].some(cookie=>cookie.name===consentCookie)) syncGrant();
+  });
+  window.addEventListener('pageshow',syncGrant);
+  window.addEventListener('focus',syncGrant);
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden) syncGrant();
   });
 })();

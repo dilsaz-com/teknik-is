@@ -153,7 +153,9 @@ GA4 sayfa açılışını `page_view`, arama düğmesini `phone_click`, işletme
 
 Hizmet ve bölge kırılımları için GA4’te olay kapsamlı `publication_id`, `service_id`, `region_id`, `page_type`, `campaign_channel`, `contact_placement` ve `form_type` özel boyutları tanımlanabilir. GA4’te `generate_lead` önemli etkinlik olarak işaretlenebilir. Aynı talep için Ads’e doğrudan dönüşüm ve GA4’ten içe aktarılan dönüşüm birlikte eklenirse teklif optimizasyonunda yalnız birini birincil seçin.
 
-Ziyaretçi bu hizmet sitesinde Analytics ve reklam ölçümüne ayrı izin verir. Tercih gelene kadar her iki kategori kapalıdır. Sayfanın altındaki **Çerez tercihleri** seçimi yeniden açar. Consent Mode v2 kullanılır, reklam kişiselleştirmesi kapalıdır. Kimlikler eklendikten sonra Tag Assistant ile hedef kimliği ve olayları, GA4 Gerçek Zamanlı raporunda da ziyaretleri kontrol edebilirsiniz.
+Ziyaretçi Analytics ve reklam ölçümüne ayrı izin verebilir. Onay, aynı tarayıcıda `rnxyardim.com` ve tüm hizmet alt alanlarında geçerlidir. `__Secure-rnx_consent` çerezi 180 gün süreyle yalnızca ölçüm kapsamını ve izin verilen kategorileri tutar. Eski siteye özel izinler ortak onaya dönüştürülmez. Ölçüm sağlayıcıları değişirse yeniden izin istenir.
+
+Çarpı veya **Paylaşmadan devam et** seçimi ortak izni siler. Sonraki sayfada yeniden sorulur. Sayfanın altındaki **Çerez tercihleri** seçimi yeniden açar. İzin gelene kadar her iki kategori kapalıdır. Consent Mode v2 kullanılır, reklam kişiselleştirmesi kapalıdır. Çerezleri engelleyen tarayıcılarda seçim yalnızca geçerli sayfada uygulanır.
 
 
 ## Çok sayfalı hizmet siteleri ve e-posta talepleri

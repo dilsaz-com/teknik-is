@@ -27,18 +27,78 @@ test('Portal ve hizmet sayfalarında tek GTM etiketi onaya kadar pasif kalır',(
   }
 });
 
-test('Çarpı GTM yüklemez, yinelenen onay ve teslimler tek ölçüm üretir',()=>{
+function visit(host='cekici.rnxyardim.com', jar={}, config={}) {
   const script=readFileSync(new URL('../public/google-measurement.js',import.meta.url),'utf8');
-  const appended=[], listeners={};
-  const element={parentElement:{},addEventListener(){},setAttribute(){}};
-  const panel={querySelector:()=>({...element}),addEventListener:(key,fn)=>{listeners[key]=fn;}};
-  const document={body:{dataset:{}},head:{append:node=>appended.push(node)},importNode:node=>node,
+  const appended=[], listeners={}, controls={};
+  const element={parentElement:{lastChild:{}},firstChild:{},addEventListener(){},setAttribute(){}};
+  const panel={hidden:true,querySelector:key=>controls[key]??=({...element}),addEventListener:(key,fn)=>{listeners[key]=fn;}};
+  const document={body:{dataset:{}},head:{append:node=>appended.push(node)},importNode:node=>node,addEventListener(){},
+    get cookie(){if(jar.blocked)throw Error('blocked');return jar.value || '';},
+    set cookie(value){
+      if(jar.blocked)throw Error('blocked');
+      jar.write=value;
+      jar.value=value.includes('Max-Age=0')?'':value.split(';')[0];
+    },
     querySelector:selector=>selector==='#rnx-gtm'?{content:'gtm'}:selector==='.measurement-preferences'?panel:element};
-  const window={rainixGoogleConfig:{ga4:'G-TEST',ads:'',labels:{}},addEventListener(){}};
-  const location=new URL('https://cekici.rnxyardim.com/?utm_source=kampanya&phone=private');
+  const window={rainixGoogleConfig:{ga4:'G-TEST',ads:'',labels:{},...config},addEventListener:(key,fn)=>{listeners[key]=fn;},
+    localStorage:{getItem:()=>JSON.stringify({analytics:true,ads:true})}};
+  const location=new URL('https://'+host+'/?utm_source=kampanya&phone=private');
+  location.reload=()=>{window.reloaded=true;};
   runInNewContext(script,{window,document,location,URL,URLSearchParams});
   const choose=choice=>listeners.click({target:{closest:()=>({dataset:{choice}})}});
   const events=()=>window.dataLayer.filter(row=>row[0]==='event').map(row=>row[1]);
+  return {appended,choose,events,window,panel,listeners,controls};
+}
+
+test('Ortak onay ana site ve alt sitelerde iki yönlü geçerlidir, geri alma tümünü kapsar',()=>{
+  for(const host of ['rnxyardim.com','cekici.rnxyardim.com']) {
+    const jar={};
+    const first=visit(host,jar);
+    assert.equal(first.panel.hidden,false);
+    first.choose('accept');
+    assert.match(jar.write,/; Domain=rnxyardim\.com; Path=\/; Secure; SameSite=Lax; Max-Age=15552000$/);
+    const second=visit('sihhi-tesisat.rnxyardim.com',jar);
+    assert.equal(second.panel.hidden,true);
+    assert.deepEqual(second.appended,['gtm']);
+    assert.deepEqual(visit('rnxyardim.com',jar).appended,['gtm']);
+    second.choose('reject');
+    assert.equal(jar.value,'');
+    first.listeners.focus();
+    assert.equal(first.window.reloaded,true);
+    assert.equal(visit(host,jar).panel.hidden,false);
+  }
+});
+
+test('Onaysız ziyaretlerde yeniden sorulur, bozuk veya kapsamı değişmiş izinler uygulanmaz',()=>{
+  for (const action of ['close','reject','save']) {
+    const jar={};
+    const first=visit('rnxyardim.com',jar);
+    first.choose(action);
+    assert.equal(first.panel.hidden,true);
+    assert.equal(jar.value,'');
+    assert.equal(visit('cekici.rnxyardim.com',jar).panel.hidden,false);
+  }
+  const consent={};
+  visit('rnxyardim.com',consent).choose('accept');
+  for (const jar of [{blocked:true},{value:consent.value+'x'},{value:consent.value+'; '+consent.value}]) {
+    const page=visit('rnxyardim.com',jar);
+    assert.equal(page.panel.hidden,false);
+    assert.deepEqual(page.appended,[]);
+  }
+  assert.equal(visit('rnxyardim.com',consent,{meta:'123456'}).panel.hidden,false);
+  const ads={ads:'AW-123456'};
+  const partial=visit('rnxyardim.com',consent,ads);
+  assert.equal(partial.panel.hidden,false);
+  partial.controls['[name="analytics"]'].checked=true;
+  partial.choose('save');
+  const next=visit('cekici.rnxyardim.com',consent,ads);
+  assert.equal(next.panel.hidden,true);
+  assert.deepEqual(next.appended,['gtm']);
+  assert.equal(next.window.dataLayer.find(row=>row[1]==='update')[2].ad_storage,'denied');
+});
+
+test('Çarpı GTM yüklemez, yinelenen onay ve teslimler tek ölçüm üretir',()=>{
+  const {appended,choose,events,window}=visit();
   assert.deepEqual(appended,[]);
   choose('close');
   window.rainixGoogleEvent('phone_click',{});
