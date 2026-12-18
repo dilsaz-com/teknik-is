@@ -193,7 +193,13 @@
   settings.hidden = false;
   analyticsBox.parentElement.hidden = !analyticsEnabled;
   adsBox.parentElement.hidden = !config.ads&&!config.meta;
-  settings.addEventListener('click',() => { show(true); disclosure.focus({preventScroll:true}); });
+  let returnToSettings = false;
+  settings.addEventListener('click',() => {
+    returnToSettings = true;
+    show(true);
+    panel.scrollIntoView({block:'start', behavior:'instant'});
+    disclosure.focus({preventScroll:true});
+  });
   panel.addEventListener('click',event => {
     const button = event.target.closest('button[data-choice]');
     if (!button) return;
@@ -208,7 +214,13 @@
     apply(choice);
     const restoreFocus = document.activeElement === button;
     panel.hidden = true;
-    if (restoreFocus) settings.focus({preventScroll:true});
+    if (returnToSettings) {
+      settings.scrollIntoView({block:'center', behavior:'instant'});
+      settings.focus({preventScroll:true});
+    } else if (restoreFocus) {
+      document.querySelector('header a')?.focus?.({preventScroll:true});
+    }
+    returnToSettings = false;
   });
   let lastGrant = readGrant();
   const withdrawn = readStored('sessionStorage',reloadKey);

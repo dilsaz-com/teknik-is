@@ -67,9 +67,13 @@ export function render(site, page = {type:'home', path:'/'}) {
       : s.name + ' hakkında soru sormak veya talebinizi görüşmek için arayın, WhatsApp’tan yazın ya da mesaj bırakın.';
     if (guide) description = quote ? guide.quote : guide.contact;
   }
-  const meta = sharedPage || partner ? description : region + ' · ' + (campaign && guide ? guideTools[channel].label + '. ' : '') + description;
+  const meta = sharedPage || partner ? description
+    : campaign && guide ? region + ' ' + s.name.toLocaleLowerCase('tr') + ' · ' + guideTools[channel].label + '. ' + description
+    : booking && guide ? region + ' · ' + s.name + ' · ' + guide.quote
+    : region + ' · ' + description;
   const url = 'https://' + p.domain + page.path;
-  const title = (isForm || booking || (guide && campaign) ? s.name + ' – ' + headline : headline) + ' | ' + (sharedPage ? '' : partner?'Adana ve Mersin · ':region + ' · ') + brandName;
+  const title = page.type === 'home' && guide ? region + ' ' + headline + ' | ' + brandName
+    : (isForm || booking || (guide && campaign) ? s.name + ' – ' + headline : headline) + ' | ' + (sharedPage ? '' : partner?'Adana ve Mersin · ':region + ' · ') + brandName;
   const img = o.image ?? s.image, alt = o.imageAlt ?? s.imageAlt;
   const phone = digits(b.phone);
   const contact = contactLinks(site,sharedPage);
@@ -81,7 +85,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   const serviceData = {
     '@context':'https://schema.org', '@type':'Service', '@id':url+'#hizmet', url,
     name:headline, serviceType:s.name, description, image:new URL(img,url).href,
-    areaServed:{'@type':'Place',name:region,address:{'@type':'PostalAddress',addressLocality:r.city}},
+    areaServed:{'@type':'Place',name:region,address:{'@type':'PostalAddress',addressRegion:r.city,addressLocality:r.area && r.area!=='merkez' ? r.area : r.city,addressCountry:'TR'}},
     brand:{'@type':'Brand', name:brandName},
     provider:{'@type':'Organization', name:b.name, telephone:'+' + phone,
       ...(p.domain.endsWith('.'+mainHost)?{'@id':'https://'+mainHost+'/#kurum',url:'https://'+mainHost+'/',logo:'https://'+mainHost+'/rnx-yardim.svg'}:{})}
@@ -98,7 +102,7 @@ export function render(site, page = {type:'home', path:'/'}) {
   const breadcrumb = `<div class="crumb"><a href="/">${escape(s.name)}</a><span aria-hidden="true">/</span>${article ? h(article.label) : escape(headline)}</div>`;
   const contactStrip = `<section class="contact-strip"><div class="wrap"><div><span>${escape(region)}</span><h2>İşinizi tarif edin.</h2></div><a class="button" href="/teklif-iste/">Teklif iste ${icon('arrow')}</a><a href="/iletisim/">İletişim</a></div></section>`;
   const side = `<aside class="contact-side"><div class="section-label"><b></b> ${escape(b.name)} çağrı merkezi</div><h2>${escape(displayPhone)}</h2><p>${escape(s.name)} · ${escape(region)}</p><div class="actions">${actions}</div><hr>${guide && isForm ? `<h3>${escape(guide.title)}</h3><p>${escape(quote ? (customer?.agreement ?? guide.home) : guide.triage)}</p>${quote ? '<ul>'+guide.checklist.map(item=>'<li>'+escape(item)+'</li>').join('')+'</ul>' : ''}` : `<h3>${h(s.guideTitle)}</h3><ul>${s.guide.map(g=>'<li>'+h(g.text)+'</li>').join('')}</ul>`}</aside>`;
-  const localHeading = `<h1 class="local-heading"><span class="location">${icon('pin')}${escape(region)} · ${escape(brandName)}</span>${escape(headline)}</h1>`;
+  const localHeading = `<h1 class="local-heading"><span class="location">${icon('pin')}${escape(region)} · ${escape(s.name)}</span>${escape(headline)}</h1>`;
   const formPage = () => `<div class="wrap inner-head">${breadcrumb}${localHeading}<p>${escape(description)}</p></div>
     ${routeLink ? '<div class="wrap route-shortcut">'+routeLink+'</div>' : ''}
     <section class="wrap inquiry-grid"><div class="contact-column">${side}${!quote && access ? `<div class="access-note"><h3>${escape(region)} için adres tarifi</h3><p>${escape(access)}</p></div>` : ''}
@@ -162,9 +166,12 @@ export function render(site, page = {type:'home', path:'/'}) {
     return `<section class="campaign-hero campaign-${channel}"><div class="wrap campaign-grid"><div class="campaign-copy"><p class="location">${icon('pin')}${escape(region)} · ${escape(brandName)}</p><h1>${escape(headline)}</h1><p class="intro">${escape(description)}</p><div class="actions">${ctas}</div>${routeLink}</div><img src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></section>
       <section class="wrap campaign-details"><div><h2>${escape(region)} için iletişim</h2><p>${escape(locationNote)}</p>${channel !== 'landingpage' ? '<p>'+h(o.description ?? s.description)+'</p>' : ''}<a class="text-link" href="/iletisim/?kaynak=${channel}">İletişim seçenekleri ${icon('arrow')}</a></div>${next}</section><div class="wrap campaign-form">${inquiryForm()}</div>${requestOptions()}${stories}`;
   };
-  const localHome = () => `<section class="wrap local-note service-profile"><div class="field-case"><h2>${escape(guide.title)}</h2><p>${escape(guide.home)}</p>
+  const localHome = () => `<section class="wrap local-note service-profile"><div class="field-case"><div class="section-label"><b></b>${escape(region)} · ${escape(s.name)}</div>
+    <h2>${escape(guide.title)}</h2><p>${escape(guide.home)}</p>
+    ${guide.localTip ? `<p class="local-tip">${escape(guide.localTip)}</p>` : ''}
     ${customer ? `<a class="text-link" href="/google/">${escape(customer.question)} ${icon('arrow')}</a>` : ''}</div>
     <aside class="service-location"><h3>${escape(region)} için hizmet talebi</h3><p>${escape(guide.contact)}</p>
+    <ul class="local-checklist">${guide.checklist.map(item=>'<li>'+escape(item)+'</li>').join('')}</ul>
     <a class="text-link" href="https://www.openstreetmap.org/search?query=${encodeURIComponent([r.area === 'merkez' ? '' : r.area,r.city,'Türkiye'].filter(Boolean).join(', '))}">Bölgeyi haritada aç ${icon('arrow')}</a></aside></section>
     <section class="wrap local-note"><h2>Talebinizi nasıl iletmek istersiniz?</h2><div class="resource-list">${Object.entries(guideTools).filter(([id])=>!customer || id!=='google').map(([id,tool])=>`<a href="/${id}/">${escape(s.campaigns?.[id]?.label ?? tool.label)} ${icon('arrow')}</a>`).join('')}</div></section>
     ${p.serviceHub ? `<section class="wrap local-note"><h2>Diğer hizmet bölgeleri</h2><a class="text-link" href="${areaUrl}">${escape(coverageLabel)} için bölgenizi seçin</a></section>` : ''}
@@ -180,11 +187,12 @@ ${isIndexable(site,page) ? '' : '<meta name="robots" content="noindex,follow">'}
 <meta property="og:image" content="${escape(new URL(img,url).href)}"><meta property="og:image:alt" content="${escape(alt)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(meta)}"><meta name="twitter:image" content="${escape(new URL(img,url).href)}">
 <link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
-<link rel="preload" href="/fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin>
 ${needsSms ? '<script defer src="/rota/sms.js"></script>' : ''}${needsMap ? '<link rel="stylesheet" href="/rota/transport.css"><script defer src="/rota/transport-ui.js"></script>' : ''}${partner ? '<link rel="stylesheet" href="/rota/partner.css"><script defer src="/rota/partner.js"></script>' : ''}
 ${schemaScript(structured)}${page.type === 'home' ? schemaScript(website) : ''}${measurementScripts}</head>
 <body style="--accent:${s.color}" data-page-type="${page.type}" data-publication="${p.id}" data-service="${s.id}" data-region="${r.id}" data-channel="${channel ?? ''}">
 <a class="skip" href="#icerik">İçeriğe geç</a>
+${preferencePanel}
 <header><div class="wrap top"><div class="masthead">${brand}${page.type!=='home'?'<a class="service-home" href="/">Hizmet ana sayfası</a>':''}</div>
 ${booking || partner ? '' : `<nav aria-label="Ana menü">${network ? '<a href="'+areaUrl+'">Bölgeler</a>' : ''}<a href="/#rehber">Hizmet rehberi</a><a href="${sharedPage ? tel : '/iletisim/'}" ${page.type==='contact'?'aria-current="page"':''}>${sharedPage ? 'Çağrı merkezi' : 'İletişim'}</a><a class="nav-quote" href="${sharedPage ? areaUrl : '/teklif-iste/'}" ${page.type==='quote'?'aria-current="page"':''}>Teklif iste ${icon('arrow')}</a></nav>`}
 <a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(displayPhone)}</a></div></header>
@@ -192,13 +200,13 @@ ${booking || partner ? '' : `<nav aria-label="Ana menü">${network ? '<a href="'
 <h1><span class="location">${icon('pin')}${escape(region)}</span> <span class="headline">${escape(headline)}</span></h1>
 <p class="intro">${escape(description)}</p>${routeLink}<div class="actions">${actions}</div>
 ${transport ? partnerLink(site) : '<a class="jump" href="/teklif-iste/">Yazılı teklif iste '+icon('arrow')+'</a>'}</div>
-<div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"><div class="visual-foot" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section>
+<div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></div></section>
 ${guide ? localHome() : `${network && p.serviceHub ? `<section class="wrap local-note"><h2>Hangi bölgede hizmet gerekiyor?</h2><p>${escape(coverageLabel)} için ilçenizi seçerek ${escape(s.name.toLocaleLowerCase('tr'))} talebinizi iletebilirsiniz.</p><a class="text-link" href="${areaUrl}">Hizmet bölgelerini gör ${icon('arrow')}</a></section>` : localSection}${requestOptions()}${stories}<section class="guide wrap" id="hizmet"><div class="section-label"><b></b> Talep bilgileri</div><h2>${h(s.guideTitle)}</h2>
 <div class="cards">${s.guide.map((g,i)=>`<article><span class="card-symbol">${icon(['pin','message','chat'][i%3])}</span><h3>${h(g.title)}</h3><p>${h(g.text)}</p></article>`).join('')}</div></section>
 <section class="faq" id="sorular"><div class="wrap faq-grid"><h2>Sık sorulanlar</h2><div>${s.faq.map(f=>`<details><summary>${h(f.question)}${icon('plus')}</summary><p>${h(f.answer)}</p></details>`).join('')}</div></div></section>`}
 ${contactStrip}`}</main>${page.type==='home'?'<section class="wrap feedback-list" hidden></section>':''}
 <div class="wrap account-links"><a href="https://rnxyardim.com/taleplerim/">Taleplerim ${icon('arrow')}</a><a href="https://rnxyardim.com/is-ortagi/">İş ortağı paneli ${icon('arrow')}</a></div>
-<footer><div class="wrap foot">${brand}<span>${escape(sharedPage || partner ? coverageLabel : region)} · ${escape(s.name)}<br>Hizmet taleplerinizi ${escape(b.name)} alır.${network ? ' <a href="'+areaUrl+'">Tüm bölgeler</a>' : ''}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a>${preferenceButton}</div></footer>${preferencePanel}
+<footer><div class="wrap foot">${brand}<span>${escape(sharedPage || partner ? coverageLabel : region)} · ${escape(s.name)}<br>Hizmet taleplerinizi ${escape(b.name)} alır.${network ? ' <a href="'+areaUrl+'">Tüm bölgeler</a>' : ''}</span><a href="${tel}" data-contact="phone_click">${icon('phone')}${escape(displayPhone)}</a>${preferenceButton}</div></footer>
 ${contactBar(contact)}
 ${needsMap ? mapPanel : ''}${needsSms ? smsDialog : ''}
 </body></html>`;

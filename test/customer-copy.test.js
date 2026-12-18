@@ -27,3 +27,20 @@ test('Yerel müşteri soruları, yanıtları ve örnekler kendi hizmet sayfalar�
     if (hub) assert.ok(html('/bolgeler/').includes('id="hizmet-kapsami"'),host);
   }
 });
+
+test('Hizmet ana sayfaları bölgeyi ve hizmeti başlıkta, özgün saha notunu görünür metinde sunar',()=>{
+  const seen=new Set();
+  for(const [host,site] of buildSites(readCatalog())){
+    if(host!==site.publication.domain)continue;
+    const html=render(site);
+    const {localTip}=site.publication.fieldGuide;
+    const region=[site.region.city,site.region.area].filter(Boolean).join(' ');
+    assert.ok(html.includes('<title>'+escape(region+' '+site.service.headline)+' | '),host);
+    assert.ok(localTip?.trim()&&!seen.has(localTip),host);
+    seen.add(localTip);
+    assert.ok(html.includes('<p class="local-tip">'+escape(localTip)+'</p>'),host);
+    const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+    assert.equal(data.areaServed.address.addressRegion,site.region.city);
+    assert.equal(data.provider['@id'],'https://rnxyardim.com/#kurum');
+  }
+});

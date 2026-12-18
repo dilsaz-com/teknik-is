@@ -116,6 +116,7 @@ export function validateCatalog(catalog) {
     if (p.fieldGuide !== undefined) {
       const guide = p.fieldGuide ?? {};
       required(guide,['title','home','triage','photo','handoff','contact','quote'],p.id + '.fieldGuide');
+      if (guide.localTip !== undefined && !filled(guide.localTip)) fail(p.id,'yerel hizmet notu boş olamaz');
       if (guide.customer !== undefined) required(guide.customer ?? {}, ['question','answer','example','agreement'],p.id + '.fieldGuide.customer');
       if (!Array.isArray(guide.checklist) || guide.checklist.length !== 3 || !guide.checklist.every(filled))
         fail(p.id,'hazırlık listesinde üç ayrı bilgi olmalı');

@@ -2,7 +2,7 @@
   {
     "id": "sihhi-tesisat",
     "name": "Sıhhi tesisat",
-    "headline": "Sıhhi tesisat desteği",
+    "headline": "Su tesisatçısı ve gider onarımı",
     "description": "Su kaçağı, musluk veya gider sorununuzu anlatın. Tesisatın bulunduğu noktayı ve gördüğünüz belirtiyi paylaşarak başlayabilirsiniz.",
     "image": "/images/sihhi-tesisat.webp",
     "imageAlt": "Lavabo altında su bağlantısını inceleyen tesisatçı",
@@ -131,7 +131,7 @@
   {
     "id": "elektrik-ustasi",
     "name": "Elektrik ustası",
-    "headline": "Elektrik ustası desteği",
+    "headline": "Elektrikçi ve arıza onarımı",
     "description": "Aydınlatma, priz veya sigorta sorunları için iletişime geçin. Hangi bölümlerin etkilendiğini anlatarak destek talebinizi iletin.",
     "image": "/images/elektrik-ustasi.webp",
     "imageAlt": "Panoyu ölçüm cihazıyla inceleyen elektrik ustası",

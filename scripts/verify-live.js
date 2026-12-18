@@ -35,7 +35,7 @@ async function verify(host, site) {
   const name = expand(p.overrides?.title ?? s.headline, s, r);
   const location = regionName(r);
   for (const html of [mobile,bot]) {
-    assert.ok(html.includes('<title>' + escape(name + ' | ' + location + ' · ' + (s.brand ?? b.name)) + '</title>'),'title');
+    assert.ok(html.includes('<title>' + escape(location + ' ' + name + ' | ' + (s.brand ?? b.name)) + '</title>'),'title');
     assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'),'canonical');
     assert.ok(html.includes('property="og:url" content="' + canonical + '"'),'og:url');
     assert.match(html, /name="description" content="[^"]+"/);

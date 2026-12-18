@@ -46,7 +46,7 @@
 .desk #login [name=code]::placeholder{font-weight:400;font-size:1rem;letter-spacing:0}
 .desk #login #access{width:100%;min-height:50px;margin:.45rem 0;font-size:1rem}
 .desk #login button:disabled,.desk #login button:disabled:hover{background:#e8eff4;color:#52687a;cursor:default}
-.desk #login .login-actions{display:flex;align-items:center;justify-content:space-between;gap:.25rem;flex-wrap:wrap;margin:.15rem 0 .35rem}
+.desk #login .login-actions:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:.25rem;flex-wrap:wrap;margin:.15rem 0 .35rem}
 .desk #login .link{font-size:.875rem;padding:.4rem .25rem;text-decoration:underline;text-underline-offset:.2rem}
 .desk #login .link:disabled{background:transparent;text-decoration:none}
 .desk #login-error{color:#912818;background:#fff0eb;border-radius:.5rem;padding:.65rem .8rem;font-size:.9rem;margin:.7rem 0 .25rem}

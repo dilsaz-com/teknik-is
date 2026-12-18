@@ -2,11 +2,11 @@
 .partner-wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(1rem,3vw,2.75rem);margin-block:clamp(1rem,3vw,2.75rem);max-width:70rem;align-items:start}
 .partner-wrap [hidden]{display:none}
 .partner-intro,.partner-form,.partner-result{border-radius:.85rem;overflow:hidden}
-.partner-intro{display:flex;flex-direction:column;background:#202826;color:white}
+.partner-intro{display:flex;flex-direction:column;background:var(--navy);color:white}
 .partner-photo img{display:block;width:100%;aspect-ratio:2;object-fit:cover;object-position:50% 60%}
 .partner-pitch{padding:clamp(1.3rem,2.7vw,2.3rem)}
 .partner-pitch .location{color:#ffc96e}
-.partner-pitch h1{font:700 clamp(2.75rem,4.6vw,4.35rem)/1 'Barlow Condensed',sans-serif;letter-spacing:-.025em;margin:.85rem 0}
+.partner-pitch h1{font:770 clamp(2rem,3.4vw,2.95rem)/1.1 'DM Sans',sans-serif;letter-spacing:-.025em;margin:.85rem 0}
 .partner-pitch p{color:#edf0ec;font-size:1.05rem}
 .partner-pitch .partner-note{font-size:.92rem;padding-top:1.05rem;margin-top:1.05rem;border-top:1px solid #ffffff40;color:#dae2dc}
 .partner-form,.partner-result{padding:clamp(1.15rem,2.5vw,2.15rem);border:1px solid var(--rule);background:white}
@@ -46,7 +46,7 @@
   .partner-photo{position:absolute;inset:0;z-index:-1}
   .partner-photo img{height:100%;opacity:.27;object-position:50% 57%}
   .partner-pitch{padding:1.2rem;background:linear-gradient(90deg,#0d1c1cdb,transparent)}
-  .partner-pitch h1{font-size:clamp(2rem,8vw,2.9rem);margin:.55rem 0}
+  .partner-pitch h1{font-size:clamp(1.65rem,7vw,2.1rem);margin:.55rem 0}
   .partner-pitch p{font-size:.94rem;line-height:1.45}
   .partner-pitch .partner-note{display:none}
   .partner-info{max-width:36rem}

@@ -28,7 +28,8 @@
         "answer": "Suyu ilk nerede gördüğünüzü tarif edin. Musluk açılınca ortaya çıkan damla ile kullanılmayan dolapta yeniden oluşan birikinti farklı bağlantıların incelenmesini gerektirebilir.",
         "example": "Evye boşaldıktan sonra dolabın arka köşesi ıslanıyor. Fotoğrafta suyun biriktiği kenar görünüyor.",
         "agreement": "Dolap içindeki parçaların çıkarılması gerekirse bunu kimin yapacağını ve hangi parçanın değişeceğini görüşün."
-      }
+      },
+      "localTip": "Seyhan’daki bir apartmanda ıslaklık yalnızca bulaşık makinesi çalıştıktan sonra belirdiyse son programın saatini not edin. Makineyi yeniden çalıştırmanız gerekmez."
     }
   },
   {
@@ -60,7 +61,8 @@
         "answer": "Odadaki tüm aydınlatmanın mı, tek bir lambanın mı etkilendiğini belirtin. Panoya veya bağlantılara dokunmadan diğer odalarda ışık olup olmadığını söylemeniz yeterli.",
         "example": "Salon karanlık, koridor aydınlık. Sorun akşam ışığı açtığımızda fark edildi.",
         "agreement": "Oda ve armatür sayısını, keşif sırasında eve kimin erişim sağlayacağını bildirin."
-      }
+      },
+      "localTip": "Adana’da bir iş hanında odadaki ışık söndüğü hâlde koridor aydınlıksa, yönetimden ortak alanlarda da arıza kaydı olup olmadığını öğrenebilirsiniz. Panoyu açmayın."
     }
   },
   {
@@ -92,7 +94,8 @@
         "answer": "Aracın bulunduğu katı veya sokağı, gösterge ışıklarının durumunu ve aracın servise gitmesi gerekip gerekmediğini anlatın. Kesin arıza adı vermeniz gerekmez.",
         "example": "Araç park yerinde. Gösterge yanıyor ama motor çalışmıyor. Sokaktan yanına ulaşılabiliyor.",
         "agreement": "Yerinde kontrol ile servise taşıma seçeneklerini ve her birinin ücretini görüşün."
-      }
+      },
+      "localTip": "Merkez Park çevresinde aracınızı bulmak için parkın adından fazlası gerekebilir. Otoparkın hangi kıyıda kaldığını ve araç girişine en yakın caddeyi iletin."
     }
   },
   {
@@ -124,7 +127,8 @@
         "answer": "Marka, model, yaklaşık kilometre ve fark ettiğiniz değişiklikler yeterli bir başlangıçtır. Varsa eski bakım belgesi hangi işlerin yeniden kontrol edileceğini gösterir.",
         "example": "Son bakımın tarihini biliyorum ama hangi parçaların değiştiğini bilmiyorum.",
         "agreement": "Kontrol edilecek kalemleri ve ilave parça için onayın nasıl alınacağını sorun."
-      }
+      },
+      "localTip": "Adana içinde kısa mesafelerde kullandığınız motosiklet için kilometre kadar son bakımın ayı da önemlidir. Faturanız varsa değişen parça adlarını oradan okuyabilirsiniz."
     }
   },
   {
@@ -156,7 +160,8 @@
         "answer": "Simgenin rengini, şeklini ve varsa ekrandaki yazıyı olduğu gibi aktarın. Marka ve model bilgisi aynı simgenin doğru yorumlanmasına yardım eder.",
         "example": "Motor dururken ekranda sarı bir simge kaldı. Model ve ekrandaki yazıyı paylaşabilirim.",
         "agreement": "Telefonda hangi bilginin yeterli olduğunu ve servis incelemesi gerekip gerekmediğini sorun."
-      }
+      },
+      "localTip": "Seyhan’dan Çukurova’ya giderken bir uyarı gördüyseniz simgenin rengiyle birlikte sabit mi kaldığını, yanıp söndüğünü mü hatırlıyorsunuz? Sürüş sırasında fotoğraf çekmeyin."
     }
   },
   {
@@ -192,7 +197,8 @@
       "mapNotes": {
         "0": "pickup",
         "1": "dropoff"
-      }
+      },
+      "localTip": "Seyhan’dan Yüreğir’deki bir servise taşıma için bırakış noktasını servisin araç kabul kapısına koyun. Servis kapalıysa anahtarı kimin teslim alacağını önceden netleştirin."
     }
   },
   {
@@ -229,7 +235,8 @@
       },
       "mapNotes": {
         "0": "pickup"
-      }
+      },
+      "localTip": "Adana’da motosikletiniz yaya geçişine açık bir alandaysa motosikletin yerini ve taşıma aracının yanaşabileceği sokağı ayrı bildirin. Motosikleti trafiğe çıkarmayın."
     }
   },
   {
@@ -259,7 +266,8 @@
         "answer": "Tek muslukta mı yoksa sıcak su kullanılan her noktada mı aynı durum var, onu söyleyin. Bu bilgiyle görüşmeye armatürden mi yoksa ortak hattan mı başlanacağı belirlenebilir.",
         "example": "Mutfakta soğuk su normal akıyor. Banyoda sadece sıcak tarafta akış zayıflıyor.",
         "agreement": "Kontrolün hangi muslukları kapsadığını ve parça gerekirse fiyatın nasıl bildirileceğini sorun."
-      }
+      },
+      "localTip": "Sahil tarafındaki bir apartmanda basınç akşamları değişiyorsa sorunun hangi saatlerde ve hangi musluklarda hissedildiğini not edin. Komşularda da aynı durum var mı?"
     },
     "aliases": [
       "mersin-sihhi-tesisat.rainix.top"
@@ -292,7 +300,8 @@
         "answer": "Merdiven ışığı ve komşu dairelerdeki durum hakkında bildiğinizi aktarın. Yaygın kesintide dağıtım şirketinin duyurusu da ilk görüşmeyi yönlendirir.",
         "example": "Dairede elektrik yok. Ortak merdiven ışığı yanıyor ve yan dairede elektrik var.",
         "agreement": "Ortak alanla ilgili işlem gerekirse bina yönetimine kimin ulaşacağını netleştirin."
-      }
+      },
+      "localTip": "Yenişehir’deki evinizde elektrik yoksa apartman yönetiminin kesinti duyurusuna bakabilirsiniz. Bütün sokak etkileniyorsa önce dağıtım şirketinden kesinti bilgisi alın."
     },
     "aliases": [
       "mersin-elektrik-ustasi.rainix.top"
@@ -328,7 +337,8 @@
       },
       "mapNotes": {
         "0": "pickup"
-      }
+      },
+      "localTip": "Adnan Menderes Bulvarı üzerinde yol yardımı isterken Mezitli yönünde mi, şehir merkezi yönünde mi kaldığınızı söyleyin. Haritada karşı şeride düşen işareti düzeltin."
     },
     "aliases": [
       "mersin-yol-yardim.rainix.top"
@@ -361,7 +371,8 @@
         "answer": "Motoru kullandığınız günleri ve serviste kalabileceği süreyi belirtin. Parça ve işlem süresi incelendikten sonra teslim günü görüşülür.",
         "example": "Hafta içi motosikleti kullanıyorum. Cumartesi servise bırakabilirim.",
         "agreement": "Aracı bırakma zamanı ile inceleme sonunda bildirilecek teslim tarihini ayrı konuşun."
-      }
+      },
+      "localTip": "Mersin’de motosikletinizi iş çıkışı bırakacaksanız önceden servis kabul saatini ve parça beklenirse motosikletin nerede kalacağını sorun."
     },
     "aliases": [
       "mersin-motosiklet-tamircisi.rainix.top"
@@ -394,7 +405,8 @@
         "answer": "Hatırladığınız zamanı ve o sırada motosikletin davranışında bir değişiklik olup olmadığını yazın. Uyarıyı yeniden görmek için sürüşe çıkmayın.",
         "example": "Son yolculuk sırasında bir uyarı belirdi. Güvenli yerde durduktan sonra ekranda görünmedi.",
         "agreement": "Servise iletilecek notu ve araç kullanılmadan nasıl kontrol edilebileceğini görüşün."
-      }
+      },
+      "localTip": "Sahil yolunda seyir hâlinde çıkan bir uyarının trafikte beklerken mi yoksa hızlanırken mi başladığını hatırladığınız kadarıyla anlatın. Yeniden deneme sürüşü yapmayın."
     },
     "aliases": [
       "mersin-motosiklet-yardim.rainix.top"
@@ -427,7 +439,8 @@
         "answer": "İki konumu ve araç modelini yazın. Kapalı otopark, dar yol veya rampa varsa mesafeyle birlikte değerlendirilir.",
         "example": "Araç Mersin’de park hâlinde. Gideceği servisin ilçesi ve konumu hazır.",
         "agreement": "Alım ile bırakma noktalarının ve özel erişim ihtiyacının teklife girdiğini teyit edin."
-      }
+      },
+      "localTip": "Akdeniz’den Mezitli’ye çekici isterken varış için yalnızca ilçe seçmek mesafeyi yanlış gösterebilir. Tamircinin paylaştığı konumu bırakış noktasıyla karşılaştırın."
     },
     "aliases": [
       "mersin-cekici.rainix.top"
@@ -463,7 +476,8 @@
       },
       "mapNotes": {
         "0": "pickup"
-      }
+      },
+      "localTip": "Mersin’de refüjlü bir bulvarda motosiklete erişim için yakınınızdaki kavşağı ve beklediğiniz yönü yazın. Karşı tarafa geçip ekip beklemeyin."
     },
     "aliases": [
       "mersin-motosiklet-yol-yardim.rainix.top"
@@ -496,7 +510,8 @@
         "answer": "Sulama günüyle kuru günler arasındaki farkı ve ıslaklığın yerini anlatın. Toprağı açtırmadan önce hangi bölümün inceleneceğini görüşebilirsiniz.",
         "example": "Sulamanın yapılmadığı gün de geçiş yolunun yanındaki toprak ıslak kalıyor.",
         "agreement": "Hattın yerinin tespiti, gerekirse açılması ve zeminin kapatılması için ayrı kalem isteyin."
-      }
+      },
+      "localTip": "Ceyhan’da bahçe sulama hattına yakın bir noktada su birikiyorsa son sulama zamanını ve ıslaklığın sayaçtan önce mi sonra mı olduğunu biliyorsanız paylaşın."
     },
     "aliases": [
       "ceyhan-sihhi-tesisat.rainix.top"
@@ -529,7 +544,8 @@
         "answer": "Hangi bölümün etkilendiğini ve orada kullanılan cihazları söylemek yeterlidir. Priz kapağını açmadan ve arızayı yeniden denemeden bildirin.",
         "example": "Tezgâh tarafındaki prizler çalışmıyor. Vitrin ve arka oda aydınlatması açık.",
         "agreement": "Kontrol sırasında enerjisi kesilebilecek bölümü ve müşteri kabul saatlerinizi paylaşın."
-      }
+      },
+      "localTip": "Ceyhan merkezde dükkânın soğutucuları da enerjisiz kaldıysa servis görüşmesinde bunu ilk sırada söyleyin. Prizleri uzatma kablosuyla birbirine bağlamayın."
     },
     "aliases": [
       "ceyhan-elektrik-ustasi.rainix.top"
@@ -565,7 +581,8 @@
       },
       "mapNotes": {
         "2": "pickup"
-      }
+      },
+      "localTip": "Ceyhan’a yaklaşırken araç uyarı verip durduysa son geçtiğiniz yol ayrımını ve Adana yönünde mi Osmaniye yönünde mi olduğunuzu iletin. Tabela aramak için yola çıkmayın."
     },
     "aliases": [
       "ceyhan-yol-yardim.rainix.top"
@@ -598,7 +615,8 @@
         "answer": "Günlük kullanım mesafesini ve en son hangi bakımın yapıldığını söyleyin. Belirtileri yoğun kullanımda mı ilk çalıştırmada mı fark ettiğinizi ekleyin.",
         "example": "Her gün işe gidiyorum. Son günlerde ilk hareket sırasında seste değişiklik fark ettim.",
         "agreement": "İşe gidişi aksatabilecek işlemleri ve servis süresini inceleme sonrası teyit edin."
-      }
+      },
+      "localTip": "Ceyhan merkez dışından her gün işe gidiyorsanız günlük gidiş dönüş mesafesini bildirin. Düzenli kullanımı aksatmamak için servise bırakma gününü ve tahmini teslimi birlikte konuşun."
     },
     "aliases": [
       "ceyhan-motosiklet-tamircisi.rainix.top"
@@ -631,7 +649,8 @@
         "answer": "İlk çalıştırmada mı, bir süre kullandıktan sonra mı durduğunu söyleyin. En son güvenli biçimde park ettiğiniz yeri de belirtin.",
         "example": "Sabah normal çalıştı. Bir süre sonra durdu ve şu an işletmenin girişinde park hâlinde.",
         "agreement": "Yerinde değerlendirme ile servise nakil seçeneklerini bulunduğunuz yere göre konuşun."
-      }
+      },
+      "localTip": "Ceyhan’da işe giderken motor ısındığında duruyorsa ilk çalıştırmadan durana kadar geçen yaklaşık süreyi belirtin. Belirtiyi göstermek için motoru tekrar ısıtmayın."
     },
     "aliases": [
       "ceyhan-motosiklet-yardim.rainix.top"
@@ -664,7 +683,8 @@
         "answer": "Güvenlik kapısını açacak kişiyi ve aracı teslim etmeye yetkili kişiyi belirleyin. İçerideki araç yolunu saha sorumlusu tarif edebilir.",
         "example": "Araç işletme otoparkında. Güvenlik girişinde isim bildirilmesi gerekiyor.",
         "agreement": "Saha iznini, anahtar teslimini ve alım saatini aynı görüşmede kararlaştırın."
-      }
+      },
+      "localTip": "Ceyhan’daki bir tesisin içinden çekiciyle araç alınacaksa güvenliğin plaka kaydı veya ziyaretçi izni isteyip istemediğini sorun. Konumu tesisin sevkiyat kapısıyla karşılaştırın."
     },
     "aliases": [
       "ceyhan-cekici.rainix.top"
@@ -700,7 +720,8 @@
       },
       "mapNotes": {
         "2": "dropoff"
-      }
+      },
+      "localTip": "Ceyhan bağlantı yolunda zincir yerinden çıktıysa motosikleti sürmeyin. Arka tekerleğin kilitlendiğini fark ettiyseniz bunu taşıma ekibine önceden bildirin."
     },
     "aliases": [
       "ceyhan-motosiklet-yol-yardim.rainix.top"
@@ -733,7 +754,8 @@
         "answer": "Damlanın musluğun ağzından mı, duvara bağlandığı yerden mi geldiğini uzaktan tarif edebilirsiniz. Parçayı sökmek gerekmez.",
         "example": "Musluk kapalı. Damla uçtan değil, duvar dibinde görülüyor.",
         "agreement": "Mevcut musluğun kontrolü ile duvar bağlantısında gerekebilecek işlemi ayrı değerlendirin."
-      }
+      },
+      "localTip": "Tarsus Yenice’deki bahçede musluk kapalıyken de damla görüyorsanız suyun uçtan mı, duvar birleşiminden mi geldiğini söyleyin. Dış hat ile evdeki kullanımın ilişkisini belirtin."
     },
     "aliases": [
       "yenice-sihhi-tesisat.rainix.top"
@@ -766,7 +788,8 @@
         "answer": "Koridor veya raf sırasını adlandırın. Aynı sıradaki tüm lambaların mı yoksa aralıklı lambaların mı söndüğünü zeminden gözlemleyebilirsiniz.",
         "example": "Sevkiyat kapısından bakınca sağdaki ikinci raf sırası karanlık.",
         "agreement": "Yüksek armatürlere erişim hazırlığını ve koridorun ne zaman boşaltılabileceğini görüşün."
-      }
+      },
+      "localTip": "Yenice’de depo rafları arasındaki aydınlatma kesildiyse karanlık kalan koridorun numarasını paylaşın. Yüksekte çalışma ekipmanının geçeceği koridorun boşaltılması gerekebilir."
     },
     "aliases": [
       "yenice-elektrik-ustasi.rainix.top"
@@ -802,7 +825,8 @@
       },
       "mapNotes": {
         "1": "pickup"
-      }
+      },
+      "localTip": "Yenice İstasyonu çevresinde araç arızası için istasyon adıyla birlikte rayların hangi tarafındaki yolda bulunduğunuzu bildirin. Buluşmak için rayları geçmeyin."
     },
     "aliases": [
       "yenice-yol-yardim.rainix.top"
@@ -835,7 +859,8 @@
         "answer": "Hangi tekerlekte ne fark ettiğinizi söyleyin. Fren veya lastikle ilgili güvenlik endişesi varsa belirtiyi denemek için motosikleti kullanmayın.",
         "example": "Ön tarafta yavaşlarken farklı bir ses duydum. Kontrol ettirmek istiyorum.",
         "agreement": "Servise güvenli taşıma gerekip gerekmediğini ve kontrol kapsamını görüşün."
-      }
+      },
+      "localTip": "Yenice’den Tarsus’a gidip gelirken frende titreşim hissettiyseniz son lastik veya balata değişimini belirtin. Fren güvenliğinden şüphe duyuyorsanız servise sürerek gitmeyin."
     },
     "aliases": [
       "yenice-motosiklet-tamircisi.rainix.top"
@@ -868,7 +893,8 @@
         "answer": "Gösterge ışıklarının durumunu ve son denemede ses duyulup duyulmadığını hatırladığınız kadarıyla anlatın. Elektrik bağlantılarını sökmeniz gerekmez.",
         "example": "Gösterge açılıyor. Son denemede marştan ses gelmedi. Motosiklet depo içinde.",
         "agreement": "Teknik inceleme yapılacak yerle motosikleti teslim edecek kişiyi belirleyin."
-      }
+      },
+      "localTip": "Motosiklet Yenice’de bir depo sahasında park hâlindeyse gösterge açıldığında duyduğunuz sesi tarif edin. Marşa tekrar tekrar basmadan anahtar uyarısı gördüyseniz onu da ekleyin."
     },
     "aliases": [
       "yenice-motosiklet-yardim.rainix.top"
@@ -904,7 +930,8 @@
       },
       "mapNotes": {
         "2": "dropoff"
-      }
+      },
+      "localTip": "Yenice’de deponun açık adresi Tarsus olarak görünebilir. İşareti sevkiyat girişine taşıyın ve çekici için bekleyen başka araçlar varsa sıranın nerede başladığını belirtin."
     },
     "aliases": [
       "yenice-cekici.rainix.top"
@@ -937,7 +964,8 @@
         "answer": "Hangi lastiğin etkilendiğini ve motosikletin güvenle erişilebildiği noktayı bildirin. Sürerek başka bir konuma götürmeden yardım isteyin.",
         "example": "Arka lastik indi. Motor trafiğin dışında, işletme önünde bekliyor.",
         "agreement": "Servis açık mı ve alım için kimle temas kurulacak, taşıma öncesinde teyit edin."
-      }
+      },
+      "localTip": "Yenice’de motosiklet lastiğiniz indiyse ön mü arka mı olduğunu ve varsa gözle görünen hasarı tarif edin. Tekerleği çevirmek için motosikleti yol kenarında kaldırmayın."
     },
     "aliases": [
       "yenice-motosiklet-yol-yardim.rainix.top"
@@ -970,7 +998,8 @@
         "answer": "Diğer giderlerin normal olup olmadığını ve suyun geri dönüp dönmediğini söyleyin. Paylaşılan bir hat söz konusuysa bina sorumlusunun görüşmeye katılması gerekebilir.",
         "example": "Mutfak lavabosu birkaç dakika dolu kalıyor, banyo giderinde aynı durum yok.",
         "agreement": "Önce hangi giderin inceleneceğini ve ortak hatta geçilirse kimin onay vereceğini belirleyin."
-      }
+      },
+      "localTip": "Tarsus’taki mutfağınızda su geç boşalıyorsa aynı anda banyo giderinde ses veya geri tepme olup olmadığını anlatın. Daha önce kimyasal açıcı kullanıldıysa tesisatçıya bildirin."
     },
     "aliases": [
       "tarsus-sihhi-tesisat.rainix.top"
@@ -1003,7 +1032,8 @@
         "answer": "Son kesinti sırasında açık olan cihazı ve hangi odaların etkilendiğini yazın. Aynı durumu yeniden oluşturmak için cihazı çalıştırmayın.",
         "example": "Son iki kesintide fırın açıktı. Mutfaktaki ışık da söndü.",
         "agreement": "Kontrolün sabit tesisatı mı yoksa cihaz servisini mi gerektirdiğini inceleme sonrasında sorun."
-      }
+      },
+      "localTip": "Tarsus’ta tadilat sonrası ilk kez çalıştırılan bir cihazla elektrik kesildiyse hangi cihazların aynı anda açık olduğunu yazın. Sigortayı tekrar tekrar kaldırmayın."
     },
     "aliases": [
       "tarsus-elektrik-ustasi.rainix.top"
@@ -1036,7 +1066,8 @@
         "answer": "Girişin hangi sokaktan olduğunu, katı ve bariyer durumunu ekleyin. Kapalı otoparkta araç yüksekliği sınırı ekip seçimini etkileyebilir.",
         "example": "Araç alt katta. Otopark girişi binanın ana girişinin arka sokağında.",
         "agreement": "Görevlinin bariyeri açabileceği saati ve girişte yazan yükseklik sınırını paylaşın."
-      }
+      },
+      "localTip": "Tarsus’ta katlı otoparktan yol yardımı isterken girişte yazan kat adını kullanın. Aracın yanında kapıların açılabileceği boşluk olup olmadığını da belirtin."
     },
     "aliases": [
       "tarsus-yol-yardim.rainix.top"
@@ -1069,7 +1100,8 @@
         "answer": "Bilinen kilometreyi, elinizdeki kayıtları ve satıcının bildirdiği son işlemleri aktarın. Bilmediğiniz bakım kalemleri açıkça yazılabilir.",
         "example": "Motoru yeni aldım. Önceki yağ değişiminin tarihi belli, diğer bakım kayıtları yok.",
         "agreement": "Öncelikli kontrollerle daha sonra yapılabilecek işleri ayrı listeletin."
-      }
+      },
+      "localTip": "Tarsus’ta aldığınız ikinci el motosikletin servis geçmişi bilinmiyorsa satıcıdan gelen bilgileri belgelenen bakımlardan ayırın. İlk kontrolde öncelikli güvenlik kalemlerini sorun."
     },
     "aliases": [
       "tarsus-motosiklet-tamircisi.rainix.top"
@@ -1102,7 +1134,8 @@
         "answer": "Önceden güvenli biçimde alınmış kayıt varsa görüşmede sorabilirsiniz. Motorun hangi tarafında ve ne zaman duyulduğunu yazmanız da yeterlidir.",
         "example": "Geçen kullanımda yavaşlarken sol tarafta yeni bir ses duydum. Motor şu anda parkta.",
         "agreement": "Sesi inceleme sırasında nasıl tarif edeceğinizi ve servise taşıma ihtiyacını görüşün."
-      }
+      },
+      "localTip": "Tarsus içinde kasisten geçerken duyulan sesle motor rölantideyken gelen sesi ayırt etmek servis görüşmesini kolaylaştırır. Sesi kaydetmek için tekrar yola çıkmayın."
     },
     "aliases": [
       "tarsus-motosiklet-yardim.rainix.top"
@@ -1135,7 +1168,8 @@
         "answer": "Sokak girişini, park edilmiş araçları ve güvenli yanaşma yerini tarif edin. Uygun araç ve yöntem konum bilgisine göre değerlendirilir.",
         "example": "Araç sokağın sonunda. Köşedeki parklar yüzünden dönüş alanı dar.",
         "agreement": "Alımın tam konumdan mı yoksa belirlenen başka bir noktadan mı yapılabileceğini sorun."
-      }
+      },
+      "localTip": "Tarsus’un dar sokaklarında araç alımı için yalnızca sokağın girişini paylaşmak yeterli olmayabilir. Aracın yakın olduğu kavşağı ve varsa tek yön levhasını söyleyin."
     },
     "aliases": [
       "tarsus-cekici.rainix.top"
@@ -1168,7 +1202,8 @@
         "answer": "Anahtarın veya yetkili teslim kişisinin konumunu bildirin. Alım ve servis kabulünü bu kişinin hazır bulunabileceği zamana göre görüşün.",
         "example": "Motosiklet kilitli ve anahtar bende. Alım sırasında otoparkta bulunabilirim.",
         "agreement": "Teslim yetkisini, anahtarın kime verileceğini ve servis kabul saatini kararlaştırın."
-      }
+      },
+      "localTip": "Tarsus’ta motosikletin anahtarı başka bir kişideyse teslim noktasına ne zaman gelebileceğini belirtin. Direksiyon veya disk kilidi kapalıyken aracı sürüklemeyin."
     },
     "aliases": [
       "tarsus-motosiklet-yol-yardim.rainix.top"
@@ -1201,7 +1236,8 @@
         "answer": "Lekenin bulunduğu odayı, ıslaklığın ne zaman arttığını ve üst kata erişim olup olmadığını yazın. İz tek başına kaynağı göstermez.",
         "example": "Banyonun kapıya yakın köşesinde tavanda iz var. Üst kattaki kişi görüşme saatinde evde olabilir.",
         "agreement": "Üst ve alt daireye giriş saatini ve tespit sonrasında yüzey onarımının kapsamını teyit edin."
-      }
+      },
+      "localTip": "Mezitli’de çok katlı bir sitede tavanda leke gördüğünüzde üst dairenin dolu olup olmadığını yönetime sorun. Damlama aydınlatma noktasına yakınsa ıslak bölgeye dokunmayın."
     },
     "aliases": [
       "mezitli-sihhi-tesisat.rainix.top"
@@ -1234,7 +1270,8 @@
         "answer": "Kendi balkonunuzun lambasıyla ortak giriş aydınlatmasını ayrı tarif edin. Ortak alan için yönetimin erişim sağlaması gerekebilir.",
         "example": "Balkon ışığı yanmıyor. Aynı cephedeki ortak giriş lambası yanıyor.",
         "agreement": "Ortak alana girilecekse izin verecek kişiyi ve erişim saatini önceden belirleyin."
-      }
+      },
+      "localTip": "Mezitli’de sitenin yalnızca bir blok girişinde ışık yanmıyorsa sensörün bulunduğu yeri ve sorunun akşam hangi saatlerde fark edildiğini bildirin. Yönetimin iletişim bilgisini hazır tutun."
     },
     "aliases": [
       "mezitli-elektrik-ustasi.rainix.top"
@@ -1267,7 +1304,8 @@
         "answer": "Garaj kapısı, rampa ve aracın önündeki boşluğu bildirin. Araç çıkarılacaksa doğrudan yanına yaklaşmanın mümkün olup olmadığı önemlidir.",
         "example": "Garaj rampası dar. Aracın arka tarafında duvar, önünde bir araçlık boşluk var.",
         "agreement": "Yerinde destek ve garajdan çıkarma için kapsamı konuma göre teyit edin."
-      }
+      },
+      "localTip": "Mezitli’de aracı çalıştıramadığınızda garajın içindeki park numarası kadar yer üstündeki giriş de önemlidir. Telefon çekmiyorsa güvenli bir noktadan otopark katını iletin."
     },
     "aliases": [
       "mezitli-yol-yardim.rainix.top"
@@ -1300,7 +1338,8 @@
         "answer": "Titreşimin yalnız kalkışta mı yoksa hızlanma sırasında da mı hissedildiğini anlatın. Sorunu tekrarlamak için sürüş yapmanız gerekmez.",
         "example": "Scooter ilk kalkışta titriyor. Dün motor sıcakken de aynı şeyi fark ettim.",
         "agreement": "Kontrol sonrası yapılacak işlem ve parça için önce fiyat verilmesini isteyin."
-      }
+      },
+      "localTip": "Mezitli sahilinde kısa mesafe kullanılan bir scooter için titremenin yalnızca ilk kalkışta mı, ısındıktan sonra da mı olduğunu belirtin. Son aktarma bakımının faturasını bulabilirseniz paylaşın."
     },
     "aliases": [
       "mezitli-motosiklet-tamircisi.rainix.top"
@@ -1333,7 +1372,8 @@
         "answer": "Son sorunsuz kullanım gününü ve ne kadar beklediğini söyleyin. İlk denemede gördüğünüz ışıklar veya duyduğunuz ses varsa ekleyin.",
         "example": "İki gün bekledikten sonra geç çalıştı. Aynı gün kısa duruşta bu sorun olmadı.",
         "agreement": "Motorun soğukken incelenmesi isteniyorsa uygun servis zamanını teyit edin."
-      }
+      },
+      "localTip": "Mezitli’de motosikletiniz açık alanda uzun süre beklediyse son sorunsuz çalıştığı günü yazın. Marş sesini ve gösterge ışıklarının durumunu ayrı tarif edin."
     },
     "aliases": [
       "mezitli-motosiklet-yardim.rainix.top"
@@ -1366,7 +1406,8 @@
         "answer": "Site adının yanında kullanılacak güvenlik kapısını, blok ve park yerini yazın. Bariyerin ziyarete izin verdiği saati de paylaşın.",
         "example": "Ana kapı ziyaretçi girişi. Araç B blok yanındaki açık otoparkta.",
         "agreement": "Güvenlik onayını ve çekici geldiğinde aracı teslim edecek kişinin telefonunu hazırlayın."
-      }
+      },
+      "localTip": "Viranşehir veya Davultepe’de aynı sitenin iki sokağa açılan kapıları varsa taşıma aracına izin verilen girişi işaretleyin. Araç bodrumdaysa dışarı alınması için ek ekipman gerekip gerekmediğini fiyatı onaylamadan sorun."
     },
     "aliases": [
       "mezitli-cekici.rainix.top"
@@ -1402,7 +1443,8 @@
       },
       "mapNotes": {
         "0": "pickup"
-      }
+      },
+      "localTip": "Mezitli sahil bandında taşıma aracı motosikletin yanına kadar gelemeyebilir. En yakın araç yolunu tarif edin ve motosikletin hareket edemediği bir durum varsa ekibe bildirin."
     },
     "aliases": [
       "mezitli-motosiklet-yol-yardim.rainix.top"
@@ -1435,7 +1477,8 @@
         "answer": "Etkilenen dükkânları ve ortak alandaki en yakın gideri belirtin. Yönetimden hattın bulunduğu bölüme erişim isteyebilirsiniz.",
         "example": "İki komşu dükkânın gideri aynı sabah geri bastı. Ortak koridor girişini gösterebilirim.",
         "agreement": "Ortak alanın açılmasını ve dükkânların hangi sırayla kontrol edileceğini yönetimle görüşün."
-      }
+      },
+      "localTip": "Seyhan’da bir iş hanında gider taşarsa alt kattaki dükkâna da su inip inmediğini yönetime bildirin. Temizlik ekibi gelene kadar taşan suyun çevresini kullanıma kapatın."
     },
     "aliases": [
       "seyhan-sihhi-tesisat.rainix.top"
@@ -1468,7 +1511,8 @@
         "answer": "Tabela ile vitrin aydınlatmasının durumunu ayrı söyleyin. Tabelanın yüksekliği ve iş yerinin dış cephesine erişim koşulları hazırlığı değiştirir.",
         "example": "Vitrin ışıkları çalışıyor. Dışarıdaki tabelanın tamamı karanlık.",
         "agreement": "Elektrik beslemesi kontrolüyle tabelanın kendi parçasında gerekebilecek onarımı ayrı sorun."
-      }
+      },
+      "localTip": "Seyhan’da iş yerinin tabelası karanlık, vitrin ışıkları açık kalıyorsa son çalışan saati yazın. Tabelaya ulaşım için kaldırımda ekipman kurulması gerekip gerekmediğini görüşün."
     },
     "aliases": [
       "seyhan-elektrik-ustasi.rainix.top"
@@ -1504,7 +1548,8 @@
       },
       "mapNotes": {
         "1": "pickup"
-      }
+      },
+      "localTip": "Seyhan’da çarşı içinde tek yönlü bir sokaktan yardım isterken aracın bulunduğu numara ile sokağa giriş yapılabilen caddeyi birlikte belirtin. Yanlış yönden yaklaşılması zaman kaybettirebilir."
     },
     "aliases": [
       "seyhan-yol-yardim.rainix.top"
@@ -1537,7 +1582,8 @@
         "answer": "Haftalık kilometreyi ve boş kalabildiğiniz saatleri paylaşın. Sık kullanılan bir araçta geçmiş bakım kaydı yapılacak işlerin sırasını belirlemeye yardım eder.",
         "example": "Motosiklet her gün dağıtımda. Son bakımın kilometresi ve değişen parçaların listesi var.",
         "agreement": "Bakım süresini, aynı ziyarette yapılabilecek işleri ve teslim saatini görüşün."
-      }
+      },
+      "localTip": "Seyhan’da paket dağıtımında kullanılan motosiklet için haftalık kilometreyi hazırlayın. Serviste aynı gün tamamlanabilecek bakımlarla parça bekleyecek işlemleri ayrı sorun."
     },
     "aliases": [
       "seyhan-motosiklet-tamircisi.rainix.top"
@@ -1570,7 +1616,8 @@
         "answer": "Güvenli yerde durduktan sonra ekrandaki uyarıyı ve bulunduğunuz konumu bildirin. Sıcak parçaları veya soğutma kapağını açmadan yardım isteyin.",
         "example": "Yoğun trafikte sıcaklık uyarısı çıktı. Motor güvenli bir yerde duruyor.",
         "agreement": "Bekleyeceğiniz yeri, ekibin yaklaşma yönünü ve servis incelemesi seçeneğini sorun."
-      }
+      },
+      "localTip": "Seyhan’da yoğun trafikte sıcaklık uyarısı çıktıysa motosikleti güvenli yerde durdurun. Motor sıcakken soğutma sistemi kapağını açmayın ve uyarı devam ederken sürüşe dönmeyin."
     },
     "aliases": [
       "seyhan-motosiklet-yardim.rainix.top"
@@ -1603,7 +1650,8 @@
         "answer": "Taşıma için adreslere ek olarak aracın yönü ve servis girişinin açık olduğu zamanı iletin. Servisin ana cadde kapısı araç kabul kapısından farklı olabilir.",
         "example": "Araç ana caddede sağ şeride yakın parkta. Servis araçları yan kapıdan kabul ediyor.",
         "agreement": "Servis kapanmadan teslim mümkün mü ve teslim kaydını kim alacak, görüşün."
-      }
+      },
+      "localTip": "Seyhan’da Ziyapaşa Bulvarı gibi işlek bir caddede aracın hangi yönde kaldığını ve en yakın kesişen sokağı bildirin. Yükleme için şeride çıkarak yer açmaya çalışmayın."
     },
     "aliases": [
       "seyhan-cekici.rainix.top"
@@ -1636,7 +1684,8 @@
         "answer": "Sokağın araç giriş yönünü ve yüklemeye uygun boşluğu anlatın. Beklediğiniz dükkân veya bina girişini motosikletin konumundan ayrı belirtin.",
         "example": "Motor ara sokakta. Ben köşedeki dükkânın önündeyim, sokağa tek yönden giriliyor.",
         "agreement": "Ekibin yaklaşımını ve servise hangi saatlerde teslim yapılabileceğini teyit edin."
-      }
+      },
+      "localTip": "Seyhan’da çarşı içindeki dar sokakta motosiklet çalışmıyorsa bulunduğu noktayı haritadan seçin. Yakındaki geniş yolun adını ayrıca verin, aracı oraya itmeniz gerekip gerekmediğini ekip değerlendirsin."
     },
     "aliases": [
       "seyhan-motosiklet-yol-yardim.rainix.top"
@@ -1669,7 +1718,8 @@
         "answer": "Yalnız tek dairede mi, başka katlarda da mı aynı şikâyet olduğunu bildirin. Saatlere göre değişen akış önemli bir ipucudur.",
         "example": "Sabah mutfak ve banyo muslukları yavaş akıyor. Alt kattaki komşumda aynı şikâyet yok.",
         "agreement": "Daire içi incelemeyle bina ortak sisteminin kontrolünü kimin talep edeceğini ayırın."
-      }
+      },
+      "localTip": "Çukurova’da yüksek bir blokta üst katlara az su geliyorsa aynı saatlerde alt katlarda da sorun olup olmadığını yönetime sorun. Ortak basınç sistemine ait arıza kaydı varsa iletin."
     },
     "aliases": [
       "cukurova-sihhi-tesisat.rainix.top"
@@ -1702,7 +1752,8 @@
         "answer": "Ekranda bir uyarı olup olmadığını ve aynı bölümdeki diğer cihazların durumunu aktarın. Sabit hattın mı, cihazın mı inceleneceği bu bilgilerle görüşülebilir.",
         "example": "Klimanın ekranı söndü. Odadaki diğer cihazlar çalışmaya devam ediyor.",
         "agreement": "Tesisat kontrolü sonrası cihaz servisi gerekirse hangi bulgunun paylaşılacağını sorun."
-      }
+      },
+      "localTip": "Çukurova’da klima durduğunda aynı odadaki prizlerin de etkilenip etkilenmediğini bildirin. Yanık kokusu veya ısınma varsa cihazı tekrar devreye almayın."
     },
     "aliases": [
       "cukurova-elektrik-ustasi.rainix.top"
@@ -1738,7 +1789,8 @@
       },
       "mapNotes": {
         "2": "pickup"
-      }
+      },
+      "localTip": "Çukurova’da Turgut Özal Bulvarı üzerinde aracın konumuna ek olarak en yakın kavşağı yazın. Bulunduğunuz şeridi belirtmek için aracın yanına dönmeniz gerekmez."
     },
     "aliases": [
       "cukurova-yol-yardim.rainix.top"
@@ -1771,7 +1823,8 @@
         "answer": "Beklediği süreyi, kapalı ya da açık alanda kaldığını ve son çalıştığı tarihi söyleyin. Yola çıkmadan önce kontrol istediğinizi belirtin.",
         "example": "Motosiklet kış boyunca garajda kaldı. Tekrar kullanmadan önce serviste kontrol istiyorum.",
         "agreement": "Servise nasıl ulaştırılacağını ve ilk incelemenin hangi bölümleri kapsadığını sorun."
-      }
+      },
+      "localTip": "Çukurova’da kapalı garajda uzun süre bekleyen motosiklet için son kullanım tarihini ve varsa gözle fark edilen sızıntıyı paylaşın. Kapalı alanda motoru çalıştırmayın."
     },
     "aliases": [
       "cukurova-motosiklet-tamircisi.rainix.top"
@@ -1804,7 +1857,8 @@
         "answer": "Belirtiyi en son hissettiğiniz eğimi, yük durumunu ve ekranda uyarı görülüp görülmediğini tarif edin. Aynı yokuşta tekrar deneme yapmayın.",
         "example": "Daha önce kullandığım rampada çekiş azaldı. O sırada yolcu yoktu.",
         "agreement": "Teknik ekiple görüşürken kullanım koşulunu ve motosikletin mevcut konumunu birlikte paylaşın."
-      }
+      },
+      "localTip": "Çukurova’da yokuş çıkarken fark edilen güç kaybını anlatırken motorun ısınıp ısınmadığını ve ekranda uyarı bulunup bulunmadığını söyleyin. Sorunu tekrarlamak için yokuşa çıkmayın."
     },
     "aliases": [
       "cukurova-motosiklet-yardim.rainix.top"
@@ -1837,7 +1891,8 @@
         "answer": "Rampanın yönünü, girişteki yükseklik sınırını ve dönüş noktasını bildirin. Bu bilgiler garaj içi erişim için hangi ekipmanın gerektiğini belirler.",
         "example": "Araç rampanın alt katında. Tavandaki yükseklik levhasını güvenli noktadan okuyabiliyorum.",
         "agreement": "Garajdan çıkarma ile servise taşıma kalemlerini ve yönetim iznini teyit edin."
-      }
+      },
+      "localTip": "Çukurova’da çok katlı bir otoparkta çekici için giriş yüksekliği yeterli olsa bile rampanın altındaki keskin dönüş sorun yaratabilir. Park katıyla birlikte dönüşün hangi katta olduğunu belirtin."
     },
     "aliases": [
       "cukurova-cekici.rainix.top"
@@ -1870,7 +1925,8 @@
         "answer": "Navigasyonun gösterdiği ana giriş yerine alım aracına açık kapıyı yazın. Blok, otopark katı ve varsa yükseklik sınırı hazırlık için yararlıdır.",
         "example": "Site girişinden sonra kapalı otoparka geçiliyor. Motor giriş katında B blok tarafında.",
         "agreement": "Yönetimden giriş iznini ve alım aracı için uygun alanı öğrenin."
-      }
+      },
+      "localTip": "Çukurova’da site içindeki motosiklet için güvenliğe gelecek aracın yol yardım ekibi olduğunu bildirin. Konum paylaşırken site merkezi yerine ilgili otopark girişini seçin."
     },
     "aliases": [
       "cukurova-motosiklet-yol-yardim.rainix.top"
@@ -1903,7 +1959,8 @@
         "answer": "Yağışla ilişkisini ve ev içindeki giderlerde de geri gelme olup olmadığını anlatın. Dışarıdaki birikintinin nereye yayıldığı da görüşmeye yardımcı olur.",
         "example": "Yağmurda avlunun kapı tarafında su birikiyor. Mutfak gideri normal boşalıyor.",
         "agreement": "Süzgeç, bağlı hat ve çıkış noktasından hangilerinin inceleneceğini sorun."
-      }
+      },
+      "localTip": "Yüreğir’de bahçe süzgeci yağmurdan sonra taşıyorsa suyun ev içindeki giderlerden de geri gelip gelmediğini bildirin. Biriken suya girerek süzgeci açmaya çalışmayın."
     },
     "aliases": [
       "yuregir-sihhi-tesisat.rainix.top"
@@ -1936,7 +1993,8 @@
         "answer": "Bölüm adını, duran makineleri ve diğer bölümlerin çalışıp çalışmadığını yazın. İnceleme saatini saha yetkilisiyle planlayın.",
         "example": "Kesim bölümündeki makineler durmuş durumda. Depo tarafının aydınlatması çalışıyor.",
         "agreement": "Güvenli saha teslimini, kesintiden etkilenen vardiyayı ve yeniden çalıştırma onayını görüşün."
-      }
+      },
+      "localTip": "Yüreğir’de atölyenin bir bölümünde enerji kesildiyse çalışan ve duran tezgâhları vardiya kaydından ayırın. Ekip gelmeden enerjiyi tekrar vermek için pano üzerinde işlem yapmayın."
     },
     "aliases": [
       "yuregir-elektrik-ustasi.rainix.top"
@@ -1969,7 +2027,8 @@
         "answer": "Araç modelini ve taşıdığı yükün genel niteliğini söyleyin. Yük ve araç ölçüleri, yerinde destek veya uygun taşıma aracının değerlendirilmesini etkiler.",
         "example": "Hafif ticari araç yüklü. Depo girişinde bekliyor ve geniş araç girişi kullanılabiliyor.",
         "agreement": "Yükün araçta kalıp kalamayacağını ve taşıma isteniyorsa varış yerini görüşün."
-      }
+      },
+      "localTip": "Yüreğir’de hafif ticari aracınız yüklüyken arızalandıysa kasanın kapalı mı açık mı olduğunu ve yükün yaklaşık ağırlığını belirtin. Taşıma gerekirse yükü nasıl teslim edeceğinizi görüşün."
     },
     "aliases": [
       "yuregir-yol-yardim.rainix.top"
@@ -2002,7 +2061,8 @@
         "answer": "Sesin daha önce hangi kullanım koşulunda duyulduğunu tarif edin. Ses kaydı almak için motosikleti yeniden hareket ettirmeyin.",
         "example": "Son sürüşte hızlanırken arka taraftan yeni bir ses duydum. Park edince kesildi.",
         "agreement": "İnceleme için motorun bırakılacağı yeri ve onarım öncesi onay adımını görüşün."
-      }
+      },
+      "localTip": "Yüreğir’de işe gidip gelirken zincir tarafından ses duyduysanız son ayar veya parça değişimini not edin. Güvenliğinden emin olmadığınız motosikleti servise sürerek götürmeyin."
     },
     "aliases": [
       "yuregir-motosiklet-tamircisi.rainix.top"
@@ -2035,7 +2095,8 @@
         "answer": "Belirtinin yağış sırasında mı yoksa araç bekledikten sonra mı başladığını anlatın. Motorun kapalı yerde olup olmadığı da görüşmeye yardımcı olur.",
         "example": "Yağmurdan sonra park ettim. Bir sonraki kullanımda motor düzensiz çalıştı.",
         "agreement": "Teknik inceleme için nereye bırakılacağını ve aracı kullanmadan ulaşım seçeneğini görüşün."
-      }
+      },
+      "localTip": "Yüreğir’de yağışın ardından motosikletin çalışması değiştiyse yalnızca yağmurda mı kaldığını, yoksa su birikintisinden mi geçtiğini belirtin. Su aldıysa yeniden çalıştırmayı denemeyin."
     },
     "aliases": [
       "yuregir-motosiklet-yardim.rainix.top"
@@ -2068,7 +2129,8 @@
         "answer": "Sevkiyat kapısı ile personel girişini ayırarak araç kabul edilen kapıyı belirtin. Sahadaki yükleme saatleri yaklaşımı değiştirebilir.",
         "example": "Çekici depo araç kapısından girebiliyor. Anahtar vardiya sorumlusunda.",
         "agreement": "Vardiya devrini, araç alım saatini ve servisteki teslim kişisini birlikte bildirin."
-      }
+      },
+      "localTip": "Yüreğir’de Karataş Yolu üzerindeki bir depodan araç alınacaksa işaretinizi yol kenarına değil, tesisin araç girişine koyun. Zemin yumuşaksa çekici yaklaşmadan önce mutlaka haber verin."
     },
     "aliases": [
       "yuregir-cekici.rainix.top"
@@ -2104,7 +2166,8 @@
       },
       "mapNotes": {
         "2": "dropoff"
-      }
+      },
+      "localTip": "Yüreğir’de kavşak yakınında motosikletle kaldığınızda hangi yoldan gelip hangi yöne gittiğinizi söyleyin. Güvenli bekleme yerinizle motosikletin konumu farklıysa ikisini ayırın."
     },
     "aliases": [
       "yuregir-motosiklet-yol-yardim.rainix.top"
@@ -2138,7 +2201,8 @@
         "answer": "Önce hangi kapıda neyi görebilmek istediğinizi anlatın. Girişin gündüz aldığı ışık ve akşam aydınlatması yerleşim kararını etkiler.",
         "example": "Dükkân kapısı akşam içeriden aydınlanıyor. Kendi girişimizi görecek bir kamera istiyoruz.",
         "agreement": "Cihaz, kayıt kapasitesi, kablo ve montajın teklif içinde ayrı gösterilmesini isteyin."
-      }
+      },
+      "localTip": "Adana merkezde caddeye bakan bir dükkânda önce hangi noktayı görmek istediğinizi seçin. Kasa, giriş ve kepenk önü için gereken görüş açıları farklıdır."
     },
     "aliases": [
       "guvenlik-kamerasi.rainix.top"
@@ -2171,7 +2235,8 @@
         "answer": "Bulanıklığın sadece gece, yağışta veya gün boyu görülmesi farklı bir inceleme gerektirir. Kameraya tırmanmadan yetkili ekranda gördüğünüz durumu anlatın.",
         "example": "Gündüz görüntü net. Akşam dış aydınlatma açılınca kapı kamerasında parlama oluşuyor.",
         "agreement": "Önce mevcut kameranın incelenmesini, parça veya cihaz gerekirse ayrıca fiyat verilmesini görüşün."
-      }
+      },
+      "localTip": "Denize bakan bir giriş kamerasında puslu görüntü varsa görüntünün yağıştan sonra mı yoksa kuru havada da mı bozulduğunu belirtin. Yüksekteki kamerayı kendiniz temizlemeye çalışmayın."
     },
     "aliases": [
       "mersin-guvenlik-kamerasi.rainix.top"
@@ -2204,7 +2269,8 @@
         "answer": "Kayıt cihazının yeri, binalar arası mesafe ve geçilebilecek güzergâh birlikte değerlendirilir. Sahadaki geçiş izinleri de montaj kapsamını etkiler.",
         "example": "Kayıt cihazı ana binada olacak. İkinci binanın kapısı da sistemde görünsün istiyoruz.",
         "agreement": "Binalar arası bağlantıyı kimin yapacağını ve iki noktada kayıt kontrolünü teyit edin."
-      }
+      },
+      "localTip": "Bahçe kapısı ile Ceyhan’daki ana binanız ayrı noktalardaysa mevcut elektrik ve ağ bağlantılarının hangi yapıda olduğunu belirtin. Kablo geçişi için kazı gerekip gerekmediği keşifte değerlendirilir."
     },
     "aliases": [
       "ceyhan-guvenlik-kamerasi.rainix.top"
@@ -2237,7 +2303,8 @@
         "answer": "Yetkili ekranda görünen saatle gerçek saat arasındaki yaklaşık farkı ve hangi kameraların etkilendiğini yazın. Eski bir olayı arıyorsanız doğru tarih aralığını belirtin.",
         "example": "Depo kapısının kaydı açılıyor, ancak ekrandaki saat gerçek saatten geride.",
         "agreement": "Saklanması gereken eski kayıt varsa işlem öncesi bildirin ve sonrasında saat kontrolü isteyin."
-      }
+      },
+      "localTip": "Yenice’de bir yük teslimini kayıttan arıyorsanız irsaliye saati ile cihazın gösterdiği saati ayrı not edin. Eski kaydı korumak için saat ayarını değiştirmeden destek isteyin."
     },
     "aliases": [
       "yenice-guvenlik-kamerasi.rainix.top"
@@ -2270,7 +2337,8 @@
         "answer": "Kablo geçecek duvar veya tavan kapanmadan kamera noktalarını ve kayıt cihazının yerini görüşün. Kullanılacak kapı ve kasa yerleri belli olmalı.",
         "example": "Asma tavan henüz kapanmadı. İki kapının ve kayıt cihazının yeri planda belli.",
         "agreement": "Kablo hazırlığı, cihaz montajı ve teslim denemesi için tarihleri ayrı belirleyin."
-      }
+      },
+      "localTip": "Tarsus’taki dükkânınız tadilattaysa asma tavan kapanmadan önce kayıt cihazının yeriyle kablo güzergâhını konuşun. Sonradan bakım için erişilecek noktaları işaretletin."
     },
     "aliases": [
       "tarsus-guvenlik-kamerasi.rainix.top"
@@ -2303,7 +2371,8 @@
         "answer": "Her bloktaki girişleri ve hangi noktaların izlenmek istendiğini ayrı listeleyin. Ortak alan erişimi ve kayıtları kimin kullanacağı yönetimle görüşülür.",
         "example": "A blokta iki, B blokta bir giriş var. Üç kapı için ortak keşif istiyoruz.",
         "agreement": "Teklifte blok başına cihaz, hat ve kayıt kapsamını görebilmeyi isteyin."
-      }
+      },
+      "localTip": "Mezitli’de çok bloklu bir sitede her blok için kapı, otopark ve kayıt cihazı ihtiyacını ayrı listeleyin. Site yönetimiyle kimlerin kayıtlara erişeceğini önceden belirleyin."
     },
     "aliases": [
       "mezitli-guvenlik-kamerasi.rainix.top"
@@ -2336,7 +2405,8 @@
         "answer": "Hangi kamera ve saat aralığının eksik olduğunu söyleyin. Kayıt takvimi, tarih ayarı ve depolama durumu yetkili erişimle incelenebilir.",
         "example": "Dükkân girişini şimdi görebiliyorum. Dün öğleden sonraki aynı kanalın kaydı bulunmuyor.",
         "agreement": "Korumak istediğiniz tarihleri bildirin ve incelemenin mevcut kayıtları nasıl etkileyeceğini sorun."
-      }
+      },
+      "localTip": "Seyhan’daki işletmenizde belirli bir güne ait kaydı arıyorsanız kamera adını, tarih aralığını ve ekrandaki saati not edin. Şifre veya müşteri görüntülerini talep metnine eklemeyin."
     },
     "aliases": [
       "seyhan-guvenlik-kamerasi.rainix.top"
@@ -2369,7 +2439,8 @@
         "answer": "Işığın hangi saatlerde ve hangi yönden geldiği değerlendirmeye yardımcı olur. Aracın farıyla sürekli yanan lambayı gözleminizde ayırın.",
         "example": "Otopark lambası yanınca giriş bariyerinin önünde beyaz bir alan görünüyor.",
         "agreement": "Bakım sonrasında hem gece görüntüsünü hem de örnek kaydın açıldığını kontrol etmeyi görüşün."
-      }
+      },
+      "localTip": "Çukurova’da gece otopark girişinde görüntü beyaza dönüyorsa bunun yalnızca araç farları yaklaşınca mı olduğunu belirtin. İnceleme için saat aralığı yeterlidir, plaka görüntüsü göndermeyin."
     },
     "aliases": [
       "cukurova-guvenlik-kamerasi.rainix.top"
@@ -2402,7 +2473,8 @@
         "answer": "Bu, erişilecek kameraların yerine ve işletmenin çalışma düzenine bağlıdır. Yükleme koridoruyla ofis kamerasını ayrı planlamak mümkün olabilir.",
         "example": "Yük kabulü sabah yoğun. Önce ofis kameralarının, sonra depo girişinin kontrolünü istiyoruz.",
         "agreement": "Bakım saatini, kayıt ekranını açacak yetkiliyi ve teslim edilecek kanal listesini netleştirin."
-      }
+      },
+      "localTip": "Yüreğir’de vardiyalı bir tesiste kamera bakımı için kayıt kesintisine izin verilen kanalları belirtin. Ziyaretçi kabulü ve yükleme alanı aynı anda izleme dışı kalmamalıdır."
     },
     "aliases": [
       "yuregir-guvenlik-kamerasi.rainix.top"
@@ -2436,7 +2508,8 @@
         "answer": "Rafların ve araçların kullanabileceği boş yüksekliği de belirtin. Dıştan aynı görünen iki depoda kapı açıklığı ve içeride kalacak kolon yerleri farklı olabilir.",
         "example": "Depoda yüksek raf kullanılacak. Forkliftin geçeceği kapı ile ilk raf sırası planda işaretli.",
         "agreement": "İmalat ölçülerini hangi çizimin belirlediğini ve sahada ölçüyü kimin doğrulayacağını görüşün."
-      }
+      },
+      "localTip": "Depo içinde yeni bir çelik bölüm yaptıracaksanız rafların üst kotu ve en yüksek aracın geçişi için gereken boşluğu mevcut plandan paylaşın."
     },
     "aliases": [
       "celik-konstruksiyon.rainix.top"
@@ -2469,7 +2542,8 @@
         "answer": "İzin yeri, çatı kenarı ile oluk veya iniş bağlantısının da incelenmesini gerektirebilir. Teklif öncesi yağmurun hangi cephede iz bıraktığını söyleyin.",
         "example": "Deponun yükleme kapısı yanında yağmurdan sonra duvarda iz kalıyor. İniş borusu aynı köşede.",
         "agreement": "Kaplama, oluk ve duvarla birleşen kenarın hangilerinin yenileneceğini yazılı olarak netleştirin."
-      }
+      },
+      "localTip": "Mersin’de çatı yenilemesi planlarken yağmur suyunun hangi cepheden ve nereye aktığını zeminden tarif edin. Oluk ve iniş borularının teklife dahil olup olmadığını sorun."
     },
     "aliases": [
       "mersin-celik-konstruksiyon.rainix.top"
@@ -2502,7 +2576,8 @@
         "answer": "Yükleme sırasında aracın durduğu alanı ve dönüş yolunu plana işaretleyin. Kolon yerleri ve çatı altı yüksekliği projede bu kullanıma göre değerlendirilir.",
         "example": "İki yapı arasına yükleme örtüsü istiyoruz. Kamyonlar ortadaki kapıya geri yanaşıyor.",
         "agreement": "Teklifte geçiş açıklığını, kapatılacak alanı ve yağmur suyunun gideceği yeri teyit edin."
-      }
+      },
+      "localTip": "Ceyhan’da iki depo arasına örtü yapılacaksa tır kasasının açık konumda ihtiyaç duyduğu yüksekliği de hesaba katın. Araç geçiş çizgisini yerleşim planında gösterebilirsiniz."
     },
     "aliases": [
       "ceyhan-celik-konstruksiyon.rainix.top"
@@ -2535,7 +2610,8 @@
         "answer": "Çalışacak alan ile malzemenin indirileceği yol ayrılabiliyorsa etaplar görüşülebilir. Ortak kullanılan güzergâh varsa süreyi işletmenin yükleme aralığına göre planlamak gerekir.",
         "example": "Depo kapısı öğlene kadar sevkiyatta. Öğleden sonra malzeme indirme alanı boşalabiliyor.",
         "agreement": "Saha teslim saatinin montaj gününe ve nakliye sırasına uyduğunu kontrol edin."
-      }
+      },
+      "localTip": "Yenice’de çalışan bir yükleme sahasına sundurma kurulacaksa hangi rampanın hangi gün boş kalabileceğini bildirin. İlk etapta açık tutulacak kapılar çizim üzerinde gösterilebilir."
     },
     "aliases": [
       "yenice-celik-konstruksiyon.rainix.top"
@@ -2568,7 +2644,8 @@
         "answer": "Mevcut bina ile eklentinin nerede birleşeceğini ve korunacak kapıları gösteren güncel planla başlayın. Taşıyıcıya etkisi proje sorumlusu tarafından değerlendirilir.",
         "example": "Yeni depo mevcut atölyeye bitişecek. Arka yükleme kapısı kullanıma açık kalmalı.",
         "agreement": "Eski çatıyla birleşim, kaplama ve taşıyıcı işlerinin hangilerinin teklife girdiğini sorun."
-      }
+      },
+      "localTip": "Mevcut Tarsus atölyenizi büyütürken yeni bölümün eski yapıya bağlanıp bağlanmayacağını proje sorumlusuyla değerlendirin. Varsa mevcut taşıyıcı planını keşif ekibine iletin."
     },
     "aliases": [
       "tarsus-celik-konstruksiyon.rainix.top"
@@ -2601,7 +2678,8 @@
         "answer": "Ana girişin yanında içerideki dönüşleri ve boşaltma alanını tarif edin. Araç dışarıda kalacaksa saha içi taşıma başlı başına bir iş kalemidir.",
         "example": "Montaj C blokta. Ana kapıdan sonraki servis yolu dar ve iki dönüş var.",
         "agreement": "Malzeme teslim noktası ile blok önüne taşıma sorumluluğunu ayrı görüşün."
-      }
+      },
+      "localTip": "Mezitli’de ortak alana çelik örtü planlanıyorsa blok girişlerini ve acil araç geçişini krokide gösterin. Montaj alanına malzemenin hangi kapıdan taşınabileceğini yönetimle netleştirin."
     },
     "aliases": [
       "mezitli-celik-konstruksiyon.rainix.top"
@@ -2634,7 +2712,8 @@
         "answer": "Değiştirilecek bölümün altındaki alanın ne zaman boşaltılabileceğini bildirin. Etapların uygulanabilirliği yapının ve iş güvenliği düzeninin yerinde incelenmesine bağlıdır.",
         "example": "Atölyenin arka kısmı hafta sonu boşalabiliyor. Ön satış alanı açık kalacak.",
         "agreement": "Söküm, geçici koruma ve bölümün işletmeye geri verileceği zamanı aynı planda görün."
-      }
+      },
+      "localTip": "Seyhan’da satış alanı açık kalacaksa çatının hangi bölümünün altında müşteri bulunduğunu proje planında gösterin. İş güvenliği için kapatılması gereken alanları çalışmadan önce konuşun."
     },
     "aliases": [
       "seyhan-celik-konstruksiyon.rainix.top"
@@ -2667,7 +2746,8 @@
         "answer": "Park sıralarının yanında manevra ve yaya geçişlerini de belirtin. Kolonların araç kapılarının açılmasını nasıl etkileyeceği keşifte görülmelidir.",
         "example": "İki park sırası örtülecek. Sağdaki yaya yolunun ve giriş dönüşünün açık kalması gerekiyor.",
         "agreement": "Kolon yerlerinin, geçiş yüksekliğinin ve su inişlerinin çizimde gösterilmesini isteyin."
-      }
+      },
+      "localTip": "Çukurova’da otopark üzerine çelik örtü kurulurken kolonların araç kapılarını engellememesi gerekir. Park çizgilerini, dönüş alanını ve engelli park yerlerini mevcut planda işaretleyin."
     },
     "aliases": [
       "cukurova-celik-konstruksiyon.rainix.top"
@@ -2700,7 +2780,8 @@
         "answer": "Malzeme indirme, alanın güvenli teslimi ve montajın kendisi aynı anda başlayamayabilir. İşletme bu zamanları ayrı verdiğinde ekip planı daha sağlam kurulur.",
         "example": "Malzeme sabah teslim alınabiliyor. Üretim bölümünü ise akşam vardiya değişiminde boşaltabiliyoruz.",
         "agreement": "İşin hangi bölümünün ne zaman teslim edileceğini ve kabulü kimin yapacağını belirleyin."
-      }
+      },
+      "localTip": "Yüreğir’de üretim sürerken çelik montaj yapılacaksa malzeme indirme alanıyla personel servis güzergâhını ayırın. Uygun zaman aralığını iş güvenliği sorumlusuyla planlayın."
     },
     "aliases": [
       "yuregir-celik-konstruksiyon.rainix.top"
@@ -2734,7 +2815,8 @@
         "answer": "Çift kanatlı bir kapıda normal günlerde tek kanadın kullanılması mümkün olabilir. Palet veya aracın geçmesi gereken gerçek açıklığı ölçü görüşmesine ekleyin.",
         "example": "Dükkân girişini gün içinde müşteriler kullanıyor. Teslimat geldiğinde iki kanadın da açılması gerekiyor.",
         "agreement": "Kapı açıkken kalan net genişliği, eşiği, kilidi ve montaj kalemlerini görüşün."
-      }
+      },
+      "localTip": "Merkezde kaldırıma açılan bir dükkân için kapının açık konumdaki yerini de düşünün. Kanadın yaya geçişini daraltıp daraltmayacağı ölçü alınırken değerlendirilir."
     },
     "aliases": [
       "profil-dograma.rainix.top"
@@ -2767,7 +2849,8 @@
         "answer": "Yalnız yüzey mi bozulmuş, yoksa kanat veya kasa da işlevini kaybetmiş mi, yerinde bakılması gerekir. Sorunun yoğunlaştığı kenarı göstermek ilk adımı kolaylaştırır.",
         "example": "Dış kapının alt kenarında boya dökülüyor. Kanat şimdilik açılıp kapanıyor.",
         "agreement": "Yüzey hazırlığı ve boyama ile gerekebilecek metal parça onarımını ayrı isteyin."
-      }
+      },
+      "localTip": "Kıyıya yakın bir binada dış kapının yüzeyinde kabarma varsa menteşe çevresiyle alt kenarı ayrı değerlendirmek gerekir. Teklifte yüzey hazırlığı ve kaplama türünü netleştirin."
     },
     "aliases": [
       "mersin-profil-dograma.rainix.top"
@@ -2800,7 +2883,8 @@
         "answer": "Korunacak kapının motifini ve yan duvarlardaki panel açıklıklarını tarif edin. Bölümler birbirine benzese de her açıklık için son ölçü yerinde alınır.",
         "example": "Ortadaki bahçe kapısı kalacak. Sağ ve sol duvara kapının desenine uygun panel istiyoruz.",
         "agreement": "Her bölümün adedini, kaplama rengini ve eski panellerin sökümünü birlikte teyit edin."
-      }
+      },
+      "localTip": "Bahçe kapısının yanına ferforje yaptırırken duvar bitişini ve kapı direğini birlikte gösterin. Hareketli kanadın açıldığı tarafta sabit panel için ne kadar yer kaldığı ölçülür."
     },
     "aliases": [
       "ceyhan-profil-dograma.rainix.top"
@@ -2833,7 +2917,8 @@
         "answer": "Numunenin işlevini ve diğer parçaya nereden bağlandığını anlatın. Çizim yoksa ilk parçanın hangi ölçülerle kontrol edileceği görüşülebilir.",
         "example": "Depo paneline oturan bir çerçeve numunemiz var. Aynı yere takılacak dört tane istiyoruz.",
         "agreement": "İlk parçanın onayından sonra kalan adedin üretileceği ve teslim şekli üzerinde anlaşın."
-      }
+      },
+      "localTip": "Yenice’deki atölyenizde mevcut bir çerçeveye eş parça gerekiyorsa numunenin sağlam köşesini ve bağlantı deliklerini gösterin. Sağ ve sol parçaların aynı olup olmadığını belirtin."
     },
     "aliases": [
       "yenice-profil-dograma.rainix.top"
@@ -2866,7 +2951,8 @@
         "answer": "Birleştirilecek alt ve üst seviyeleri, yaklaşma yönünü ve sahanlığa açılan kapıyı tarif edin. Kesin ölçü ve taşıyıcı çözüm proje ile yerinde belirlenir.",
         "example": "Atölyenin ara katına çıkılacak. Üst kapı sahanlığa doğru açılıyor ve zeminin kaplaması henüz bitmedi.",
         "agreement": "Merdiven, korkuluk, sahanlık ve montajın hangi kalemlere ayrıldığını sorun."
-      }
+      },
+      "localTip": "Tarsus’ta asma kata yeni merdiven düşünüyorsanız üst kattaki kapının açılma yönünü de gösterin. Basamaklar kadar sahanlığın geçiş alanı da ölçülmelidir."
     },
     "aliases": [
       "tarsus-profil-dograma.rainix.top"
@@ -2899,7 +2985,8 @@
         "answer": "Kapının açılma alanı, yağmurda korunacak bölüm ve suyun düşeceği yer de önemlidir. Cephe bağlantısı mevcut yüzeye göre değerlendirilir.",
         "example": "B blok girişinde dışa açılan kapının önüne sundurma istiyoruz. İniş borusu sol tarafta.",
         "agreement": "Kaplama, bağlantı ve yağmur suyu çıkışının teklifte gösterilmesini isteyin."
-      }
+      },
+      "localTip": "Mezitli’de site girişine sundurma yaptırırken görüntülü diafonun, kapı kanadının ve erişim rampasının yerini belirtin. Yağmur suyunun rampaya akmaması için tahliyeyi teklifte sorun."
     },
     "aliases": [
       "mezitli-profil-dograma.rainix.top"
@@ -2932,7 +3019,8 @@
         "answer": "Bağlantının ne işe yaradığı ve yük taşıyıp taşımadığı incelenmeden yöntem belirlenemez. Hasarlı parçayı zorlamadan yerini ve kapının son durumunu söyleyin.",
         "example": "İş yeri girişindeki sabit metal bağlantıda çatlak fark ettik. Kasa duvara bağlı.",
         "agreement": "Onarım ile parça değişimi seçeneklerini ve iş sonrası açılma kontrolünü görüşün."
-      }
+      },
+      "localTip": "Seyhan’da bir dükkânın metal girişi yerinden oynuyorsa kapının geçici olarak kullanım dışı kalacağını hesaba katın. Yaya geçişi için alternatif girişi işletme sorumlusuyla belirleyin."
     },
     "aliases": [
       "seyhan-profil-dograma.rainix.top"
@@ -2965,7 +3053,8 @@
         "answer": "Sürtmenin başladığı noktayı ve tek kanatta mı görüldüğünü tarif edin. Mekanik aksam ile varsa motor ve kumanda birbirinden ayrı incelenebilir.",
         "example": "Kapı açılırken orta noktada zeminde iz bırakıyor. İlk bölümde rahat hareket ediyor.",
         "agreement": "Metal işinin sınırını ve otomasyon servisi gerekirse onu kimin çağıracağını netleştirin."
-      }
+      },
+      "localTip": "Çukurova’daki sitenizde otopark kapısı zemine sürtüyorsa sorunun kanadın hareketi boyunca mı yoksa kapandığı noktada mı olduğunu anlatın. Kapıyı zorlamayın."
     },
     "aliases": [
       "cukurova-profil-dograma.rainix.top"
@@ -2998,7 +3087,8 @@
         "answer": "Aracın kapak veya kasası kullanımdayken kapladığı alan önemlidir. Yalnız park hâlindeki aracın yüksekliğini esas almadan kullanım biçimini keşifte gösterin.",
         "example": "Araç geri yanaştıktan sonra arka kapaklar açılıyor. Örtü altında bu boşluğun korunmasını istiyoruz.",
         "agreement": "Alt geçişi, örtünün dış kenarını ve yükleme sırasında açık kalacak tarafı teyit edin."
-      }
+      },
+      "localTip": "Yüreğir’de yükleme kapısına sundurma yapılırken yanaşan en yüksek aracın ölçüsünü ve açık kapakların konumunu paylaşın. Yağmur suyunun mal kabul alanından uzaklaştırılması da hesaba katılır."
     },
     "aliases": [
       "yuregir-profil-dograma.rainix.top"
@@ -3032,7 +3122,8 @@
         "answer": "Mevcut hattın çıkışını ve makinenin bağlantı yerini planda gösterin. Arada araç veya yaya yolu varsa borunun nereden geçeceği keşifte birlikte belirlenir.",
         "example": "Makine yeni hatta bağlanacak. Mevcut çıkış diğer duvarda ve arada forklift yolu var.",
         "agreement": "Boru, bağlantı parçaları, destekler ve makineye son bağlantının kapsamını yazılı isteyin."
-      }
+      },
+      "localTip": "Adana’daki atölyenize yeni bir makine geliyorsa bağlantı çıkışlarını gösteren üretici çizimi, boru hattının nerede sonlanacağını belirlemeye yardımcı olur."
     },
     "aliases": [
       "endustriyel-borulama.rainix.top"
@@ -3065,7 +3156,8 @@
         "answer": "Islaklık tek başına kaçağı kanıtlamaz. Hattın çalıştığı saat, ıslanan bölüm ve dış kaplamanın durumu, boru ile yalıtımın ayrı incelenmesine yardımcı olur.",
         "example": "Paketleme alanındaki soğuk borunun kaplaması vardiya sonunda ıslanıyor. Yerini plana işaretledim.",
         "agreement": "Boru kontrolü, gerekiyorsa onarım ve yalıtımın yenilenmesini ayrı kalemler hâlinde görüşün."
-      }
+      },
+      "localTip": "Mersin’de bir soğutma hattının dışı ıslanıyorsa damlanın yalıtımın ek yerinde mi yoksa bağlantıda mı görüldüğünü güvenli mesafeden aktarın. Yalıtımı sökmeyin."
     },
     "aliases": [
       "mersin-endustriyel-borulama.rainix.top"
@@ -3098,7 +3190,8 @@
         "answer": "Mesafenin yanında kot farkı, açık alan kullanımı ve korunacak geçiş yolu önemlidir. Başlangıç ve varış ekipmanının adını da paylaşın.",
         "example": "Hattın çıkışı ana binada, bağlantı diğer yapıda. Aradaki araç yolu kapanmamalı.",
         "agreement": "Güzergâhı, taşıyıcı destekleri ve binalara girişteki işleri çizim üzerinde teyit edin."
-      }
+      },
+      "localTip": "Ceyhan’da iki üretim binası arasındaki hattın araç yolunu nerede kestiğini kroki üzerinde işaretleyin. Yolun hangi saatlerde kapatılamayacağını keşif öncesi bildirin."
     },
     "aliases": [
       "ceyhan-endustriyel-borulama.rainix.top"
@@ -3131,7 +3224,8 @@
         "answer": "Suyun toplandığı noktayı ve işletmenin izin verdiği çıkışı gösterin. Kotlar ile araç yükleri sahada incelendikten sonra uygun hat planlanabilir.",
         "example": "Yükleme kapısı önünde su birikiyor. Mevcut çıkışın yeri saha planında işaretli.",
         "agreement": "Zemin açılması, borunun döşenmesi ve yüzeyin geri kapatılmasını ayrı sorun."
-      }
+      },
+      "localTip": "Yükleme rampasında su birikiyorsa Yenice’deki sahada suyun toplandığı çukurla tahliye hattının çıkışını kroki üzerinde gösterin. Rögar kapağını kendiniz açmayın."
     },
     "aliases": [
       "yenice-endustriyel-borulama.rainix.top"
@@ -3164,7 +3258,8 @@
         "answer": "Yeni duvarın ve bağlı ekipmanın yerini, ayrıca bakım için erişilmesi gereken noktaları belirtin. Çalışan hatta müdahale için güvenli duruş zamanı işletmeyle kararlaştırılır.",
         "example": "Bölme duvarı değişecek. Eski hat yeni makinenin servis kapağının önünde kalıyor.",
         "agreement": "Eski hattın sökümünü, yeni bağlantıları ve çalışmaya geri teslimi birlikte değerlendirin."
-      }
+      },
+      "localTip": "Tarsus’ta dükkânın yerleşimi değişirken taşınacak makinenin eski ve yeni yerini aynı plan üzerinde gösterin. Devrede kalacak hatları işletmenin teknik sorumlusu işaretlesin."
     },
     "aliases": [
       "tarsus-endustriyel-borulama.rainix.top"
@@ -3197,7 +3292,8 @@
         "answer": "Bu, dağıtımın nasıl bağlandığına bağlıdır. Mekanik oda ve ilgili blok kolunu adlandırın. Hangi kullanıcıların etkilenebileceği işletme sorumlusuyla teyit edilir.",
         "example": "Sadece C blok hattı yenilenecek. Dağıtım ortak mekanik odadan yapılıyor.",
         "agreement": "Kesintinin kapsamını, blokların bilgilendirilmesini ve bölüm teslimini görüşün."
-      }
+      },
+      "localTip": "Mezitli’de ısıtma sorunu tek blokta kalıyorsa diğer blokların çalıştığı saatleri yönetime sorun. Hat değişiminde hangi dairelerin etkileneceğinin önceden belirlenmesini isteyin."
     },
     "aliases": [
       "mezitli-endustriyel-borulama.rainix.top"
@@ -3230,7 +3326,8 @@
         "answer": "İlk talebi iletebilirsiniz. Kontrol birden çok kattan erişim gerektiriyorsa yönetimin kapıları ve anahtarları koordine etmesi gerekebilir.",
         "example": "Hat iki kat arasından geçiyor. Alt kattaki iş yeri sabah, üst kat öğleden sonra açık.",
         "agreement": "Gerekli kat girişlerini, çalışma saatini ve ortak alana verilecek onayı önceden teyit edin."
-      }
+      },
+      "localTip": "Seyhan’daki bir iş hanında ortak boru boşluğuna başka bir dükkândan ulaşılabiliyorsa anahtarı kimin açacağını netleştirin. Etkilenen katları ve erişim saatlerini tek talepte belirtin."
     },
     "aliases": [
       "seyhan-endustriyel-borulama.rainix.top"
@@ -3263,7 +3360,8 @@
         "answer": "Bağlantı yönü, ölçüler ve destek ihtiyacı yeni pompanın belgesiyle mevcut hatta bakılarak değerlendirilir. Model belli olmadan kesin uyum sözü verilmemelidir.",
         "example": "Yeni pompa satın alındı. Mevcut hat duvar tarafından geliyor. Üreticinin ölçü çizimi hazır.",
         "agreement": "Pompa montajıyla boru uyarlaması, destek ve yalıtım kalemlerini ayırın."
-      }
+      },
+      "localTip": "Çukurova’da ortak mekanik odadaki pompa bağlantısında titreşim fark edildiğinde hangi blokların etkilendiğini yönetime bildirin. Çalışan cihazın bağlantısına dokunmadan teknik kayıtları paylaşın."
     },
     "aliases": [
       "cukurova-endustriyel-borulama.rainix.top"
@@ -3296,7 +3394,8 @@
         "answer": "Buna işletmenin hat düzeni ve güvenli teslim koşulları karar verir. Kolun adıyla bağlı makine grubunu bildirmek inceleme kapsamını daraltır.",
         "example": "Sorun paketleme bölümüne giden kolda. Bakım ekibimiz hat etiketini ve uygun duruş saatini bildirebilir.",
         "agreement": "Hattı kimin güvenli teslim edeceğini ve onarım sonrası hangi kontrolün kayda alınacağını görüşün."
-      }
+      },
+      "localTip": "Yüreğir’de bir üretim koluna giden boru onarılacaksa hattın taşıdığı akışkanı ve bağlı makineleri teknik kayıtlardan bildirin. İzolasyon işlemlerini yetkili saha ekibi planlamalıdır."
     },
     "aliases": [
       "yuregir-endustriyel-borulama.rainix.top"
@@ -3330,7 +3429,8 @@
         "answer": "Son yerleşimin yanı sıra en dar kapı, merdiven ve koridor dönüşü önemlidir. Taşıma ölçüleri üretici belgesinden alınarak sahadaki yol ile karşılaştırılır.",
         "example": "Bodrum kapısının arkasında dar bir dönüş var. Cihazın taşıma çizimi elimizde.",
         "agreement": "Saha içi taşıma, yerine koyma ve mekanik bağlantının teklifte ayrı görünmesini isteyin."
-      }
+      },
+      "localTip": "Apartmanın bodrumuna kazan indirilecekse sokaktan merdivene kadar en dar kapı da hesaba katılır. Yönetimdeki bina planını keşif için hazır bulundurun."
     },
     "aliases": [
       "kazan-dairesi.rainix.top"
@@ -3363,7 +3463,8 @@
         "answer": "Süre, söküm, yeni montaj ve yetkili ilk çalıştırmanın takvimine bağlıdır. Binanın en az kullanıldığı aralığı bildirerek plan isteyebilirsiniz.",
         "example": "Hafta içi sıcak su talebi yüksek. Pazar günü daha uzun bir kesinti mümkün.",
         "agreement": "Hizmetin hangi saatte duracağını ve kontroller bittikten sonra kimin teslim alacağını teyit edin."
-      }
+      },
+      "localTip": "İşletmeniz gün boyu sıcak su kullanıyorsa en düşük tüketim saatini ve kesinti yapılamayacak bölümleri belirtin. Geçici besleme gerekip gerekmediği keşifte ele alınır."
     },
     "aliases": [
       "mersin-kazan-dairesi.rainix.top"
@@ -3396,7 +3497,8 @@
         "answer": "Cihaz ve yardımcı ekipman listesini paylaşın. Pompa, kolektör, bağlantı elemanları ve yalıtımın hangilerinin sahada hazır olduğu teklif sınırını belirler.",
         "example": "Kazan ve pompalar siparişte. Kolektörle boru bağlantıları için ayrıca montaj istiyoruz.",
         "agreement": "İşverenin sağlayacağı ekipman ile teklif verecek ekibin temin edeceği malzemeyi listeleyin."
-      }
+      },
+      "localTip": "Yeni tesisin kazanı sipariş edildiyse Ceyhan’daki sahaya varış tarihiyle birlikte teslim kapsamını iletin. Pompa ve vanaları kimin sağlayacağı tekliften önce belirlenebilir."
     },
     "aliases": [
       "ceyhan-kazan-dairesi.rainix.top"
@@ -3429,7 +3531,8 @@
         "answer": "İşletmenin belirlediği kabul noktasını, uygun bekleme alanını ve mekanik odaya geçişi tarif edin. Taşıma koşulları cihaz belgesiyle kontrol edilir.",
         "example": "Sevkiyat sabah kabul ediliyor. Cihaz ilk gün depoda kalacak, ertesi gün odaya alınacak.",
         "agreement": "Boşaltma, sahada bekletme ve odaya taşıma sorumlularını tarihleriyle birlikte teyit edin."
-      }
+      },
+      "localTip": "Yenice’ye gelecek kazan sevkiyatı için boşaltma noktasıyla mekanik oda arasındaki eşik, dönüş ve seviye farklarını önceden konuşun. Yolun forklift trafiğine açık olduğu saatleri ekleyin."
     },
     "aliases": [
       "yenice-kazan-dairesi.rainix.top"
@@ -3462,7 +3565,8 @@
         "answer": "Kolektör birkaç devreyi dağıtan boru grubudur. Ona bağlı bölümleri ve yeni yerini planda gösterin. Eski grubun kullanılabilirliği keşifte değerlendirilir.",
         "example": "Üç ısıtma devresini besleyen grup başka duvara taşınacak. Yeni yerleşim çizimi hazır.",
         "agreement": "Bağlı boruların uyarlanması, yalıtım ve değişen devre isimlerinin teslimini görüşün."
-      }
+      },
+      "localTip": "Tarsus’ta ortak ısıtma sistemi yenilenirken kolektörün yeni yerinde vanalara erişim için yeterli boşluk bırakılmalıdır. Hangi kolun hangi bölümü beslediğini tesisat planından kontrol ettirin."
     },
     "aliases": [
       "tarsus-kazan-dairesi.rainix.top"
@@ -3495,7 +3599,8 @@
         "answer": "Hangi devrenin hangi bloğu beslediği netse etap seçeneği değerlendirilebilir. Hizmetin kesilebileceği aralığı her blok için ayrı yazın.",
         "example": "Önce A blok devresini yenilemek istiyoruz. Diğer blokların kullanım saatleri farklı.",
         "agreement": "Her etabın kontrolü ve sıcak su ya da ısıtmanın geri verileceği zamanı yönetime teyit ettirin."
-      }
+      },
+      "localTip": "Mezitli’de birden fazla bloğun sıcak suyunu aynı kazan dairesi sağlıyorsa blok bazındaki kesinti planını yönetime iletin. Çalışma sonrası her blokta kontrol yapılmasını görüşün."
     },
     "aliases": [
       "mezitli-kazan-dairesi.rainix.top"
@@ -3528,7 +3633,8 @@
         "answer": "Yeni grubun bağlantıları ve söküm alanı yerinde incelenir. Hangi boruların korunacağı ve hangi bağlantıların uyarlanacağı böylece ayrılabilir.",
         "example": "Ortak mekanik odada iki pompa yan yana. Bir grup değişecek, yanındaki kazan yerinde kalacak.",
         "agreement": "Söküm, yeni pompanın temini ve bağlı hatların montajını ayrı fiyatlandırmayı isteyin."
-      }
+      },
+      "localTip": "Seyhan’da ortak mekanik odada pompa grubu değişecekse işletme kayıtlarındaki cihaz etiketi ve varsa yedek pompa bilgisini iletin. Bakım sırasında hangi bölümün çalışır kalması gerekiyor?"
     },
     "aliases": [
       "seyhan-kazan-dairesi.rainix.top"
@@ -3561,7 +3667,8 @@
         "answer": "Yerleşim hazırlanırken cihazın kullanım ve servis yönleri üreticinin ölçüleriyle kontrol edilir. Oda içindeki pano, kapı ve sabit borular plana eklenmelidir.",
         "example": "Yeni cihazın sağında pano, solunda duvar var. Servis kapağı için yerin kontrolünü istiyoruz.",
         "agreement": "Montaj çiziminde boş bırakılacak servis alanlarını ve erişim yolunu görmeyi isteyin."
-      }
+      },
+      "localTip": "Çukurova’da yeni bir kazan seçerken gövdenin sığması tek başına yeterli olmayabilir. Bakım kapağının açılacağı yön ve ekipmanın ileride çıkarılacağı yol keşifte değerlendirilmelidir."
     },
     "aliases": [
       "cukurova-kazan-dairesi.rainix.top"
@@ -3594,7 +3701,8 @@
         "answer": "Mekanik montajın yanı sıra elektrik, otomasyon ve ilgili yetkili servis işlemlerinin hazır olması gerekir. Her ekibin teslim tarihi aynı takvimde görülmelidir.",
         "example": "Mekanik montaj için tarih belli. Elektrik ekibiyle ilk çalıştırma servisinin günü henüz eşleşmedi.",
         "agreement": "Montaj bitişi, gerekli kontroller ve yetkili ilk çalıştırma için ayrı tarihler isteyin."
-      }
+      },
+      "localTip": "Yüreğir’de fabrikada kazan kurulumu için mekanik montajın bitişiyle üretimin yeniden başlayacağı zamanı ayrı planlayın. Devreye alma kontrollerini hangi yetkili ekibin üstleneceğini sorun."
     },
     "aliases": [
       "yuregir-kazan-dairesi.rainix.top"
@@ -3628,7 +3736,8 @@
         "answer": "Muhafazanın hangi ekipmana ait olduğunu ve bağlantının yerini yazın. Çalışan makineye yaklaşmadan işletmenin güvenli duruş ve teslim prosedürünü izleyin.",
         "example": "Paketleme ünitesinin sabit muhafazasında bağlantı hasarı görüldü. Ekipman kodu elimizde.",
         "agreement": "Saha teslimi, onarım sonrası kontrol ve çalıştırma onayını işletmeyle kararlaştırın."
-      }
+      },
+      "localTip": "Aynı atölyede farklı makineler varsa bakım istenen koruyucunun hangi makineye ait olduğunu ekipman numarasıyla belirtin. Çalışan makineye yaklaşarak ölçü almayın."
     },
     "aliases": [
       "endustriyel-bakim.rainix.top"
@@ -3661,7 +3770,8 @@
         "answer": "Yüzey bozulmasıyla parçanın görevini yerine getirememesi farklı durumlardır. Sabit panel, hareketli kapı veya taşıyıcı parça olduğunu belirterek inceleme isteyin.",
         "example": "Açık sahadaki iki kapakta boya kalktı. Birinin menteşesi de zor hareket ediyor.",
         "agreement": "Yüzey koruması ile işlevi etkileyen onarımı veya parça değişimini ayrı kalemlerde görün."
-      }
+      },
+      "localTip": "Mersin’de açık sahadaki metal parçalarda yüzey yenilemesi planlıyorsanız denize açık cephe ile kapalı bölümün fotoğraflarını ayırın. Taşıyıcı parçadaki hasarı ayrıca bildirin."
     },
     "aliases": [
       "mersin-endustriyel-bakim.rainix.top"
@@ -3694,7 +3804,8 @@
         "answer": "Parçaların durumu, yeni yerdeki açıklık ve kullanım amacı incelenir. Sökülecek, saklanacak ve tekrar monte edilecek parçaları ayrı listeleyin.",
         "example": "Geçici servis alanı başka bloğa taşınacak. Mevcut bölmelerin kullanılmasını istiyoruz.",
         "agreement": "Sökümden sonra kimde kalacağını, taşıma ve yeniden montaj sorumlularını belirleyin."
-      }
+      },
+      "localTip": "Ceyhan çevresinde geçici şantiye için kaynak veya onarım isterken saha sorumlusunu ve çalışılacak bölümün kullanım süresini belirtin. Taşınacak parçaların daha sonra sökülmesi gerekebilir."
     },
     "aliases": [
       "ceyhan-endustriyel-bakim.rainix.top"
@@ -3727,7 +3838,8 @@
         "answer": "Yük kabulünü güvenli biçimde başka bir girişe alabileceğiniz saati belirtin. Kapağın ve çerçevesinin birlikte incelenmesi gerekebilir.",
         "example": "Yük kabul kapağı araç yolunda. Öğleden sonra yan giriş kullanılabiliyor.",
         "agreement": "Geçişin ne zaman kapanacağını ve onarım sonrası kullanıma kimin açacağını görüşün."
-      }
+      },
+      "localTip": "Yenice’de yük kabul alanındaki metal kapak oturmuyorsa alanı kullanıma kapatıp saha sorumlusuna bildirin. Kapaktan geçen araçların türü, onarım kapsamını belirlerken önem taşır."
     },
     "aliases": [
       "yenice-endustriyel-bakim.rainix.top"
@@ -3760,7 +3872,8 @@
         "answer": "Mevcut çerçevenin neyi koruduğunu veya taşıdığını ve yeni konumu anlatın. Eski parçanın kullanılabilirliği ölçü ve incelemeyle belirlenir.",
         "example": "Tezgâh başka bölüme taşınacak. Yanındaki sabit çerçevenin yeni yere uyması gerekiyor.",
         "agreement": "Ön ölçü, atölyedeki hazırlık ve sahadaki son montajı ayrı günlere göre planlayın."
-      }
+      },
+      "localTip": "Tarsus’ta tezgâh yeri değişince eski korkuluk veya platform yeni geçişi daraltabilir. Yerleşim planına operatörün kullandığı yolu ve malzeme taşıma yönünü de ekleyin."
     },
     "aliases": [
       "tarsus-endustriyel-bakim.rainix.top"
@@ -3793,7 +3906,8 @@
         "answer": "Evet. Her iş için blok, parça ve erişim sorumlusunu yazın. Ortak alan ile kiracının kullandığı bölümü ayırmak ziyaret sırasını kolaylaştırır.",
         "example": "A blokta servis kapağı, B blokta iki metal çerçeve kontrol edilecek. Anahtarlar farklı kişilerde.",
         "agreement": "Blok bazında biten işleri ve sonraki ziyaret için açık kalanları kayda aldırın."
-      }
+      },
+      "localTip": "Mezitli’de farklı binalara yayılmış bir işletmede metal onarım listesini bina ve kat bazında ayırın. Ziyaretçiye açık geçişlerde hangi saatlerin uygun olduğunu belirtin."
     },
     "aliases": [
       "mezitli-endustriyel-bakim.rainix.top"
@@ -3826,7 +3940,8 @@
         "answer": "İşin ne kadarının gündüz ölçü ve atölye hazırlığıyla yapılabileceği görüşülür. Binanın gürültü ve malzeme giriş kuralları da çalışma saatini etkiler.",
         "example": "Gündüz ölçü alınabilir. Müşteri girişini ancak kapanıştan sonra boş bırakabiliyoruz.",
         "agreement": "İşletme kapanmadan önce hazır olması gereken malzemeyi ve sabah teslimini teyit edin."
-      }
+      },
+      "localTip": "Seyhan’da mağaza kapandıktan sonra metal onarım istiyorsanız bina yönetiminin gürültülü çalışma saatlerini teyit edin. Sıcak çalışma için gerekli izinleri saha sorumlusu değerlendirmelidir."
     },
     "aliases": [
       "seyhan-endustriyel-bakim.rainix.top"
@@ -3859,7 +3974,8 @@
         "answer": "Parçanın korkuluk, kapak veya basamak olduğunu ve platformun yerini bildirin. Kullanım kararı ve güvenli erişim işletmenin yetkilisi tarafından düzenlenmelidir.",
         "example": "Platformun girişindeki korkuluk bağlantısı için inceleme istiyoruz. Ekipman kodu planda var.",
         "agreement": "İnceleme sonrası gereken imalatı ve platformun kullanıma dönüşünü onaylayacak kişiyi belirleyin."
-      }
+      },
+      "localTip": "Çukurova’da servis platformu bakımı için zeminde, basamakta veya korkulukta görülen hasarı ayrı kaydedin. Riskli platforma çıkmadan alttan görülebilen noktaları tarif edin."
     },
     "aliases": [
       "cukurova-endustriyel-bakim.rainix.top"
@@ -3892,7 +4008,8 @@
         "answer": "Üretime dönüşü engelleyen işlerle duruş uzamadan sonraya kalabilecekleri ayırın. Başka ekibin sökümüne bağlı parçaları iş listesinde işaretleyin.",
         "example": "Duruşta hat desteği ve iki koruyucu kapak incelenecek. Bir kapak ancak makine söküldükten sonra erişilebilir.",
         "agreement": "Her iş için başlangıç koşulu, hazır malzeme ve kabul sorumlusunu ayrı belirtin."
-      }
+      },
+      "localTip": "Yüreğir’de tek vardiya duruşunda birkaç metal işi yapılacaksa önce güvenlik açısından kritik parçaları sıralayın. Teslimde her iş için kabul kontrolünü kimin yapacağını belirleyin."
     },
     "aliases": [
       "yuregir-endustriyel-bakim.rainix.top"

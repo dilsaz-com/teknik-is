@@ -54,3 +54,11 @@ test('Önceki ödeme durumuna gelen bildirimler yönlendirilmez, yeni işlemler 
   assert.equal((await send('durum')).status,404);
   assert.equal((await send('odeme')).status,308);
 });
+
+test('Ana menüde başvuru formu ve ortak girişi ayrıdır, hizmet bulma ilk bölümde kalır',()=>{
+  const menu=portal.match(/<nav[^>]*>(.*?)<\/nav>/s)[1];
+  assert.match(menu,/href="https:\/\/cekici\.rnxyardim\.com\/cekici-basvuru\/">İş ortağı olun/);
+  assert.match(menu,/href="\/is-ortagi\/">Ortak girişi/);
+  assert.match(portal,/<section class="welcome">(?:(?!<\/section>)[\s\S])*id="guide"/);
+  assert.equal(portal.split('id="hizmetler"').length,2);
+});

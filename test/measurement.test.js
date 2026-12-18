@@ -14,6 +14,8 @@ test('Portal ve hizmet sayfalarında tek GTM etiketi onaya kadar pasif kalır',(
   const sites=buildSites(readCatalog());
   function check(html) {
     const head=html.split('</head>')[0];
+    assert.match(html,/<section class="measurement-preferences"[\s\S]*?<\/section>\s*<header>/);
+    assert.equal(html.split('class="measurement-preferences"').length,2);
     assert.match(head,/<template id="rnx-gtm">\s*<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-5W8WCR8K">/);
     assert.doesNotMatch(html.replace(/<template id="rnx-gtm">[\s\S]*?<\/template>/,''),/googletagmanager\.com|GTM-5W8WCR8K/);
     assert.equal(html.split('/google-measurement.js').length,2);

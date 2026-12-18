@@ -21,17 +21,23 @@ window.rnxSource=()=>{
 const attributionKeys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','gclid','gbraid','wbraid','dclid','gad_campaignid','gad_source','fbclid'];
 const referral=incoming.get("davet");
 const hasReferral=/^D[A-F0-9]{10}$/.test(referral);
+// Only carry campaign parameters to our own public services. Consent is handled separately.
+function serviceDestination(href) {
+  const url = new URL(href, location.href);
+  if (url.origin !== location.origin && !(url.protocol === 'https:' &&
+      /(^|\.)rnxyardim\.com$/.test(location.hostname) &&
+      /^[a-z0-9-]+\.rnxyardim\.com$/.test(url.hostname))) return url;
+  if (hasReferral) url.searchParams.set('davet',referral);
+  if (channel) url.searchParams.set('kaynak',channel);
+  for (const key of attributionKeys) {
+    const value = incoming.get(key);
+    if (value && value.length <= 180) url.searchParams.set(key,value);
+  }
+  return url;
+}
 if (hasReferral || channel || attributionKeys.some(key=>incoming.has(key))) {
-  for (const link of document.querySelectorAll('a[href^="/"]')) {
-    const url = new URL(link.href);
-    if (url.origin !== location.origin) continue;
-    if (hasReferral) url.searchParams.set("davet",referral);
-    if (channel) url.searchParams.set('kaynak',channel);
-    for (const key of attributionKeys) {
-      const value = incoming.get(key);
-      if (value && value.length <= 180) url.searchParams.set(key,value);
-    }
-    link.href = url.href;
+  for (const link of document.querySelectorAll('a[href^="/"], a[data-destination], a[data-item], a[data-partner], a.partner-link, .service-directory a, .coverage a')) {
+    link.href = serviceDestination(link.href).href;
   }
 }
 

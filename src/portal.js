@@ -54,7 +54,7 @@ export function renderPortal(sites){
       const host=choices.get(r.id+'/'+s.id);
       return host?`<a data-destination="${s.id}" href="https://${host}/">${s.name}${icon('arrow')}</a>`:'';
     }).join('')}</div></details>`).join('');
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8">${googleTagHead}<meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8">${googleTagHead}<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
   <title>${title}</title><meta name="description" content="${description}"><link rel="canonical" href="${url}">
   <meta property="og:locale" content="tr_TR"><meta property="og:type" content="website"><meta property="og:title" content="${title}">
   <meta property="og:site_name" content="RNX Yardım"><meta property="og:url" content="${url}"><meta property="og:description" content="${description}">
@@ -66,8 +66,9 @@ export function renderPortal(sites){
   ${measurementScripts}<script src="/portal.js" defer></script></head>
   <body class="portal" data-page-type="home" data-publication="rnx-yardim" data-service="genel" data-region="adana-mersin">
   <a class="skip" href="#hizmetler">Hizmetlere geç</a>
+  ${preferencePanel}
   <header><div class="wrap portal-top">${portalLogo}
-    <nav aria-label="Ana menü"><a href="#hizmetler">Hizmetler</a><a href="/taleplerim/">Taleplerim</a><a href="/is-ortagi/">İş ortağı olun ${icon('arrow')}</a></nav>
+    <nav aria-label="Ana menü"><a href="#hizmetler">Hizmetler</a><a href="/taleplerim/">Taleplerim</a><a data-partner href="${partner}">İş ortağı olun ${icon('arrow')}</a><a href="/is-ortagi/">Ortak girişi</a></nav>
     <a class="portal-tel" href="${tel}">${icon('phone')}${number}</a>
   </div></header>
   <main>
@@ -75,38 +76,36 @@ export function renderPortal(sites){
       <img class="welcome-image" src="${portalImage}" width="1536" height="1024" fetchpriority="high" alt="Servis aracının yanında telefonuyla bekleyen teknisyen">
       <div class="wrap"><div class="welcome-content">
         <p class="service-area">${icon('pin')}Adana ve Mersin</p>
-        <h1>Nasıl yardımcı<br><em>olabiliriz?</em></h1>
-        <p class="summary">Yolda, evde veya iş yerinde ihtiyacınız olan hizmeti seçin. Dilerseniz bizi arayın ya da WhatsApp’tan yazın.</p>
-        <div class="welcome-actions"><a class="portal-call" href="${tel}">${icon('phone')}Yardım hattını ara</a>
-          <a class="portal-chat" href="${whatsapp}" data-contact="whatsapp_click">${icon('chat')}WhatsApp’tan yaz</a></div>
+        <h1>Nasıl yardımcı <em>olabiliriz?</em></h1>
+        <form id="guide" hidden>
+          <label for="issue" class="sr-only">Hangi hizmeti seçmeliyim?</label>
+          <div>${icon('search')}<input id="issue" type="search" placeholder="Örn. Seyhan çekici" required maxlength="260"><button>Hizmet bul</button></div>
+          <label class="opt-ai"><input type="checkbox" id="use-ai"> Cloudflare AI ile ara. Kişisel bilgi yazmayın.</label>
+          <p id="suggestion" role="status"></p>
+        </form>
       </div></div>
-    </section>
-    <section class="wrap quick">
-      <div class="account-links"><a href="/taleplerim/">Taleplerim ${icon('arrow')}</a><a href="/is-ortagi/">İş ortağı paneli ${icon('arrow')}</a><button hidden id="install">Telefona yükle</button></div>
-      <form id="guide" hidden>
-        <label for="issue">Hangi hizmeti seçmeliyim?</label>
-        <div><input id="issue" placeholder="Örn. Arabam çalışmıyor, Seyhan’dayım" required maxlength="260"><button>Hizmet bul</button></div>
-        <label class="opt-ai"><input type="checkbox" id="use-ai"> Sorumu Cloudflare yapay zekâ modeliyle incele. Kişisel bilgi yazmayın.</label>
-        <p id="suggestion" role="status"></p>
-      </form>
     </section>
     <section id="hizmetler" class="wrap portal-catalog">
       <div class="catalog-head"><h2>Hizmetlerimiz</h2>
         <label class="location-choice" hidden>${icon('pin')}<select aria-label="Hizmet bölgenizi seçin">${regions.map(r=>`<option value="${r.id}">${escape(regionName(r))}</option>`).join('')}</select>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></label></div>
-      <div class="locate-region" hidden><button type="button">${icon('locate')}Konumumdan bölgeyi bul</button><span role="status"></span></div>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></label>
+      <div class="locate-region" hidden><button type="button" aria-label="Konumumdan bölgeyi bul" title="Konumumdan bölgeyi bul">${icon('locate')}<span>Konumumu kullan</span></button></div>
+        <p id="region-status" role="status"></p>
+      </div>
       <div class="service-filters" hidden role="group" aria-label="Hizmet türü"><button type="button" aria-pressed="true" data-group="all">Tümü</button>${groups}</div>
       <div class="service-grid">${cards}</div>
       <p class="portal-help">Hangi hizmeti seçeceğinizden emin değil misiniz? <a href="${tel}">Bizi arayın, birlikte belirleyelim. ${icon('arrow')}</a></p>
     </section>
     <section id="bolgeler" class="portal-areas"><div class="wrap area-grid">
-      <div><h2>Hizmet bölgeleri</h2><p>Bulunduğunuz bölgeyi açarak doğrudan o bölgenin hizmet sayfasına gidebilirsiniz.</p></div>
+      <div><h2>Hizmet bölgeleri</h2><p>RNX Yardım, Adana ve Mersin’de yol yardımı, ev ve iş yeri servisi ile sanayi bakım taleplerini tek merkezden alır.</p>
+        <p>İşin yapılacağı bölgeyi seçin. İlgili hizmet sayfasından teklif isteyin veya çekici için yol mesafesine göre fiyat alın.</p>
+        <a class="text-link" href="/taleplerim/">Taleplerimi takip et ${icon('arrow')}</a></div>
       <div>${regionalList}</div>
     </div></section>
     <section class="wrap feedback-list" hidden></section>
     <aside class="wrap partner-promo"><div>${icon('tow')}<div><h2>Çekiciniz veya firmanız mı var?</h2><p>Adana ve Mersin’de RNX Yardım ağına katılın.</p></div></div>
-      <a href="${partner}">İş ortaklığına başvur ${icon('arrow')}</a></aside>
+      <a data-partner href="${partner}">İş ortaklığına başvur ${icon('arrow')}</a></aside>
   </main>
-  <footer><div class="wrap foot">${portalLogo}<span>Adana ve Mersin</span><a href="${tel}">${icon('phone')}${number}</a><a href="${whatsapp}" data-contact="whatsapp_click">${icon('chat')}WhatsApp</a>${preferenceButton}</div></footer>
-  ${preferencePanel}${contactBar(contact)}</body></html>`;
+  <footer><div class="wrap foot">${portalLogo}<span>Adana ve Mersin</span><a href="${tel}">${icon('phone')}${number}</a><a href="${whatsapp}" data-contact="whatsapp_click">${icon('chat')}WhatsApp</a><button hidden id="install">Telefona yükle</button>${preferenceButton}</div></footer>
+  ${contactBar(contact)}</body></html>`;
 }
