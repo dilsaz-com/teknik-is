@@ -100,6 +100,7 @@
       stop.unavailable=!data.nearby;
       stop.label=data.nearby?.slice(0,240)||'Harita noktası';
       sync(which);
+      if(calculator&&which==='from'&&activeFrame?.contactReady)sendContact();
     });
   }
   // The modal owns a draft. Only the confirmation button can replace a form value.
@@ -479,11 +480,40 @@
     refresh();
   };
   resumeBank.onclick=()=>change('durum',resumeBank.dataset.attempt);
+  function checkoutDetails(){
+    const details={};
+    if(checkoutPhone)details.phone=checkoutPhone;
+    const pickup=stops.from?.label?.trim();
+    if(pickup&&!stops.from.resolving&&!stops.from.unavailable&&
+       !['Harita noktası','Cihaz konumu'].includes(pickup)&&
+       !/^[+-]?\d+(?:\.\d+)?\s*[,;]\s*[+-]?\d+(?:\.\d+)?$/.test(pickup)){
+      details.address=pickup;
+    }
+    return details;
+  }
+  function sendContact(){
+    frame.contentWindow.postMessage({type:'rnx.tow.contact',id:activeFrame.id,...checkoutDetails()},activeFrame.origin);
+  }
+  // A separate tab has no opener. Hand it the same editable values via a
+  // render-only POST so personal details never become part of the link.
+  el('[data-bank-link]').addEventListener('click',event=>{
+    if(!activeFrame?.open||activeFrame.origin!=='https://payment.rnxyardim.com')return;
+    event.preventDefault();
+    const tab=document.createElement('form');
+    tab.action=activeFrame.origin+'/pay/'+activeFrame.id+'/prefill';
+    tab.method='post';tab.target='_blank';tab.rel='noopener';
+    for(const [name,value] of Object.entries(checkoutDetails())){
+      const input=document.createElement('input');
+      input.type='hidden';input.name=name;input.value=value;tab.append(input);
+    }
+    document.body.append(tab);tab.submit();tab.remove();
+  });
   window.addEventListener('message',event=>{
     const data=event.data;
     if(!activeFrame||event.source!==frame.contentWindow||event.origin!==activeFrame.origin||data?.id!==activeFrame.id)return;
-    if(data.type==='rnx.tow.ready'&&checkoutPhone){
-      event.source.postMessage({type:'rnx.tow.contact',id:activeFrame.id,phone:checkoutPhone},activeFrame.origin);
+    if(data.type==='rnx.tow.ready'){
+      activeFrame.contactReady=true;
+      sendContact();
     }else if(data.type==='rnx.tow.size'&&Number.isInteger(data.height)&&data.height>0){
       // Allow the full bank form (up to 3000px) plus the RNX summary.
       frame.height=String(Math.min(4096,Math.max(240,data.height)));
@@ -528,6 +558,7 @@
     const message=messages[state]||'Ödeme durumu kontrol ediliyor.';
     if(result.textContent!==message)result.textContent=message;
     setFrame(paused?null:r.url);card.hidden=Boolean(r.url)||controls.hidden;later.hidden=controls.hidden;
+    if(activeFrame)activeFrame.open=state==='open';
     hideBank.hidden=state!=='pending'||!activeFrame;
     resumeBank.hidden=!paused;
     resumeBank.dataset.attempt=paused?r.url.slice(-32):'';
