@@ -22,7 +22,10 @@ test('Yerel müşteri soruları, yanıtları ve örnekler kendi hizmet sayfalar�
     const photo = html('/instagram/');
     assert.ok(photo.includes('Örnek mesaj') && photo.includes(escape(customer.example)),host);
     assert.ok(!photo.includes(encodeURIComponent(customer.example)),host);
-    assert.ok(html('/landingpage/').includes(escape(customer.agreement)),host);
+    const landing=html('/landingpage/');
+    assert.ok(landing.includes(escape(customer.agreement)),host);
+    const hints=Array.from(landing.matchAll(/<input data-note-label="[^"]+"[^>]*placeholder="Örn\. ([^"]+)"/g),match=>match[1]);
+    assert.deepEqual(hints,site.publication.fieldGuide.noteExamples.filter(Boolean).map(escape),host);
     const hub = site.publication.domain === site.hubDomain;
     if (hub) assert.ok(html('/bolgeler/').includes('id="hizmet-kapsami"'),host);
   }

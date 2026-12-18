@@ -1,6 +1,7 @@
 const chars = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' };
 export const escape = value => String(value).replace(/[&<>"']/g, c => chars[c]);
 const paths = {
+  camera: '<path d="M3 7h3l2-3h8l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/>',
   phone: '<path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-4.6-2-1.8 2a13.2 13.2 0 0 1-7.6-7.6l2-1.8L7 3Z"/>',
   chat: '<path d="M20.6 11.6a8.7 8.7 0 0 1-12.8 7.7L3 20.7l1.4-4.6a8.7 8.7 0 1 1 16.2-4.5Z"/><path d="M9 7.2c-.8.2-1 1.2-.6 2.5 1 3 3.3 5.2 6 5.4.9 0 1.4-.5 1.7-1.6l-2-1.1-.9.9c-1.4-.6-2.6-1.8-3.2-3.1l.8-.9-1-2.1Z" fill="currentColor" stroke-width=".6"/>',
   pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/>',

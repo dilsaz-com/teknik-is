@@ -203,12 +203,34 @@ if(inquiry){
   const key='rnx-draft:'+location.pathname,field=name=>inquiry.elements.namedItem(name);
   const fields=['name','phone','email','area','message','detail0','detail1'];
   const attachment=inquiry.querySelector('[type=file]');
+  const removeFile=inquiry.querySelector('[data-remove-file]');
+  const fileStatus=inquiry.querySelector('#media-status');
+  const pickTitle=inquiry.querySelector('[data-pick-title]');
+  const consentHint=document.createElement('span');
+  consentHint.className='renew-ai';
+  consentHint.textContent='Yapay zekâ desteği için tekrar onay verin.';
+  field('ai').addEventListener('change',()=>consentHint.remove());
   attachment.parentElement.hidden=false;
-  attachment.onchange=()=>{
+  function showAttachment(file){
     delete inquiry.dataset.upload;
-    if(attachment.files.length)field('ai').checked=false;
-    attachment.setCustomValidity(attachment.files[0]?.size>4194304?'En fazla 4 MB yüklenebilir.':'');
-  };
+    const tooLarge=file?.size>4194304;
+    const newConsent=file&&field('ai').checked;
+    if(newConsent)field('ai').checked=false;
+    attachment.setCustomValidity(tooLarge?'En fazla 4 MB yüklenebilir.':'');
+    if(!removeFile)return;
+    // Show the selection locally. The file is sent only after the request is accepted.
+    removeFile.hidden=!file;
+    pickTitle.textContent=file?'Dosyayı değiştir':'Fotoğraf veya video ekle';
+    fileStatus.classList.toggle('file-error',tooLarge);
+    fileStatus.textContent=tooLarge?'4 MB veya daha küçük bir dosya seçin.':file?.name||'';
+    if(newConsent&&!tooLarge)fileStatus.append(consentHint);
+  }
+  attachment.onchange=()=>showAttachment(attachment.files[0]);
+  removeFile?.addEventListener('click',()=>{
+    attachment.value='';
+    showAttachment();
+    attachment.focus();
+  });
   const notice=document.createElement('p');
   notice.className='use-note';
   const clear=document.createElement('button');
@@ -238,7 +260,7 @@ if(inquiry){
       sessionStorage.setItem(key,JSON.stringify(draft));expire=setTimeout(remove,1800000);
     }catch{notice.hidden=true;}
   });
-  inquiry.addEventListener('reset',()=>{remove();attachment.setCustomValidity('');delete inquiry.dataset.upload;});
+  inquiry.addEventListener('reset',()=>{remove();showAttachment();});
   clear.onclick=()=>{inquiry.reset();field('name').focus();};
   if(incoming.get('ara')==='1'){
     field('callback').checked=true;

@@ -23,6 +23,11 @@
         "Damlanın ilk görüldüğü yer",
         "Dolap içine erişim"
       ],
+      "noteExamples": [
+        "Bu sabah",
+        "Sifonun altı",
+        "Dolap boş, erişim kolay"
+      ],
       "customer": {
         "question": "Lavabonun altı ıslak. İlk neyi söylemeliyim?",
         "answer": "Suyu ilk nerede gördüğünüzü tarif edin. Musluk açılınca ortaya çıkan damla ile kullanılmayan dolapta yeniden oluşan birikinti farklı bağlantıların incelenmesini gerektirebilir.",
@@ -55,6 +60,11 @@
         "Etkilenen oda",
         "Başlangıç zamanı",
         "Armatüre erişim yüksekliği"
+      ],
+      "noteExamples": [
+        "Oturma odası",
+        "Dün akşam",
+        "Yaklaşık 2,6 metre"
       ],
       "customer": {
         "question": "Sadece bir odanın ışığı yanmıyorsa nasıl talep açarım?",
@@ -89,6 +99,11 @@
         "Marş sesi",
         "Anahtara erişim"
       ],
+      "noteExamples": [
+        "Dün öğlen",
+        "Tek tık duyuluyor",
+        "Anahtar yanımda"
+      ],
       "customer": {
         "question": "Park ettiğim araç çalışmıyor. Yardım isterken ne söylemeliyim?",
         "answer": "Aracın bulunduğu katı veya sokağı, gösterge ışıklarının durumunu ve aracın servise gitmesi gerekip gerekmediğini anlatın. Kesin arıza adı vermeniz gerekmez.",
@@ -121,6 +136,11 @@
         "Güncel kilometre",
         "Son kayıtlı bakım",
         "Onay verecek kişi"
+      ],
+      "noteExamples": [
+        "18.500 km",
+        "15.000 km’de yağ değişimi",
+        "Motorun sahibi"
       ],
       "customer": {
         "question": "Önceki bakımın ayrıntılarını bilmiyorum. Randevu alabilir miyim?",
@@ -155,6 +175,11 @@
         "Görüldüğü an",
         "Model yılı"
       ],
+      "noteExamples": [
+        "Sarı motor simgesi",
+        "Seyir sırasında",
+        "2021"
+      ],
       "customer": {
         "question": "Gösterge ışığının ne anlama geldiğini bilmiyorum. Ne söyleyebilirim?",
         "answer": "Simgenin rengini, şeklini ve varsa ekrandaki yazıyı olduğu gibi aktarın. Marka ve model bilgisi aynı simgenin doğru yorumlanmasına yardım eder.",
@@ -187,6 +212,11 @@
         "Alış konumu",
         "Servisin teslim kapısı",
         "Anahtar teslim düzeni"
+      ],
+      "noteExamples": [
+        null,
+        null,
+        "Anahtar güvenlikte"
       ],
       "customer": {
         "question": "Aracı servise göndereceğim. Çekiciye ne bilgisi vereyim?",
@@ -227,6 +257,11 @@
         "Sürücüyle buluşma",
         "Motorun modeli"
       ],
+      "noteExamples": [
+        null,
+        "Benzinlik girişinde",
+        "PCX 125"
+      ],
       "customer": {
         "question": "Yolda kalan motosiklet için sadece bulunduğum konumu mu vermeliyim?",
         "answer": "Alım noktasını ve biliniyorsa götürüleceği servisi ayrı gönderin. Siz güvenli bir yerde bekliyorsanız araçla aranızdaki konumu da belirtin.",
@@ -260,6 +295,11 @@
         "Etkilenen musluklar",
         "Sıcak ve soğuk arasındaki fark",
         "Dairenin katı"
+      ],
+      "noteExamples": [
+        "Mutfak ve banyo",
+        "Sıcak su daha az akıyor",
+        "4. kat"
       ],
       "customer": {
         "question": "Duşta sıcak su ince akıyor. Musluk değişmeli mi?",
@@ -295,6 +335,11 @@
         "Ortak alanın durumu",
         "Son normal kullanım"
       ],
+      "noteExamples": [
+        "Toroslar, B blok",
+        "Merdiven ışığı yanıyor",
+        "Bu sabah saat 08.00"
+      ],
       "customer": {
         "question": "Elektrik yalnız benim dairemde mi kesildi, bunu nasıl anlatırım?",
         "answer": "Merdiven ışığı ve komşu dairelerdeki durum hakkında bildiğinizi aktarın. Yaygın kesintide dağıtım şirketinin duyurusu da ilk görüşmeyi yönlendirir.",
@@ -328,6 +373,11 @@
         "Bulunduğunuz ilçe",
         "Seyir yönü",
         "Ulaşılabilir bekleme noktası"
+      ],
+      "noteExamples": [
+        null,
+        "Tarsus yönü",
+        "Dinlenme tesisi girişi"
       ],
       "customer": {
         "question": "Bölünmüş yolda gönderdiğim konum karşı şeritte görünüyorsa ne yapayım?",
@@ -366,6 +416,11 @@
         "Son bakım kilometresi",
         "Bırakma ve teslim günleri"
       ],
+      "noteExamples": [
+        "2022",
+        "8.000 km",
+        "Salı bırakıp cuma alırım"
+      ],
       "customer": {
         "question": "Motosikleti hangi gün bırakabileceğimi baştan söylemeli miyim?",
         "answer": "Motoru kullandığınız günleri ve serviste kalabileceği süreyi belirtin. Parça ve işlem süresi incelendikten sonra teslim günü görüşülür.",
@@ -399,6 +454,11 @@
         "Ekran yazısı",
         "Yanıp sönme durumu",
         "Eşlik eden belirti"
+      ],
+      "noteExamples": [
+        "ABS",
+        "Sabit yanıyor",
+        "Başka belirti yok"
       ],
       "customer": {
         "question": "Uyarı sürüşte görünüp sonra kaybolduysa talep açılır mı?",
@@ -434,6 +494,11 @@
         "Alım koşulları",
         "Teslim saat aralığı"
       ],
+      "noteExamples": [
+        "Mezitli’den Akdeniz’e",
+        "Açık otopark",
+        "14.00–16.00"
+      ],
       "customer": {
         "question": "İki ilçe arasında araç taşıma fiyatı için ne gerekir?",
         "answer": "İki konumu ve araç modelini yazın. Kapalı otopark, dar yol veya rampa varsa mesafeyle birlikte değerlendirilir.",
@@ -467,6 +532,11 @@
         "İlçe ve bulvar",
         "Seyir yönü",
         "Motor tipi ve yük"
+      ],
+      "noteExamples": [
+        null,
+        "Mezitli yönü",
+        "Scooter, arka çantalı"
       ],
       "customer": {
         "question": "Bulvarın öbür tarafına konum işareti düşüyorsa ne yazayım?",
@@ -505,6 +575,11 @@
         "Islak alanın sınırı",
         "Bahçeye giriş noktası"
       ],
+      "noteExamples": [
+        "Kilit parke",
+        "Musluktan duvara kadar",
+        "Evin sağındaki demir kapı"
+      ],
       "customer": {
         "question": "Bahçede tek bir yer hep ıslak kalıyorsa neyi tarif etmeliyim?",
         "answer": "Sulama günüyle kuru günler arasındaki farkı ve ıslaklığın yerini anlatın. Toprağı açtırmadan önce hangi bölümün inceleneceğini görüşebilirsiniz.",
@@ -539,6 +614,11 @@
         "Çalışan aydınlatma",
         "Dükkâna giriş saati"
       ],
+      "noteExamples": [
+        "Kasa ve paketleme alanı",
+        "Tavan ışıkları yanıyor",
+        "09.00’dan sonra"
+      ],
       "customer": {
         "question": "Dükkânın birkaç prizi çalışmıyor. Fotoğraf gerekli mi?",
         "answer": "Hangi bölümün etkilendiğini ve orada kullanılan cihazları söylemek yeterlidir. Priz kapağını açmadan ve arızayı yeniden denemeden bildirin.",
@@ -572,6 +652,11 @@
         "Son kavşak",
         "Uyarının ne zaman çıktığı",
         "Aracın durduğu alan"
+      ],
+      "noteExamples": [
+        "Sanayi kavşağı",
+        "Kavşaktan çıkınca",
+        null
       ],
       "customer": {
         "question": "Uyarı ışığıyla duran otomobil için hangi bilgi gerekir?",
@@ -610,6 +695,11 @@
         "Son değişen parçalar",
         "Kullanılamayacağı gün"
       ],
+      "noteExamples": [
+        "Günde 35 km",
+        "Yağ ve hava filtresi",
+        "Pazar günü"
+      ],
       "customer": {
         "question": "İşe gidip geldiğim motosikletin bakımını nasıl planlarım?",
         "answer": "Günlük kullanım mesafesini ve en son hangi bakımın yapıldığını söyleyin. Belirtileri yoğun kullanımda mı ilk çalıştırmada mı fark ettiğinizi ekleyin.",
@@ -643,6 +733,11 @@
         "İlk çalıştırmadan geçen süre",
         "Stop anındaki koşul",
         "Daha önceki tekrarlar"
+      ],
+      "noteExamples": [
+        "Yaklaşık 15 dakika",
+        "Işıkta beklerken",
+        "Bu hafta iki kez"
       ],
       "customer": {
         "question": "Isındıktan sonra duran motosiklet için hangi bilgi işe yarar?",
@@ -678,6 +773,11 @@
         "Yükleme için boş alan",
         "Serviste teslim kişisi"
       ],
+      "noteExamples": [
+        "2 numaralı saha kapısı",
+        "Girişte 8 metre boşluk",
+        "Servis danışmanı"
+      ],
       "customer": {
         "question": "İşletme sahasından araç alımında kimin hazır olması gerekir?",
         "answer": "Güvenlik kapısını açacak kişiyi ve aracı teslim etmeye yetkili kişiyi belirleyin. İçerideki araç yolunu saha sorumlusu tarif edebilir.",
@@ -711,6 +811,11 @@
         "Yol yönü",
         "Görülen zincir belirtisi",
         "Teslim servisi"
+      ],
+      "noteExamples": [
+        "Ceyhan merkez yönü",
+        "Zincir dişliden çıkmış",
+        null
       ],
       "customer": {
         "question": "Zincir sorunu fark ettim. Yardım için hangi bilgi yeterli?",
@@ -749,6 +854,11 @@
         "Duvar bağlantısının görünürlüğü",
         "Avlu kapısının sokağı"
       ],
+      "noteExamples": [
+        "Dipten damlıyor",
+        "Sıva altında",
+        "Okulun arka sokağı"
+      ],
       "customer": {
         "question": "Bahçe musluğu kapalıyken damlıyorsa neyi göstermeliyim?",
         "answer": "Damlanın musluğun ağzından mı, duvara bağlandığı yerden mi geldiğini uzaktan tarif edebilirsiniz. Parçayı sökmek gerekmez.",
@@ -783,6 +893,11 @@
         "Tavan yüksekliği",
         "Sevkiyat saatleri"
       ],
+      "noteExamples": [
+        "B sırası, 3. raf",
+        "Yaklaşık 6 metre",
+        "08.00–11.00"
+      ],
       "customer": {
         "question": "Depoda tek bir aydınlatma sırası söndüyse ne yazmalıyım?",
         "answer": "Koridor veya raf sırasını adlandırın. Aynı sıradaki tüm lambaların mı yoksa aralıklı lambaların mı söndüğünü zeminden gözlemleyebilirsiniz.",
@@ -816,6 +931,11 @@
         "Gidilen yön",
         "Araç ve kişi konumu",
         "Giriş yolunun adı"
+      ],
+      "noteExamples": [
+        "Tarsus yönü",
+        null,
+        "İstasyon yolu"
       ],
       "customer": {
         "question": "Yol kenarındaki aracımı ekip kolayca nasıl bulur?",
@@ -854,6 +974,11 @@
         "Son gözlenen belirti",
         "Servise ulaşım"
       ],
+      "noteExamples": [
+        "Arka teker",
+        "Frende sürtme sesi",
+        "Çekiciyle gelecek"
+      ],
       "customer": {
         "question": "Lastik ve fren için servis talebine ne yazayım?",
         "answer": "Hangi tekerlekte ne fark ettiğinizi söyleyin. Fren veya lastikle ilgili güvenlik endişesi varsa belirtiyi denemek için motosikleti kullanmayın.",
@@ -888,6 +1013,11 @@
         "Ekrandaki değişim",
         "Son başarılı çalıştırma"
       ],
+      "noteExamples": [
+        "Marşta tek tık",
+        "Ekran karardı",
+        "Dün sabah"
+      ],
       "customer": {
         "question": "Gösterge yanıyor ama marş tepki vermiyor. Ne yazmalıyım?",
         "answer": "Gösterge ışıklarının durumunu ve son denemede ses duyulup duyulmadığını hatırladığınız kadarıyla anlatın. Elektrik bağlantılarını sökmeniz gerekmez.",
@@ -921,6 +1051,11 @@
         "Kapı açıklığı",
         "Kapı sonrası dönüş",
         "Teslim adresi"
+      ],
+      "noteExamples": [
+        "3,5 metre",
+        "Girişten hemen sonra sağa",
+        null
       ],
       "customer": {
         "question": "Araç bahçe kapısının arkasındaysa nasıl çekici isterim?",
@@ -959,6 +1094,11 @@
         "Zemin ve yol tarafı",
         "Araçla buluşma"
       ],
+      "noteExamples": [
+        "Arka teker",
+        "Sağda asfalt cep",
+        "Marketin yan otoparkı"
+      ],
       "customer": {
         "question": "Lastiği inen motosikleti yol kenarından aldırabilir miyim?",
         "answer": "Hangi lastiğin etkilendiğini ve motosikletin güvenle erişilebildiği noktayı bildirin. Sürerek başka bir konuma götürmeden yardım isteyin.",
@@ -992,6 +1132,11 @@
         "Etkilenen ikinci gider",
         "Suyun bekleme süresi",
         "Tezgâh altına erişim"
+      ],
+      "noteExamples": [
+        "Bulaşık makinesi gideri",
+        "Yaklaşık 2 dakika",
+        "Alt raf çıkarılabiliyor"
       ],
       "customer": {
         "question": "Mutfak lavabosu geç boşalıyor. Sadece mutfak mı kontrol edilir?",
@@ -1027,6 +1172,11 @@
         "Etkilenen odalar",
         "İlk gözlenen belirti"
       ],
+      "noteExamples": [
+        "Su ısıtıcısı",
+        "Mutfak ve salon",
+        "Işıklar söndü"
+      ],
       "customer": {
         "question": "Bir cihaz çalışınca elektrik kesiliyorsa hangi bilgi işe yarar?",
         "answer": "Son kesinti sırasında açık olan cihazı ve hangi odaların etkilendiğini yazın. Aynı durumu yeniden oluşturmak için cihazı çalıştırmayın.",
@@ -1060,6 +1210,11 @@
         "Kat veya bölüm",
         "Giriş tabelasındaki sınır",
         "Gösterge uyarısı"
+      ],
+      "noteExamples": [
+        "B blok, eksi 1",
+        "En fazla 2,10 m",
+        "Akü simgesi"
       ],
       "customer": {
         "question": "Araç otoparkta kaldıysa sokak adresi yeterli mi?",
@@ -1095,6 +1250,11 @@
         "Belgesiz bilgiler",
         "İlk kontrol beklentisi"
       ],
+      "noteExamples": [
+        "Yağ ve filtre değişimi",
+        "Lastikler yeni denildi",
+        "Fren ve lastik kontrolü"
+      ],
       "customer": {
         "question": "Yeni aldığım ikinci el motosikletin ilk bakımında ne sorulur?",
         "answer": "Bilinen kilometreyi, elinizdeki kayıtları ve satıcının bildirdiği son işlemleri aktarın. Bilmediğiniz bakım kalemleri açıkça yazılabilir.",
@@ -1128,6 +1288,11 @@
         "Sesin tarifi",
         "Rölanti veya hareket",
         "Son bakım ile ilişkisi"
+      ],
+      "noteExamples": [
+        "Metalik tıkırtı",
+        "Yalnızca rölantide",
+        "Bakımdan iki gün sonra"
       ],
       "customer": {
         "question": "Motosikletten yeni bir ses duyduğumda kaydını göndermeli miyim?",
@@ -1163,6 +1328,11 @@
         "Araç yönü",
         "Park sırasındaki boşluk"
       ],
+      "noteExamples": [
+        "Fırının yan sokağı",
+        "Önü caddeye dönük",
+        "Önde 1 m, arkada 2 m"
+      ],
       "customer": {
         "question": "Dar sokakta büyük araç dönemiyor. Yine de alım planlanır mı?",
         "answer": "Sokak girişini, park edilmiş araçları ve güvenli yanaşma yerini tarif edin. Uygun araç ve yöntem konum bilgisine göre değerlendirilir.",
@@ -1196,6 +1366,11 @@
         "Anahtara erişim",
         "Gidonun bilinen durumu",
         "Servis kabul saati"
+      ],
+      "noteExamples": [
+        "Yedek anahtar evde",
+        "Gidon kilitli",
+        "17.00’ye kadar"
       ],
       "customer": {
         "question": "Servise götürülecek motosiklet kilitliyse ne hazırlamalıyım?",
@@ -1231,6 +1406,11 @@
         "İlk fark edilen saat",
         "Üst kata erişim"
       ],
+      "noteExamples": [
+        "Banyo tavanı",
+        "Sabah 07.30",
+        "Komşu öğleden sonra evde"
+      ],
       "customer": {
         "question": "Tavandaki leke için alt daireden talep açabilir miyim?",
         "answer": "Lekenin bulunduğu odayı, ıslaklığın ne zaman arttığını ve üst kata erişim olup olmadığını yazın. İz tek başına kaynağı göstermez.",
@@ -1264,6 +1444,11 @@
         "Armatürün yeri",
         "Etkilenen diğer ışıklar",
         "Ortak alan yetkilisi"
+      ],
+      "noteExamples": [
+        "Bina girişinde sağda",
+        "Balkon ışığı da sönük",
+        "Apartman yöneticisi"
       ],
       "customer": {
         "question": "Balkonda ışık yok. Daireden mi, yönetimden mi talep açılır?",
@@ -1299,6 +1484,11 @@
         "Bariyer erişimi",
         "Garaj katı"
       ],
+      "noteExamples": [
+        "Solda bir araçlık yer",
+        "Güvenlik açabiliyor",
+        "Eksi 2"
+      ],
       "customer": {
         "question": "Kapalı garajda otomobile nasıl ulaşılacağını tarif etmeli miyim?",
         "answer": "Garaj kapısı, rampa ve aracın önündeki boşluğu bildirin. Araç çıkarılacaksa doğrudan yanına yaklaşmanın mümkün olup olmadığı önemlidir.",
@@ -1332,6 +1522,11 @@
         "Scooter modeli",
         "Titreşimin zamanı",
         "Son aktarma kaydı"
+      ],
+      "noteExamples": [
+        "NMAX 155",
+        "Yalnızca kalkışta",
+        "12.000 km’de kayış değişti"
       ],
       "customer": {
         "question": "Scooter ilk kalkışta titriyorsa nasıl tarif etmeliyim?",
@@ -1367,6 +1562,11 @@
         "Marşın son tepkisi",
         "Son normal başlama tarihi"
       ],
+      "noteExamples": [
+        "Üç gün",
+        "Yavaş döndü",
+        "Geçen pazartesi"
+      ],
       "customer": {
         "question": "Bir süre bekleyen motosiklet geç çalışıyorsa ne bildirilir?",
         "answer": "Son sorunsuz kullanım gününü ve ne kadar beklediğini söyleyin. İlk denemede gördüğünüz ışıklar veya duyduğunuz ses varsa ekleyin.",
@@ -1401,6 +1601,11 @@
         "Garaj levhası",
         "Park katı ve yönü"
       ],
+      "noteExamples": [
+        "Plaka önceden bildiriliyor",
+        "Yükseklik sınırı 2,20 m",
+        "Eksi 1, rampanın sağı"
+      ],
       "customer": {
         "question": "Site otoparkında bariyer varsa nasıl adres vermeliyim?",
         "answer": "Site adının yanında kullanılacak güvenlik kapısını, blok ve park yerini yazın. Bariyerin ziyarete izin verdiği saati de paylaşın.",
@@ -1434,6 +1639,11 @@
         "Motosikletin yeri",
         "Araç giriş noktası",
         "Aradaki geçiş"
+      ],
+      "noteExamples": [
+        null,
+        "Arka otopark kapısı",
+        "Dar bir yaya yolu var"
       ],
       "customer": {
         "question": "Yaya yoluna yakın motosiklet için buluşma nasıl planlanır?",
@@ -1472,6 +1682,11 @@
         "Komşu dükkânlardan bilgi",
         "Ortak alana erişim"
       ],
+      "noteExamples": [
+        "Arka lavabonun gideri",
+        "Yan dükkânda da taştı",
+        "Anahtar görevlide"
+      ],
       "customer": {
         "question": "İş hanında birden fazla gider taşıyorsa kimi aramalıyım?",
         "answer": "Etkilenen dükkânları ve ortak alandaki en yakın gideri belirtin. Yönetimden hattın bulunduğu bölüme erişim isteyebilirsiniz.",
@@ -1506,6 +1721,11 @@
         "Normal çalışma saatleri",
         "Cephe yüksekliği"
       ],
+      "noteExamples": [
+        "Tabela yanmıyor",
+        "09.00–19.00",
+        "Yaklaşık 4 metre"
+      ],
       "customer": {
         "question": "Vitrin aydınlık ama tabela karanlık. Kimi çağırmalıyım?",
         "answer": "Tabela ile vitrin aydınlatmasının durumunu ayrı söyleyin. Tabelanın yüksekliği ve iş yerinin dış cephesine erişim koşulları hazırlığı değiştirir.",
@@ -1539,6 +1759,11 @@
         "Tek yön girişi",
         "Aracın konumu",
         "Bekleme noktası"
+      ],
+      "noteExamples": [
+        "Parkın yanındaki sokak",
+        null,
+        "Eczanenin önündeyim"
       ],
       "customer": {
         "question": "Tek yönlü sokakta aracın hangi tarafta olduğu önemli mi?",
@@ -1577,6 +1802,11 @@
         "Uygun servis aralığı",
         "Ek işlem onayı"
       ],
+      "noteExamples": [
+        "Vardiyada 90 km",
+        "Sabah 08.00–10.00",
+        "Önce beni arayın"
+      ],
       "customer": {
         "question": "Kurye motosikletini bakıma bırakmadan önce ne hazırlamalıyım?",
         "answer": "Haftalık kilometreyi ve boş kalabildiğiniz saatleri paylaşın. Sık kullanılan bir araçta geçmiş bakım kaydı yapılacak işlerin sırasını belirlemeye yardım eder.",
@@ -1610,6 +1840,11 @@
         "Uyarının zamanı",
         "Trafik koşulu",
         "Güvenli bekleme yeri"
+      ],
+      "noteExamples": [
+        "Yaklaşık 20 dakika sonra",
+        "Yoğun dur-kalk trafiği",
+        "Otoparkın içinde"
       ],
       "customer": {
         "question": "Trafikte sıcaklık uyarısı alan motosiklet için ne yapayım?",
@@ -1645,6 +1880,11 @@
         "Ön ve arka boşluk",
         "Servis giriş saati"
       ],
+      "noteExamples": [
+        "Sağda, durağın ilerisinde",
+        "Önde 2 m, arkada 1 m",
+        "09.00’dan itibaren"
+      ],
       "customer": {
         "question": "Cadde üzerindeki aracı servise teslim etmek için iki adres yeterli mi?",
         "answer": "Taşıma için adreslere ek olarak aracın yönü ve servis girişinin açık olduğu zamanı iletin. Servisin ana cadde kapısı araç kabul kapısından farklı olabilir.",
@@ -1678,6 +1918,11 @@
         "Model ve donanım",
         "Caddeye erişim",
         "Basamak veya dar geçiş"
+      ],
+      "noteExamples": [
+        "PCX 125, arka çantalı",
+        "Caddeye 30 metre",
+        "İki basamak var"
       ],
       "customer": {
         "question": "Dar sokaktan motosiklet taşınırken ekip nerede buluşur?",
@@ -1713,6 +1958,11 @@
         "Akışın zayıfladığı saatler",
         "Ortak alan için görüşülecek kişi"
       ],
+      "noteExamples": [
+        "C blok, 9. kat",
+        "Akşam 19.00–22.00",
+        "Site yöneticisi"
+      ],
       "customer": {
         "question": "Üst kattaki musluklar neden daha zayıf akıyor olabilir?",
         "answer": "Yalnız tek dairede mi, başka katlarda da mı aynı şikâyet olduğunu bildirin. Saatlere göre değişen akış önemli bir ipucudur.",
@@ -1747,6 +1997,11 @@
         "Aynı odadaki elektrik",
         "İç ünitenin yeri"
       ],
+      "noteExamples": [
+        "Ekranda E1 yazıyor",
+        "Işıklar çalışıyor",
+        "Salon kapısının üstü"
+      ],
       "customer": {
         "question": "Klima durdu. Önce elektrikçiyle mi görüşmeliyim?",
         "answer": "Ekranda bir uyarı olup olmadığını ve aynı bölümdeki diğer cihazların durumunu aktarın. Sabit hattın mı, cihazın mı inceleneceği bu bilgilerle görüşülebilir.",
@@ -1780,6 +2035,11 @@
         "Bulvar ve yön",
         "Son kavşak",
         "Aracın durduğu cep"
+      ],
+      "noteExamples": [
+        "Turgut Özal, batı yönü",
+        "Hastane kavşağı",
+        null
       ],
       "customer": {
         "question": "Bulvarda servis aracı karşı taraftan gelebilir mi?",
@@ -1818,6 +2078,11 @@
         "Son normal kullanım",
         "Görünen izler"
       ],
+      "noteExamples": [
+        "Dört ay",
+        "Geçen ekim",
+        "Arka lastik inmiş"
+      ],
       "customer": {
         "question": "Uzun süre kullanılmayan motosiklet için bakım istenebilir mi?",
         "answer": "Beklediği süreyi, kapalı ya da açık alanda kaldığını ve son çalıştığı tarihi söyleyin. Yola çıkmadan önce kontrol istediğinizi belirtin.",
@@ -1851,6 +2116,11 @@
         "Eğim ve yük",
         "Motor devrindeki değişim",
         "Ekran uyarısı"
+      ],
+      "noteExamples": [
+        "Dik yokuşta, iki kişi",
+        "Devir arttı, hız artmadı",
+        "Uyarı görünmedi"
       ],
       "customer": {
         "question": "Eğimde çekiş değiştiyse servise nasıl anlatılır?",
@@ -1886,6 +2156,11 @@
         "En alçak geçiş",
         "Aracın bulunduğu kat"
       ],
+      "noteExamples": [
+        "Dik rampa, sola dönüş",
+        "2,05 metre",
+        "Eksi 2"
+      ],
       "customer": {
         "question": "Rampalı garajdan araç alımı nasıl değerlendirilir?",
         "answer": "Rampanın yönünü, girişteki yükseklik sınırını ve dönüş noktasını bildirin. Bu bilgiler garaj içi erişim için hangi ekipmanın gerektiğini belirler.",
@@ -1919,6 +2194,11 @@
         "Giriş izni",
         "Kat veya avlu",
         "Rampalar ve basamaklar"
+      ],
+      "noteExamples": [
+        "Güvenliğe haber verildi",
+        "Arka avlu",
+        "Kısa rampa, basamak yok"
       ],
       "customer": {
         "question": "Motosiklet site otoparkında kaldı. Hangi adresi göndermeliyim?",
@@ -1954,6 +2234,11 @@
         "Bahçe zemini",
         "Arka bölüme geçiş"
       ],
+      "noteExamples": [
+        "Bahçedeki süzgeç",
+        "Beton",
+        "Yan kapıdan geçiliyor"
+      ],
       "customer": {
         "question": "Bahçe süzgeci taşıyor. Ev içi gideri de bildirmeli miyim?",
         "answer": "Yağışla ilişkisini ve ev içindeki giderlerde de geri gelme olup olmadığını anlatın. Dışarıdaki birikintinin nereye yayıldığı da görüşmeye yardımcı olur.",
@@ -1987,6 +2272,11 @@
         "Etkilenen makineler",
         "Aydınlatmanın durumu",
         "Yetkili erişim saati"
+      ],
+      "noteExamples": [
+        "İki kesim makinesi",
+        "Tavan ışıkları çalışıyor",
+        "Ustabaşı 10.00’da orada"
       ],
       "customer": {
         "question": "Atölyede yalnız bir bölümün elektriği gitti. Servis için ne gerekiyor?",
@@ -2022,6 +2312,11 @@
         "Yük durumu",
         "Saha veya yol erişimi"
       ],
+      "noteExamples": [
+        "Kapalı kasa kamyonet",
+        "Yaklaşık 300 kg yük",
+        "Saha kapısı geniş"
+      ],
       "customer": {
         "question": "Yüklü hafif ticari araç için hangi bilgileri vermeliyim?",
         "answer": "Araç modelini ve taşıdığı yükün genel niteliğini söyleyin. Yük ve araç ölçüleri, yerinde destek veya uygun taşıma aracının değerlendirilmesini etkiler.",
@@ -2055,6 +2350,11 @@
         "Sesin duyulduğu koşul",
         "Son zincir bakımı",
         "Model ve kilometre"
+      ],
+      "noteExamples": [
+        "Gazı bırakınca",
+        "1.000 km önce",
+        "CBF 150, 24.000 km"
       ],
       "customer": {
         "question": "Aktarma tarafından gelen sesi nasıl anlatabilirim?",
@@ -2090,6 +2390,11 @@
         "İlk belirti",
         "Önceki benzer olay"
       ],
+      "noteExamples": [
+        "Gece yağmurda kaldı",
+        "Rölantide tekleme",
+        "Geçen kış bir kez"
+      ],
       "customer": {
         "question": "Yağmurdan sonra düzensiz çalışma için ne yazmalıyım?",
         "answer": "Belirtinin yağış sırasında mı yoksa araç bekledikten sonra mı başladığını anlatın. Motorun kapalı yerde olup olmadığı da görüşmeye yardımcı olur.",
@@ -2124,6 +2429,11 @@
         "Tekerlerin bilinen durumu",
         "Kapı ve servis saatleri"
       ],
+      "noteExamples": [
+        "Sıkıştırılmış çakıl",
+        "Sağ ön lastik inik",
+        "Kapı 08.00, servis 09.00"
+      ],
       "customer": {
         "question": "Depo sahasından servis naklinde hangi giriş kullanılır?",
         "answer": "Sevkiyat kapısı ile personel girişini ayırarak araç kabul edilen kapıyı belirtin. Sahadaki yükleme saatleri yaklaşımı değiştirebilir.",
@@ -2157,6 +2467,11 @@
         "Kavşak çıkışı",
         "Güvenli bekleme",
         "Hedef servis"
+      ],
+      "noteExamples": [
+        "Sanayi yönündeki çıkış",
+        "Akaryakıt istasyonu",
+        null
       ],
       "customer": {
         "question": "Kavşak yakınında arıza olursa konumu nasıl bildireyim?",
@@ -2196,6 +2511,11 @@
         "Gün ışığının geliş yönü",
         "Mevcut kayıt cihazı"
       ],
+      "noteExamples": [
+        "Ziyaretçi girişi",
+        "Sabah karşıdan geliyor",
+        "8 kanallı kayıt cihazı"
+      ],
       "customer": {
         "question": "Girişe kamera istiyorum. Kamera sayısını bilmem gerekiyor mu?",
         "answer": "Önce hangi kapıda neyi görebilmek istediğinizi anlatın. Girişin gündüz aldığı ışık ve akşam aydınlatması yerleşim kararını etkiler.",
@@ -2229,6 +2549,11 @@
         "Bulanıklığın başladığı zaman",
         "Yağışla ilişkisi",
         "Kameranın bulunduğu yükseklik"
+      ],
+      "noteExamples": [
+        "Geçen hafta",
+        "Yağmurdan sonra artıyor",
+        "Yaklaşık 3 metre"
       ],
       "customer": {
         "question": "Dış kamera bulanık gösteriyorsa kamerayı hemen değiştirmek gerekir mi?",
@@ -2264,6 +2589,11 @@
         "Yaklaşık mesafe",
         "İzleme noktası"
       ],
+      "noteExamples": [
+        "İki depo",
+        "Araları 45 metre",
+        "Güvenlik odası"
+      ],
       "customer": {
         "question": "İki binaya tek kamera sistemi kurulabilir mi?",
         "answer": "Kayıt cihazının yeri, binalar arası mesafe ve geçilebilecek güzergâh birlikte değerlendirilir. Sahadaki geçiş izinleri de montaj kapsamını etkiler.",
@@ -2297,6 +2627,11 @@
         "Gerçek saat",
         "Kayıtta görülen saat",
         "Son bilinen elektrik kesintisi"
+      ],
+      "noteExamples": [
+        "14.20",
+        "13.50",
+        "Dün gece"
       ],
       "customer": {
         "question": "Kamera görüntüsü var ama kayıt saati yanlış. Ne bildirmeliyim?",
@@ -2332,6 +2667,11 @@
         "Hazır boru çıkışları",
         "Kaplamanın kapanacağı tarih"
       ],
+      "noteExamples": [
+        "Sıva tamamlandı",
+        "Girişte iki çıkış",
+        "Gelecek cuma"
+      ],
       "customer": {
         "question": "Tadilat bitmeden kamera için ne zaman ölçü alınmalı?",
         "answer": "Kablo geçecek duvar veya tavan kapanmadan kamera noktalarını ve kayıt cihazının yerini görüşün. Kullanılacak kapı ve kasa yerleri belli olmalı.",
@@ -2365,6 +2705,11 @@
         "İşlem yapılacak bloklar",
         "Yeni ve mevcut kamera adetleri",
         "Yönetimle görüşme saati"
+      ],
+      "noteExamples": [
+        "A ve C blok",
+        "4 mevcut, 2 yeni",
+        "Hafta içi 10.00–12.00"
       ],
       "customer": {
         "question": "Birkaç blokta kamera kurulacak. Tek teklif alınabilir mi?",
@@ -2400,6 +2745,11 @@
         "Etkilenen kanal sayısı",
         "Kayıt arama uyarısı"
       ],
+      "noteExamples": [
+        "Dün 15.00–17.00",
+        "3 kanal",
+        "Kayıt bulunamadı"
+      ],
       "customer": {
         "question": "Canlı görüntü geliyor ama dünkü kayıt yok. Nereden başlayayım?",
         "answer": "Hangi kamera ve saat aralığının eksik olduğunu söyleyin. Kayıt takvimi, tarih ayarı ve depolama durumu yetkili erişimle incelenebilir.",
@@ -2434,6 +2784,11 @@
         "Yakındaki ışık kaynağı",
         "Gündüz görüntüsünün durumu"
       ],
+      "noteExamples": [
+        "Hava karardıktan sonra",
+        "Otopark projektörü",
+        "Gündüz görüntü net"
+      ],
       "customer": {
         "question": "Gece otopark kamerasında beyaz parlama neden olabilir?",
         "answer": "Işığın hangi saatlerde ve hangi yönden geldiği değerlendirmeye yardımcı olur. Aracın farıyla sürekli yanan lambayı gözleminizde ayırın.",
@@ -2467,6 +2822,11 @@
         "Kontrol edilecek kamera sayısı",
         "Çalışma için uygun saat",
         "Bilinen arızalı kanallar"
+      ],
+      "noteExamples": [
+        "16 kamera",
+        "Vardiya değişiminde",
+        "3 ve 7. kanallar"
       ],
       "customer": {
         "question": "Çalışan fabrikada kamera bakımı için üretimi durdurmak gerekir mi?",
@@ -2503,6 +2863,11 @@
         "Gerekli net yükseklik",
         "Kapı konumu"
       ],
+      "noteExamples": [
+        "İki paralel raf sırası",
+        "En az 5 metre",
+        "Kısa cephenin ortası"
+      ],
       "customer": {
         "question": "Depoma çelik yapı yaptırırken dış ölçüyü vermem yeterli mi?",
         "answer": "Rafların ve araçların kullanabileceği boş yüksekliği de belirtin. Dıştan aynı görünen iki depoda kapı açıklığı ve içeride kalacak kolon yerleri farklı olabilir.",
@@ -2536,6 +2901,11 @@
         "Etkilenen cephe",
         "Mevcut iniş noktası",
         "Açık kalacak kapı"
+      ],
+      "noteExamples": [
+        "Batı cephesi",
+        "Arka sağ köşe",
+        "Mal kabul kapısı"
       ],
       "customer": {
         "question": "Çatıyı yenilemek duvardaki yağmur izini giderir mi?",
@@ -2571,6 +2941,11 @@
         "Araç dönüş alanı",
         "Alt geçiş ihtiyacı"
       ],
+      "noteExamples": [
+        "10 metre",
+        "Tır için 15 metre",
+        "Forklift geçecek"
+      ],
       "customer": {
         "question": "İki bina arasına çatı yapılırken araç geçişi nasıl korunur?",
         "answer": "Yükleme sırasında aracın durduğu alanı ve dönüş yolunu plana işaretleyin. Kolon yerleri ve çatı altı yüksekliği projede bu kullanıma göre değerlendirilir.",
@@ -2604,6 +2979,11 @@
         "Boşaltma noktası",
         "Sevkiyat aralığı",
         "Montaj etabı"
+      ],
+      "noteExamples": [
+        "Depo arkasındaki saha",
+        "Sabah 07.00–09.00",
+        "Önce batı bölümü"
       ],
       "customer": {
         "question": "Yükleme devam ederken çelik montajı yapılabilir mi?",
@@ -2639,6 +3019,11 @@
         "Mevcut çatı kenarı",
         "Korunacak kapı"
       ],
+      "noteExamples": [
+        "Yaklaşık 80 m²",
+        "Oluklu saçak",
+        "Atölye giriş kapısı"
+      ],
       "customer": {
         "question": "Atölye yanına çelik ek bölüm için hangi çizim gerekir?",
         "answer": "Mevcut bina ile eklentinin nerede birleşeceğini ve korunacak kapıları gösteren güncel planla başlayın. Taşıyıcıya etkisi proje sorumlusu tarafından değerlendirilir.",
@@ -2672,6 +3057,11 @@
         "Hedef blok",
         "Servis yolu",
         "Erişim saatleri"
+      ],
+      "noteExamples": [
+        "D blok",
+        "Arka yoldan giriş var",
+        "Hafta içi 09.00–17.00"
       ],
       "customer": {
         "question": "Site içinde çelik malzeme hedef bloğa ulaşabilir mi?",
@@ -2707,6 +3097,11 @@
         "Kaplama türü",
         "Söküm talebi"
       ],
+      "noteExamples": [
+        "Arka depo",
+        "Sandviç panel",
+        "Eski kaplama sökülecek"
+      ],
       "customer": {
         "question": "İş yerini kapatmadan çatı kaplaması değişir mi?",
         "answer": "Değiştirilecek bölümün altındaki alanın ne zaman boşaltılabileceğini bildirin. Etapların uygulanabilirliği yapının ve iş güvenliği düzeninin yerinde incelenmesine bağlıdır.",
@@ -2741,6 +3136,11 @@
         "Yaya geçişi",
         "Tahliye yönü"
       ],
+      "noteExamples": [
+        "Girişteki 6 araçlık sıra",
+        "Sağda 1,5 metre yol",
+        "Bahçe oluğuna doğru"
+      ],
       "customer": {
         "question": "Otopark üstü örtü için kaç araçlık yer istediğimi söylemem yeterli mi?",
         "answer": "Park sıralarının yanında manevra ve yaya geçişlerini de belirtin. Kolonların araç kapılarının açılmasını nasıl etkileyeceği keşifte görülmelidir.",
@@ -2774,6 +3174,11 @@
         "Vardiya teslimi",
         "İstif alanı",
         "Teslim sırası"
+      ],
+      "noteExamples": [
+        "16.00’da vardiya değişimi",
+        "Depo yanındaki boş saha",
+        "Önce yükleme bölümü"
       ],
       "customer": {
         "question": "Fabrikada çelik montajı hangi vardiyada başlamalı?",
@@ -2810,6 +3215,11 @@
         "Günlük geçiş kanadı",
         "Eşik durumu"
       ],
+      "noteExamples": [
+        "180 × 220 cm",
+        "Sağ kanat",
+        "Eşik 3 cm yüksek"
+      ],
       "customer": {
         "question": "Günlük yaya girişiyle mal kabulü için ayrı kapı mı gerekir?",
         "answer": "Çift kanatlı bir kapıda normal günlerde tek kanadın kullanılması mümkün olabilir. Palet veya aracın geçmesi gereken gerçek açıklığı ölçü görüşmesine ekleyin.",
@@ -2843,6 +3253,11 @@
         "Etkilenen yüzey",
         "Kasanın durumu",
         "Kaplama tercihi"
+      ],
+      "noteExamples": [
+        "Kapının alt kenarı",
+        "Alt köşede pas var",
+        "Mat antrasit boya"
       ],
       "customer": {
         "question": "Dış kapıda boya kabardı. Yeni kapı mı yaptırmalıyım?",
@@ -2878,6 +3293,11 @@
         "Ferforje panel adedi",
         "Kaplama tercihi"
       ],
+      "noteExamples": [
+        "3,2 metre",
+        "6 panel",
+        "Galvaniz üzeri boya"
+      ],
       "customer": {
         "question": "Mevcut bahçe kapısına uyumlu ferforje yapılabilir mi?",
         "answer": "Korunacak kapının motifini ve yan duvarlardaki panel açıklıklarını tarif edin. Bölümler birbirine benzese de her açıklık için son ölçü yerinde alınır.",
@@ -2911,6 +3331,11 @@
         "Numune durumu",
         "İmalat adedi",
         "Panel türü"
+      ],
+      "noteExamples": [
+        "Eski çerçeve elimizde",
+        "12 adet",
+        "Delikli sac"
       ],
       "customer": {
         "question": "Elimdeki metal çerçeveden birkaç tane daha yaptırabilir miyim?",
@@ -2946,6 +3371,11 @@
         "Kapı yönü",
         "Korkuluk ihtiyacı"
       ],
+      "noteExamples": [
+        "Zemin kat ile asma kat",
+        "Sahanlığa açılıyor",
+        "İki yanda korkuluk"
+      ],
       "customer": {
         "question": "Ara kata metal merdiven için hangi ölçülerle başlayabilirim?",
         "answer": "Birleştirilecek alt ve üst seviyeleri, yaklaşma yönünü ve sahanlığa açılan kapıyı tarif edin. Kesin ölçü ve taşıyıcı çözüm proje ile yerinde belirlenir.",
@@ -2979,6 +3409,11 @@
         "Blok girişi",
         "Korunacak alan",
         "İniş borusu"
+      ],
+      "noteExamples": [
+        "B blok ana giriş",
+        "Kapı önü ve iki basamak",
+        "Sağ köşede mevcut"
       ],
       "customer": {
         "question": "Giriş sundurmasında en önemli ölçü kapının genişliği mi?",
@@ -3014,6 +3449,11 @@
         "Kullanım saatleri",
         "Saha erişimi"
       ],
+      "noteExamples": [
+        "Üst menteşe bağlantısı",
+        "08.00–18.00",
+        "Yan kapı kullanılabilir"
+      ],
       "customer": {
         "question": "Kapı kasasındaki çatlak kaynatılabilir mi?",
         "answer": "Bağlantının ne işe yaradığı ve yük taşıyıp taşımadığı incelenmeden yöntem belirlenemez. Hasarlı parçayı zorlamadan yerini ve kapının son durumunu söyleyin.",
@@ -3048,6 +3488,11 @@
         "Sürtme noktası",
         "Alternatif giriş"
       ],
+      "noteExamples": [
+        "İki kanatlı",
+        "Sol alt köşe",
+        "Arka giriş açık"
+      ],
       "customer": {
         "question": "Otopark kapısı zemine sürtüyorsa neye bakılır?",
         "answer": "Sürtmenin başladığı noktayı ve tek kanatta mı görüldüğünü tarif edin. Mekanik aksam ile varsa motor ve kumanda birbirinden ayrı incelenebilir.",
@@ -3081,6 +3526,11 @@
         "Yükleme açıklığı",
         "Net geçiş",
         "Örtü kenarı"
+      ],
+      "noteExamples": [
+        "4 metre genişlik",
+        "4,5 metre net yükseklik",
+        "Kapıdan 2 m ileri"
       ],
       "customer": {
         "question": "Yükleme kapısı üstündeki sundurmanın yüksekliği nasıl seçilir?",
@@ -3117,6 +3567,11 @@
         "Makine konumu",
         "Teslim tarihi"
       ],
+      "noteExamples": [
+        "Soğutma suyu",
+        "İkinci üretim hattı",
+        "15 Mayıs"
+      ],
       "customer": {
         "question": "Yeni makineye boru çekilecek. Nereden başlamalıyım?",
         "answer": "Mevcut hattın çıkışını ve makinenin bağlantı yerini planda gösterin. Arada araç veya yaya yolu varsa borunun nereden geçeceği keşifte birlikte belirlenir.",
@@ -3150,6 +3605,11 @@
         "Islaklığın yeri",
         "Hat kullanım saati",
         "Yalıtım durumu"
+      ],
+      "noteExamples": [
+        "Dirseğin altı",
+        "Günde 16 saat",
+        "Ek yerinde açılma var"
       ],
       "customer": {
         "question": "Soğuk borunun çevresi ıslak. Boru kaçırıyor mu?",
@@ -3185,6 +3645,11 @@
         "Uç noktalar",
         "Araç geçişi"
       ],
+      "noteExamples": [
+        "Basınçlı hava",
+        "Kompresör ve atölye",
+        "Aradan kamyon geçiyor"
+      ],
       "customer": {
         "question": "İki bina arasında boru geçecek. Metre bilgisi yeterli mi?",
         "answer": "Mesafenin yanında kot farkı, açık alan kullanımı ve korunacak geçiş yolu önemlidir. Başlangıç ve varış ekipmanının adını da paylaşın.",
@@ -3218,6 +3683,11 @@
         "Toplama noktası",
         "İzinli çıkış",
         "Geçiş kullanımı"
+      ],
+      "noteExamples": [
+        "Rampa dibindeki ızgara",
+        "Onaylı yağmur suyu hattı",
+        "Forklift geçişi"
       ],
       "customer": {
         "question": "Yükleme alanındaki su için yeni tahliye hattı istenebilir mi?",
@@ -3253,6 +3723,11 @@
         "Yeni yerleşim",
         "Duruş aralığı"
       ],
+      "noteExamples": [
+        "Tavan boyunca",
+        "Doğu duvarı boyunca",
+        "Pazar 08.00–14.00"
+      ],
       "customer": {
         "question": "Tadilatta boruyu başka duvara taşımak mümkün mü?",
         "answer": "Yeni duvarın ve bağlı ekipmanın yerini, ayrıca bakım için erişilmesi gereken noktaları belirtin. Çalışan hatta müdahale için güvenli duruş zamanı işletmeyle kararlaştırılır.",
@@ -3286,6 +3761,11 @@
         "Blok ve devre",
         "Yalıtım kapsamı",
         "Kesinti zamanı"
+      ],
+      "noteExamples": [
+        "A blok, dönüş hattı",
+        "Bodrumdaki 12 metre",
+        "Cumartesi sabahı"
       ],
       "customer": {
         "question": "Bir bloktaki ısıtma borusu değişince diğer bloklar etkilenir mi?",
@@ -3321,6 +3801,11 @@
         "Şaft erişimi",
         "İşletme saati"
       ],
+      "noteExamples": [
+        "3. kat",
+        "Kapak koridorda",
+        "09.00–19.00"
+      ],
       "customer": {
         "question": "İş hanında ortak şafttaki boru için bir iş yeri başvurabilir mi?",
         "answer": "İlk talebi iletebilirsiniz. Kontrol birden çok kattan erişim gerektiriyorsa yönetimin kapıları ve anahtarları koordine etmesi gerekebilir.",
@@ -3355,6 +3840,11 @@
         "Bağlantı sınırı",
         "Servis alanı"
       ],
+      "noteExamples": [
+        "Ölçü çizimi hazır",
+        "İki vana arası",
+        "Önde 1 m boşluk"
+      ],
       "customer": {
         "question": "Yeni pompa mevcut boruya doğrudan bağlanır mı?",
         "answer": "Bağlantı yönü, ölçüler ve destek ihtiyacı yeni pompanın belgesiyle mevcut hatta bakılarak değerlendirilir. Model belli olmadan kesin uyum sözü verilmemelidir.",
@@ -3388,6 +3878,11 @@
         "Hat etiketi",
         "Etkilenen bölüm",
         "Kabul sorumlusu"
+      ],
+      "noteExamples": [
+        "SU-04",
+        "Paketleme hattı",
+        "Bakım sorumlusu"
       ],
       "customer": {
         "question": "Bir üretim kolunda boru arızası var. Tüm tesisi durdurmak gerekir mi?",
@@ -3424,6 +3919,11 @@
         "Dar dönüş",
         "Kaide konumu"
       ],
+      "noteExamples": [
+        "Teknik föy hazır",
+        "Merdiven sahanlığı",
+        "Arka duvarın yanı"
+      ],
       "customer": {
         "question": "Kazan odaya sığıyor. Bodruma nasıl indirileceği de inceleniyor mu?",
         "answer": "Son yerleşimin yanı sıra en dar kapı, merdiven ve koridor dönüşü önemlidir. Taşıma ölçüleri üretici belgesinden alınarak sahadaki yol ile karşılaştırılır.",
@@ -3457,6 +3957,11 @@
         "Sıcak su kullanımı",
         "Kesinti penceresi",
         "Servis randevusu"
+      ],
+      "noteExamples": [
+        "Sabah ve akşam yoğun",
+        "13.00–15.00",
+        "Salı saat 10.00"
       ],
       "customer": {
         "question": "Kazan değişirken binada sıcak su ne kadar kesilir?",
@@ -3492,6 +3997,11 @@
         "Temin sorumlusu",
         "Teslim haftası"
       ],
+      "noteExamples": [
+        "Kazan, pompa ve kolektör",
+        "Satın alma ekibi",
+        "Mayısın ilk haftası"
+      ],
       "customer": {
         "question": "Kazanı biz aldık. Sadece montaj için teklif alabilir miyiz?",
         "answer": "Cihaz ve yardımcı ekipman listesini paylaşın. Pompa, kolektör, bağlantı elemanları ve yalıtımın hangilerinin sahada hazır olduğu teklif sınırını belirler.",
@@ -3525,6 +4035,11 @@
         "Boşaltma zamanı",
         "Bekleme alanı",
         "Oda girişi"
+      ],
+      "noteExamples": [
+        "Sabah 07.30",
+        "Yükleme rampası yanı",
+        "Arka koridordan"
       ],
       "customer": {
         "question": "Cihaz sahaya montajdan önce gelirse nereye bırakılmalı?",
@@ -3560,6 +4075,11 @@
         "Yeni konum",
         "Proje revizyonu"
       ],
+      "noteExamples": [
+        "Dört devre",
+        "Yan duvara alınacak",
+        "Revizyon 3 onaylandı"
+      ],
       "customer": {
         "question": "Kolektörün yerini değiştirirken hangi bilgiler gerekir?",
         "answer": "Kolektör birkaç devreyi dağıtan boru grubudur. Ona bağlı bölümleri ve yeni yerini planda gösterin. Eski grubun kullanılabilirliği keşifte değerlendirilir.",
@@ -3593,6 +4113,11 @@
         "Beslenen bloklar",
         "Etap sırası",
         "Kabul tarihi"
+      ],
+      "noteExamples": [
+        "A, B ve C blokları",
+        "Önce A, sonra B ve C",
+        "20 Eylül"
       ],
       "customer": {
         "question": "Ortak kazan dairesi blok blok yenilenebilir mi?",
@@ -3628,6 +4153,11 @@
         "Bağlı devre",
         "Erişim zamanı"
       ],
+      "noteExamples": [
+        "İkiz sirkülasyon pompası",
+        "Isıtma devresi",
+        "Pazartesi 10.00–12.00"
+      ],
       "customer": {
         "question": "Pompa grubu değişiminde komşu cihazlar da işlem görür mü?",
         "answer": "Yeni grubun bağlantıları ve söküm alanı yerinde incelenir. Hangi boruların korunacağı ve hangi bağlantıların uyarlanacağı böylece ayrılabilir.",
@@ -3662,6 +4192,11 @@
         "Cihaz servis alanı",
         "Kapı yönü"
       ],
+      "noteExamples": [
+        "İki kazan yan yana",
+        "Önde 1,2 metre boşluk",
+        "Dışarı açılıyor"
+      ],
       "customer": {
         "question": "Yeni kazan yerleşince bakım kapağı açılabilecek mi?",
         "answer": "Yerleşim hazırlanırken cihazın kullanım ve servis yönleri üreticinin ölçüleriyle kontrol edilir. Oda içindeki pano, kapı ve sabit borular plana eklenmelidir.",
@@ -3695,6 +4230,11 @@
         "Montaj bitişi",
         "Kontrol kayıtları",
         "İlk çalıştırma sorumlusu"
+      ],
+      "noteExamples": [
+        "Perşembe öğlen",
+        "Test tutanakları hazır",
+        "Yetkili servis"
       ],
       "customer": {
         "question": "Montaj bitince kazan aynı gün çalıştırılır mı?",
@@ -3731,6 +4271,11 @@
         "Etkilenen muhafaza",
         "Teslim aralığı"
       ],
+      "noteExamples": [
+        "PR-02",
+        "Sol yan koruma sacı",
+        "12.00–13.00"
+      ],
       "customer": {
         "question": "Makine muhafazası hasarlıysa bakım talebine ne yazmalıyım?",
         "answer": "Muhafazanın hangi ekipmana ait olduğunu ve bağlantının yerini yazın. Çalışan makineye yaklaşmadan işletmenin güvenli duruş ve teslim prosedürünü izleyin.",
@@ -3764,6 +4309,11 @@
         "Aksam türü",
         "Yüzey durumu",
         "Öncelik sırası"
+      ],
+      "noteExamples": [
+        "Dış saha korkuluğu",
+        "Boya yer yer kalkmış",
+        "Önce giriş korkuluğu"
       ],
       "customer": {
         "question": "Dış sahadaki metal parçalarda pas varsa hepsi değişir mi?",
@@ -3799,6 +4349,11 @@
         "Yeniden kullanılacak parça",
         "Yeni konum"
       ],
+      "noteExamples": [
+        "İkinci etap",
+        "Çelik çerçeve",
+        "Yeni mal kabul alanı"
+      ],
       "customer": {
         "question": "Şantiye taşınırken mevcut metal bölmeler tekrar kullanılabilir mi?",
         "answer": "Parçaların durumu, yeni yerdeki açıklık ve kullanım amacı incelenir. Sökülecek, saklanacak ve tekrar monte edilecek parçaları ayrı listeleyin.",
@@ -3832,6 +4387,11 @@
         "Kapak adedi",
         "Alternatif rota",
         "Teslim saati"
+      ],
+      "noteExamples": [
+        "Dört kapak",
+        "Yan rampa açık",
+        "Sabah 08.00’den önce"
       ],
       "customer": {
         "question": "Yükleme kapısındaki metal servis kapağı ne zaman onarılabilir?",
@@ -3867,6 +4427,11 @@
         "Korunacak parçalar",
         "Ölçü günü"
       ],
+      "noteExamples": [
+        "Paketleme bölümü",
+        "Mevcut raf ayakları",
+        "Çarşamba"
+      ],
       "customer": {
         "question": "Makine yer değiştirirken metal çerçeveyi uyarlamak mümkün mü?",
         "answer": "Mevcut çerçevenin neyi koruduğunu veya taşıdığını ve yeni konumu anlatın. Eski parçanın kullanılabilirliği ölçü ve incelemeyle belirlenir.",
@@ -3900,6 +4465,11 @@
         "Blok listesi",
         "Giriş yetkisi",
         "Öncelikli parça"
+      ],
+      "noteExamples": [
+        "A, C ve D blokları",
+        "Güvenlik refakatiyle",
+        "C blok giriş kapısı"
       ],
       "customer": {
         "question": "Farklı bloklardaki küçük metal işleri tek listede verilebilir mi?",
@@ -3935,6 +4505,11 @@
         "Ön imalat ihtiyacı",
         "Sabah teslimi"
       ],
+      "noteExamples": [
+        "21.00",
+        "Çerçeve önceden yapılacak",
+        "07.00’ye kadar"
+      ],
       "customer": {
         "question": "Dükkân kapandıktan sonra metal bakım yapılabilir mi?",
         "answer": "İşin ne kadarının gündüz ölçü ve atölye hazırlığıyla yapılabileceği görüşülür. Binanın gürültü ve malzeme giriş kuralları da çalışma saatini etkiler.",
@@ -3969,6 +4544,11 @@
         "İnceleme noktası",
         "Kabul koşulu"
       ],
+      "noteExamples": [
+        "PL-08",
+        "Korkuluk bağlantısı",
+        "Kontrol formu imzalanmalı"
+      ],
       "customer": {
         "question": "Servis platformunda sallanan bir parça için nasıl talep açılır?",
         "answer": "Parçanın korkuluk, kapak veya basamak olduğunu ve platformun yerini bildirin. Kullanım kararı ve güvenli erişim işletmenin yetkilisi tarafından düzenlenmelidir.",
@@ -4002,6 +4582,11 @@
         "Duruş süresi",
         "Hazır malzeme",
         "İş bağımlılıkları"
+      ],
+      "noteExamples": [
+        "6 saat",
+        "Profil ve bağlantı sacı",
+        "Önce hat sökümü"
       ],
       "customer": {
         "question": "Fabrika duruşundaki birçok metal işini nasıl önceliklendirelim?",

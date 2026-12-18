@@ -91,6 +91,17 @@ test('Her yerel yayın kendi hizmet, iletişim, teklif ve kampanya sayfalarını
         assert.match(html,/<input type="email" name="email"[^>]*autocomplete="email"/);
         assert.doesNotMatch(html,/<input[^>]*name="email"[^>]*required/);
         assert.match(html,/name="ai"[^<]*<span><b>RNX-Yardım-Agent/);
+        const form=html.match(/<form [^>]+data-inquiry>[\s\S]*?<\/form>/)[0];
+        assert.match(form,/<div data-attachment>[\s\S]*?<input type="file"[^>]*accept="image\//);
+        assert.ok(form.indexOf('data-attachment')<form.indexOf('<details'),url);
+        assert.doesNotMatch(form,/<input[^>]*type="file"[^>]*(?:required|hidden)/);
+        assert.match(form,/data-remove-file hidden/);
+        assert.match(form,/class="ai-recommendation">Önerilir/);
+        assert.doesNotMatch(form,/<input[^>]*name="ai"[^>]*(?:required|checked)/);
+        for(const [input] of form.matchAll(/<input[^>]*name="(?:area|detail\d+|promo)"[^>]*>/g)){
+          assert.match(input,/placeholder="Örn\. [^"]+"/,url);
+          assert.doesNotMatch(input,/\svalue=/);
+        }
         const action = p.type === 'campaign' ? '/teklif-iste/?kaynak='+p.channel : p.path;
         assert.ok(html.includes('action="'+action+'" method="post"'));
         assert.ok(applyMailState(html,{}).includes('data-mail-fields disabled'));

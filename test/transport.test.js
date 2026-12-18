@@ -52,6 +52,8 @@ test('36 ana sayfa yalnız kendi taşıma ekranına gider, genel teklif formu ay
       assert.doesNotMatch(email,/required/);
       const consent=html.match(/data-tow-ai[\s\S]*?<\/label>/)?.[0];
       assert.match(consent,/RNX-Yardım-Agent[\s\S]*yapay zekâ[\s\S]*izin veriyorum/);
+      assert.match(consent,/class="ai-recommendation">Önerilir/);
+      assert.doesNotMatch(html,/<input[^>]*data-tow-ai[^>]*(?:required|checked)/);
       assert.doesNotMatch(consent,/Cloudflare/);
       for(const content of [html,quote]){
         assert.match(content,/<dialog[^>]+data-map-panel[\s\S]+id="map-query"[\s\S]+data-matches[\s\S]+id="route-map"[\s\S]+data-confirm-map disabled/);

@@ -21,6 +21,18 @@ export const mapPanel=`<dialog class="route-map-panel" data-map-panel aria-label
   </div>
 </dialog>`;
 
+const areaExamples={
+  'Adana merkez':'Yeşilevler, Seyhan',
+  'Adana Ceyhan':'Namık Kemal Mahallesi',
+  'Adana Seyhan':'Yeşilevler Mahallesi',
+  'Adana Çukurova':'Güzelyalı Mahallesi',
+  'Adana Yüreğir':'Kışla Mahallesi',
+  'Mersin':'Pozcu, Yenişehir',
+  'Mersin Mezitli':'Viranşehir Mahallesi',
+  'Mersin Tarsus':'Şehitler Tepesi Mahallesi',
+  'Mersin Tarsus Yenice':'Yenice, istasyon civarı'
+};
+
 export function serviceLocation(region,required) {
   return `<div class="quote-locations" data-service-location>
     <div class="quote-stop" data-quote-stop="service" role="group" aria-labelledby="service-address">
@@ -32,7 +44,7 @@ export function serviceLocation(region,required) {
       </div>
       <p data-selection role="status"></p>
       <button type="button" data-quote-clear hidden>Konumu kaldır</button>
-      <label><span data-area-title>Mahalle veya bölge</span><input name="area" maxlength="120"${required?' required':''} placeholder="${escape(region)} içinde"></label>
+      <label><span data-area-title>Mahalle veya bölge</span><input name="area" maxlength="120"${required?' required':''} placeholder="Örn. ${escape(areaExamples[region]||'Merkez Mahallesi')}"></label>
     </div>
   </div>`;
 }
@@ -94,7 +106,7 @@ export function transportForm(region,headline,motorcycle,guide) {
     <dl class="trip-summary"><dt>${pickup}</dt><dd data-trip-from></dd><dt>${dropoff}</dt><dd data-trip-to></dd></dl>
     <p data-offer-note></p><form data-transport-request>
       <div class="assistant-opt">
-        <label class="ai-choice"><input type="checkbox" data-tow-ai> <span><b>RNX-Yardım-Agent</b><br>Hazırlık önerisi almak için hizmet türümün ve sorumun yapay zekâ ile incelenmesine izin veriyorum.</span></label>
+        <label class="ai-choice"><input type="checkbox" data-tow-ai> <span><b>RNX-Yardım-Agent</b> <span class="ai-recommendation">Önerilir</span><br>Hazırlık önerisi almak için hizmet türümün ve sorumun yapay zekâ ile incelenmesine izin veriyorum.</span></label>
         <div data-tow-question hidden><label>Asistana sorunuz (isteğe bağlı)<textarea maxlength="500" rows="2" placeholder="Örneğin, aracım çalışmıyor. Ekip gelene kadar ne hazırlamalıyım?"></textarea></label>
         <p class="use-note">Yanıt hazır olunca SMS gelir. Teknik özeti RNX ve işi kabul eden ekip görebilir. Adres, plaka veya kişisel bilgi yazmayın.</p></div>
       </div><p class="use-note" data-sms-note></p><button class="button primary" type="submit" data-buy>Hizmeti satın al</button></form>

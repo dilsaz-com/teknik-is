@@ -3,6 +3,7 @@ import {transportForm,quoteLocations,serviceLocation,mapPanel,smsDialog} from '.
 import {partnerCopy,partnerLink,partnerPage} from './partner-page.js';
 import {googleTagHead, measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {fieldTool, guideTools, toolIntro} from './field-guide.js';
+import {quoteExample} from './quote-examples.js';
 import {isIndexable,transportPage} from './pages.js';
 import { contactLinks, digits, expand, regionName } from './catalog.js';
 
@@ -116,25 +117,31 @@ export function render(site, page = {type:'home', path:'/'}) {
     ${transport && quote ? quoteLocations() : serviceLocation(region,quote)}
     ${quote ? '<div class="field-grid">'+(s.quoteFields ?? []).map((label,i)=>{
       if(s.id==='cekici' || (s.id==='yol-yardim' && i===1))return '';
-      return `<label>${h(label)} <small>(isteğe bağlı)</small><input name="detail${i}" maxlength="160"></label>`;
+      return `<label>${h(label)} <small>(isteğe bağlı)</small><input name="detail${i}" maxlength="160" placeholder="${escape(quoteExample(s.id,i))}"></label>`;
     }).join('')+'</div>' : ''}
     <label>${quote ? 'İhtiyacınızı anlatın' : 'Mesajınız'}<textarea name="message" rows="5" required minlength="10" maxlength="2400" placeholder="${escape(customer ? 'Örneğin: ' + customer.example : quote ? s.guide[0].text : 'Size hangi konuda yardımcı olabiliriz?')}"></textarea></label>
+    <div data-attachment>
+      <label class="media-pick">${icon('camera')}
+        <span><b data-pick-title>Fotoğraf veya video ekle</b><small>İsteğe bağlı · 1 dosya · En fazla 4&nbsp;MB</small></span>${icon('plus')}
+        <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" aria-describedby="media-help media-status">
+      </label>
+      <div class="media-selection"><span id="media-status" role="status" data-private data-hj-suppress data-clarity-mask="true"></span><button type="button" data-remove-file hidden>Kaldır</button></div>
+      <p class="use-note" id="media-help">Kişisel bilgi içeren dosya yüklemeyin. Ekibimiz dosyaya 30 gün erişebilir.</p>
+    </div>
+    <div class="assistant-opt">
+      <label class="ai-choice"><input type="checkbox" name="ai" value="2" aria-describedby="ai-info"> <span><b>RNX-Yardım-Agent</b> <span class="ai-recommendation">Önerilir</span><br>Ön değerlendirme almak için açıklamamın ve varsa fotoğrafımın yapay zekâ ile incelenmesine izin veriyorum.</span></label>
+      <p id="ai-info" class="use-note">Yanıt hazır olunca SMS gelir. Teknik özeti RNX ve işi kabul eden ekip görebilir. Kişisel bilgi eklemeyin. Video incelenmez.</p>
+    </div>
     <div class="extra-picks">
       <label><input type="checkbox" name="urgent" value="1"> Acil destek</label>
       <label><input type="checkbox" name="callback" value="1"> Beni arayın</label>
     </div>
-    <details class="extras"><summary>Randevu, fotoğraf veya indirim kodu</summary>
-      <label>Tercih ettiğiniz gün ve saat<input type="datetime-local" name="appointment"></label>
-      <p class="use-note">Türkiye saatiyle seçin. Randevunuz ekibimiz teyit ettiğinde kesinleşir.</p>
-      <label data-attachment hidden>Fotoğraf veya kısa video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"></label>
-      <p class="use-note">Bir dosya, en fazla 4 MB. Kişisel bilgi içeren dosya yüklemeyin. Ekibimiz dosyaya 30 gün erişebilir.</p>
-      <label>Kampanya veya davet kodu<input name="promo" maxlength="24" autocomplete="off"></label>
+    <details class="extras"><summary>Randevu veya indirim kodu</summary>
+      <label>Tercih ettiğiniz gün ve saat <small>(isteğe bağlı)</small><input type="datetime-local" name="appointment" aria-describedby="appointment-hint"></label>
+      <p class="use-note" id="appointment-hint">Örn. yarın saat 14.00 (Türkiye saati). Randevunuz ekibimiz teyit ettiğinde kesinleşir.</p>
+      <label>Kampanya veya davet kodu <small>(isteğe bağlı)</small><input name="promo" maxlength="24" autocomplete="off" placeholder="Örn. RNX2026"></label>
       <p class="use-note">Kampanya uygunluğu hizmet onayında kontrol edilir.</p>
     </details>
-    <div class="assistant-opt">
-      <label class="ai-choice"><input type="checkbox" name="ai" value="2" aria-describedby="ai-info"> <span><b>RNX-Yardım-Agent ile ön değerlendirme al</b><br>Açıklamamın ve varsa fotoğrafımın yapay zekâ ile incelenmesine izin veriyorum.</span></label>
-      <p id="ai-info" class="use-note">Yanıt hazır olunca cep telefonunuza SMS gelir. Teknik özeti RNX ve işi kabul eden ekip görebilir. Kişisel bilgi eklemeyin. Video incelenmez.</p>
-    </div>
     ${quote?'<div data-estimate hidden><label><span></span><input name="quantity" type="number" min="1" max="1000" value="1" disabled></label><output></output></div>':''}
     <div class="trap" aria-hidden="true"><label>Web sitesi<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="use-note">${transport && quote ? 'İlk talebinizde SMS kodu istenir. Seçtiğiniz konumlar, iletişim bilginiz ve mesajınız' : 'İletişim bilginiz, mesajınız ve varsa paylaştığınız adres veya konum'}, talebinizi yanıtlamak üzere ${escape(b.name)} ekibine iletilir.</p>

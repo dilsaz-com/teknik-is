@@ -68,7 +68,7 @@
     if(area){
       // A confirmed pin replaces the required area. Preserve any directions the visitor typed.
       area.required=manualRequired&&!stop;
-      area.placeholder=stop?'Bina, kat veya kapı numarası':manualPlaceholder;
+      area.placeholder=stop?'Örn. Marketin yanı, B blok':manualPlaceholder;
       part.querySelector('[data-area-title]').textContent=stop?'Adres tarifi (isteğe bağlı)':'Mahalle veya bölge';
     }else part.querySelector('[data-quote-status]').textContent='';
     const clear=part.querySelector('[data-quote-clear]');if(clear)clear.hidden=!stop;

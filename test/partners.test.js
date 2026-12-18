@@ -59,7 +59,7 @@ test('36 yayın tek başvuru merkezine bağlanır ve reklamlar müşteri formlar
       const html=render(item,page);
       assert.ok(html.includes('data-partner-form')&&html.includes('data-partner-result'));
       assert.match(html,/<input name="phone" type="tel"[^>]* required>/);
-      assert.match(html,/<input name="email" type="email" maxlength="254" autocomplete="email">/);
+      assert.match(html,/<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="adiniz@ornek\.com">/);
       assert.ok(html.includes('data-channel="'+(page.channel||'')+'"'));
       assert.ok(html.includes('id="sms-code"')&&!html.includes('data-inquiry'));
       assert.equal((html.match(/id="route-map"/g)||[]).length,1);

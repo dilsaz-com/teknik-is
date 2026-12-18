@@ -459,9 +459,9 @@ function teamView(){
     screen.innerHTML=`<form id="join" class="box login"><h2>İş ortağı başvurusu</h2>
       ${input('Adınız ve soyadınız veya firma adı','name','','required minlength="3" maxlength="100"')}
       <p>Başvurunuzda SMS ile doğruladığınız cep telefonu kullanılır.</p>
-      ${input('E-posta (isteğe bağlı)','email','','type="email" maxlength="254" autocomplete="email"')}
+      ${input('E-posta (isteğe bağlı)','email','','type="email" maxlength="254" autocomplete="email" placeholder="adiniz@ornek.com"')}
       <label>Hizmet ve bölge<select name="site" required>${siteChoices()}</select></label>
-      ${input('Çalışma saatleri ve hizmet kapsamı','schedule','','maxlength="160"')}
+      ${input('Çalışma saatleri ve hizmet kapsamı (isteğe bağlı)','schedule','','maxlength="160" placeholder="Örn. Hafta içi 9–18, montaj"')}
       <div class="quote-locations" data-service-location><div class="quote-stop" data-quote-stop="service">
       <div class="route-actions"><button type="button" data-quote-gps>Konumumu kullan</button><button type="button" data-quote-map>Haritadan seç</button></div>
       <input type="hidden" name="serviceCoords"><input type="hidden" name="serviceLabel"><p data-selection></p><p data-quote-status></p></div></div>

@@ -120,6 +120,9 @@ export function validateCatalog(catalog) {
       if (guide.customer !== undefined) required(guide.customer ?? {}, ['question','answer','example','agreement'],p.id + '.fieldGuide.customer');
       if (!Array.isArray(guide.checklist) || guide.checklist.length !== 3 || !guide.checklist.every(filled))
         fail(p.id,'hazırlık listesinde üç ayrı bilgi olmalı');
+      if (!Array.isArray(guide.noteExamples) || guide.noteExamples.length !== 3 ||
+          guide.noteExamples.some((example,i)=>['pickup','dropoff'].includes(guide.mapNotes?.[i]) ? example!==null : !filled(example)))
+        fail(p.id,'her hazırlık notu için bir örnek, harita alanı için null olmalı');
     }
     if (p.overrides !== undefined && (p.overrides === null || typeof p.overrides !== 'object' || Array.isArray(p.overrides)))
       fail(p.id, 'overrides nesne olmalı');

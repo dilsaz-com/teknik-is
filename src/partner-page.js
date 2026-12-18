@@ -46,7 +46,7 @@ export function partnerPage(channel='site'){
       <label class="partner-field"><span data-name-label>${company?'Firma adı':'Adınız ve soyadınız'}</span>
         <input name="applicant" autocomplete="${company?'organization':'name'}" minlength="2" maxlength="120" required></label>
       <label class="partner-field">Cep telefonu (zorunlu)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" maxlength="24" required></label>
-      <label class="partner-field">E-posta (isteğe bağlı)<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+      <label class="partner-field">E-posta (isteğe bağlı)<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="adiniz@ornek.com"></label>
       <div class="quote-locations" data-quote-location>
         <div class="quote-stop" data-quote-stop="pickup" role="group" aria-label="Hizmet noktası">
           <strong>Hizmet noktanız</strong><p>Çekicinin genellikle yola çıktığı yeri seçin.</p>

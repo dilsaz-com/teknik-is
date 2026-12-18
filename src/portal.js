@@ -80,7 +80,7 @@ export function renderPortal(sites){
         <form id="guide" hidden>
           <label for="issue" class="sr-only">Hangi hizmeti seçmeliyim?</label>
           <div>${icon('search')}<input id="issue" type="search" placeholder="Örn. Seyhan çekici" required maxlength="260"><button>Hizmet bul</button></div>
-          <label class="opt-ai"><input type="checkbox" id="use-ai"> RNX-Yardım-Agent ile ara. Yapay zekâya kişisel bilgi yazmayın.</label>
+          <label class="opt-ai"><input type="checkbox" id="use-ai"><span>RNX-Yardım-Agent ile ara <span class="ai-recommendation">Önerilir</span> Yapay zekâya kişisel bilgi yazmayın.</span></label>
           <p id="suggestion" role="status"></p>
         </form>
       </div></div>
