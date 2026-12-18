@@ -106,6 +106,50 @@ html:has(.route-map-panel[open]){overflow:hidden}
 .trip-controls button:hover,.trip-complete button:hover{border-color:currentColor}
 .trip-confirm{background:white;margin-top:.8rem;padding:1rem;border-radius:.4rem;border:1px solid #cea69e}
 .trip-confirm p{margin-bottom:.75rem;font-weight:600}
+.trip-insurance{
+  margin:1rem 0;padding:.7rem 1rem;border:1px solid #bfced8;border-radius:.8rem;background:#fff;
+  --policy-color:color-mix(in srgb,var(--accent) 72%,var(--ink))
+}
+.trip-insurance:has(:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,white)}
+.insurance-preview{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 .6rem}
+.insurance-preview svg,.insurance-preview b{color:var(--policy-color)}
+.insurance-preview b,.insurance-preview button{justify-self:end}
+.insurance-preview span{grid-column:2;color:var(--muted);font-size:.88rem}
+.insurance-preview button{min-height:40px;font-size:.9rem}
+@media(max-width:355px){.insurance-preview{gap:0 .3rem;font-size:.86rem}}
+.trip-insurance .insurance-toggle{display:flex;align-items:center;gap:.65rem;margin:0;min-height:44px;cursor:pointer;font-size:1rem;line-height:1.3}
+.insurance-toggle input{margin:0;flex:none;width:1.3rem;height:1.3rem;accent-color:var(--accent);cursor:pointer}
+.insurance-toggle b,.insurance-breakdown strong{margin-left:auto;white-space:nowrap;color:var(--policy-color)}
+.insurance-toggle b{padding:.27rem .55rem;background:color-mix(in srgb,var(--accent) 9%,white);border-radius:.45rem;font-size:.96rem}
+.insurance-note{margin:-.42rem 0 -.45rem 1.95rem;display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;color:var(--muted);font-size:.87rem}
+.trip-insurance [data-show-policy],.trip-insurance a{color:var(--policy-color);text-decoration:underline;text-underline-offset:.18em;font-weight:650}
+.trip-insurance [data-show-policy]{background:none;border:none;padding:0;font-size:inherit}
+.trip-insurance :is(input,button,a):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#insurance-owner{margin-top:.9rem;padding-top:1rem;border-top:1px solid var(--rule)}
+#insurance-owner label{margin-bottom:.45rem}
+#insurance-owner input{font-size:1rem;background:white;max-width:24rem;padding:.7rem .8rem;border-radius:.52rem;color:var(--ink)}
+#insurance-purpose,.insurance-receipt{font-size:.85rem;line-height:1.48;color:var(--muted);margin:.45rem 0}
+.insurance-receipt{margin:-.45rem 0 1.25rem}
+.insurance-breakdown{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap;padding:.12rem 0;font-size:.95rem}
+#insurance-owner .insurance-breakdown{margin-top:1rem;padding-top:.7rem;border-top:1px solid var(--rule)}
+.insurance-breakdown strong{font-size:1.15rem}
+html:has(#insurance-policy[open]){overflow:hidden}
+#insurance-policy{
+  margin:auto;width:min(32rem,calc(100% - 1.5rem));max-height:88vh;max-height:88dvh;overscroll-behavior:contain;
+  padding:clamp(1.1rem,4vw,1.85rem);border:none;border-radius:1rem;box-shadow:0 1rem 4rem #0d223540;color:var(--ink)
+}
+#insurance-policy::backdrop{background:#0d2235a8}
+#insurance-title{font-size:clamp(1.45rem,5vw,1.8rem);outline:none}
+#insurance-policy p{font-size:.94rem;line-height:1.55;color:var(--muted);margin:.85rem 0;overflow-wrap:anywhere}
+#insurance-policy [data-provider]{color:var(--policy-color);margin:.3rem 0 .9rem;font-weight:750}
+#insurance-policy a{display:inline-flex;align-items:center;min-height:44px;margin-right:1rem;font-size:.9rem}
+#insurance-policy button{width:100%;margin-top:.6rem}
+@media(max-width:380px){
+  .trip-insurance{padding:.5rem .7rem}
+  .trip-insurance .insurance-toggle{font-size:.9rem;gap:.42rem}
+  .insurance-toggle b{font-size:.85rem;padding:.28rem .4rem}
+  .insurance-note{margin-left:1.72rem;font-size:.8rem}
+}
 .transport.is-complete{border-top-color:#117250;margin-top:clamp(1rem,4vw,3rem)}
 .trip-complete{max-width:34rem;text-align:center;margin:auto;padding:clamp(.75rem,3vw,2rem) 0}
 .trip-complete svg{display:block;margin:0 auto 1rem;width:3.5rem;fill:#117250}

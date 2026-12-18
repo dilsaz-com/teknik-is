@@ -1,7 +1,9 @@
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,remembered} from './transport-sms.js';
+import {insuranceOffer,reserveInsurance,validOwnerId} from './transport-insurance.js';
 import {hash} from './ops-data.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
-export const cardTotal=price=>price*95;
+// Transport gets the card discount. The optional premium is already in kuruş.
+export const cardTotal=(price,premiumMinor=0)=>price*95+premiumMinor;
 
 async function verifiedEdit(db,site,data){
   if(!data.resumeEdit||!mobileNumber(data.phone))return false;
@@ -15,11 +17,14 @@ async function verifiedEdit(db,site,data){
 async function closeOrder(db,order,edit){
   // Only the payment service can confirm that the old card link is no longer payable.
   // Repeated edits inherit the original deadline, even across multiple replacement orders.
-  await db.prepare(`INSERT INTO transport_closed(request_key,replacement_key,valid_until)
+  await db.batch([db.prepare(`INSERT INTO transport_closed(request_key,replacement_key,valid_until)
     SELECT o.request_key,?,COALESCE(prior.valid_until,unixepoch(o.created)+600)
     FROM transport_orders o LEFT JOIN transport_closed prior ON prior.replacement_key=o.request_key
     WHERE o.request_key=? AND o.method IS NULL ON CONFLICT(request_key) DO NOTHING`)
-    .bind(edit?crypto.randomUUID():null,order.request_key).run();
+    .bind(edit?crypto.randomUUID():null,order.request_key),
+    db.prepare(`UPDATE transport_insurance SET owner_cipher=NULL,checkout_resolved=1 WHERE request_key=?
+      AND EXISTS(SELECT 1 FROM transport_closed WHERE request_key=?)`).bind(order.request_key,order.request_key)
+  ]);
   if(edit){
     const row=await db.prepare(`SELECT replacement_key FROM transport_closed
       WHERE request_key=? AND valid_until>unixepoch()`).bind(order.request_key).first();
@@ -28,9 +33,29 @@ async function closeOrder(db,order,edit){
   return json({state:'cancelled'});
 }
 
+// Expire abandoned links through the payment service, which atomically
+// refuses cancellation when a transaction is already with the bank.
+export async function closeExpiredCheckouts(env){
+  const db=env.METRICS_DB;
+  const {results}=await db.prepare(`SELECT o.request_key,o.site,o.price,i.premium_minor FROM transport_insurance i
+    JOIN transport_orders o ON o.request_key=i.request_key
+    WHERE i.checkout_resolved=0 AND i.expires_at<=unixepoch() AND o.method IS NULL
+    ORDER BY i.expires_at LIMIT 15`).all();
+  for(const order of results){
+    const r=await env.PAYMENTS.order({key:order.request_key,origin:'https://'+order.site,
+      action:'cancel',cardMinor:cardTotal(order.price,order.premium_minor)});
+    if(r.state==='cancelled')await closeOrder(db,order,false);
+    else if(['paid','later','review'].includes(r.state))
+      await db.prepare('UPDATE transport_insurance SET checkout_resolved=1 WHERE request_key=?').bind(order.request_key).run();
+  }
+}
+
 export async function transportOrder(action,data,site,env,{quote,notify,request,rememberQuestion}) {
   const db=env.METRICS_DB;
-  const get=()=>db.prepare('SELECT * FROM transport_orders WHERE request_key=? AND site=?').bind(data.key,site.domain).first();
+  const get=()=>db.prepare(`SELECT o.*,i.premium_minor,i.offer_version,
+      i.expires_at>unixepoch() AND i.owner_cipher IS NOT NULL AS identity_available
+    FROM transport_orders o LEFT JOIN transport_insurance i ON i.request_key=o.request_key
+    WHERE o.request_key=? AND o.site=?`).bind(data.key,site.domain).first();
   let order=await get();
   let created=false,cookie;
   if(action!=='durum'&&quote){
@@ -39,28 +64,56 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
       const q=await quote();
       if(q.kind!=='fixed'||q.price!==data.price||q.revision!==data.revision)
         return json({message:'Güncel güzergâh fiyatını kontrol edip yeniden onaylayın.',quote:q},409);
-      cookie=await verifyMobile(request,env,site,'odeme',data.phone,data,[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision]);
+      const fields=[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision];
+      const insured=data.insurance!==undefined;
+      if(insured){
+        if(!q.insurance||data.insurance?.version!==q.insurance.version)
+          return json({message:'Sigorta teklifi değişti. Güncel fiyatı kontrol edip yeniden seçin.',quote:q},409);
+        if(!validOwnerId(data.insurance.ownerId))
+          return json({message:'Araç sahibinin 11 haneli T.C. kimlik numarasını kontrol edin.'},422);
+        // The SMS service stores a keyed digest of these fields, never the ID.
+        fields.push(q.insurance.version,data.insurance.ownerId);
+      }
+      cookie=await verifyMobile(request,env,site,'odeme',data.phone,data,fields);
       if(!cookie&&!await verifiedEdit(db,site,data))return json({message:codeError},401);
-      const inserted=await db.prepare(`INSERT INTO transport_orders(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,revision)
+      const insert=db.prepare(`INSERT INTO transport_orders(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,revision)
         SELECT ?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=?
         AND NOT EXISTS(SELECT 1 FROM transport_requests WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING`)
-        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.revision,q.revision,data.key).run();
+        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.revision,q.revision,data.key);
+      const inserted=insured
+        ? (await db.batch([await reserveInsurance(env,site,data,q.insurance),insert]))[1]
+        : await insert.run();
       created=inserted.meta.changes===1;
       if(created&&rememberQuestion)await rememberQuestion().catch(()=>console.error('RNX transport assistant unavailable'));
       order=await get();
     }
+    if(action==='odeme'&&order&&((order.offer_version??null)!==(data.insurance?.version??null)||
+        Boolean(order.premium_minor)!==(data.insurance!==undefined)))
+      return json({message:'Sigorta seçimini değiştirmek için teklifi düzenleyin.'},409);
     if(!order||order.phone!==data.phone.trim()||order.price!==data.price||order.revision!==data.revision||
       order.pickup_lat!==data.from[0]||order.pickup_lng!==data.from[1]||order.dropoff_lat!==data.to[0]||order.dropoff_lng!==data.to[1])
       return json({message:'Seçiminiz değişti. Güzergâhı yeniden hesaplayın.'},409);
   }
   if(!order)return json({message:'Sipariş bulunamadı.'},404);
-  const cardMinor=cardTotal(order.price);
-  const state=created?{state:'selecting'}:order.method?{state:order.method}:await env.PAYMENTS.order({
-    key:data.key,origin:'https://'+site.domain,cardMinor,action:{odeme:'status',kart:'card',sonra:'later',durum:'status',iptal:'cancel',duzenle:'cancel'}[action]
-  });
+  const insuranceMinor=order.premium_minor??0;
+  let expired=false;
+  if(insuranceMinor&&!order.method&&!['iptal','duzenle'].includes(action)){
+    const current=await insuranceOffer(env,site);
+    expired=!order.identity_available||order.offer_version!==current?.version;
+  }
+  const cardMinor=cardTotal(order.price,insuranceMinor);
+  const payment=action=>env.PAYMENTS.order({key:data.key,origin:'https://'+site.domain,cardMinor,action});
+  let state=created?{state:'selecting'}:order.method?{state:order.method}:await payment(expired?'status':
+    {odeme:'status',kart:'card',sonra:'later',durum:'status',iptal:'cancel',duzenle:'cancel'}[action]);
+  if(expired&&['open','selecting','failed','unavailable'].includes(state.state))state=await payment('cancel');
+  if(expired&&state.state==='cancelled'){
+    await closeOrder(db,order,false);
+    return json({state:'cancelled',expired:true});
+  }
+  if(expired&&state.url)state={state:state.state};
   if(state.state==='cancelled')return closeOrder(db,order,action==='duzenle');
   const summary={pickup:order.pickup,dropoff:order.dropoff,from:[order.pickup_lat,order.pickup_lng],to:[order.dropoff_lat,order.dropoff_lng],
-    metres:order.metres,price:order.price,kind:'fixed',revision:order.revision};
+    metres:order.metres,price:order.price,kind:'fixed',revision:order.revision,...(insuranceMinor?{insuranceMinor}:{})};
   if(!['paid','later'].includes(state.state)){
     const response={...state,summary};
     // Recover the number after a reload only for the browser that verified
@@ -71,14 +124,17 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
     }
     return withMobileCookie(json(response),cookie);
   }
-  const later=state.state==='later',finalMinor=later?order.price*100:cardMinor;
+  const finalMinor=order.final_minor??(state.state==='later'?order.price*100+insuranceMinor:cardMinor);
   if(!order.method)await db.batch([
     db.prepare(`INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision)
       SELECT request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,'fixed',revision
       FROM transport_orders WHERE request_key=? ON CONFLICT(request_key) DO NOTHING`).bind(data.key),
-    db.prepare('UPDATE transport_orders SET method=?,final_minor=? WHERE request_key=? AND method IS NULL').bind(state.state,finalMinor,data.key)
+    db.prepare('UPDATE transport_orders SET method=?,final_minor=? WHERE request_key=? AND method IS NULL').bind(state.state,finalMinor,data.key),
+    ...(insuranceMinor?[db.prepare(`UPDATE transport_insurance SET checkout_resolved=1,
+      expires_at=CASE WHEN expires_at>unixepoch() THEN unixepoch()+604800 ELSE expires_at END
+      WHERE request_key=? AND checkout_resolved=0`).bind(data.key)]:[])
   ]);
   const receipt=await db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
-  const reference=await notify({...receipt,paymentMethod:state.state,finalMinor});
+  const reference=await notify({...receipt,paymentMethod:state.state,finalMinor,insuranceMinor});
   return json({state:state.state,reference,finalMinor,summary,conversion:await hash('conversion:'+data.key)});
 }

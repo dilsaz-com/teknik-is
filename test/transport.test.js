@@ -297,3 +297,123 @@ test('Taşıma asistanı yalnız onaylı siparişten sonra çalışır ve tam ko
   assert.equal(prompts.length,1);assert.match(JSON.stringify(prompts),/belge gerekli/);
   assert.doesNotMatch(JSON.stringify(prompts),/36.991|050000|Alış noktası|Bırakış noktası/);
 });
+
+const policy={enabled:true,services:['cekici'],provider:'Test acentesi',details:'Deneme koşulları',
+  termsUrl:'https://example.invalid/terms',privacyUrl:'https://example.invalid/privacy'};
+const route={from:[36.9914,35.3213],to:[37.0294,35.2542]};
+const syntheticId='10000000146';
+function insuredFixture(overrides={}){
+  const env=localTransportEnv({METRICS_ADMIN_SHA256:hash,TRANSPORT_INSURANCE_CONFIG:JSON.stringify(policy),
+    TRANSPORT_INSURANCE_KEY:Buffer.alloc(32,7).toString('base64'),...overrides},true);
+  const call=(action,data)=>transportApi(endpoint(action,data),site,env);
+  const read=async(action,data)=>{
+    const res=await call(action,data);
+    assert.equal(res.status,200);
+    const value=await res.json();
+    assert.ok(!JSON.stringify(value).includes(syntheticId));
+    return value;
+  };
+  const draft=async()=>{
+    const q=await read('fiyat',route);
+    assert.equal(q.insurance.premiumMinor,49000);
+    return {...route,price:q.price,revision:q.revision,key:crypto.randomUUID(),phone:'05000000000',
+      pickup:'Alış',dropoff:'Bırakış',insurance:{ownerId:syntheticId,version:q.insurance.version}};
+  };
+  return {env,call,read,draft,db:env.METRICS_DB};
+}
+
+test('Sigorta duyurusu satın alınamaz, eksik yapılandırma, kapsam dışı hizmet veya uzun güzergâh satış açmaz',async()=>{
+  const {env,call,read,draft,db}=insuredFixture();
+  const input=await draft();
+  assert.equal((await read('fiyat',{...route,to:[36.812,34.641]})).insurance,undefined);
+  for(const value of [undefined,'{}','{',JSON.stringify({...policy,enabled:false}),JSON.stringify({...policy,services:['yol-yardim']}),
+    JSON.stringify({...policy,termsUrl:'http://example.invalid'}),JSON.stringify({...policy,privacyUrl:'javascript:void(0)'})]){
+    env.TRANSPORT_INSURANCE_CONFIG=value;
+    const q=await read('fiyat',route);
+    assert.equal(q.insurance,undefined);
+    assert.equal(q.insurancePreviewMinor,value===undefined?49000:undefined);
+    assert.equal((await call('odeme',input)).status,409);
+  }
+  env.TRANSPORT_INSURANCE_CONFIG=JSON.stringify(policy);
+  env.TRANSPORT_INSURANCE_KEY='missing';
+  assert.equal((await read('fiyat',route)).insurance,undefined);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM transport_insurance').first().n,0);
+});
+
+test('Sigorta koşulları, kimlik kontrol basamakları ve SMS doğrulanmadan kimlik saklanmaz',async()=>{
+  const {call,draft,db}=insuredFixture();
+  const input=await draft();
+  assert.equal((await call('odeme',input)).status,401);
+  assert.equal((await call('odeme',{...input,insurance:{...input.insurance,version:'eski'}})).status,409);
+  for(const ownerId of [undefined,10000000146,'01234567890','10000000147','10000000156','1234567890'])
+    assert.equal((await call('odeme',{...input,insurance:{...input.insurance,ownerId}})).status,422);
+  for(const action of ['fiyat','talep','kart','sonra','sms','durum'])
+    assert.equal((await call(action,input)).status,422);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM transport_insurance').first().n,0);
+});
+
+test('Sigorta primi yalnız bir kere eklenir, ileti ve ödeme kayıtlarına kimlik girmez, poliçe teyidiyle silinir',async t=>{
+  const messages=[],rpc=[];
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(url,'https://api.resend.com/emails');
+    messages.push(JSON.parse(options.body));
+    return Response.json({id:'local'});
+  });
+  for(const [action,state,total] of [['kart','paid',220000],['sonra','later',229000]]){
+    const {env,draft,db,call,read}=insuredFixture({RESEND_API_KEY:'test',LEAD_TO_EMAIL:'local@example.invalid',
+      PAYMENTS:{order:async data=>{rpc.push(data);assert.equal(data.cardMinor,220000);return {state};},
+        sendReceipt:async data=>{rpc.push(data);return true;}}});
+    const input=await draft(),key=input.key;
+    input.insurance.premiumMinor=1;
+    const started=await read('odeme',{...input,...await proof(env,'odeme')});
+    assert.equal(started.summary.insuranceMinor,49000);
+    const saved=()=>db.prepare('SELECT * FROM transport_insurance WHERE request_key=?').bind(key).first();
+    assert.ok(saved().owner_cipher&&!saved().owner_cipher.includes(syntheticId));
+    assert.equal((await call('odeme',{...input,insurance:undefined})).status,409);
+    const result=await read(action,{key});
+    assert.equal(result.state,state);
+    assert.equal(result.finalMinor,total);
+    assert.deepEqual(await read('durum',{key}),result);
+    assert.equal(db.prepare('SELECT amount FROM ops_jobs').first().amount,total);
+    assert.match(messages.at(-1).text,/Taşıma sigortası talebi: 490 TL/);
+    assert.ok(!JSON.stringify([messages,rpc,db.prepare('SELECT * FROM ops_jobs').all()]).includes(syntheticId));
+    const panel=await transportAdmin(admin({headers:auth}),env);
+    const list=await panel.text();
+    assert.equal(panel.headers.get('Referrer-Policy'),'same-origin');
+    assert.ok(list.includes('Sigorta işlemleri')&&!list.includes(syntheticId));
+    const post=(insuranceAction,confirmed='',headers={...auth,Origin:origin})=>transportAdmin(admin({method:'POST',headers,
+      body:new URLSearchParams({insuranceAction,insuranceRef:result.reference,confirmed})}),env);
+    assert.equal((await post('reveal','',{})).status,401);
+    assert.equal((await post('reveal','',{...auth,Origin:'https://example.invalid'})).status,403);
+    assert.ok(!(await (await post('view')).text()).includes(syntheticId));
+    const shown=await post('reveal');
+    assert.match(shown.headers.get('Cache-Control'),/no-store/);
+    assert.ok((await shown.text()).includes(syntheticId));
+    assert.ok(saved().viewed_at);
+    assert.equal((await post('issued')).status,422);
+    assert.equal((await post('issued','yes')).status,303);
+    assert.equal(saved().owner_cipher,null);
+    assert.ok(saved().issued_at);
+    assert.ok(!(await (await post('reveal')).text()).includes(syntheticId));
+  }
+  assert.equal(messages.length,2);
+});
+
+test('Düzenleme, iptal ve süre sonu kimliği siler, geçersiz kart bağlantısı geri açılmaz',async()=>{
+  const {createWorker}=await import('../src/edge.js');
+  for(const action of ['duzenle','iptal','durum','cron']){
+    const calls=[];
+    const {env,db,read,draft}=insuredFixture({PAYMENTS:{order:async request=>{
+      calls.push(request.action);
+      return request.action==='cancel'?{state:'cancelled'}:{state:'open',url:'https://example.invalid/checkout'};
+    }}});
+    const input=await draft(),key=input.key;
+    await read('odeme',{...input,...await proof(env,'odeme')});
+    if(action==='cron'||action==='durum')db.prepare('UPDATE transport_insurance SET expires_at=0').run();
+    if(action==='cron')await createWorker([],[]).scheduled({},env);
+    else assert.equal((await read(action,{key})).state,'cancelled');
+    assert.equal(calls.at(-1),'cancel');
+    assert.equal(db.prepare('SELECT owner_cipher FROM transport_insurance').first().owner_cipher,null);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM transport_closed').first().n,1);
+  }
+});

@@ -206,6 +206,16 @@ Konumdan adres bulmak için kullanılan mahalle, ilçe ve il sınırları ile ad
 
 Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını taşıma D1 veritabanına uygulayın. `PAYMENTS` hizmet bağlantısı `rainix-payment` Worker’ının `TowPayments` giriş noktasını kullanır. Ödeme projesinin taşıma şemasını ve giriş noktasını önce yayımlayın.
 
+### İsteğe bağlı taşıma sigortası
+
+Yayından önce D1 üzerinde `migrations/0010-transport-insurance.sql` dosyasını uygulayın. Worker için saatlik `17 * * * *` tetikleyicisini tanımlayın. İlk kurulumda yalnızca sabit fiyatlı güzergâhlarda **Yakında · 490 TL** duyurusu görünür. Kimlik alanı açılmaz ve sepete prim eklenmez. Duyuruyu ve satışı tamamen kapatmak için `TRANSPORT_INSURANCE_CONFIG` değerini `{"enabled":false}` yapın.
+
+Satışı yalnız acente ile kapsam, satış yetkisi, poliçenin yolculuktan önce düzenlenip müşteriye ulaştırılması, veri aktarımı ve iptal/iade akışı netleşince açın. Bu uygulama kendisi poliçe düzenlemez. Yönetici erişimi için `METRICS_ADMIN_SHA256` ve yalnız bu amaçla üretilmiş 32 rastgele baytın standart Base64 biçimini içeren `TRANSPORT_INSURANCE_KEY` gizli değişkeni gerekir. Anahtarı kaynak koduna yazmayın. Açık taleplerin kimlik kayıtları silinmeden anahtarı değiştirmeyin.
+
+`TRANSPORT_INSURANCE_CONFIG` bir JSON metnidir. `enabled` değeri `true` olmalıdır. `services` dizisine yalnızca sigortacının kabul ettiği hizmetleri ekleyin (`cekici`, `yol-yardim`, `motosiklet-yardim`, `motosiklet-yol-yardim`). `provider` şirket veya acente unvanıdır. `details` alanına teminat, limit, istisnalar ve başlangıç koşullarını içeren onaylı kısa metni girin. `termsUrl` ürün koşullarına, `privacyUrl` kimlik bilgilerinin işlenmesi ve aktarımına ilişkin aydınlatmaya açılan HTTPS adresleridir. Eksik ayarlar satışı kapalı tutar.
+
+Kullanıcı seçimiyle toplam 490 TL artar. Kart indirimi, çekici hakedişi ve komisyon hesabı yalnız taşıma tutarına uygulanır. Araç sahibinin T.C. kimlik numarasının biçimi ve kontrol basamakları sınanır. Nüfus veya araç sahipliği sorgusu yapılmaz. Numara ödeme, SMS ve e-posta hizmetlerine iletilmez. Siparişe bağlı AES-GCM ile şifrelenir. [Taşıma panelinde](https://cekici.rnxyardim.com/admin/tasima/) kesinleşen taleplerde **Sigorta işlemleri** üzerinden gösterilebilir. Acente ile güvenli kanaldan işlem yapın. Poliçenin müşteriye iletildiğini doğruladıktan sonra kaydı tamamlayın. Bu işlem veya iptal şifreli numarayı siler. Tamamlanmayan ödeme için 24 saat, kesinleşmiş sipariş için 7 gün sonunda erişim kapanır. Saatlik görev süresi dolmuş kayıtları temizler ve açık kalan ödeme bağlantılarını kapatır.
+
 ### Taşıma için SMS doğrulaması
 
 Taşıma sitelerinde teklif ve kampanya formları, geri arama talebi ve ödeme seçeneklerine geçiş için ilk doğrulama Türkiye cep numarasına gelen altı haneli kodla yapılır. Fiyat hesaplanırken ve genel iletişim formunda SMS gönderilmez. Aynı sipariş için sayfa yenileme, kartı tekrar deneme, ödeme yöntemini değiştirme ve banka sonucu kod gerektirmez.

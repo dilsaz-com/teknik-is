@@ -1,6 +1,8 @@
 import {transportApi,transportPath} from './transport.js';
 import {operations} from './operations.js';
 import {controlHost,rootHost} from './ops-data.js';
+import {eraseExpired} from './transport-insurance.js';
+import {closeExpiredCheckouts} from './transport-order.js';
 import {transportAdmin} from './transport-admin.js';
 import {adminReport,countEvent,counterPrefix} from './counters.js';
 import {configPath, googleConfigScript} from './measurement.js';
@@ -15,6 +17,11 @@ export function createWorker(routes, publicPaths) {
     ['/sitemap.xml', ['sitemap.xml', 'application/xml; charset=utf-8']]
   ]);
   return {
+    async scheduled(_event,env){
+      if(!env.METRICS_DB)return;
+      await eraseExpired(env.METRICS_DB);
+      if(env.PAYMENTS)await closeExpiredCheckouts(env);
+    },
     async fetch(request, env, ctx) {
       if(ctx?.waitUntil&&request.method==='POST')env={...env,waitForReceipt:promise=>ctx.waitUntil(promise)};
       const url = new URL(request.url);

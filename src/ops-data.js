@@ -88,12 +88,15 @@ export async function importTransport(db,site,row,channel,archive=false){
   if(added&&!archive)await autoAssign(db,added);
 }
 export async function syncLegacy(db,sites){
-  const missing=await rows(db,`SELECT r.*,o.final_minor finalMinor,o.method paymentMethod,s.channel FROM transport_requests r
+  const missing=await rows(db,`SELECT r.*,o.final_minor finalMinor,o.method paymentMethod,s.channel,i.premium_minor FROM transport_requests r
     LEFT JOIN transport_orders o ON o.request_key=r.request_key LEFT JOIN ops_order_source s ON s.request_key=r.request_key
+    LEFT JOIN transport_insurance i ON i.request_key=r.request_key
     WHERE NOT EXISTS(SELECT 1 FROM ops_jobs j WHERE j.source_key='tow:'||r.id) ORDER BY r.id DESC LIMIT 10`);
   for(const r of missing){
     const site=sites.get(r.site);
-    if(site)await importTransport(db,site,r,r.channel,true);
+    // Insurance was introduced after migration. An insured checkout racing
+    // this sync must retain the live dispatch and notification workflow.
+    if(site)await importTransport(db,site,r,r.channel,!r.premium_minor);
   }
   await syncTowPartners(db);
 }

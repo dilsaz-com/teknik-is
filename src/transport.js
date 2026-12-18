@@ -1,6 +1,7 @@
 import {transportServices,validLocation,partnerHost} from './locations.js';
 import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
+import {insuranceOffer,premiumMinor} from './transport-insurance.js';
 import {transportOrder} from './transport-order.js';
 import {trackingFor,confirmReceipt,publicReference} from './tracking.js';
 import {startAssistant} from './ai-chat.js';
@@ -56,6 +57,11 @@ async function deliver(row,site,env,origin) {
   else lines.push('Karayolu: '+(row.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km');
   if(row.paymentMethod){
     const payment=row.paymentMethod==='paid'?'Kartla tahsil edildi: ':'Hizmet sonunda tahsil edilecek: ';
+    if(row.insuranceMinor){
+      lines.push('Taşıma ücreti: '+money((row.finalMinor-row.insuranceMinor)/100),
+        'Taşıma sigortası talebi: '+money(row.insuranceMinor/100)+' (toplama dahil)',
+        'Poliçe durumunu taşıma panelinden kontrol edin. https://cekici.rnxyardim.com/admin/tasima/');
+    }
     lines.push(payment+money(row.finalMinor/100));
   }else lines.push(row.price===null?'Fiyat için müşteri geri aranacak.':'Taşıma fiyatı: '+money(row.price));
   const req=new Request(origin+'/teklif-iste/',{method:'POST',headers:{Accept:'application/json'},
@@ -86,6 +92,8 @@ export async function transportApi(request,site,env) {
     const raw=await limitedBody(request);
     if(raw===null)return error('İstek çok uzun.',413);
     let data;try{data=JSON.parse(raw);}catch{return error('Konumlar okunamadı.',400);}
+    if(data?.insurance!==undefined&&(action!=='odeme'||url.protocol!=='https:'))
+      return error('Sigortayı güvenli teklif ekranında seçin.',422);
     if((action==='basvuru'||(action==='sms'&&data?.purpose==='basvuru'))&&site.domain!==partnerHost)
       return error('Başvuru sayfasını kullanın.',404);
     if(action==='basvuru')return await applyPartner(request,site,env,data);
@@ -120,7 +128,16 @@ export async function transportApi(request,site,env) {
       return error('Türkiye içinde birbirinden farklı iki nokta seçin.',422);
     const db=env.METRICS_DB;
     const t=await db.prepare(tariffSql).first();
-    if(action==='fiyat')return json(await estimate(data.from,data.to,t,env,url.origin));
+    const quote=async()=>{
+      const q=await estimate(data.from,data.to,t,env,url.origin);
+      if(q.kind==='fixed'&&url.protocol==='https:'){
+        const insurance=await insuranceOffer(env,site);
+        if(insurance)q.insurance=insurance;
+        else if(!env.TRANSPORT_INSURANCE_CONFIG)q.insurancePreviewMinor=premiumMinor;
+      }
+      return q;
+    };
+    if(action==='fiyat')return json(await quote());
     if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s().-]{7,24}$/.test(data.phone)||
       !/^\d{10,15}$/.test(data.phone.replace(/\D/g,'')))return error('Alış ve bırakış noktalarını ve ulaşılabilir telefon numaranızı kontrol edin.',422);
     const rememberQuestion=async()=>{
@@ -131,7 +148,7 @@ export async function transportApi(request,site,env) {
       await run(db,'INSERT OR IGNORE INTO ops_ai_transport(request_key,question) VALUES(?,?)',data.key,question);
     };
     if(['odeme','kart','sonra'].includes(action)){
-      const response=await transportOrder(action,data,site,env,{notify,request,rememberQuestion,quote:()=>estimate(data.from,data.to,t,env,url.origin)});
+      const response=await transportOrder(action,data,site,env,{notify,request,rememberQuestion,quote});
       if(action==='odeme'&&response.ok&&data.channel)try{
         await run(db,'INSERT OR IGNORE INTO ops_order_source VALUES(?,?)',data.key,channelOf(data.channel));
       }catch{}

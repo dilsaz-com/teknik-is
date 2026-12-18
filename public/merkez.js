@@ -4,6 +4,13 @@ const $=s=>document.querySelector(s),screen=$('#screen'),note=$('#notice'),tabs=
 const team=location.pathname==='/is-ortagi/',mine=!team&&!admin;
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>v==null?'Görüşülecek':(v/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+const insuranceLine=j=>j.insuranceMinor>0?`<p>Taşıma sigortası talebi · ${money(j.insuranceMinor)} (toplama dahil)
+  ${j.insuranceIssuedAt?'<br>Poliçe düzenlendi · '+time(j.insuranceIssuedAt):''}</p>`:'';
+function share(j){
+  if(j.amount==null)return null;
+  const service=j.amount-(j.insuranceMinor||0);
+  return service-Math.round(service*j.commission/10000);
+}
 const time=v=>new Date(v*1000).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Istanbul'});
 const now=()=>Date.now()/1000;
 const state={yeni:'Yeni',arandi:'Arandı',plan:'Planlandı',teklif:'Ekibe iletildi',kabul:'Ekip kabul etti',yolda:'Yolda',sahada:'Hizmet yerinde',teyit:'Tamamlama onayı',bitti:'Tamamlandı',iptal:'İptal',arsiv:'Arşiv',onay:'Onaylı',bekle:'İncelemede',ret:'Reddedildi'};
@@ -145,7 +152,7 @@ async function plot(points){
 }
 function table(jobs){
   return jobs.length?jobs.map(j=>`<article class="job">${title(j)}<div class="row"><span>${escape(j.name)} · ${escape(j.contact)}</span>
-    <b>${money(j.amount)}</b>${btn('detail','İncele →',j.id)}</div></article>`).join(''):empty('Bu görünümde talep bulunmuyor.');
+    <b>${money(j.amount)}</b>${btn('detail','İncele →',j.id)}</div>${insuranceLine(j)}</article>`).join(''):empty('Bu görünümde talep bulunmuyor.');
 }
 function filtered(){
   const q=search.trim().toLocaleLowerCase('tr');
@@ -196,8 +203,9 @@ async function detail(id){
     </section><form class="box" id="update" data-id="${id}" data-revision="${j.revision}">
     <h2>Takip ve tahsilat</h2><label>Durum<select name="stage">${options(Object.fromEntries(next.map(k=>[k,state[k]])),j.stage)}</select></label>
     <label>Görüşme notları<textarea name="notes" rows="4" maxlength="3000">${escape(j.notes)}</textarea></label>
-    ${input('Hizmet bedeli (TL)','amount',j.amount==null?'':j.amount/100,'type="number" min="0" step="0.01" '+(j.collected||j.method?'readonly':''))}
-    <p>Komisyon %${j.commission/100} · Hakediş ${j.partner&&j.amount?money(j.amount-Math.round(j.amount*j.commission/10000)):'—'}</p>
+    ${input(j.insuranceMinor?'Toplam tutar (TL)':'Hizmet bedeli (TL)','amount',j.amount==null?'':j.amount/100,'type="number" min="0" step="0.01" '+(j.collected||j.method?'readonly':''))}
+    ${insuranceLine(j)}
+    <p>Komisyon %${j.commission/100} · Hakediş ${j.partner&&j.amount?money(share(j)):'—'}</p>
     ${j.discount?'Uygulanan indirim '+money(j.discount):j.promo?'Kod · '+escape(j.promo)+check('İndirimi uygula','apply'):''}
     ${j.collected?'Tahsil edildi':check('Tahsil edildi','collected')}
     ${j.partner?(j.settled?'Hakediş ödendi':check('Hakediş ödendi','settled')):''}
@@ -272,6 +280,7 @@ async function openChat(j){
   history.replaceState(null,'',location.pathname+'#'+j.ref);
   screen.innerHTML=`<section id="chat" class="box" aria-label="Talebe özel sohbet">
     <div class="chat-top">${btn('closeChat','← Taleplerim','','light')}<span>Takip no · ${escape(j.ref)}</span></div>
+    ${j.insuranceMinor?'<strong>Toplam '+money(j.amount)+'</strong>'+insuranceLine(j):''}
     <div class="chat-heading"><span>${spark}</span><div><h2 tabindex="-1">RNX Asistan</h2>${escape(service(j.service))}</div></div>
     <p class="chat-info">Yapay zekâ yanıtları ön bilgi verir ve hatalı olabilir. Acil tehlikede 112’yi arayın.</p>
     <div id="dialogue" role="log" aria-live="polite"><p>Sohbet yükleniyor…</p></div>
@@ -387,7 +396,7 @@ function customer(){
   const pins=data.jobs.filter(j=>j.live_lat!=null);
   const wa='https://wa.me/905425318856?text=';
   screen.innerHTML=claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
-    <h3>${money(j.amount)} ${j.collected?'· Tahsil edildi':''}</h3>
+    <h3>${money(j.amount)} ${j.collected?'· Tahsil edildi':''}</h3>${insuranceLine(j)}
     <a href="${wa+encodeURIComponent('Merhaba, '+j.ref+' numaralı talebimin durumunu öğrenmek istiyorum.')}">WhatsApp ile sor ↗</a>
     ${assistantButton(j)}
     ${j.stage==='bitti'&&j.verified?(j.rating?'<p>Değerlendirmeniz · '+j.rating+'/5</p>':`<form data-form="review" data-id="${j.id}"><h3>Hizmetten memnun kaldınız mı?</h3>
@@ -416,9 +425,10 @@ function teamView(){
       ${p.status==='onay'?`<form data-form="availability" data-id="${p.id}">${input('Çalışma saatleri','schedule',p.schedule,'maxlength="160"')}${check('8 saat boyunca müsaitim','available',p.available&&p.active_until>now())}<button>Durumumu güncelle</button></form>`:
       p.hasFile?'Belge yüklendi.':p.status==='yeni'?`<form data-form="document" data-id="${p.id}"><label>Mesleki yeterlilik belgesi (isteğe bağlı)<input type="file" required accept=".pdf,image/jpeg,image/png" name="file"></label><p>En fazla 4 MB. Kimlik veya banka bilgisi eklemeyin. Belgeye 30 gün süreyle erişilebilir.</p><button>Belge yükle</button></form>`:''}</article>`).join('')+'</div>';return;
   }
-  const done=jobs.filter(j=>j.stage==='bitti'),share=j=>j.amount==null?null:j.amount-Math.round(j.amount*j.commission/10000);
+  const done=jobs.filter(j=>j.stage==='bitti');
   screen.innerHTML=strip({'Son işlerde tamamlanan':done.length,'Bekleyen hakediş':money(done.filter(j=>!j.settled).reduce((a,j)=>a+(share(j)||0),0)),'Ödenen':money(done.filter(j=>j.settled).reduce((a,j)=>a+(share(j)||0),0))})+
-    (watch?btn('stop','Konum paylaşımını durdur'):'')+`<div class="grid">${jobs.map(j=>`<article class="box">${title(j)}<p>Hizmet ${money(j.amount)} · Payınız ${money(share(j))}</p>
+    (watch?btn('stop','Konum paylaşımını durdur'):'')+`<div class="grid">${jobs.map(j=>`<article class="box">${title(j)}<p>${j.insuranceMinor?'Toplam':'Hizmet'} ${money(j.amount)} · Payınız ${money(share(j))}</p>
+    ${insuranceLine(j)}${j.insuranceMinor?'<p>Payınız yalnızca taşıma bedelinden hesaplanır.</p>':''}
     <p class="call-brief"><b>Görüşme özeti</b><br>${escape([j.urgent?'Acil':null,j.callback?'Geri arama':null,service(j.service),j.region,j.appointment?.replace('T',' '),j.message?.split('\n').at(-1)?.slice(0,160)].filter(Boolean).join(' · '))}</p>
     <p>${escape(j.address)} ${link(j.lat,j.lon)}</p><p>${escape(j.contact)} ${escape(j.message)}</p>
     ${j.technical?'<div class="ai-notes"><b>RNX Asistan · Teknik ön değerlendirme</b><p>'+escape(j.technical)+'</p></div>':''}

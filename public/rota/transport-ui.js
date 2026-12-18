@@ -41,6 +41,7 @@
   }
   function invalidate(){
     if(!calc)return;
+    clearInsurance();
     version++;offer=null;key=null;showStep(1);
     toggleCancel(false);
     result.textContent='';form.hidden=false;status.textContent='';calc.disabled=false;calc.removeAttribute('aria-busy');el('[data-payment-options]').hidden=true;
@@ -293,6 +294,136 @@
   frame.before(hideBank);check.after(resumeBank);
   const edit=el('[data-edit-trip]'),cancel=el('[data-cancel-trip]'),confirmCancel=el('[data-confirm-cancel]');
   const controls=el('[data-trip-controls]'),lockNote=el('[data-payment-lock]'),receipt=el('[data-trip-complete]');
+  const insurance=document.createElement('div');
+  insurance.className='trip-insurance';insurance.hidden=true;
+  lockNote.after(insurance);
+  const policyReceipt=document.createElement('p');
+  policyReceipt.className='insurance-receipt';policyReceipt.hidden=true;
+  receipt.querySelector('.trip-total').after(policyReceipt);
+
+  function paymentTotals(base,premium=0){
+    el('[data-card-total]').textContent=amount((base*95+premium)/100);
+    el('[data-later-total]').textContent=amount(base+premium/100);
+    card.querySelector('small').textContent=premium?'Taşıma ücretinde %5 indirim':'%5 indirimli';
+  }
+  function clearInsurance(){
+    const id=insurance.querySelector('[data-owner-id]');
+    if(id)id.value='';
+    insurance.querySelector('dialog[open]')?.close();
+    insurance.replaceChildren();insurance.hidden=true;
+  }
+  function validOwnerId(value){
+    if(!/^[1-9]\d{10}$/.test(value))return false;
+    const n=Array.from(value,Number);
+    const odd=n[0]+n[2]+n[4]+n[6]+n[8],even=n[1]+n[3]+n[5]+n[7];
+    return (7*odd-even+100)%10===n[9]&&(odd+even+n[9])%10===n[10];
+  }
+  function policyLink(link){
+    try{
+      const u=new URL(link);
+      return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;
+    }catch{return null;}
+  }
+  function bindPolicyDialog(){
+    const dialog=insurance.querySelector('dialog');
+    insurance.querySelector('[data-show-policy]').onclick=()=>dialog.showModal();
+    insurance.querySelector('[data-close-policy]').onclick=()=>dialog.close();
+  }
+  function renderInsurance(q){
+    clearInsurance();
+    if(q.kind!=='fixed')return;
+    const premium=q.insuranceMinor;
+    paymentTotals(q.price,premium);
+    if(premium){
+      // A saved order has a locked premium. Never ask for the owner's ID on payment or retry.
+      insurance.hidden=false;
+      insurance.innerHTML='<p class="insurance-breakdown"><b>Taşıma sigortası</b><strong></strong></p>';
+      insurance.querySelector('strong').textContent='+'+amount(premium/100);
+      return;
+    }
+    const plan=q.insurance;
+    if(!plan&&Number.isSafeInteger(q.insurancePreviewMinor)&&q.insurancePreviewMinor>0){
+      insurance.hidden=false;
+      insurance.innerHTML=`
+        <div class="insurance-preview">
+          <svg width="23" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M12 2 3.5 5v6c0 5.5 4.4 9.2 8.5 11 4.1-1.8 8.5-5.5 8.5-11V5Z"/>
+          </svg>
+          <strong>Taşıma sigortası</strong>
+          <b data-premium></b>
+          <span>Yakında</span>
+          <button type="button" data-show-policy aria-haspopup="dialog" aria-controls="insurance-policy">Ayrıntılar</button>
+        </div>
+        <dialog id="insurance-policy" aria-labelledby="insurance-title">
+          <h3 id="insurance-title" tabindex="-1" autofocus>Taşıma sigortası</h3>
+          <p data-provider></p>
+          <p>Aracınız çekiciyle taşınırken hasar görürse, taşıma sigortası poliçede belirtilen koşullar ve limitler içinde zararı karşılayabilir.</p>
+          <p>Sigorta henüz satışa açık değil. Mevcut taşıma teklifinize sigorta bedeli eklenmez ve bu işlemle poliçe düzenlenmez.</p>
+          <p>Satış başladığında sigorta acentesini, teminat kapsamını ve istisnaları seçim yapmadan önce inceleyebileceksiniz.</p>
+          <button class="button primary" type="button" data-close-policy>Kapat</button>
+        </dialog>`;
+      const fee=amount(q.insurancePreviewMinor/100);
+      insurance.querySelector('[data-premium]').textContent=fee;
+      insurance.querySelector('[data-provider]').textContent='Yakında · '+fee;
+      bindPolicyDialog();
+      return;
+    }
+    if(!plan||!Number.isSafeInteger(plan.premiumMinor)||plan.premiumMinor<=0||
+      !plan.provider||!plan.details||!plan.version||location.protocol!=='https:')return;
+    const terms=policyLink(plan.termsUrl),privacy=policyLink(plan.privacyUrl);
+    if(!terms||!privacy)return;
+    insurance.hidden=false;
+    // Only static markup is inserted here. All policy copy and amounts come from the current quote.
+    insurance.innerHTML=`
+      <label class="insurance-toggle">
+        <input type="checkbox" data-add-insurance autocomplete="off" aria-controls="insurance-owner" aria-describedby="insurance-note">
+        <strong>Taşıma sigortası</strong><b data-premium></b>
+      </label>
+      <div class="insurance-note" id="insurance-note">
+        İsteğe bağlı <button type="button" data-show-policy aria-haspopup="dialog" aria-controls="insurance-policy">Ayrıntılar</button>
+      </div>
+      <div id="insurance-owner" hidden>
+        <label for="trip-owner-id">Araç sahibinin T.C. kimlik numarası</label>
+        <input type="text" id="trip-owner-id" data-owner-id inputmode="numeric" maxlength="11" autocomplete="off" spellcheck="false"
+          aria-describedby="insurance-purpose" placeholder="11 haneli kimlik numarası" data-private data-hj-suppress data-clarity-mask="true">
+        <p id="insurance-purpose">Poliçe işlemleri için gereklidir. <a data-privacy target="_blank" rel="noopener noreferrer">Aydınlatma metni</a></p>
+        <p class="insurance-breakdown" aria-live="polite"><b>Sigorta dahil toplam</b><strong data-total></strong></p>
+      </div>
+      <dialog id="insurance-policy" aria-labelledby="insurance-title">
+        <h3 id="insurance-title" tabindex="-1" autofocus>Taşıma sigortası</h3>
+        <p data-provider></p>
+        <p>Taşıma sigortası isteğe bağlıdır. Çekiciyle taşıma sırasında aracınızda oluşabilecek hasarlar, poliçede belirtilen koşul ve limitlere göre değerlendirilir.</p>
+        <p data-terms></p>
+        <p>Bu seçeneği işaretlemek veya ödeme yapmak tek başına teminat başlatmaz. Teminatın başlangıcı ve kapsamı düzenlenen poliçede belirtilir.</p>
+        <p>Poliçe işlemleri için araç sahibinin T.C. kimlik numarası gerekir.</p>
+        <a data-policy target="_blank" rel="noopener noreferrer">Sigorta koşulları</a>
+        <a data-privacy target="_blank" rel="noopener noreferrer">Aydınlatma metni</a>
+        <button class="button primary" type="button" data-close-policy>Kapat</button>
+      </dialog>`;
+    const get=s=>insurance.querySelector(s);
+    const toggle=get('[data-add-insurance]'),id=get('[data-owner-id]');
+    const fee=amount(plan.premiumMinor/100);
+    get('[data-premium]').textContent='+'+fee;
+    get('[data-provider]').textContent=plan.provider+' · '+fee;
+    get('[data-terms]').textContent=plan.details;
+    get('[data-policy]').href=terms;
+    for(const link of insurance.querySelectorAll('[data-privacy]'))link.href=privacy;
+    bindPolicyDialog();
+    toggle.onchange=()=>{
+      id.value='';id.setCustomValidity('');
+      id.disabled=get('#insurance-owner').hidden=!toggle.checked;
+      id.required=toggle.checked;
+      get('[data-total]').textContent=toggle.checked?amount(q.price+plan.premiumMinor/100):'';
+      paymentTotals(q.price,toggle.checked?plan.premiumMinor:0);
+    };
+    toggle.onchange();
+    id.oninput=()=>id.setCustomValidity('');
+    id.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();form.requestSubmit();}};
+  }
+  window.addEventListener('pagehide',()=>{
+    const id=insurance.querySelector('[data-owner-id]');
+    if(id)id.value='';
+  });
   const towAi=el('[data-tow-ai]'),towQuestion=el('[data-tow-question]');
   if(towAi)towAi.onchange=()=>{towQuestion.hidden=!towAi.checked;};
   const defaultPhoneHint=phone.placeholder;
@@ -364,6 +495,9 @@
     el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
       r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';
     el('[data-total-value]').textContent=callback?'':amount(r.finalMinor/100);
+    const premium=r.summary?.insuranceMinor;
+    policyReceipt.hidden=!premium;
+    policyReceipt.textContent=premium?'Toplama '+amount(premium/100)+' taşıma sigortası primi dahildir. Teminat, düzenlenen poliçenin koşullarına bağlıdır.':'';
     el('[data-trip-editor]').hidden=true;
     calculator.classList.add('is-complete');calculator.setAttribute('aria-labelledby',title.id);
     receipt.hidden=false;focusTrip(title);
@@ -394,7 +528,7 @@
     el('[data-offer-note]').textContent=km+(q.kind==='fixed'?'Seçtiğiniz güzergâha uygulanan RNX Yardım taşıma tarifesi.':q.kind==='long'?
       'Bu güzergâh için fiyatı müşteri temsilcimiz belirler. Talebinizi bırakın, sizi arayalım.':
       'Yol mesafesi doğrulanamadı. Talebinizi bırakın, fiyat için sizi arayalım.');
-    if(q.kind==='fixed'){el('[data-card-total]').textContent=amount(q.price*95/100);el('[data-later-total]').textContent=amount(q.price);}
+    renderInsurance(q);
   }
   phone.addEventListener('input',()=>{if(!locked&&!submitting)invalidate();});
   calc.onclick=async()=>{
@@ -414,6 +548,17 @@
     e.preventDefault();if(!offer||submitting||locked||finished)return;
     const action=offer.kind==='fixed'?'odeme':'talep';
     const order=payload();
+    const toggle=insurance.querySelector('[data-add-insurance]'),id=insurance.querySelector('[data-owner-id]');
+    if(action==='odeme'&&toggle?.checked){
+      if(!validOwnerId(id.value)){
+        id.setCustomValidity('Araç sahibinin 11 haneli T.C. kimlik numarasını kontrol edin.');
+        id.reportValidity();return;
+      }
+      // Only the order submission may include the ID. Never add it to the shared payload or checkout contact.
+      order.insurance={ownerId:id.value,version:offer.insurance.version};
+      id.value='';id.disabled=true;
+    }
+    if(toggle)toggle.disabled=true;
     if(towAi?.checked){order.assistant=true;order.question=towQuestion.querySelector('textarea').value;}
     submitting=true;el('[data-buy]').disabled=true;result.textContent='';toggleCancel(false);
     lockRoute(true);
@@ -437,7 +582,11 @@
     }catch(e){
       if(e.quote){key=crypto.randomUUID();showOffer(e.quote);}
       result.textContent=e instanceof TypeError?'Telefon doğrulanamadı. Sayfayı yenileyip tekrar deneyin.':e.message;
-    }finally{submitting=false;el('[data-buy]').disabled=false;if(!form.hidden)lockRoute(false);}
+    }finally{
+      delete order.insurance;
+      if(toggle){toggle.disabled=false;id.disabled=!toggle.checked;}
+      submitting=false;el('[data-buy]').disabled=false;if(!form.hidden)lockRoute(false);
+    }
   };
   function setFrame(url){
     const panel=el('[data-card-panel]');
@@ -535,7 +684,11 @@
     // Never reopen a potentially spent bank token on refresh. Only the
     // customer's explicit request may resume the very same active attempt.
     const paused=state==='pending'&&r.url&&!returned&&!activeFrame&&r.url.slice(-32)!==resumeId;
-    if(state==='cancelled'){backToTrip(action==='duzenle',r.replacementKey);return;}
+    if(state==='cancelled'){
+      backToTrip(action==='duzenle'||r.expired,r.replacementKey);
+      if(r.expired)status.textContent='Sigorta teklifi değişti veya süresi doldu. Lütfen yeniden fiyat alın.';
+      return;
+    }
     if(state==='later'||state==='paid'){complete(r);return;}
     if(r.checkoutPhone)checkoutPhone=r.checkoutPhone;
     if(summary){
@@ -586,6 +739,11 @@
     }catch(e){
       if(e.status===404){
         resetTrip();status.textContent='Bu işlem bulunamadı. Yeni bir fiyat hesaplayabilirsiniz.';return;
+      }
+      if(e.status===409&&offer?.insuranceMinor&&['kart','sonra'].includes(action)){
+        setFrame();options.hidden=check.hidden=resumeBank.hidden=true;
+        tripActions('offer');delete result.dataset.payment;
+        result.textContent=e.message;result.scrollIntoView({block:'center'});return;
       }
       check.hidden=false;
       result.textContent='Ödeme durumu alınamadı. Otomatik olarak tekrar kontrol edilecek.';

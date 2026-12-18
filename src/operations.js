@@ -21,10 +21,17 @@ const current=async(req,db)=>{
 const withFile=(kind,alias)=>`EXISTS(SELECT 1 FROM ops_files WHERE owner='${kind}'||${alias}.id AND created>=unixepoch()-2592000) hasFile`;
 const showJob=j=>({...j,ref:publicReference(j.ref)});
 const showPartner=p=>({...p,reference:publicReference(p.reference)});
-const publicJobs=`SELECT id,ref,${stateSQL},service,region,created,stage,amount,appointment,rating,method,collected,discount,verified,
+// The premium stays in the customer total, outside the partner's commission base.
+// Look up each tow by numeric ID and confirm its full source key. Never project identity fields.
+const insuranceJoin=key=>`LEFT JOIN transport_requests tr ON tr.id=CAST(substr(${key},5) AS INTEGER) AND 'tow:'||tr.id=${key}
+  LEFT JOIN transport_insurance ins ON ins.request_key=tr.request_key`;
+const premiumSQL='COALESCE(ins.premium_minor,0)';
+const insuranceFields=`${premiumSQL} insuranceMinor,ins.issued_at insuranceIssuedAt`;
+const publicJobs=`SELECT ops_jobs.id,ref,${stateSQL},service,region,ops_jobs.created,stage,amount,${insuranceFields},appointment,rating,method,collected,discount,verified,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lat END live_lat,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lon END live_lon
-  FROM ops_jobs WHERE phone=? AND verified=1 AND stage!='arsiv' ORDER BY id DESC LIMIT 100`;
+  FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')}
+  WHERE ops_jobs.phone=? AND verified=1 AND stage!='arsiv' ORDER BY ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
 function page(title,admin){
   const markup=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -105,13 +112,14 @@ async function account(env,who,action,d,sites){
   if(action==='team'){
     await syncTowPartners(db);
     const partners=await rows(db,`SELECT p.*,t.code AS reference,${withFile('p','p')} FROM ops_partners p LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id WHERE phone=?`,phone);
-    const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,${teamSQL},
+    const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,${premiumSQL} insuranceMinor,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,${teamSQL},
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.address END address,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.contact END contact,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.message END message,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.lat END lat,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.lon END lon
-      FROM ops_jobs j JOIN ops_partners p ON p.id=j.partner WHERE p.status='onay' AND p.phone=?
+      FROM ops_jobs j JOIN ops_partners p ON p.id=j.partner ${insuranceJoin('j.source_key')}
+      WHERE p.status='onay' AND p.phone=?
       ORDER BY j.stage='bitti',j.id DESC LIMIT 100`,phone);
     return {partners:partners.map(showPartner),jobs:jobs.map(showJob),sites};
   }
@@ -210,13 +218,15 @@ async function adminAction(env,routes,action,d,sites){
     await syncLegacy(db,routes);
     const jobs=await rows(db,`SELECT j.id,j.ref,t.prior,t.sms_state,j.name,j.service,j.site,j.region,j.contact,j.created,j.stage,j.urgent,j.appointment,j.callback,j.channel,j.lat,j.lon,
       CASE WHEN live_time>unixepoch()-120 THEN live_lat END live_lat,CASE WHEN live_time>unixepoch()-120 THEN live_lon END live_lon,
-      j.partner,j.revision,j.collected,j.amount,j.commission,j.settled,j.rating,j.published,j.notified,j.promo,${withFile('j','j')}
-      FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key WHERE j.id<? ORDER BY j.id DESC LIMIT 201`,num(d.before||2147483647,2147483647));
+      j.partner,j.revision,j.collected,j.amount,${insuranceFields},j.commission,j.settled,j.rating,j.published,j.notified,j.promo,${withFile('j','j')}
+      FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')} WHERE j.id<? ORDER BY j.id DESC LIMIT 201`,num(d.before||2147483647,2147483647));
     const partners=await rows(db,`SELECT p.*,t.code AS reference,t.sms_state,${withFile('p','p')},(SELECT avg(rating) FROM ops_jobs WHERE partner=p.id) score,
       (SELECT count(*) FROM ops_jobs WHERE partner=p.id AND stage='bitti') total FROM ops_partners p LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id ORDER BY p.id DESC`);
     const totals=await one(db,`SELECT count(*) total,sum(stage='bitti') done,sum(stage IN ('yeni','arandi')) pending,
       sum(CASE WHEN collected THEN amount ELSE 0 END) revenue,
-      sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled THEN amount-round(amount*commission/10000.0) ELSE 0 END) due FROM ops_jobs WHERE stage!='arsiv'`);
+      sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled THEN service_minor-round(service_minor*commission/10000.0) ELSE 0 END) due
+      FROM (SELECT stage,partner,settled,collected,amount,commission,amount-${premiumSQL} service_minor
+        FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')} WHERE stage!='arsiv')`);
     return {jobs:jobs.slice(0,200).map(showJob),more:jobs.length>200,partners:partners.map(showPartner),totals,sites};
   }
   if(action==='settings')return {sites,rates:await rows(db,'SELECT * FROM ops_rates'),codes:await rows(db,'SELECT * FROM ops_campaigns')};
@@ -261,7 +271,8 @@ async function adminAction(env,routes,action,d,sites){
   if(!j)bad('Talep bulunamadı.',404);
   if(action==='detail'){
     const {upload_hash,source_key,...job}=j;
-    Object.assign(job,await one(db,'SELECT sms_state,prior FROM rnx_tracking WHERE subject=?',source_key));
+    Object.assign(job,await one(db,`SELECT t.sms_state,t.prior,${insuranceFields}
+      FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')} WHERE j.id=?`,j.id));
     if(!job.live_time||job.live_time<=Date.now()/1000-120){job.live_lat=null;job.live_lon=null;}
     return {job:showJob(job),assistant:await adminAi(db,j.id),near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
   }
@@ -288,11 +299,17 @@ async function adminAction(env,routes,action,d,sites){
     if(stage==='iptal'&&collected)bad('Tahsil edilen işlem önce ödeme sisteminden kontrol edilmelidir.');
     if((collected||settled)&&!amount||settled&&(!j.partner||stage!=='bitti'||!collected))bad('Hakediş için atanmış, tamamlanmış ve tahsil edilmiş iş gerekiyor.');
     const clear=stage!==j.stage&&['plan','arandi','yeni','iptal'].includes(stage);
-    const r=await run(db,`UPDATE ops_jobs SET stage=?,notes=?,partner=?,amount=?,collected=?,settled=?,published=?,discount=?,invited_by=?,
+    const update=query(db,`UPDATE ops_jobs SET stage=?,notes=?,partner=?,amount=?,collected=?,settled=?,published=?,discount=?,invited_by=?,
       live_lat=CASE WHEN ? THEN live_lat END,live_lon=CASE WHEN ? THEN live_lon END,updated=unixepoch(),revision=revision+1
       WHERE id=? AND revision=? AND (?=0 OR NOT EXISTS(SELECT 1 FROM ops_jobs WHERE phone=? AND id<>? AND (discount>0 OR stage='bitti')))`,
       stage,string(d.notes,3000),clear?null:j.partner,amount,collected,settled,+(!!d.publish&&!!j.rating&&stage==='bitti'),discount,invited,
       +(stage===j.stage),+(stage===j.stage),j.id,j.revision,+!!d.apply,j.phone,j.id);
+    // Atomically erase only the cancelled tow's identity. Keep its premium and policy history.
+    const r=stage==='iptal'&&j.source_key.startsWith('tow:')
+      ? (await db.batch([update,query(db,`UPDATE transport_insurance SET owner_cipher=NULL WHERE request_key=(
+          SELECT tr.request_key FROM ops_jobs j JOIN transport_requests tr ON tr.id=CAST(substr(j.source_key,5) AS INTEGER)
+          WHERE j.id=? AND j.stage='iptal' AND j.source_key='tow:'||tr.id)`,j.id)]))[0]
+      : await update.run();
     if(!r.meta.changes)bad('Kayıt değişti veya ilk hizmet indirimi kullanılmış.',409);
     event=stage+(collected?' · tahsil edildi':'')+(settled?' · hakediş ödendi':'');
   }else bad();

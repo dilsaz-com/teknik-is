@@ -126,6 +126,54 @@ test('Taşıma aktarımı mükerrer kaydı ve kart bedelinin değiştirilmesini 
   await admin('update',{id:r.id,revision:r.revision,stage:'yeni',amount:1,notes:''},422);
 });
 
+async function insuredTow(db,paymentMethod='paid'){
+  const tow=leadContext(buildSites(readCatalog()).get('cekici.rnxyardim.com'));
+  const key=crypto.randomUUID();
+  const req=await one(db,`INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,price,kind,revision)
+    VALUES(?,?,'05000000000','Seyhan','Çukurova',37,35,37.01,35,1800,'fixed',1) RETURNING *`,key,tow.domain);
+  db.prepare(`INSERT INTO transport_insurance(request_key,premium_minor,offer_version,provider,terms_url,privacy_url,details,owner_cipher,expires_at)
+    VALUES(?,49000,'v1','Test','https://example.org/terms','https://example.org/privacy','Test','private-test-marker',unixepoch()+3600)`).bind(key).run();
+  await importTransport(db,tow,{...req,paymentMethod,finalMinor:paymentMethod==='paid'?220000:229000},'direct');
+  return {key,job:await one(db,'SELECT * FROM ops_jobs WHERE source_key=?','tow:'+req.id)};
+}
+
+test('Yönetici iptalinde yalnız ilgili taşımanın şifreli kimliği silinir, prim korunur',async t=>{
+  const {admin,db}=await setup(t);
+  const later=await insuredTow(db,'later'),paid=await insuredTow(db);
+  const identity=key=>one(db,'SELECT owner_cipher,premium_minor FROM transport_insurance WHERE request_key=?',key);
+  const cancel=({id,revision,amount},expected)=>admin('update',{id,revision,amount,stage:'iptal',notes:''},expected);
+  await cancel(paid.job,422);
+  await cancel({...later.job,revision:0},409);
+  assert.ok((await identity(later.key)).owner_cipher);
+  await cancel(later.job,200);
+  const cancelled=await identity(later.key);
+  assert.equal(cancelled.owner_cipher,null);
+  assert.equal(cancelled.premium_minor,49000);
+  assert.ok((await identity(paid.key)).owner_cipher);
+});
+
+test('Taşıma sigortası tahsilata dahildir, hakedişe eklenmez ve panellere kimlik verisi çıkmaz',async t=>{
+  const {admin,db,login,action}=await setup(t);
+  const customer=await login('05000000000'),partner=await login('05000000001');
+  const {key}=await insuredTow(db);
+  db.prepare("INSERT INTO ops_partners(phone,name,service,address,status,lat,lon) VALUES('905000000001','Test','cekici','Seyhan','onay',37,35)").run();
+  db.prepare("UPDATE ops_jobs SET stage='bitti',partner=1,commission=1500").run();
+  const {jobs,totals}=await admin('board');
+  assert.equal(totals.revenue,220000);
+  assert.equal(totals.due,145350); // 1.710 TL transport less 15% commission
+  const id=jobs[0].id;
+  for(const j of [jobs[0],(await admin('detail',{id})).job,(await action('mine',{},customer)).jobs[0],(await action('team',{},partner)).jobs[0]]){
+    assert.equal(j.amount,220000);
+    assert.equal(j.insuranceMinor,49000);
+    assert.ok(!JSON.stringify(j).includes(key));
+    assert.doesNotMatch(JSON.stringify(j),/private-test-marker|owner_cipher/);
+  }
+  assert.equal(jobs[0].insuranceIssuedAt,null);
+  db.prepare('UPDATE transport_insurance SET owner_cipher=NULL,issued_at=unixepoch()').run();
+  assert.ok((await action('mine',{},customer)).jobs[0].insuranceIssuedAt>0);
+  assert.equal((await admin('board')).totals.due,145350);
+});
+
 test('Rapor ve Google bağlantıları yalnız doğru mülkü ve belirtilen kampanyaları sorgular',async t=>{
   const {admin,env}=await setup(t);
   for(const type of ['maps','audit'])await admin(type,{start:0},503);
