@@ -88,9 +88,10 @@ export async function importTransport(db,site,row,channel,archive=false){
   if(added&&!archive)await autoAssign(db,added);
 }
 export async function syncLegacy(db,sites){
-  const missing=await rows(db,`SELECT r.*,o.final_minor finalMinor,o.method paymentMethod,s.channel,i.premium_minor FROM transport_requests r
+  const missing=await rows(db,`SELECT r.*,o.final_minor finalMinor,o.method paymentMethod,s.channel,coalesce(i.premium_minor,p.premium_minor) premium_minor FROM transport_requests r
     LEFT JOIN transport_orders o ON o.request_key=r.request_key LEFT JOIN ops_order_source s ON s.request_key=r.request_key
     LEFT JOIN transport_insurance i ON i.request_key=r.request_key
+    LEFT JOIN transport_policy_orders p ON p.request_key=r.request_key
     WHERE NOT EXISTS(SELECT 1 FROM ops_jobs j WHERE j.source_key='tow:'||r.id) ORDER BY r.id DESC LIMIT 10`);
   for(const r of missing){
     const site=sites.get(r.site);

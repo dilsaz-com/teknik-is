@@ -7,6 +7,7 @@ import {customerAi,customerPhoto,adminAi,finishUpload,stateSQL,teamSQL} from './
 import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
+import {customerPolicy} from './transport-policy.js';
 import {mailReady} from './leads.js';
 import {portalLogo} from './ui.js';
 
@@ -21,13 +22,21 @@ const current=async(req,db)=>{
 const withFile=(kind,alias)=>`EXISTS(SELECT 1 FROM ops_files WHERE owner='${kind}'||${alias}.id AND created>=unixepoch()-2592000) hasFile`;
 const showJob=j=>({...j,ref:publicReference(j.ref)});
 const showPartner=p=>({...p,reference:publicReference(p.reference)});
-// The premium stays in the customer total, outside the partner's commission base.
+// Only legacy bundled premiums are included in the job amount. RNX bills new policies separately.
 // Look up each tow by numeric ID and confirm its full source key. Never project identity fields.
 const insuranceJoin=key=>`LEFT JOIN transport_requests tr ON tr.id=CAST(substr(${key},5) AS INTEGER) AND 'tow:'||tr.id=${key}
-  LEFT JOIN transport_insurance ins ON ins.request_key=tr.request_key`;
+  LEFT JOIN transport_insurance ins ON ins.request_key=tr.request_key
+  LEFT JOIN transport_policy_orders po ON po.request_key=tr.request_key`;
 const premiumSQL='COALESCE(ins.premium_minor,0)';
-const insuranceFields=`${premiumSQL} insuranceMinor,ins.issued_at insuranceIssuedAt`;
+const insuranceFields=`${premiumSQL} insuranceMinor,ins.issued_at insuranceIssuedAt,
+  po.premium_minor policyMinor,po.terms_version IS NOT NULL policyReady,po.accepted_at policyAcceptedAt,
+  po.issued_at policyIssuedAt,po.collected_at policyCollectedAt,po.cancelled_at policyCancelledAt`;
 const publicJobs=`SELECT ops_jobs.id,ref,${stateSQL},service,region,ops_jobs.created,stage,amount,${insuranceFields},appointment,rating,method,collected,discount,verified,
+  po.terms_version policyVersion,
+  CASE WHEN po.terms_version IS NOT NULL THEN po.provider END policyProvider,
+  CASE WHEN po.terms_version IS NOT NULL THEN po.details END policyDetails,
+  CASE WHEN po.terms_version IS NOT NULL THEN po.terms_url END policyTermsUrl,
+  CASE WHEN po.terms_version IS NOT NULL THEN po.privacy_url END policyPrivacyUrl,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lat END live_lat,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lon END live_lon
   FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')}
@@ -62,6 +71,7 @@ async function partnerNotification(env,target,partner){
 async function account(env,who,action,d,sites){
   const db=env.METRICS_DB;
   const phone=who.phone;
+  if(['policy-purchase','policy-cancel'].includes(action))return customerPolicy(env,phone,action,d);
   if(['conversation','ask','retry-ai'].includes(action))return customerAi(env,phone,action,d);
   if(action==='mine'){
     const jobs=await rows(db,publicJobs,phone);
@@ -305,11 +315,21 @@ async function adminAction(env,routes,action,d,sites){
       stage,string(d.notes,3000),clear?null:j.partner,amount,collected,settled,+(!!d.publish&&!!j.rating&&stage==='bitti'),discount,invited,
       +(stage===j.stage),+(stage===j.stage),j.id,j.revision,+!!d.apply,j.phone,j.id);
     // Atomically erase only the cancelled tow's identity. Keep its premium and policy history.
-    const r=stage==='iptal'&&j.source_key.startsWith('tow:')
-      ? (await db.batch([update,query(db,`UPDATE transport_insurance SET owner_cipher=NULL WHERE request_key=(
-          SELECT tr.request_key FROM ops_jobs j JOIN transport_requests tr ON tr.id=CAST(substr(j.source_key,5) AS INTEGER)
-          WHERE j.id=? AND j.stage='iptal' AND j.source_key='tow:'||tr.id)`,j.id)]))[0]
-      : await update.run();
+    let r;
+    if(stage==='iptal'&&j.source_key.startsWith('tow:')){
+      const cancelledTow=`SELECT tr.request_key FROM ops_jobs j JOIN transport_requests tr ON tr.id=CAST(substr(j.source_key,5) AS INTEGER)
+        WHERE j.id=? AND j.stage='iptal' AND j.source_key='tow:'||tr.id`;
+      [r]=await db.batch([
+        update,
+        query(db,`UPDATE transport_insurance SET owner_cipher=NULL WHERE request_key=(${cancelledTow})`,j.id),
+        query(db,`UPDATE transport_policy_orders SET owner_cipher=NULL,cancelled_at=unixepoch()
+          WHERE request_key=(${cancelledTow}) AND cancelled_at IS NULL AND issued_at IS NULL AND collected_at IS NULL`,j.id),
+        query(db,`INSERT INTO ops_events(job,actor,event)
+          SELECT ?,'RNX','Taşıma iptal edildi. Düzenlenen poliçeyi ve varsa iade işlemini kontrol edin.'
+          FROM transport_policy_orders WHERE request_key=(${cancelledTow}) AND issued_at IS NOT NULL AND ?=1`,
+          j.id,j.id,+(j.stage!=='iptal'))
+      ]);
+    }else r=await update.run();
     if(!r.meta.changes)bad('Kayıt değişti veya ilk hizmet indirimi kullanılmış.',409);
     event=stage+(collected?' · tahsil edildi':'')+(settled?' · hakediş ödendi':'');
   }else bad();

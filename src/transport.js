@@ -2,6 +2,7 @@ import {transportServices,validLocation,partnerHost} from './locations.js';
 import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {insuranceOffer,premiumMinor} from './transport-insurance.js';
+import {policyOffer} from './transport-policy.js';
 import {transportOrder} from './transport-order.js';
 import {trackingFor,confirmReceipt,publicReference} from './tracking.js';
 import {startAssistant} from './ai-chat.js';
@@ -63,6 +64,9 @@ async function deliver(row,site,env,origin) {
         'Poliçe durumunu taşıma panelinden kontrol edin. https://cekici.rnxyardim.com/admin/tasima/');
     }
     lines.push(payment+money(row.finalMinor/100));
+    if(row.policyOrderMinor)lines.push('Ayrı taşıma sigortası siparişi: '+money(row.policyOrderMinor/100)+
+      ' (taşıma tutarına dahil değil, poliçe tesliminde RNX tahsil eder).',
+      'Taşımadan önce koşulları müşteriye sunun. https://cekici.rnxyardim.com/admin/tasima/');
   }else lines.push(row.price===null?'Fiyat için müşteri geri aranacak.':'Taşıma fiyatı: '+money(row.price));
   const req=new Request(origin+'/teklif-iste/',{method:'POST',headers:{Accept:'application/json'},
     body:new URLSearchParams({
@@ -94,6 +98,9 @@ export async function transportApi(request,site,env) {
     let data;try{data=JSON.parse(raw);}catch{return error('Konumlar okunamadı.',400);}
     if(data?.insurance!==undefined&&(action!=='odeme'||url.protocol!=='https:'))
       return error('Sigortayı güvenli teklif ekranında seçin.',422);
+    if(data?.policyOrder!==undefined&&(action!=='odeme'||url.protocol!=='https:'||data.insurance!==undefined||
+      !data.policyOrder||typeof data.policyOrder.version!=='string'||Object.keys(data.policyOrder).length!==1))
+      return error('Sigorta seçimini teklif ekranından yapın. Bu adımda kimlik bilgisi girmeyin.',422);
     if((action==='basvuru'||(action==='sms'&&data?.purpose==='basvuru'))&&site.domain!==partnerHost)
       return error('Başvuru sayfasını kullanın.',404);
     if(action==='basvuru')return await applyPartner(request,site,env,data);
@@ -131,8 +138,9 @@ export async function transportApi(request,site,env) {
     const quote=async()=>{
       const q=await estimate(data.from,data.to,t,env,url.origin);
       if(q.kind==='fixed'&&url.protocol==='https:'){
-        const insurance=await insuranceOffer(env,site);
-        if(insurance)q.insurance=insurance;
+        const plan=await policyOffer(env,site),insurance=plan?null:await insuranceOffer(env,site);
+        if(plan)q.policyOrder=plan;
+        else if(insurance)q.insurance=insurance;
         else if(!env.TRANSPORT_INSURANCE_CONFIG)q.insurancePreviewMinor=premiumMinor;
       }
       return q;

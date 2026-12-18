@@ -137,6 +137,82 @@ async function insuredTow(db,paymentMethod='paid'){
   return {key,job:await one(db,'SELECT * FROM ops_jobs WHERE source_key=?','tow:'+req.id)};
 }
 
+async function separatePolicy(db){
+  const tow=leadContext(buildSites(readCatalog()).get('cekici.rnxyardim.com'));
+  const key=crypto.randomUUID();
+  const req=await one(db,`INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,price,kind,revision)
+    VALUES(?,?,'05000000000','Seyhan','Çukurova',37,35,37.01,35,1800,'fixed',1) RETURNING *`,key,tow.domain);
+  db.prepare(`INSERT INTO transport_orders(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,revision,method,final_minor)
+    SELECT request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,1000,price,revision,'later',180000
+    FROM transport_requests WHERE request_key=?`).bind(key).run();
+  db.prepare("INSERT INTO transport_policy_orders(request_key,premium_minor,offer_version) VALUES(?,49000,'test')").bind(key).run();
+  await importTransport(db,tow,{...req,paymentMethod:'later',finalMinor:180000},'direct');
+  const job=await one(db,"SELECT * FROM ops_jobs WHERE source_key=?",'tow:'+req.id);
+  const version=await hash(key);
+  const publish=()=>db.prepare(`UPDATE transport_policy_orders SET terms_version=?,provider='Test kuruluşu',
+    details='Örnek koşullar',terms_url='https://example.org/terms',privacy_url='https://example.org/privacy' WHERE request_key=?`).bind(version,key).run();
+  const saved=()=>db.prepare('SELECT * FROM transport_policy_orders WHERE request_key=?').bind(key).first();
+  const issue=()=>db.prepare('UPDATE transport_policy_orders SET owner_cipher=NULL,issued_at=unixepoch() WHERE request_key=?').bind(key).run();
+  return {key,job,publish,saved,issue,payload:{id:job.id,version,ownerId:'10000000146',confirmed:true}};
+}
+
+test('Ayrı poliçe müşteri onayından sonra işlenir, taşıma ve iş ortağı hakedişini etkilemez',async t=>{
+  const {env,db,admin,action,login}=await setup(t);
+  env.TRANSPORT_INSURANCE_KEY=Buffer.alloc(32,7).toString('base64');
+  const customer=await login('05000000000'),partner=await login('05000000001');
+  const {job,payload,publish,saved,issue,key}=await separatePolicy(db);
+  const mine=async()=>(await action('mine',{},customer)).jobs[0];
+  assert.equal((await mine()).policyMinor,49000);
+  assert.equal((await mine()).policyVersion,null);
+  await action('policy-purchase',payload,customer,409);
+  publish();
+  assert.equal((await mine()).policyProvider,'Test kuruluşu');
+  assert.equal((await mine()).policyTermsUrl,'https://example.org/terms');
+  assert.deepEqual((await action('mine',{},partner)).jobs,[]);
+  await action('policy-purchase',payload,partner,409);
+  await action('policy-purchase',{...payload,confirmed:false},customer,422);
+  await action('policy-purchase',payload,customer);
+  await action('policy-purchase',payload,customer,409);
+  assert.ok(saved().owner_cipher);
+  const accepted=await mine(),detail=(await admin('detail',{id:job.id})).job;
+  assert.ok(accepted.policyAcceptedAt&&detail.policyAcceptedAt);
+  assert.equal(detail.policyDetails,undefined);
+  for(const value of [payload.ownerId,saved().owner_cipher,key])assert.ok(!JSON.stringify([accepted,detail]).includes(value));
+  issue();
+  await action('policy-cancel',{id:job.id},customer,409);
+  db.prepare('UPDATE transport_policy_orders SET collected_at=unixepoch()').run();
+  db.prepare("INSERT INTO ops_partners(phone,name,service,address,status,lat,lon) VALUES('905000000001','Test','cekici','Seyhan','onay',37,35)").run();
+  db.prepare("UPDATE ops_jobs SET partner=1,commission=1500,stage='bitti',collected=1").run();
+  const board=await admin('board');
+  assert.equal(board.totals.due,153000);
+  assert.equal(board.totals.revenue,180000);
+  assert.ok(board.jobs[0].policyCollectedAt&&(await mine()).policyCollectedAt);
+  const team=(await action('team',{},partner)).jobs[0];
+  assert.equal(team.amount,180000);assert.equal(team.insuranceMinor,0);
+  assert.ok(!Object.keys(team).some(k=>k.startsWith('policy')));
+});
+
+test('Taşıma iptali bekleyen poliçeyi kapatır, teslim edilmiş poliçede inceleme notu bırakır',async t=>{
+  const {env,db,admin,action,login}=await setup(t);
+  env.TRANSPORT_INSURANCE_KEY=Buffer.alloc(32,7).toString('base64');
+  const customer=await login('05000000000');
+  const pending=await separatePolicy(db),issued=await separatePolicy(db),other=await separatePolicy(db);
+  for(const p of [pending,issued,other]){
+    p.publish();await action('policy-purchase',p.payload,customer);
+  }
+  issued.issue();
+  const cancel=({job:{id,revision,amount}})=>admin('update',{id,revision,amount,stage:'iptal',notes:''});
+  await cancel(pending);
+  assert.ok(pending.saved().cancelled_at);assert.equal(pending.saved().owner_cipher,null);
+  assert.ok(other.saved().owner_cipher);
+  await action('policy-cancel',{id:other.job.id},customer);
+  assert.ok(other.saved().cancelled_at);assert.equal(other.saved().owner_cipher,null);
+  assert.equal((await admin('detail',{id:other.job.id})).job.stage,'yeni');
+  await cancel(issued);
+  assert.ok(issued.saved().issued_at);assert.equal(issued.saved().cancelled_at,null);
+  assert.ok((await admin('detail',{id:issued.job.id})).log.some(e=>e.event.includes('poliçeyi')));
+});
+
 test('Yönetici iptalinde yalnız ilgili taşımanın şifreli kimliği silinir, prim korunur',async t=>{
   const {admin,db}=await setup(t);
   const later=await insuredTow(db,'later'),paid=await insuredTow(db);

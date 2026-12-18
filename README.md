@@ -208,6 +208,22 @@ Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını ta�
 
 ### İsteğe bağlı taşıma sigortası
 
+#### RNX üzerinden poliçe tesliminde ödeme
+
+Önce D1 veritabanına `0010-transport-insurance.sql` ve `0011-transport-policy-orders.sql` dosyalarını sırayla uygulayın. Aşağıdaki ayarı `TRANSPORT_INSURANCE_CONFIG` olarak kaydedin. `TRANSPORT_INSURANCE_KEY` ile yönetici erişimi hazır olmalıdır.
+
+```json
+{"enabled":true,"mode":"on_delivery","services":["cekici","yol-yardim","motosiklet-yol-yardim","motosiklet-yardim"]}
+```
+
+1. Müşteri sabit fiyatlı taşıma teklifine 490 TL’lik sigorta seçeneğini ekler. Taşıma için kart veya hizmet sonunda ödeme tercihinde yalnız taşıma tutarı tahsil edilir. Sigorta seçimi teminat başlatmaz.
+2. RNX [taşıma panelinde](https://cekici.rnxyardim.com/admin/tasima/) ilgili takip numarasının **Sigorta siparişi** bölümünü açar. Sigortacı, onaylı koşullar, teminat sınırları, istisnalar ve aydınlatma bağlantısı girilir. Bu aşamaya kadar sipariş beklemededir. Müşteriye koşulların hazır olduğunu RNX bildirir.
+3. Müşteri doğrulanmış numarasıyla [Taleplerim](https://rnxyardim.com/taleplerim/) sayfasında teklifin güncel sürümünü inceler. Satın almak isterse araç sahibinin kimlik numarasını girip koşulları onaylar. Kimlik numarası yalnız bu aşamada alınır, şifrelenir ve yöneticiye ayrı işlemle gösterilir. Poliçe teslimine kadar müşteri sigorta kısmını iptal edebilir.
+4. RNX, taşıma başlamadan poliçenin sigortacı tarafından düzenlenmesini ve müşteriye teslimini sağlar. Panelde teslimi teyit etmek kimlik kaydını siler. İptal de kaydı siler. Teslimi tamamlanmamış kimlik kaydına erişim yedi gün sonunda kapanır. Saatlik görev süresi dolmuş kayıtları temizler.
+5. Sigorta bedelini teslimde RNX ayrı tahsil eder ve panelde tahsilatı işaretler. Bu işaretleme karttan çekim yapmaz. Poliçe tutarı taşıma hakedişine, çekici tahsilatına veya kart indirimine dahil edilmez.
+
+#### Koşulları önceden tanımlı peşin ödeme seçeneği
+
 Yayından önce D1 üzerinde `migrations/0010-transport-insurance.sql` dosyasını uygulayın. Worker için saatlik `17 * * * *` tetikleyicisini tanımlayın. İlk kurulumda yalnızca sabit fiyatlı güzergâhlarda **Yakında · 490 TL** duyurusu görünür. Kimlik alanı açılmaz ve sepete prim eklenmez. Duyuruyu ve satışı tamamen kapatmak için `TRANSPORT_INSURANCE_CONFIG` değerini `{"enabled":false}` yapın.
 
 Satışı yalnız acente ile kapsam, satış yetkisi, poliçenin yolculuktan önce düzenlenip müşteriye ulaştırılması, veri aktarımı ve iptal/iade akışı netleşince açın. Bu uygulama kendisi poliçe düzenlemez. Yönetici erişimi için `METRICS_ADMIN_SHA256` ve yalnız bu amaçla üretilmiş 32 rastgele baytın standart Base64 biçimini içeren `TRANSPORT_INSURANCE_KEY` gizli değişkeni gerekir. Anahtarı kaynak koduna yazmayın. Açık taleplerin kimlik kayıtları silinmeden anahtarı değiştirmeyin.

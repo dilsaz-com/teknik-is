@@ -1,5 +1,6 @@
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,remembered} from './transport-sms.js';
 import {insuranceOffer,reserveInsurance,validOwnerId} from './transport-insurance.js';
+import {reservePolicy} from './transport-policy.js';
 import {hash} from './ops-data.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
 // Transport gets the card discount. The optional premium is already in kuruş.
@@ -23,6 +24,8 @@ async function closeOrder(db,order,edit){
     WHERE o.request_key=? AND o.method IS NULL ON CONFLICT(request_key) DO NOTHING`)
     .bind(edit?crypto.randomUUID():null,order.request_key),
     db.prepare(`UPDATE transport_insurance SET owner_cipher=NULL,checkout_resolved=1 WHERE request_key=?
+      AND EXISTS(SELECT 1 FROM transport_closed WHERE request_key=?)`).bind(order.request_key,order.request_key),
+    db.prepare(`UPDATE transport_policy_orders SET cancelled_at=COALESCE(cancelled_at,unixepoch()),owner_cipher=NULL WHERE request_key=?
       AND EXISTS(SELECT 1 FROM transport_closed WHERE request_key=?)`).bind(order.request_key,order.request_key)
   ]);
   if(edit){
@@ -53,8 +56,10 @@ export async function closeExpiredCheckouts(env){
 export async function transportOrder(action,data,site,env,{quote,notify,request,rememberQuestion}) {
   const db=env.METRICS_DB;
   const get=()=>db.prepare(`SELECT o.*,i.premium_minor,i.offer_version,
+      p.offer_version policy_version,CASE WHEN p.cancelled_at IS NULL THEN p.premium_minor END policy_order_minor,
       i.expires_at>unixepoch() AND i.owner_cipher IS NOT NULL AS identity_available
     FROM transport_orders o LEFT JOIN transport_insurance i ON i.request_key=o.request_key
+    LEFT JOIN transport_policy_orders p ON p.request_key=o.request_key
     WHERE o.request_key=? AND o.site=?`).bind(data.key,site.domain).first();
   let order=await get();
   let created=false,cookie;
@@ -66,6 +71,11 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
         return json({message:'Güncel güzergâh fiyatını kontrol edip yeniden onaylayın.',quote:q},409);
       const fields=[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision];
       const insured=data.insurance!==undefined;
+      if(data.policyOrder){
+        if(!q.policyOrder||data.policyOrder.version!==q.policyOrder.version)
+          return json({message:'Sigorta seçeneği güncellendi. Teklifi tekrar kontrol edin.',quote:q},409);
+        fields.push(q.policyOrder.version);
+      }
       if(insured){
         if(!q.insurance||data.insurance?.version!==q.insurance.version)
           return json({message:'Sigorta teklifi değişti. Güncel fiyatı kontrol edip yeniden seçin.',quote:q},409);
@@ -80,14 +90,15 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
         SELECT ?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=?
         AND NOT EXISTS(SELECT 1 FROM transport_requests WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING`)
         .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.revision,q.revision,data.key);
-      const inserted=insured
-        ? (await db.batch([await reserveInsurance(env,site,data,q.insurance),insert]))[1]
-        : await insert.run();
+      const extra=insured?await reserveInsurance(env,site,data,q.insurance):
+        data.policyOrder?reservePolicy(db,data,q.policyOrder):null;
+      const inserted=extra?(await db.batch([extra,insert]))[1]:await insert.run();
       created=inserted.meta.changes===1;
       if(created&&rememberQuestion)await rememberQuestion().catch(()=>console.error('RNX transport assistant unavailable'));
       order=await get();
     }
     if(action==='odeme'&&order&&((order.offer_version??null)!==(data.insurance?.version??null)||
+        (order.policy_version??null)!==(data.policyOrder?.version??null)||
         Boolean(order.premium_minor)!==(data.insurance!==undefined)))
       return json({message:'Sigorta seçimini değiştirmek için teklifi düzenleyin.'},409);
     if(!order||order.phone!==data.phone.trim()||order.price!==data.price||order.revision!==data.revision||
@@ -96,6 +107,9 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   }
   if(!order)return json({message:'Sipariş bulunamadı.'},404);
   const insuranceMinor=order.premium_minor??0;
+  // The RNX delivery option has its own approval and collection. It never
+  // changes the transport payment link or the partner's commission base.
+  const policyOrderMinor=order.policy_order_minor??0;
   let expired=false;
   if(insuranceMinor&&!order.method&&!['iptal','duzenle'].includes(action)){
     const current=await insuranceOffer(env,site);
@@ -113,7 +127,8 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   if(expired&&state.url)state={state:state.state};
   if(state.state==='cancelled')return closeOrder(db,order,action==='duzenle');
   const summary={pickup:order.pickup,dropoff:order.dropoff,from:[order.pickup_lat,order.pickup_lng],to:[order.dropoff_lat,order.dropoff_lng],
-    metres:order.metres,price:order.price,kind:'fixed',revision:order.revision,...(insuranceMinor?{insuranceMinor}:{})};
+    metres:order.metres,price:order.price,kind:'fixed',revision:order.revision,...(insuranceMinor?{insuranceMinor}:{}),
+    ...(policyOrderMinor?{policyOrderMinor}:{})};
   if(!['paid','later'].includes(state.state)){
     const response={...state,summary};
     // Recover the number after a reload only for the browser that verified
@@ -135,6 +150,6 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
       WHERE request_key=? AND checkout_resolved=0`).bind(data.key)]:[])
   ]);
   const receipt=await db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
-  const reference=await notify({...receipt,paymentMethod:state.state,finalMinor,insuranceMinor});
+  const reference=await notify({...receipt,paymentMethod:state.state,finalMinor,insuranceMinor,policyOrderMinor});
   return json({state:state.state,reference,finalMinor,summary,conversion:await hash('conversion:'+data.key)});
 }

@@ -6,6 +6,53 @@ const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const money=v=>v==null?'Görüşülecek':(v/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
 const insuranceLine=j=>j.insuranceMinor>0?`<p>Taşıma sigortası talebi · ${money(j.insuranceMinor)} (toplama dahil)
   ${j.insuranceIssuedAt?'<br>Poliçe düzenlendi · '+time(j.insuranceIssuedAt):''}</p>`:'';
+function policyUrl(value){
+  try{
+    const url=new URL(value);
+    if(url.protocol==='https:'&&!url.username&&!url.password)return escape(url.href);
+  }catch{}
+  return '';
+}
+function policyLine(j){
+  if(!j.policyMinor||team||(!admin&&!j.verified))return '';
+  const closed=['iptal','arsiv'].includes(j.stage),done=['bitti','teyit'].includes(j.stage);
+  const ended=closed||j.policyCancelledAt;
+  const status=closed&&j.policyIssuedAt
+    ? (admin?'Taşıma iptal edildi. Poliçeyi ve olası iadeyi kontrol edin.':'Taşıma iptal edildi. Poliçeniz için RNX ile görüşün.')
+    : ended?'Sigorta talebi iptal edildi.'
+    : j.policyCollectedAt?'RNX primi tahsil etti · '+time(j.policyCollectedAt)
+    : j.policyIssuedAt?'Poliçe teslim edildi · '+time(j.policyIssuedAt)
+    : done?'Taşıma tamamlandı. Poliçe için RNX ile görüşün.'
+    : j.policyAcceptedAt?'Koşullar kabul edildi. Poliçe bekleniyor.'
+    : j.policyReady?'Poliçe koşulları müşteri onayını bekliyor.':'RNX sigorta siparişi alındı. Poliçe koşulları bekleniyor.';
+  const price=(j.policyMinor/100).toLocaleString('tr-TR')+' TL';
+  const separate=ended||j.policyCollectedAt?'Taşıma bedelinden ayrıdır.':'Poliçe tesliminde RNX’e ayrıca ödenir. Çekiciye sigorta ücreti ödemeyin.';
+  let controls='';
+  if(admin){
+    controls='<a href="https://cekici.rnxyardim.com/admin/tasima/" target="_blank" rel="noopener noreferrer">Poliçe işlemlerini aç ↗</a>';
+  }else if(!ended){
+    const terms=policyUrl(j.policyTermsUrl),privacy=policyUrl(j.policyPrivacyUrl);
+    const pending=!j.policyIssuedAt&&!j.policyCollectedAt;
+    if(j.policyVersion&&j.policyProvider&&j.policyDetails&&terms&&privacy){
+      controls=`<p><b>${escape(j.policyProvider)}</b></p><p class="copy">${escape(j.policyDetails)}</p>
+        <p><a href="${terms}" target="_blank" rel="noopener noreferrer">Poliçe koşulları ↗</a> ·
+        <a href="${privacy}" target="_blank" rel="noopener noreferrer">Aydınlatma metni ↗</a></p>`;
+      if(pending&&!j.policyAcceptedAt&&!done){
+        controls+=`<form data-form="policy-purchase" method="post" data-id="${j.id}" autocomplete="off">
+          <label>Araç sahibinin T.C. kimlik numarası
+            <input data-owner-id inputmode="numeric" maxlength="11" pattern="[1-9][0-9]{10}" required
+              placeholder="11 haneli kimlik numarası" autocomplete="off" data-private data-hj-suppress data-clarity-mask="true"></label>
+          <label class="tick"><input type="checkbox" name="confirmed" required>
+            Poliçe koşullarını okudum, kabul ediyorum. Primi poliçe tesliminde RNX’e ödeyeceğim.</label>
+          <button type="submit">Sigortayı satın al · ${price}</button>
+        </form>`;
+      }
+    }
+    if(pending)controls+=btn('policy-cancel','Sigorta talebini iptal et',j.id,'link');
+  }
+  return `<section class="policy"><div class="row"><b>Taşıma sigortası</b><b>${price}</b></div>
+    <p>${status}</p><p>${separate}</p>${controls}</section>`;
+}
 function share(j){
   if(j.amount==null)return null;
   const service=j.amount-(j.insuranceMinor||0);
@@ -152,7 +199,7 @@ async function plot(points){
 }
 function table(jobs){
   return jobs.length?jobs.map(j=>`<article class="job">${title(j)}<div class="row"><span>${escape(j.name)} · ${escape(j.contact)}</span>
-    <b>${money(j.amount)}</b>${btn('detail','İncele →',j.id)}</div>${insuranceLine(j)}</article>`).join(''):empty('Bu görünümde talep bulunmuyor.');
+    <b>${money(j.amount)}</b>${btn('detail','İncele →',j.id)}</div>${insuranceLine(j)}${policyLine(j)}</article>`).join(''):empty('Bu görünümde talep bulunmuyor.');
 }
 function filtered(){
   const q=search.trim().toLocaleLowerCase('tr');
@@ -204,7 +251,7 @@ async function detail(id){
     <h2>Takip ve tahsilat</h2><label>Durum<select name="stage">${options(Object.fromEntries(next.map(k=>[k,state[k]])),j.stage)}</select></label>
     <label>Görüşme notları<textarea name="notes" rows="4" maxlength="3000">${escape(j.notes)}</textarea></label>
     ${input(j.insuranceMinor?'Toplam tutar (TL)':'Hizmet bedeli (TL)','amount',j.amount==null?'':j.amount/100,'type="number" min="0" step="0.01" '+(j.collected||j.method?'readonly':''))}
-    ${insuranceLine(j)}
+    ${insuranceLine(j)}${policyLine(j)}
     <p>Komisyon %${j.commission/100} · Hakediş ${j.partner&&j.amount?money(share(j)):'—'}</p>
     ${j.discount?'Uygulanan indirim '+money(j.discount):j.promo?'Kod · '+escape(j.promo)+check('İndirimi uygula','apply'):''}
     ${j.collected?'Tahsil edildi':check('Tahsil edildi','collected')}
@@ -396,7 +443,7 @@ function customer(){
   const pins=data.jobs.filter(j=>j.live_lat!=null);
   const wa='https://wa.me/905425318856?text=';
   screen.innerHTML=claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
-    <h3>${money(j.amount)} ${j.collected?'· Tahsil edildi':''}</h3>${insuranceLine(j)}
+    <h3>${j.policyMinor?'Taşıma · ':''}${money(j.amount)} ${j.collected?'· Tahsil edildi':''}</h3>${insuranceLine(j)}${policyLine(j)}
     <a href="${wa+encodeURIComponent('Merhaba, '+j.ref+' numaralı talebimin durumunu öğrenmek istiyorum.')}">WhatsApp ile sor ↗</a>
     ${assistantButton(j)}
     ${j.stage==='bitti'&&j.verified?(j.rating?'<p>Değerlendirmeniz · '+j.rating+'/5</p>':`<form data-form="review" data-id="${j.id}"><h3>Hizmetten memnun kaldınız mı?</h3>
@@ -480,9 +527,17 @@ function live(j){
   },async()=>{await stop();inform('Konum paylaşımı durdu. Konum izninizi kontrol edin.');},{enableHighAccuracy:true,maximumAge:10000});
   inform('Konum paylaşımı açık.');
 }
-window.addEventListener('pagehide',()=>{if(watch){navigator.geolocation.clearWatch(watch.num);watch=null;}});
+window.addEventListener('pagehide',()=>{
+  for(const field of screen.querySelectorAll('[data-owner-id]'))field.value='';
+  if(watch){navigator.geolocation.clearWatch(watch.num);watch=null;}
+});
 async function action(key,val){
   const id=Number(val);
+  if(key==='policy-cancel'){
+    if(!confirm('Yalnızca sigorta talebiniz iptal edilecek. Taşıma siparişiniz değişmeyecek. Devam edilsin mi?'))return;
+    await call(key,{id});
+    await load();return inform('Sigorta talebiniz iptal edildi.');
+  }
   if(key==='assistant')return openChat(data.jobs.find(j=>j.id===id));
   if(key==='refreshChat')return refreshChat($('#compose'));
   if(key==='retryAi')return sendChat($('#compose'),id);
@@ -537,6 +592,14 @@ async function action(key,val){
 const minor=s=>s===''?null:Math.round(Number(s)*100);
 async function save(f){
   const key=f.id||f.dataset.form,id=Number(f.dataset.id),v=Object.fromEntries(new FormData(f));
+  if(key==='policy-purchase'){
+    const field=f.querySelector('[data-owner-id]'),job=data.jobs.find(j=>j.id===id);
+    if(!job?.policyVersion||!v.confirmed||!f.reportValidity())return;
+    const request=call(key,{id,version:job.policyVersion,ownerId:field.value,confirmed:true});
+    field.value='';
+    await request;await load();
+    return inform('Sigorta siparişiniz onaylandı. Prim, poliçe tesliminde RNX’e ayrıca ödenir.');
+  }
   if(key==='login')return submitLogin(f);
   if(key==='compose')return sendChat(f);
   if(key==='update'){

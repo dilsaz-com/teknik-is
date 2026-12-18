@@ -5,6 +5,7 @@ import {publicReference} from './tracking.js';
 export const premiumMinor=49000;
 const encoder=new TextEncoder();
 const validKey=value=>typeof value==='string'&&/^[A-Za-z0-9+/]{43}=$/.test(value)&&atob(value).length===32;
+export const canProtectIdentity=env=>validKey(env.TRANSPORT_INSURANCE_KEY)&&/^[a-f0-9]{64}$/.test(env.METRICS_ADMIN_SHA256||'');
 const https=value=>{
   if(typeof value!=='string'||value.length>512)return false;
   const url=new URL(value);
@@ -14,10 +15,10 @@ const https=value=>{
 // The public offer contains only approved text and URLs. Missing setup must
 // never turn a normal transport checkout into a collection of identity data.
 export async function insuranceOffer(env,site){
-  if(!env.TRANSPORT_INSURANCE_CONFIG||!validKey(env.TRANSPORT_INSURANCE_KEY)||!/^[a-f0-9]{64}$/.test(env.METRICS_ADMIN_SHA256||''))return null;
+  if(!env.TRANSPORT_INSURANCE_CONFIG||!canProtectIdentity(env))return null;
   try{
     const c=JSON.parse(env.TRANSPORT_INSURANCE_CONFIG);
-    if(c.enabled!==true||!Array.isArray(c.services)||!c.services.includes(site.serviceId)||
+    if(c.mode!==undefined||c.enabled!==true||!Array.isArray(c.services)||!c.services.includes(site.serviceId)||
        !https(c.termsUrl)||!https(c.privacyUrl)||typeof c.provider!=='string'||!c.provider.trim()||c.provider.length>140||
        typeof c.details!=='string'||!c.details.trim()||c.details.length>1500)return null;
     const offer={premiumMinor,provider:c.provider.trim(),termsUrl:c.termsUrl,privacyUrl:c.privacyUrl,details:c.details.trim()};
@@ -37,11 +38,18 @@ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const identityKey=env=>crypto.subtle.importKey('raw',decode(env.TRANSPORT_INSURANCE_KEY),'AES-GCM',false,['encrypt','decrypt']);
 const params=(iv,site,key,version)=>({name:'AES-GCM',iv,additionalData:encoder.encode(JSON.stringify(['tow-v1',site,key,version]))});
 
-export async function reserveInsurance(env,site,data,offer){
+export async function encryptOwner(env,domain,key,version,id){
   const iv=crypto.getRandomValues(new Uint8Array(12));
-  const encrypted=await crypto.subtle.encrypt(params(iv,site.domain,data.key,offer.version),
-    await identityKey(env),encoder.encode(data.insurance.ownerId));
-  const cipher=btoa(String.fromCharCode(...iv,...new Uint8Array(encrypted)));
+  const encrypted=await crypto.subtle.encrypt(params(iv,domain,key,version),await identityKey(env),encoder.encode(id));
+  return btoa(String.fromCharCode(...iv,...new Uint8Array(encrypted)));
+}
+export async function decryptOwner(env,domain,key,version,cipher){
+  const bytes=decode(cipher);
+  const raw=await crypto.subtle.decrypt(params(bytes.slice(0,12),domain,key,version),await identityKey(env),bytes.slice(12));
+  return new TextDecoder().decode(raw);
+}
+export async function reserveInsurance(env,site,data,offer){
+  const cipher=await encryptOwner(env,site.domain,data.key,offer.version,data.insurance.ownerId);
   // This and the order are written in a single D1 transaction. Never attach
   // insurance to a preexisting (possibly already paid) order on a retry.
   return env.METRICS_DB.prepare(`INSERT INTO transport_insurance
@@ -53,7 +61,8 @@ export async function reserveInsurance(env,site,data,offer){
 }
 
 export function eraseExpired(db){
-  return db.prepare('UPDATE transport_insurance SET owner_cipher=NULL WHERE owner_cipher IS NOT NULL AND expires_at<=unixepoch()').run();
+  return db.batch(['transport_insurance','transport_policy_orders'].map(table=>
+    db.prepare('UPDATE '+table+' SET owner_cipher=NULL WHERE owner_cipher IS NOT NULL AND expires_at<=unixepoch()')));
 }
 
 export function insuranceCell(row){
@@ -101,10 +110,8 @@ export async function insuranceAdmin(env,fields,respond){
       RETURNING owner_cipher`).bind(row.request_key).first();
     if(!entry)return respond('Kimlik bilgisi artık saklanmıyor. '+back,410);
     try{
-      const bytes=decode(entry.owner_cipher);
-      const raw=await crypto.subtle.decrypt(params(bytes.slice(0,12),row.site,row.request_key,row.offer_version),
-        await identityKey(env),bytes.slice(12));
-      identity='Araç sahibinin T.C. kimlik numarası <b>'+escape(new TextDecoder().decode(raw))+'</b>';
+      const id=await decryptOwner(env,row.site,row.request_key,row.offer_version,entry.owner_cipher);
+      identity='Araç sahibinin T.C. kimlik numarası <b>'+escape(id)+'</b>';
     }catch{return respond('Şifreli kayıt açılamadı. '+back,503);}
   }
   return respond(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

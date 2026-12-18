@@ -133,6 +133,24 @@ html:has(.route-map-panel[open]){overflow:hidden}
 .insurance-breakdown{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap;padding:.12rem 0;font-size:.95rem}
 #insurance-owner .insurance-breakdown{margin-top:1rem;padding-top:.7rem;border-top:1px solid var(--rule)}
 .insurance-breakdown strong{font-size:1.15rem}
+#policy-costs{border-top:1px solid var(--rule);margin-top:.9rem;padding-top:.55rem}
+#policy-costs table{width:100%;border-collapse:collapse;font-size:.91rem;line-height:1.3;font-variant-numeric:tabular-nums}
+#policy-costs :is(th,td){padding:.38rem 0;text-align:right}
+#policy-costs th:first-child{text-align:left}
+#policy-costs th{font-weight:600}
+#policy-costs thead{font-size:.81rem;color:var(--muted)}
+#policy-costs tbody tr{border-bottom:1px solid var(--rule)}
+#policy-costs td:last-child{color:var(--policy-color);font-weight:780}
+#policy-costs :is(th,td)+:is(th,td){padding-left:.65rem}
+.policy-order-note{margin:.7rem 0 .2rem;font-size:.88rem;line-height:1.45;color:var(--muted)}
+.policy-order-note b{color:var(--ink)}
+@media(max-width:420px){
+  #policy-costs table{font-size:.83rem}
+  #policy-costs thead{font-size:.76rem}
+  #policy-costs th:last-child{width:36%}
+  #policy-costs td{white-space:nowrap}
+  .policy-order-note{font-size:.83rem}
+}
 html:has(#insurance-policy[open]){overflow:hidden}
 #insurance-policy{
   margin:auto;width:min(32rem,calc(100% - 1.5rem));max-height:88vh;max-height:88dvh;overscroll-behavior:contain;

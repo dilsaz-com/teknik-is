@@ -329,6 +329,52 @@
     insurance.querySelector('[data-show-policy]').onclick=()=>dialog.showModal();
     insurance.querySelector('[data-close-policy]').onclick=()=>dialog.close();
   }
+  // RNX collects this fee separately at policy delivery. The checkout and the
+  // conversion event must use only the transport charge, including on retries.
+  function renderPolicyOrder(q){
+    const saved=Boolean(q.policyOrderMinor);
+    const minor=saved?q.policyOrderMinor:q.policyOrder?.premiumMinor;
+    if(!Number.isSafeInteger(minor)||minor<=0||!Number.isFinite(q.price)||q.price<=0||(!saved&&!q.policyOrder?.version))return;
+    const fee=amount(minor/100);
+    insurance.hidden=false;
+    if(saved){
+      insurance.innerHTML=`
+        <p class="insurance-breakdown"><b>Taşıma sigortası talebi</b><strong>+${fee}</strong></p>
+        <p class="policy-order-note">Aşağıdaki ödeme seçenekleri yalnızca taşıma ücretini kapsar. Sigorta koşullarını siparişten sonra Taleplerim’de onaylar, sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</p>`;
+      return;
+    }
+    insurance.innerHTML=`
+      <label class="insurance-toggle">
+        <input type="checkbox" data-add-insurance data-policy-order autocomplete="off" aria-controls="policy-costs" aria-describedby="insurance-note">
+        <strong>Taşıma sigortası</strong><b data-premium>+${fee}</b>
+      </label>
+      <div class="insurance-note" id="insurance-note">
+        İsteğe bağlı <button type="button" data-show-policy aria-haspopup="dialog" aria-controls="insurance-policy">Ayrıntılar</button>
+      </div>
+      <div id="policy-costs" hidden>
+        <table aria-label="Ödeme şekline göre taşıma ücreti ve sigorta dahil toplam">
+          <thead><tr><th scope="col">Ödeme</th><th scope="col">Taşıma</th><th scope="col">Sigorta dahil toplam</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Hizmet sonunda</th><td>${amount(q.price)}</td><td data-total>${amount(q.price+minor/100)}</td></tr>
+            <tr><th scope="row">Kartla şimdi</th><td>${amount(q.price*95/100)}</td><td data-policy-card-total>${amount((q.price*95+minor)/100)}</td></tr>
+          </tbody>
+        </table>
+        <p class="policy-order-note">Bu adımda yalnızca taşıma ücretini nasıl ödeyeceğinizi seçersiniz. <b>${fee} sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</b></p>
+        <p class="policy-order-note">RNX Yardım sigorta sürecini yürütür. Siparişten sonra <b>Taleplerim</b> ekranında koşulları onaylar ve araç sahibinin T.C. kimlik numarasını girersiniz. Sipariş tek başına teminat başlatmaz.</p>
+      </div>
+      <dialog id="insurance-policy" aria-labelledby="insurance-title">
+        <h3 id="insurance-title" tabindex="-1" autofocus>Taşıma sigortası</h3>
+        <p data-provider>İsteğe bağlı · ${fee}</p>
+        <p>Aracınız çekiciyle taşınırken oluşabilecek hasarlar, poliçede belirtilen koşul ve limitlere göre karşılanabilir. Sipariş vermek veya taşıma ücretini ödemek tek başına teminat başlatmaz.</p>
+        <p>RNX Yardım sigorta sürecini sizin için yürütür. Siparişten sonra Taleplerim ekranında poliçe koşullarını inceleyip onaylar, araç sahibinin T.C. kimlik numarasını orada girersiniz.</p>
+        <p>Bu aşamada yalnızca taşıma için ödeme yöntemi seçersiniz. ${fee} sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz. Kart indirimi yalnızca taşıma ücretine uygulanır.</p>
+        <button class="button primary" type="button" data-close-policy>Kapat</button>
+      </dialog>`;
+    const toggle=insurance.querySelector('[data-policy-order]');
+    toggle.checked=false;
+    toggle.onchange=()=>{insurance.querySelector('#policy-costs').hidden=!toggle.checked;};
+    bindPolicyDialog();
+  }
   function renderInsurance(q){
     clearInsurance();
     if(q.kind!=='fixed')return;
@@ -342,6 +388,7 @@
       return;
     }
     const plan=q.insurance;
+    if(q.policyOrderMinor||(!plan&&q.policyOrder))return renderPolicyOrder(q);
     if(!plan&&Number.isSafeInteger(q.insurancePreviewMinor)&&q.insurancePreviewMinor>0){
       insurance.hidden=false;
       insurance.innerHTML=`
@@ -498,6 +545,13 @@
     const premium=r.summary?.insuranceMinor;
     policyReceipt.hidden=!premium;
     policyReceipt.textContent=premium?'Toplama '+amount(premium/100)+' taşıma sigortası primi dahildir. Teminat, düzenlenen poliçenin koşullarına bağlıdır.':'';
+    const policyFee=r.summary?.policyOrderMinor;
+    if(policyFee){
+      tracking.textContent='Taleplerim üzerinden sigorta işlemlerine devam et';
+      policyReceipt.hidden=false;
+      policyReceipt.textContent='Taşıma sigortası talebiniz alındı. Taleplerim ekranında koşulları onaylayıp araç sahibinin T.C. kimlik numarasını girin. '+
+        amount(policyFee/100)+' sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz. Sipariş tek başına teminat başlatmaz.';
+    }
     el('[data-trip-editor]').hidden=true;
     calculator.classList.add('is-complete');calculator.setAttribute('aria-labelledby',title.id);
     receipt.hidden=false;focusTrip(title);
@@ -549,7 +603,9 @@
     const action=offer.kind==='fixed'?'odeme':'talep';
     const order=payload();
     const toggle=insurance.querySelector('[data-add-insurance]'),id=insurance.querySelector('[data-owner-id]');
-    if(action==='odeme'&&toggle?.checked){
+    if(action==='odeme'&&toggle?.checked&&toggle.hasAttribute('data-policy-order')){
+      order.policyOrder={version:offer.policyOrder.version};
+    }else if(action==='odeme'&&toggle?.checked){
       if(!validOwnerId(id.value)){
         id.setCustomValidity('Araç sahibinin 11 haneli T.C. kimlik numarasını kontrol edin.');
         id.reportValidity();return;
@@ -584,7 +640,8 @@
       result.textContent=e instanceof TypeError?'Telefon doğrulanamadı. Sayfayı yenileyip tekrar deneyin.':e.message;
     }finally{
       delete order.insurance;
-      if(toggle){toggle.disabled=false;id.disabled=!toggle.checked;}
+      if(toggle)toggle.disabled=false;
+      if(id)id.disabled=!toggle.checked;
       submitting=false;el('[data-buy]').disabled=false;if(!form.hidden)lockRoute(false);
     }
   };
@@ -740,7 +797,7 @@
       if(e.status===404){
         resetTrip();status.textContent='Bu işlem bulunamadı. Yeni bir fiyat hesaplayabilirsiniz.';return;
       }
-      if(e.status===409&&offer?.insuranceMinor&&['kart','sonra'].includes(action)){
+      if(e.status===409&&(offer?.insuranceMinor||offer?.policyOrderMinor)&&['kart','sonra'].includes(action)){
         setFrame();options.hidden=check.hidden=resumeBank.hidden=true;
         tripActions('offer');delete result.dataset.payment;
         result.textContent=e.message;result.scrollIntoView({block:'center'});return;

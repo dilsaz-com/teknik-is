@@ -59,6 +59,12 @@
 .desk .past .row small{font-size:.9rem;letter-spacing:0}
 .desk .past .row:first-of-type{margin-top:1rem}
 .desk .past .row:last-child{padding-bottom:0}
+.desk .policy{margin-block:1rem;background:#f2f7fa;border:1px solid #d4e3ea;border-radius:.75rem;padding:1rem}
+.desk .policy p{font-size:.9rem;line-height:1.45;margin:.5rem 0}
+.desk .policy .tick{align-items:flex-start}
+.desk .policy .tick input{flex:none;margin:.1rem 0;accent-color:#11486a}
+.desk .policy [type=submit]{width:100%;margin:.3rem 0}
+.desk .policy .link{padding:.5rem 0;white-space:normal;text-decoration:underline;text-underline-offset:3px}
 
 /* RNX Asistan */
 .desk main .ask-rnx{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.7rem;background:#edf6fa;color:#114866;border:1px solid #c3dfe9;border-radius:.8rem;margin:1rem 0 0;padding:.9rem;flex-wrap:wrap}
