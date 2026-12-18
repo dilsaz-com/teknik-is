@@ -66,14 +66,18 @@ export async function saveInquiry(env,site,data){
   if(existing)return existing;
   const rate=quantity===null?await one(db,'SELECT commission FROM ops_rates WHERE site=?',site.domain):await quoteRate(db,site.domain,quantity);
   const address=[location?.label||'',area].filter(Boolean).join(' · ');
-  const row=await one(db,`INSERT OR IGNORE INTO ops_jobs
+  const insert=query(db,`INSERT OR IGNORE INTO ops_jobs
     (source_key,ref,site,service,region,name,contact,phone,verified,address,lat,lon,message,channel,urgent,appointment,callback,amount,commission,promo,upload_hash,ai_consent)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *`,
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     key,await trackingFor(db,key),site.domain,site.serviceId,site.regionName,name,contact,phone,+verified,address,location?.lat??null,location?.lon??null,
     message,channelOf(channel),+urgent,slot,+callback,rate?.amount??null,rate?.commission??0,promo,
     upload?await hash(upload):null,+consent);
-  if(row)await autoAssign(db,row).catch(()=>{});
-  return row||await one(db,'SELECT * FROM ops_jobs WHERE source_key=?',key);
+  // Store the optional mailbox separately, outside dispatch, AI and customer payloads.
+  const saved=data.email?(await db.batch([insert,query(db,`INSERT OR IGNORE INTO request_emails(request_key,email)
+    SELECT source_key,? FROM ops_jobs WHERE source_key=?`,data.email,key)]))[0]:await insert.run();
+  const row=await one(db,'SELECT * FROM ops_jobs WHERE source_key=?',key);
+  if(saved.meta.changes&&row)await autoAssign(db,row).catch(()=>{});
+  return row;
 }
 export async function importTransport(db,site,row,channel,archive=false){
   const key='tow:'+row.id;

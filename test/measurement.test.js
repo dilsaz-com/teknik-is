@@ -142,7 +142,7 @@ test('Ölçüm ayarları yalnız geçerli ve herkese açık Google kimliklerini 
 
 test('Başarılı form yanıtı aynı teslim için sabit ve kişisel bilgi içermeyen ölçüm kimliği üretir',async()=>{
   const req = () => new Request('https://example.org/iletisim/',{method:'POST',headers:{Accept:'application/json'},
-    body:new URLSearchParams({name:'Örnek',contact:'test@example.org',message:'Bir test mesajıdır.'})});
+    body:new URLSearchParams({name:'Örnek',phone:'05000000000',email:'test@example.org',message:'Bir test mesajıdır.'})});
   const env={RESEND_API_KEY:'fixture',LEAD_TO_EMAIL:'fixture@example.org'};
   const site={domain:'example.org',regionName:'Test',serviceName:'Test',quoteFields:[]};
   const send = async()=>Response.json({id:'provider-fixture-123'});

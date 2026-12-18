@@ -81,9 +81,20 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
   if(attachment&&attachment.size>4194304){result.textContent='4 MB veya daha küçük bir dosya seçin.';return;}
   if(!body.has('kaynak'))body.set('kaynak',window.rnxSource());
   const assistant=body.get('ai')==='2';
-  if(assistant&&!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(body.get('contact').replace(/[ ().-]/g,''))){
-    result.textContent='RNX Asistan için cep telefonunuzu yazın veya asistan seçimini kaldırın.';
-    inquiry.elements.namedItem('contact').focus();return;
+  const phoneField=inquiry.elements.namedItem('phone')||inquiry.elements.namedItem('contact');
+  const phone=phoneField.value.trim(),digits=phone.replace(/\D/g,'');
+  if(!/^\+?[\d() .-]+$/.test(phone)||digits.length<7||digits.length>15||!/[1-9]/.test(digits)){
+    result.textContent='Geçerli bir telefon numarası girin.';
+    phoneField.focus();return;
+  }
+  if((assistant||pickup)&&!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(phone.replace(/[ ().-]/g,''))){
+    result.textContent=assistant?'RNX-Yardım-Agent yanıtı için cep telefonunuzu girin veya ön değerlendirme seçimini kaldırın.':'SMS doğrulaması için cep telefonunuzu girin.';
+    phoneField.focus();return;
+  }
+  const email=inquiry.elements.namedItem('email');
+  if(email?.value&&(!email.validity.valid||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email.value))){
+    result.textContent='Geçerli bir e-posta adresi girin veya bu alanı boş bırakın.';
+    email.focus();return;
   }
   if(attachment){
     if(assistant&&attachment.type.startsWith('image/'))body.set('aiPhoto','1');
@@ -107,7 +118,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     return data;
   }
   try {
-    const data = pickup ? await window.rainixVerifyPhone(body.get('contact').trim(),'teklif',send) : await send();
+    const data = pickup ? await window.rainixVerifyPhone(phone,'teklif',send) : await send();
     if (!data) {result.textContent='';return;}
     result.textContent = data.message;
     if (data.ok) {
@@ -128,7 +139,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
       }
       if(data.reference){
         if(assistant)result.append(' Yanıt hazır olduğunda SMS ile bilgilendirileceksiniz.');
-        const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/'+(assistant?'#'+data.reference:'');a.textContent=assistant?'RNX Asistan ile konuş →':'Taleplerim →';
+        const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/'+(assistant?'#'+data.reference:'');a.textContent=assistant?'RNX-Yardım-Agent ile konuş →':'Taleplerim →';
         result.append(document.createElement('br'),a);
       }
       delete inquiry.dataset.upload;
@@ -190,7 +201,7 @@ async function preparePhoto(file){
 }
 if(inquiry){
   const key='rnx-draft:'+location.pathname,field=name=>inquiry.elements.namedItem(name);
-  const fields=['name','contact','area','message','detail0','detail1'];
+  const fields=['name','phone','email','area','message','detail0','detail1'];
   const attachment=inquiry.querySelector('[type=file]');
   attachment.parentElement.hidden=false;
   attachment.onchange=()=>{
@@ -212,6 +223,8 @@ if(inquiry){
   try{
     const draft=JSON.parse(sessionStorage.getItem(key));
     if(draft?.until>Date.now()){
+      if(typeof draft.contact==='string'&&!draft.phone&&!draft.email)
+        draft[draft.contact.includes('@')?'email':'phone']=draft.contact;
       for(const name of fields)if(field(name)&&draft[name])field(name).value=draft[name];
       expire=setTimeout(remove,draft.until-Date.now());
     }else remove();

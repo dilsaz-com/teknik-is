@@ -7,7 +7,6 @@ const linkStyle='display:inline-block;padding:12px 16px;background:#096568;color
 const mapLink=(url,title)=>`<a style="${linkStyle}" href="${escape(url)}">${title}</a>`;
 
 function contactLink(contact) {
-  if(contact.includes('@'))return `<a href="mailto:${escape(contact)}">${escape(contact)}</a>`;
   const digits=contact.replace(/\D/g,'');
   let number=contact.replace(/[^+\d]/g,'');
   if(!number.startsWith('+')&&/^(90|0)?[1-9]\d{9}$/.test(digits))number='+90'+digits.slice(-10);
@@ -53,20 +52,20 @@ export function addressLookup(env,origin){
   });
 }
 
-export async function locationMail({kind,context,name,contact,pickup,dropoff,servicePlace,details,message},env,origin) {
+export async function locationMail({kind,context,name,contact,email,pickup,dropoff,servicePlace,details,message},env,origin) {
   const lookup=addressLookup(env,origin);
   const stops=servicePlace ? [await stopDetails(servicePlace,lookup,'Hizmet')] :
     await Promise.all([pickup,dropoff].filter(Boolean).map((place,i)=>stopDetails(place,lookup,i===0?'Alış':'Bırakış')));
   const route=dropoff?googleMaps+'dir/?api=1&origin='+encodeURIComponent(stops[0].point)
     +'&destination='+encodeURIComponent(stops[1].point)+'&travelmode=driving':'';
   const summary=[...details,message].join('\n');
-  const text=[kind,...context,'','Ad: '+name,'Geri dönüş: '+contact,'',summary,'',
+  const text=[kind,...context,'','Ad: '+name,'Telefon: '+contact,...(email?['E-posta: '+email]:[]),'',summary,'',
     ...stops.map(stop=>stop.text+'\n'),...(route?['Alıştan bırakışa yol tarifi: '+route]:[])].join('\n');
   const html=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;font:16px/1.5 Arial,sans-serif;color:#1c2929;background:#fff">
     <div style="max-width:580px;margin:auto;padding:18px;overflow-wrap:anywhere">
       <h1 style="font-size:22px;margin:0 0 6px">${escape(kind)}</h1>
       <div style="font-size:14px;color:#475555">${context.map(escape).join('<br>')}</div>
-      <p>${escape(name)}<br>${contactLink(contact)}</p>
+      <p>${escape(name)}<br>Telefon: ${contactLink(contact)}${email?'<br>E-posta: '+escape(email):''}</p>
       <p>${multiline(summary)}</p>
       ${stops.map(stop=>stop.html).join('')}
       ${route?'<p><a href="'+escape(route)+'">Alıştan bırakışa yol tarifi</a></p>':''}

@@ -217,6 +217,7 @@ function board(){
   if(tab==='Ekipler'){
     screen.innerHTML=`<h2>İş ortakları</h2><p>Belge ve bilgileri inceleyip telefonla teyit ettikten sonra onaylayın.</p><div class="grid">${partners.map(p=>`<article class="box">
       <div class="row"><h3>${escape(p.name)}</h3>${stage(p.status)}</div><p>Takip no: <strong>${escape(p.reference)}</strong> · ${smsLabel(p.sms_state)}</p><p>${escape(service(p.service))} · +${escape(p.phone)}</p>
+      ${p.email?'<p>E-posta · '+escape(p.email)+'</p>':''}
       <p>${escape(p.address)} ${link(p.lat,p.lon)}</p><p>${escape(p.schedule)} · ${ready(p)?'Müsait':'Çevrimdışı'}</p>
       <p>${p.total} tamamlanan iş · ${p.score?Number(p.score).toFixed(1)+' / 5':'Henüz puan yok'} ${p.hasFile?file('p'+p.id):''}</p>
       <form class="row" data-form="approve" data-id="${p.id}"><select name="status" aria-label="Onay">${options({yeni:'Yeni',bekle:'İncelemede',onay:'Onayla',ret:'Reddet'},p.status)}</select><button>Kaydet</button></form></article>`).join('')||empty('Başvuru bekleniyor.')}</div>`;return;
@@ -237,6 +238,7 @@ async function detail(id){
   const next=['yeni','arandi','plan','bitti','iptal',j.stage];
   screen.innerHTML=btn('reload','← Geri')+`<div class="grid"><section class="box">${title(j)}
     <h3>${escape(j.name)}</h3><p>${/^[+ 0-9()-]+$/.test(j.contact)?'<a href="tel:'+j.contact.replace(/[^+0-9]/g,'')+'">'+escape(j.contact)+'</a>':escape(j.contact)} · ${channels[j.channel]||'Doğrudan'}</p>
+    ${j.email?'<p>E-posta · '+escape(j.email)+'</p>':''}
     <p class="call-brief"><b>Görüşme özeti</b><br>${escape([j.urgent?'Acil':null,j.callback?'Geri arama':null,service(j.service),j.region,j.appointment?.replace('T',' '),j.message?.split('\n').at(-1)?.slice(0,160)].filter(Boolean).join(' · '))}</p>
     <p>${escape(j.address)} ${link(j.lat,j.lon)}</p><p class="copy">${escape(j.message)}</p>
     <p>${smsLabel(j.sms_state)}</p>
@@ -313,11 +315,11 @@ function clearChat(){
   if(selectedRef())history.replaceState(null,'',location.pathname);
 }
 function assistantButton(j){
-  return `<button type="button" class="ask-rnx" data-act="assistant" data-id="${j.id}"><span>${spark} RNX Asistan</span><span>${aiLabel(j.aiState)} →</span></button>`;
+  return `<button type="button" class="ask-rnx" data-act="assistant" data-id="${j.id}"><span>${spark} RNX-Yardım-Agent</span><span>${aiLabel(j.aiState)} →</span></button>`;
 }
 function adminNotes(turns){
   if(!turns?.length)return '';
-  return `<section class="ai-notes"><b>RNX Asistan</b>${turns.map(t=>t.answer?`<details ${t===turns[0]?'open':''}><summary>${stamp(t.answered)} · ${smsLabel(t.sms)}</summary>
+  return `<section class="ai-notes"><b>RNX-Yardım-Agent</b>${turns.map(t=>t.answer?`<details ${t===turns[0]?'open':''}><summary>${stamp(t.answered)} · ${smsLabel(t.sms)}</summary>
     <p>${escape(t.answer)}</p>${t.technical?'<b>Teknik ön değerlendirme</b><p>'+escape(t.technical)+'</p>':''}
     ${t.operator?'<b>Görüşme için öneri</b><p>'+escape(t.operator)+'</p>':''}</details>`:
     '<p>'+(pendingAi(t.state)?'Yanıt hazırlanıyor.':'Yanıt alınamadı. Müşteri tekrar deneyebilir.')+'</p>').join('')}</section>`;
@@ -328,14 +330,14 @@ async function openChat(j){
   screen.innerHTML=`<section id="chat" class="box" aria-label="Talebe özel sohbet">
     <div class="chat-top">${btn('closeChat','← Taleplerim','','light')}<span>Takip no · ${escape(j.ref)}</span></div>
     ${j.insuranceMinor?'<strong>Toplam '+money(j.amount)+'</strong>'+insuranceLine(j):''}
-    <div class="chat-heading"><span>${spark}</span><div><h2 tabindex="-1">RNX Asistan</h2>${escape(service(j.service))}</div></div>
-    <p class="chat-info">Yapay zekâ yanıtları ön bilgi verir ve hatalı olabilir. Acil tehlikede 112’yi arayın.</p>
+    <div class="chat-heading"><span>${spark}</span><div><h2 tabindex="-1">RNX-Yardım-Agent</h2>${escape(service(j.service))}</div></div>
+    <p class="chat-info">RNX-Yardım-Agent yapay zekâ ile ön bilgi verir. Yanıtlar hatalı olabilir. Acil tehlikede 112’yi arayın.</p>
     <div id="dialogue" role="log" aria-live="polite"><p>Sohbet yükleniyor…</p></div>
     <form id="compose" data-id="${j.id}" hidden>
       <label>Mesajınız<textarea name="message" rows="3" maxlength="1200" placeholder="Bir ayrıntı ekleyin veya soru sorun…"></textarea></label>
       <div class="attachment" hidden><img alt="Eklenecek fotoğraf" width="80" height="70">${btn('removeImage','Kaldır','','link')}</div>
-      <p class="chat-info">Mesajınız, son yazışmalar ve eklediğiniz fotoğraf Cloudflare yapay zekâ modeliyle incelenir. RNX yanıtı, işi kabul eden ekip teknik özeti görür. Fotoğrafa 30 gün erişebilirsiniz. Kişisel bilgi eklemeyin.</p>
-      <label class="tick"><input type="checkbox" name="consent" required> İncelemeye ve yanıt hazır olunca SMS almaya izin veriyorum.</label>
+      <p class="chat-info">RNX-Yardım-Agent mesajınızı, son yazışmalarınızı ve eklediğiniz fotoğrafı yapay zekâ ile inceler. RNX yanıtı, işi kabul eden ekip teknik özeti görür. Fotoğrafa 30 gün erişebilirsiniz. Kişisel bilgi eklemeyin.</p>
+      <label class="tick"><input type="checkbox" name="consent" required> RNX-Yardım-Agent’ın mesajımı ve varsa fotoğrafımı incelemesini ve yanıt hazır olunca SMS almayı kabul ediyorum.</label>
       <p role="alert" id="chat-error"></p>
       <div class="chat-controls"><label class="pick">＋ Fotoğraf ekle<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-label="Bir fotoğraf ekle"></label>
       <button type="submit">Gönder →</button></div>
@@ -394,7 +396,7 @@ function renderChat(f,{turns}){
   const thread=$('#dialogue');
   thread.innerHTML=turns.map(t=>`<div class="chat-message from-user"><b>Siz</b><time>${stamp(t.started)}</time>
     ${t.hasPhoto?'<img loading="lazy" alt="Paylaştığınız fotoğraf" src="/api/merkez/chat-photo?turn='+t.id+'">':''}
-    <p>${escape(t.question)}</p></div>${t.answer?`<div class="chat-message from-ai"><b>RNX Asistan</b><time>${stamp(t.answered)}</time><p>${escape(t.answer)}</p></div>`:''}`).join('')||
+    <p>${escape(t.question)}</p></div>${t.answer?`<div class="chat-message from-ai"><b>RNX-Yardım-Agent</b><time>${stamp(t.answered)}</time><p>${escape(t.answer)}</p></div>`:''}`).join('')||
     '<p>Bu talep için ilk sorunuzu yazın. Dilerseniz mesajınıza bir fotoğraf ekleyin.</p>';
   if(waiting){
     thread.insertAdjacentHTML('beforeend','<p class="thinking">'+spark+(last.state==='upload'?'Fotoğraf bekleniyor…':'Yanıt hazırlanıyor…')+'</p>');
@@ -456,6 +458,8 @@ function teamView(){
   if(tab==='Yeni başvuru'){
     screen.innerHTML=`<form id="join" class="box login"><h2>İş ortağı başvurusu</h2>
       ${input('Adınız ve soyadınız veya firma adı','name','','required minlength="3" maxlength="100"')}
+      <p>Başvurunuzda SMS ile doğruladığınız cep telefonu kullanılır.</p>
+      ${input('E-posta (isteğe bağlı)','email','','type="email" maxlength="254" autocomplete="email"')}
       <label>Hizmet ve bölge<select name="site" required>${siteChoices()}</select></label>
       ${input('Çalışma saatleri ve hizmet kapsamı','schedule','','maxlength="160"')}
       <div class="quote-locations" data-service-location><div class="quote-stop" data-quote-stop="service">
@@ -478,7 +482,7 @@ function teamView(){
     ${insuranceLine(j)}${j.insuranceMinor?'<p>Payınız yalnızca taşıma bedelinden hesaplanır.</p>':''}
     <p class="call-brief"><b>Görüşme özeti</b><br>${escape([j.urgent?'Acil':null,j.callback?'Geri arama':null,service(j.service),j.region,j.appointment?.replace('T',' '),j.message?.split('\n').at(-1)?.slice(0,160)].filter(Boolean).join(' · '))}</p>
     <p>${escape(j.address)} ${link(j.lat,j.lon)}</p><p>${escape(j.contact)} ${escape(j.message)}</p>
-    ${j.technical?'<div class="ai-notes"><b>RNX Asistan · Teknik ön değerlendirme</b><p>'+escape(j.technical)+'</p></div>':''}
+    ${j.technical?'<div class="ai-notes"><b>RNX-Yardım-Agent · Teknik ön değerlendirme</b><p>'+escape(j.technical)+'</p></div>':''}
     ${j.stage==='teklif'?btn('accept','Kabul et',j.id)+btn('reject','Reddet',j.id,'light'):j.stage==='kabul'?btn('drive','Yola çıktım',j.id):j.stage==='yolda'?btn('arrive','Adrese ulaştım',j.id):j.stage==='sahada'?btn('finish','Tamamlama onayı iste',j.id):''}
     ${['sahada','yolda'].includes(j.stage)&&!watch?btn('live','Canlı konumumu paylaş',j.id,'light'):''}</article>`).join('')||empty('Bekleyen iş yok. Profilim bölümünden müsaitliğinizi güncelleyebilirsiniz.')}</div>`;
 }

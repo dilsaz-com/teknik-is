@@ -108,10 +108,11 @@ export function render(site, page = {type:'home', path:'/'}) {
     <section class="wrap inquiry-grid"><div class="contact-column">${side}${!quote && access ? `<div class="access-note"><h3>${escape(region)} için adres tarifi</h3><p>${escape(access)}</p></div>` : ''}
     ${quote && customer ? `<div class="access-note"><h3>Tekliften önce</h3><a class="text-link" href="/google/">${escape(customer.question)} ${icon('arrow')}</a></div>` : ''}</div>${inquiryForm()}</section>`;
   const inquiryForm = () => `<form class="inquiry" id="talep-formu" action="${campaign ? '/teklif-iste/?kaynak=' + channel : page.path}" method="post" data-inquiry>
-    <h2>${quote ? 'Teklif talebiniz' : 'Mesaj bırakın'}</h2>${guide ? '' : '<p>Size ulaşabileceğimiz bilgiyi ekleyin.</p>'}
+    <h2>${quote ? 'Teklif talebiniz' : 'Mesaj bırakın'}</h2>
     <!--mail-availability--><fieldset data-mail-fields><legend class="sr-only">Talep bilgileri</legend>
     <div class="field-grid"><label>Adınız<input name="name" required maxlength="90" autocomplete="name"></label>
-    ${transport && quote ? '<label>Cep telefonu<input type="tel" name="contact" required maxlength="24" autocomplete="tel" placeholder="05xx xxx xx xx"></label>' : '<label>Telefon veya e-posta<input name="contact" required maxlength="160" autocomplete="off" placeholder="Size nasıl ulaşalım?"></label>'}</div>
+    <label>${transport && quote?'Cep telefonu':'Telefon'} <small>(zorunlu)</small><input type="tel" name="phone" required maxlength="24" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" data-private data-hj-suppress data-clarity-mask="true"></label></div>
+    <label>E-posta <small>(isteğe bağlı)</small><input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="adiniz@ornek.com" autocapitalize="none" spellcheck="false" data-private data-hj-suppress data-clarity-mask="true"></label>
     ${transport && quote ? quoteLocations() : serviceLocation(region,quote)}
     ${quote ? '<div class="field-grid">'+(s.quoteFields ?? []).map((label,i)=>{
       if(s.id==='cekici' || (s.id==='yol-yardim' && i===1))return '';
@@ -131,7 +132,7 @@ export function render(site, page = {type:'home', path:'/'}) {
       <p class="use-note">Kampanya uygunluğu hizmet onayında kontrol edilir.</p>
     </details>
     <div class="assistant-opt">
-      <label class="ai-choice"><input type="checkbox" name="ai" value="2" aria-describedby="ai-info"> <span><b>RNX Asistan’dan ön değerlendirme al</b><br>Açıklamamın ve varsa fotoğrafımın Cloudflare yapay zekâ modeliyle incelenmesine izin veriyorum.</span></label>
+      <label class="ai-choice"><input type="checkbox" name="ai" value="2" aria-describedby="ai-info"> <span><b>RNX-Yardım-Agent ile ön değerlendirme al</b><br>Açıklamamın ve varsa fotoğrafımın yapay zekâ ile incelenmesine izin veriyorum.</span></label>
       <p id="ai-info" class="use-note">Yanıt hazır olunca cep telefonunuza SMS gelir. Teknik özeti RNX ve işi kabul eden ekip görebilir. Kişisel bilgi eklemeyin. Video incelenmez.</p>
     </div>
     ${quote?'<div data-estimate hidden><label><span></span><input name="quantity" type="number" min="1" max="1000" value="1" disabled></label><output></output></div>':''}

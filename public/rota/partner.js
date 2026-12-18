@@ -31,7 +31,7 @@
       status.textContent='Hizmet noktanızı konumunuzla veya haritadan seçin.';
       form.querySelector('[data-quote-gps]').focus();return;
     }
-    const body={name,kind:kind(),phone:phone.value.trim(),coords:JSON.parse(point),
+    const body={name,kind:kind(),phone:phone.value.trim(),email:form.elements.email.value.trim(),coords:JSON.parse(point),
       address:form.elements.pickupLabel.value,source:document.body.dataset.channel||'site'};
     const submit=async proof=>{
       const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},

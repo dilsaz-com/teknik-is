@@ -69,11 +69,14 @@ export function transportForm(region,headline,motorcycle,guide) {
     <div data-trip-inputs>
     <p class="route-intro">Taşıma fiyatını görmek için alış ve bırakış noktalarını seçin.</p>
     <div class="route-stops">${point('from',pickup)}${point('to',dropoff)}</div>
-    <div class="route-contact"><div><label for="route-phone">Cep telefonunuz</label>
-    <input type="tel" id="route-phone" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="05xx xxx xx xx">
+    <div class="route-contact"><div><label for="route-phone">Cep telefonunuz <small>(zorunlu)</small></label>
+    <input type="tel" id="route-phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="05xx xxx xx xx">
+    </div><div><label for="route-email">E-posta adresiniz <small>(isteğe bağlı)</small></label>
+    <input type="email" name="email" id="route-email" inputmode="email" autocomplete="email" maxlength="254" placeholder="adiniz@ornek.com"
+      pattern="(?=[^@]{1,64}@)[^@.]+(?:[.][^@.]+)*@.+[.].+" spellcheck="false" autocapitalize="none" data-private data-hj-suppress data-clarity-mask="true">
     </div><button class="button primary" data-calculate type="button">En uygun fiyatı bul ${icon('arrow')}</button></div>
     <p data-route-status role="status"></p>
-    <p class="use-note">Fiyatı görmek için SMS gerekmez. Talebinizi onayladığınızda telefonunuz ve seçtiğiniz konumlar RNX Yardım’a iletilir.</p>
+    <p class="use-note">Fiyatı görmek için SMS gerekmez. Talebinizi onayladığınızda telefonunuz, varsa e-posta adresiniz ve seçtiğiniz konumlar RNX Yardım’a iletilir.</p>
     ${guide?.customer?`<details class="trip-guide"><summary>${escape(guide.customer.question)}</summary>
       <p>${escape(guide.customer.answer)}</p><p>${escape(guide.contact)}</p>
       <p>${escape(guide.customer.agreement)}</p></details>`:''}
@@ -91,7 +94,7 @@ export function transportForm(region,headline,motorcycle,guide) {
     <dl class="trip-summary"><dt>${pickup}</dt><dd data-trip-from></dd><dt>${dropoff}</dt><dd data-trip-to></dd></dl>
     <p data-offer-note></p><form data-transport-request>
       <div class="assistant-opt">
-        <label class="ai-choice"><input type="checkbox" data-tow-ai> <span><b>RNX Asistan’dan hazırlık önerisi al</b><br>Hizmet türümün ve sorumun Cloudflare yapay zekâ modeliyle incelenmesine izin veriyorum.</span></label>
+        <label class="ai-choice"><input type="checkbox" data-tow-ai> <span><b>RNX-Yardım-Agent</b><br>Hazırlık önerisi almak için hizmet türümün ve sorumun yapay zekâ ile incelenmesine izin veriyorum.</span></label>
         <div data-tow-question hidden><label>Asistana sorunuz (isteğe bağlı)<textarea maxlength="500" rows="2" placeholder="Örneğin, aracım çalışmıyor. Ekip gelene kadar ne hazırlamalıyım?"></textarea></label>
         <p class="use-note">Yanıt hazır olunca SMS gelir. Teknik özeti RNX ve işi kabul eden ekip görebilir. Adres, plaka veya kişisel bilgi yazmayın.</p></div>
       </div><p class="use-note" data-sms-note></p><button class="button primary" type="submit" data-buy>Hizmeti satın al</button></form>

@@ -101,6 +101,52 @@ test('Panel girişi, iş atama, kabul sonrası veri, süreli konum, tahsilat ve 
   assert.ok(!JSON.stringify(reviews).includes('0500'));
   await action('logout',{},provider);await action('team',{},provider,401);
 });
+test('İş ortağı e-postası yalnız yöneticiye iletilir, çekici eşleştirmesinde telefon ve hizmet kontrol edilir',async t=>{
+  const {db,login,action,admin,mail,env}=await setup(t);
+  const provider=await login('05000000001');
+  const email='ortak+servis@example.org',towEmail='cekici@example.org',sms=[];
+  env.PAYMENTS.sendReceipt=async data=>{sms.push(data);return true;};
+  const application={name:'Firma',site:host,address:'Seyhan',coords:[36.992,35.325],schedule:'Gündüz',email:' '+email+' '};
+  await action('join',application,'',401);
+  for(const invalid of ['test','a@ex.org\nCc: b@ex.org',{},'a@ex.org,b@ex.org'])
+    await action('join',{...application,email:invalid},provider,422);
+  const first=await action('join',application,provider);
+  assert.equal(first.duplicate,false);
+  assert.equal((await action('join',{...application,email:'replacement@example.org'},provider)).duplicate,true);
+  assert.equal(mail.length,1);assert.equal(mail[0].reply_to,email);assert.ok(mail[0].text.includes(email));
+  assert.ok(!JSON.stringify([sms,first]).includes(email));
+  const original=(await admin('board')).partners[0];
+  assert.equal(original.email,email);
+  assert.equal((await one(db,'SELECT email FROM request_emails WHERE request_key=?','partner:'+original.id)).email,email);
+  db.prepare(`INSERT INTO transport_partners(id,phone,kind,name,lat,lon,address,source,delivery_key)
+    VALUES(49,?,'firma','Çekici',37,35,'Seyhan','site','sample')`).bind(original.phone).run();
+  db.prepare("INSERT INTO request_emails VALUES('towpartner:49',?)").bind(towEmail).run();
+  const team=await action('team',{},provider);
+  assert.equal(team.partners.length,2);
+  assert.ok(team.partners.every(p=>!('email' in p)));
+  const {partners}=await admin('board');
+  assert.equal(partners.find(p=>p.service==='cekici').email,towEmail);
+  assert.equal(partners.find(p=>p.service==='sihhi-tesisat').email,email);
+});
+
+test('Yönetici iletişim adresini yalnız ilgili form veya taşıma anahtarıyla görür',async t=>{
+  const {db,login,action,admin,lead}=await setup(t);
+  const customer=await login('05000000000'),partner=await login('05000000001');
+  await lead();
+  const form=await one(db,'SELECT * FROM ops_jobs');
+  const tow=await separatePolicy(db);
+  db.prepare('INSERT INTO request_emails VALUES(?,?),(?,?)').bind(form.source_key,'form@example.org','tow:'+tow.key,'tow@example.org').run();
+  assert.equal((await admin('detail',{id:form.id})).job.email,'form@example.org');
+  assert.equal((await admin('detail',{id:tow.job.id})).job.email,'tow@example.org');
+  db.prepare("INSERT INTO ops_partners(phone,name,service,address,status,lat,lon) VALUES('905000000001','Test','cekici','Seyhan','onay',37,35)").run();
+  db.prepare("UPDATE ops_jobs SET partner=1,stage='kabul',verified=1").run();
+  for(const response of [await action('team',{},partner),await action('mine',{},customer)]){
+    assert.equal(response.jobs.length,2);
+    assert.ok(response.jobs.every(j=>!('email' in j)));
+    assert.doesNotMatch(JSON.stringify(response),/@example\.org/);
+  }
+});
+
 test('Yükleme anahtarı ve dosya türü denetlenir, ek yalnız yetkili yöneticiye açılır',async t=>{
   const {admin,call,auth,lead}=await setup(t);
   const key='aa'.repeat(16);await lead({upload:key});
@@ -305,7 +351,7 @@ test('Her hizmet ve iş ortaklığında takip numarası tekildir. Aynı kayıt i
   const contact=await (await call(host,'/iletisim/',new URLSearchParams({
     name:'Örnek',contact:'+90 500 000 00 00',message:'Lütfen beni arayın.',callback:'1'}))).json();
   assert.equal(sms[1].kind,'callback');assert.equal(sms[1].reference,contact.reference.slice(4));
-  const email=await lead({contact:'sample@example.com'});
+  const email=await lead({contact:'0322 123 45 67',email:'sample@example.com'});
   assert.equal(sms.length,2);
   const token=await login('05000000000');
   const application={name:'Firma',site:host,address:'Seyhan',coords:[36.992,35.325],schedule:'Gündüz'};

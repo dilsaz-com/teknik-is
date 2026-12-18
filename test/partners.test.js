@@ -58,6 +58,8 @@ test('36 yayın tek başvuru merkezine bağlanır ve reklamlar müşteri formlar
       assert.equal(item.publication.domain,partnerHost);
       const html=render(item,page);
       assert.ok(html.includes('data-partner-form')&&html.includes('data-partner-result'));
+      assert.match(html,/<input name="phone" type="tel"[^>]* required>/);
+      assert.match(html,/<input name="email" type="email" maxlength="254" autocomplete="email">/);
       assert.ok(html.includes('data-channel="'+(page.channel||'')+'"'));
       assert.ok(html.includes('id="sms-code"')&&!html.includes('data-inquiry'));
       assert.equal((html.match(/id="route-map"/g)||[]).length,1);
@@ -76,6 +78,27 @@ test('Müşteri ve iş ortağı kodları birbirinin yerine kullanılamaz',async 
   assert.equal(await checkChallenge(env,site,'talep',other,partner,[]),false);
   assert.equal(mail.length,0);
   assert.equal((await apply({...data,phone:other,...partner})).status,200);
+});
+
+test('Çekici başvurusunda e-posta isteğe bağlı ve özel kalır, SMS ile doğrulanmış telefon zorunludur',async t=>{
+  const {env,apply,proof,mail,admin,sms,receipts}=setup(t);
+  const email='test&kisi@example.org';
+  assert.equal((await apply({...data,email,phone:''})).status,422);
+  for(const invalid of ['test','a@b.c\r\nCc: a@b.c','a@b.c,b@c.d',['a@b.c']])
+    assert.equal((await apply({...data,email:invalid})).status,422);
+  assert.equal((await apply({...data,email})).status,401);
+  assert.equal(mail.length,0);
+  const first=await apply({...data,email:' '+email+' ',...await proof()});
+  const Cookie=first.headers.get('Set-Cookie').split(';')[0];
+  assert.equal(first.status,200);
+  assert.equal((await (await apply({...data,email:'replacement@example.com'},{Cookie})).json()).duplicate,true);
+  assert.equal(mail.length,1);
+  assert.equal(mail[0].message.reply_to,email);
+  assert.ok(mail[0].message.text.includes(email));
+  assert.match(mail[0].message.html,/test&amp;kisi@example.org/);
+  assert.match(await (await admin()).text(),/test&amp;kisi@example.org/);
+  assert.equal(env.METRICS_DB.prepare("SELECT email FROM request_emails WHERE request_key='towpartner:1'").first().email,email);
+  assert.ok(!JSON.stringify([await first.json(),sms,receipts]).includes(email));
 });
 
 test('Başvuru yalnız doğru SMS ve konumla yapılır. Aynı numaraya tek kayıt ve tek bildirim gider',async t=>{
@@ -129,7 +152,7 @@ test('Firma kaydı e-posta hatasında saklanır ve yalnız yönetici yeniden gö
   const {env,mail,apply,proof,admin}=setup(t);
   env.rejectMail=true;
   t.mock.method(console,'error',()=>{});
-  const company={...data,kind:'firma',name:'Test & Ortakları',source:'facebook',...await proof()};
+  const company={...data,kind:'firma',name:'Test & Ortakları',source:'facebook',email:'firma@example.org',...await proof()};
   const r=await apply(company);
   assert.equal(r.status,200);
   const Cookie=r.headers.get('Set-Cookie').split(';')[0];
@@ -144,6 +167,7 @@ test('Firma kaydı e-posta hatasında saklanır ve yalnız yönetici yeniden gö
   env.rejectMail=false;
   assert.equal((await admin(retry)).status,303);await admin(retry);
   assert.equal(mail.length,2);assert.deepEqual(mail[0],mail[1]);
+  assert.equal(mail[1].message.reply_to,company.email);
   assert.equal(env.METRICS_DB.prepare("SELECT total FROM daily_counts WHERE path='/cekici-basvuru/facebook/'").first().total,1);
   assert.equal((await admin({id:'1',status:'arandi'})).status,303);
   const updated=await (await admin()).text();

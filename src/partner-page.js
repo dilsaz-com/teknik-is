@@ -45,7 +45,8 @@ export function partnerPage(channel='site'){
       </fieldset>
       <label class="partner-field"><span data-name-label>${company?'Firma adı':'Adınız ve soyadınız'}</span>
         <input name="applicant" autocomplete="${company?'organization':'name'}" minlength="2" maxlength="120" required></label>
-      <label class="partner-field">Cep telefonu<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" maxlength="24" required></label>
+      <label class="partner-field">Cep telefonu (zorunlu)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" maxlength="24" required></label>
+      <label class="partner-field">E-posta (isteğe bağlı)<input name="email" type="email" maxlength="254" autocomplete="email"></label>
       <div class="quote-locations" data-quote-location>
         <div class="quote-stop" data-quote-stop="pickup" role="group" aria-label="Hizmet noktası">
           <strong>Hizmet noktanız</strong><p>Çekicinin genellikle yola çıktığı yeri seçin.</p>
@@ -57,7 +58,7 @@ export function partnerPage(channel='site'){
           <p data-selection></p><p role="status" data-quote-status></p>
         </div>
       </div>
-      <p class="use-note">Telefonunuzu ilk kez kullanıyorsanız SMS koduyla doğrulayın. RNX Yardım bu bilgileri başvurunuzu incelemek ve sizi aramak için kullanır.</p>
+      <p class="use-note">Telefonunuzu ilk kez kullanıyorsanız SMS koduyla doğrulayın. RNX Yardım bu bilgileri başvurunuzu incelemek ve sizinle iletişime geçmek için kullanır.</p>
       <button class="button primary" type="submit">Başvurumu gönder ${icon('arrow')}</button>
       <p data-partner-status role="status"></p>
       <noscript>Başvuru için JavaScript’i açın veya çağrı merkezimizi arayın.</noscript>

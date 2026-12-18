@@ -10,7 +10,7 @@ import {sendChallenge} from '../src/transport-sms.js';
 
 const site = {domain:'example.net', serviceName:'Çekici', regionName:'Adana merkez', quoteFields:['Alım noktası','Teslim noktası']};
 const env = {RESEND_API_KEY:'test-key', LEAD_TO_EMAIL:'alici@example.net', RESEND_FROM_EMAIL:'form@example.net'};
-const values = {name:'Deneme', contact:'ziyaretci@example.org', message:'Test için araç taşıma talebi.', area:'Seyhan', detail0:'Otopark', detail1:'Servis'};
+const values = {name:'Deneme', phone:'05000000000', email:'ziyaretci@example.org', message:'Test için araç taşıma talebi.', area:'Seyhan', detail0:'Otopark', detail1:'Servis'};
 function request(path, data=values, headers={}) {
   return new Request('https://example.net'+path, {method:'POST',headers:{Accept:'application/json',Origin:'https://example.net',...headers},body:new URLSearchParams(data)});
 }
@@ -26,7 +26,8 @@ test('Teklif ve iletişim talepleri yalnız yapılandırılan işletmeye gider',
       const payload=JSON.parse(options.body);
       assert.equal(payload.from,env.RESEND_FROM_EMAIL);
       assert.deepEqual(payload.to,[env.LEAD_TO_EMAIL]);
-      assert.equal(payload.reply_to,values.contact);
+      assert.equal(payload.reply_to,values.email);
+      assert.ok(payload.text.includes(values.phone)&&payload.text.includes(values.email));
       assert.ok(payload.text.includes('Adana merkez') && payload.text.includes(site.domain) && payload.text.includes(values.message));
       assert.equal(payload.text.includes('Alım noktası: Otopark'),path==='/teklif-iste/');
       keys.push(options.headers['Idempotency-Key']);
@@ -46,7 +47,7 @@ test('Eksik ayar, geçersiz veri, kota ve sağlayıcı hatası başarı olarak b
   const path='/teklif-iste/';
   const noSend=async()=>{throw new Error('Gönderilmemeli');};
   for (const [req,config,status] of [
-    [request(path),{},503], [request(path,{...values,contact:'x'}),env,422],
+    [request(path),{},503], [request(path,{...values,phone:'x'}),env,422],
     [request(path,{...values,area:''}),env,422], [request(path,{...values,website:'spam'}),env,422],
     [request(path,values,{Origin:'https://other.example.net'}),env,403],
     [request(path,{...values,message:'a'.repeat(18000)}),env,413],
@@ -85,6 +86,11 @@ test('Her yerel yayın kendi hizmet, iletişim, teklif ve kampanya sayfalarını
       if(p.type==='article') for(const part of p.article.sections) assert.ok(html.includes(part.heading));
       if(p.type==='coverage') for(const loc of site.locations) assert.ok(html.includes('href="https://'+loc.domain+'/teklif-iste/"'));
       if(['contact','quote','campaign'].includes(p.type)) {
+        assert.doesNotMatch(html,/Telefon veya e-posta|name="contact"/);
+        assert.match(html,/<input type="tel" name="phone" required[^>]*autocomplete="tel"/);
+        assert.match(html,/<input type="email" name="email"[^>]*autocomplete="email"/);
+        assert.doesNotMatch(html,/<input[^>]*name="email"[^>]*required/);
+        assert.match(html,/name="ai"[^<]*<span><b>RNX-Yardım-Agent/);
         const action = p.type === 'campaign' ? '/teklif-iste/?kaynak='+p.channel : p.path;
         assert.ok(html.includes('action="'+action+'" method="post"'));
         assert.ok(applyMailState(html,{}).includes('data-mail-fields disabled'));
@@ -224,4 +230,49 @@ test('Hizmet konumu bölge yerine geçer, e-postada adres, ek tarif ve harita ba
   }
   assert.equal((await submitLead(request('/teklif-iste/',pin),{...site,serviceId:'cekici'},env,send)).status,422);
   assert.equal(mails.length,5);
+});
+
+test('E-posta telefona alternatif olamaz, eski formlardan da yalnız telefon kabul edilir',async()=>{
+  const noSend=()=>assert.fail('Geçersiz başvuru gönderilmemeli');
+  const {phone,...withoutPhone}=values;
+  for(const path of ['/teklif-iste/','/iletisim/']){
+    for(const form of [withoutPhone,{...withoutPhone,contact:values.email},{...values,phone:values.email},
+      {...values,phone:'',contact:phone},{...values,phone:'0000000000'},{...values,phone:'12 345'},
+      ...['a@b','..x@b.com','a@-b.com','a@b.com,foo@foo.com','x@example.com\r\nBcc:other@example.com','x'.repeat(65)+'@b.net'].map(email=>({...values,email}))]){
+      assert.equal((await submitLead(request(path,form),site,env,noSend)).status,422);
+    }
+    for(const form of [{...values,email:''},{...withoutPhone,contact:phone,email:'  '},{...values,email:'test+acil@example.com'}]){
+      let mail;
+      const response=await submitLead(request(path,form),site,env,async (_,options)=>{
+        mail=JSON.parse(options.body);return Response.json({id:'ok'});
+      });
+      assert.equal(response.status,200);
+      assert.equal(mail.reply_to,form.email.trim()||undefined);
+      assert.ok(mail.text.includes('Telefon: '+phone));
+      assert.equal(mail.text.includes('E-posta: '),!!form.email.trim());
+    }
+  }
+});
+
+test('E-posta yönetim için saklanır, iş emrinin mesajına, SMS ve ziyaretçi yanıtına yazılmaz',async()=>{
+  const sms=[];
+  const local=localTransportEnv({...env,TRANSPORT_SMS_SECRET:'test-only-'.repeat(4),
+    PAYMENTS:{sendReceipt:async data=>{sms.push(data);return true;}}},true);
+  const plumbing={...site,serviceId:'sihhi-tesisat',serviceName:'Sıhhi tesisat'};
+  const send=async()=>Response.json({id:'local'});
+  for(let i=0;i<2;i++){
+    const r=await submitLead(request('/teklif-iste/',{...values,email:'  '+values.email+'  '}),plumbing,local,send);
+    assert.equal(r.status,200);
+    assert.ok(!(await r.text()).includes(values.email));
+  }
+  const db=local.METRICS_DB;
+  const jobs=db.prepare('SELECT * FROM ops_jobs').all().results;
+  assert.equal(jobs.length,1);
+  assert.equal(jobs[0].contact,values.phone);
+  assert.equal(sms.length,1);
+  assert.ok(!JSON.stringify([jobs,sms]).includes(values.email));
+  assert.equal(db.prepare('SELECT email FROM request_emails WHERE request_key=?').bind(jobs[0].source_key).first().email,values.email);
+  const second=await submitLead(request('/teklif-iste/',{...values,email:'',message:'Başka bir hizmet istiyorum.'}),plumbing,local,send);
+  assert.equal(second.status,200);
+  assert.equal(db.prepare('SELECT count(*) n FROM request_emails').first().n,1);
 });

@@ -6,6 +6,21 @@ const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control
 // Transport gets the card discount. The optional premium is already in kuruş.
 export const cardTotal=(price,premiumMinor=0)=>price*95+premiumMinor;
 
+// Reserve the optional contact in the same transaction as the first insert.
+// A replay, including one racing a request without email, cannot add or replace it.
+export async function insertTransport(db,insert,data,email,extra){
+  if(!email&&!extra)return insert.run();
+  const statements=[];
+  if(email)statements.push(db.prepare(`INSERT INTO request_emails(request_key,email)
+    SELECT ?,? FROM transport_tariff WHERE id=1 AND revision=?
+      AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?)
+      AND NOT EXISTS(SELECT 1 FROM transport_requests WHERE request_key=?)`)
+    .bind('tow:'+data.key,email,data.revision,data.key,data.key));
+  if(extra)statements.push(extra);
+  statements.push(insert);
+  return (await db.batch(statements)).at(-1);
+}
+
 async function verifiedEdit(db,site,data){
   if(!data.resumeEdit||!mobileNumber(data.phone))return false;
   const previous=await db.prepare(`SELECT o.phone FROM transport_closed c
@@ -26,7 +41,9 @@ async function closeOrder(db,order,edit){
     db.prepare(`UPDATE transport_insurance SET owner_cipher=NULL,checkout_resolved=1 WHERE request_key=?
       AND EXISTS(SELECT 1 FROM transport_closed WHERE request_key=?)`).bind(order.request_key,order.request_key),
     db.prepare(`UPDATE transport_policy_orders SET cancelled_at=COALESCE(cancelled_at,unixepoch()),owner_cipher=NULL WHERE request_key=?
-      AND EXISTS(SELECT 1 FROM transport_closed WHERE request_key=?)`).bind(order.request_key,order.request_key)
+      AND EXISTS(SELECT 1 FROM transport_closed WHERE request_key=?)`).bind(order.request_key,order.request_key),
+    db.prepare(`DELETE FROM request_emails WHERE request_key=?
+      AND EXISTS(SELECT 1 FROM transport_closed WHERE request_key=?)`).bind('tow:'+order.request_key,order.request_key)
   ]);
   if(edit){
     const row=await db.prepare(`SELECT replacement_key FROM transport_closed
@@ -53,7 +70,7 @@ export async function closeExpiredCheckouts(env){
   }
 }
 
-export async function transportOrder(action,data,site,env,{quote,notify,request,rememberQuestion}) {
+export async function transportOrder(action,data,site,env,{quote,notify,request,rememberQuestion,email}) {
   const db=env.METRICS_DB;
   const get=()=>db.prepare(`SELECT o.*,i.premium_minor,i.offer_version,
       p.offer_version policy_version,CASE WHEN p.cancelled_at IS NULL THEN p.premium_minor END policy_order_minor,
@@ -92,7 +109,7 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
         .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.revision,q.revision,data.key);
       const extra=insured?await reserveInsurance(env,site,data,q.insurance):
         data.policyOrder?reservePolicy(db,data,q.policyOrder):null;
-      const inserted=extra?(await db.batch([extra,insert]))[1]:await insert.run();
+      const inserted=await insertTransport(db,insert,data,email,extra);
       created=inserted.meta.changes===1;
       if(created&&rememberQuestion)await rememberQuestion().catch(()=>console.error('RNX transport assistant unavailable'));
       order=await get();

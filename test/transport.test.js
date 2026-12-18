@@ -44,6 +44,15 @@ test('36 ana sayfa yalnız kendi taşıma ekranına gider, genel teklif formu ay
       assert.ok(home.indexOf('href="/tasima/"')<home.indexOf('<div class="actions">'));
       assert.ok(!html.includes('data-inquiry')&&!html.includes('data-quote-location'));
       assert.equal((html.match(/id="route-map"/g)||[]).length,1);
+      assert.match(html,/<input type="tel" id="route-phone"[^>]* required/);
+      assert.match(html,/<label for="route-email">[^<]*<small>\(isteğe bağlı\)<\/small>/);
+      const email=html.match(/<input [^>]+id="route-email"[^>]*>/)?.[0];
+      for(const attr of ['name="email"','type="email"','inputmode="email"','autocomplete="email"','maxlength="254"'])
+        assert.ok(email?.includes(attr));
+      assert.doesNotMatch(email,/required/);
+      const consent=html.match(/data-tow-ai[\s\S]*?<\/label>/)?.[0];
+      assert.match(consent,/RNX-Yardım-Agent[\s\S]*yapay zekâ[\s\S]*izin veriyorum/);
+      assert.doesNotMatch(consent,/Cloudflare/);
       for(const content of [html,quote]){
         assert.match(content,/<dialog[^>]+data-map-panel[\s\S]+id="map-query"[\s\S]+data-matches[\s\S]+id="route-map"[\s\S]+data-confirm-map disabled/);
         assert.equal((content.match(/id="map-query"/g)||[]).length,1);
@@ -177,12 +186,58 @@ test('Taşıma siparişi banka onayıyla veya hizmet sonunda ödeme seçimiyle b
   assert.deepEqual(receipts,[paid,cash].map(r=>({phone:'905000000000',reference:r.reference.slice(4),kind:'order'})));
 });
 
+test('İsteğe bağlı e-posta yalnız onay aşamasında kabul edilir ve ilk kayıt sonradan değiştirilemez',async()=>{
+  const env=localTransportEnv({METRICS_ADMIN_SHA256:hash},true);
+  const db=env.METRICS_DB,call=(action,data)=>transportApi(endpoint(action,data),site,env);
+  const quote=await (await call('fiyat',route)).json();
+  const key=crypto.randomUUID(),email='musteri&filo@example.org';
+  const input={...route,...quote,key,phone:'05000000000',pickup:'Alış',dropoff:'Bırakış'};
+  const saved=()=>db.prepare('SELECT * FROM request_emails').all().results;
+  for(const action of ['fiyat','sms','durum','kart','sonra','duzenle','iptal'])
+    assert.equal((await call(action,{key,email})).status,422);
+  for(const action of ['odeme','talep']){
+    for(const invalid of ['isim@ornek','a@example.org\nBCC: b@example.org','<a>@example.org','a'.repeat(247)+'@test.org',['a@example.org']])
+      assert.equal((await call(action,{...input,email:invalid})).status,422);
+    assert.equal((await call(action,{...input,email})).status,401);
+  }
+  assert.deepEqual(saved(),[]);
+  const rpc=[];
+  env.PAYMENTS={order:async args=>{rpc.push(args);return {state:'open'};}};
+  const sms=await proof(env,'odeme');
+  const start=await call('odeme',{...input,email:'  '+email+' ',...sms});
+  assert.equal(start.status,200);
+  assert.ok(!(await start.text()).includes(email));
+  const cookie=start.headers.get('set-cookie').split(';')[0];
+  const replay=await call('odeme',{...input,email:'changed@example.org'});
+  assert.equal(replay.status,200);
+  for(const action of ['kart','durum']){
+    const request=endpoint(action,action==='kart'?{key}:{key,restoreContact:true});
+    request.headers.set('Cookie',cookie);
+    const response=await transportApi(request,site,env);
+    assert.equal(response.status,200);
+    assert.ok(!(await response.text()).includes(email));
+  }
+  env.PAYMENTS.order=async args=>{rpc.push(args);return {state:'later'};};
+  const done=await call('sonra',{key});
+  assert.equal(done.status,200);assert.ok(!(await done.text()).includes(email));
+  assert.ok(!JSON.stringify(rpc).includes(email));
+  const noEmail={...input,key:crypto.randomUUID(),email:'  '};
+  const blank=endpoint('odeme',noEmail);blank.headers.set('Cookie',cookie);
+  assert.equal((await transportApi(blank,site,env)).status,200);
+  assert.equal((await call('odeme',{...noEmail,email})).status,200);
+  assert.deepEqual(saved().map(row=>[row.request_key,row.email]),[['tow:'+key,email]]);
+  const html=await (await transportAdmin(admin({headers:auth}),env)).text();
+  assert.match(html,/musteri&amp;filo@example\.org/);
+  assert.ok(!html.includes(email));
+});
+
 test('Düzenleme eski bağlantıyı kapatır ve yalnız aynı telefona bir yeni ödeme izni verir',async()=>{
   const env=localTransportEnv({},true),from=[36.9914,35.3213],to=[37.0294,35.2542];
   const call=(action,data,target=site)=>transportApi(endpoint(action,data),target,env);
   const quote=await (await call('fiyat',{from,to})).json();
   const key=crypto.randomUUID(),phone='05000000000';
-  const input={from,to,...quote,key,phone,pickup:'Alış',dropoff:'Bırakış'};
+  const input={from,to,...quote,key,phone,pickup:'Alış',dropoff:'Bırakış',email:'ilk@example.org'};
+  const emails=()=>env.METRICS_DB.prepare('SELECT email FROM request_emails').all().results.map(r=>r.email);
   const closed=new Set();
   let pending=true;
   env.PAYMENTS={async order({action,key}){
@@ -194,22 +249,26 @@ test('Düzenleme eski bağlantıyı kapatır ve yalnız aynı telefona bir yeni 
   assert.equal((await (await call('iptal',{key})).json()).state,'pending');
   assert.equal((await (await call('duzenle',{key})).json()).state,'pending');
   assert.equal(env.METRICS_DB.prepare('SELECT COUNT(*) AS n FROM transport_closed').first().n,0);
+  assert.deepEqual(emails(),[input.email]);
   pending=false;
   const edited=await (await call('duzenle',{key})).json();
   assert.equal(edited.state,'cancelled');assert.ok(edited.replacementKey);
+  assert.deepEqual(emails(),[]);
   assert.deepEqual(await (await call('duzenle',{key})).json(),edited);
   for(const action of ['durum','kart','sonra'])
     assert.deepEqual(await (await call(action,{key})).json(),{state:'cancelled'});
   const newTo=[37.035,35.11],nextQuote=await (await call('fiyat',{from,to:newTo})).json();
-  const updated={...input,...nextQuote,to:newTo,key:edited.replacementKey,dropoff:'Başka nokta',resumeEdit:true};
+  const updated={...input,...nextQuote,to:newTo,key:edited.replacementKey,dropoff:'Başka nokta',resumeEdit:true,email:'yeni@example.org'};
   assert.equal((await call('odeme',{...updated,phone:'05000000001'})).status,401);
   assert.equal((await call('odeme',updated,{...site,domain:'tarsus-cekici.rnxyardim.com'})).status,401);
   assert.equal((await call('odeme',{...updated,key:crypto.randomUUID()})).status,401);
   assert.equal((await call('odeme',{...updated,price:1})).status,409);
   const reopened=await (await call('odeme',updated)).json();
   assert.equal(reopened.state,'selecting');assert.equal(reopened.summary.price,3900);
+  assert.deepEqual(emails(),[updated.email]);
   assert.equal((await call('odeme',{...updated,phone:'05000000001'})).status,409);
   assert.deepEqual(await (await call('iptal',{key:updated.key})).json(),{state:'cancelled'});
+  assert.deepEqual(emails(),[]);
   assert.deepEqual(await (await call('duzenle',{key:updated.key})).json(),{state:'cancelled'});
   assert.equal(env.METRICS_DB.prepare('SELECT COUNT(*) AS n FROM transport_requests').first().n,0);
   assert.equal((await call('iptal',{key:crypto.randomUUID()})).status,404);
@@ -252,16 +311,20 @@ test('Satın alma ve geri arama e-postalarında adresler, seçilen noktalar ve �
     const before=messages.length;
     const purpose=method==='callback'?'talep':'odeme';
     env.METRICS_DB.prepare('UPDATE transport_sms SET created=created-61').run();
-    const verified={...data,...await proof(env,purpose)};
+    const email=method+'+test@example.org';
+    const verified={...data,email,...await proof(env,purpose)};
     if(purpose==='odeme')await call('odeme',verified);
     const input=purpose==='talep'?verified:{key:data.key};
     const receipt=await call(action,input);
-    await call(action,input);
+    await call(action,purpose==='talep'?{...input,email:'changed@example.org'}:input);
+    assert.equal(env.METRICS_DB.prepare('SELECT email FROM request_emails WHERE request_key=?').bind('tow:'+data.key).first().email,email);
+    assert.ok(!JSON.stringify([receipt,receipts]).includes(email));
     assert.equal(messages.length,before+1);
     assert.equal(receipts.length,before+1);
     assert.equal(receipts.at(-1).reference,receipt.reference.slice(4));
     assert.equal(receipts.at(-1).kind,method==='callback'?'callback':'order');
     const {html,text}=messages.at(-1);
+    assert.ok(html.includes(email)&&text.includes(email));
     assert.ok(html.includes('Taşıma talebi '+receipt.reference));
     assert.match(html,/Çınarlı Mahallesi.*Seyhan \/ Adana/);
     assert.match(html,method==='callback'?/Akdeniz \/ Mersin/:/Bahçeşehir Mahallesi/);
@@ -287,7 +350,7 @@ test('Taşıma asistanı yalnız onaylı siparişten sonra çalışır ve tam ko
   const key=crypto.randomUUID(),sms=[],prompts=[];
   env.AI={run:async(model,p)=>{prompts.push(p);return {response:'Teknik yanıt'};}};
   env.PAYMENTS={async sendReceipt(d){sms.push(d.kind);return true;},async order(){return {state:'later'};}};
-  const order={from,to,...quote,key,phone:'05000000000',pickup:'Alış noktası',dropoff:'Bırakış noktası',
+  const order={from,to,...quote,key,phone:'05000000000',email:'asistan@example.org',pickup:'Alış noktası',dropoff:'Bırakış noktası',
     assistant:true,question:'Araç için belge gerekli mi?',...await proof(env,'odeme')};
   assert.equal((await call('odeme',order)).status,200);
   assert.equal(prompts.length,0);
@@ -295,7 +358,7 @@ test('Taşıma asistanı yalnız onaylı siparişten sonra çalışır ve tam ko
   await call('durum',{key});
   assert.deepEqual(sms,['order','assistant']);
   assert.equal(prompts.length,1);assert.match(JSON.stringify(prompts),/belge gerekli/);
-  assert.doesNotMatch(JSON.stringify(prompts),/36.991|050000|Alış noktası|Bırakış noktası/);
+  assert.doesNotMatch(JSON.stringify(prompts),/36.991|050000|Alış noktası|Bırakış noktası|asistan@example/);
 });
 
 const policy={enabled:true,services:['cekici'],provider:'Test acentesi',details:'Deneme koşulları',

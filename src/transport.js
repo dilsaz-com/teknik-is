@@ -3,7 +3,8 @@ import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {insuranceOffer,premiumMinor} from './transport-insurance.js';
 import {policyOffer} from './transport-policy.js';
-import {transportOrder} from './transport-order.js';
+import {insertTransport,transportOrder} from './transport-order.js';
+import {optionalEmail} from './request-email.js';
 import {trackingFor,confirmReceipt,publicReference} from './tracking.js';
 import {startAssistant} from './ai-chat.js';
 import {channelOf,importTransport,one,run} from './ops-data.js';
@@ -52,6 +53,7 @@ function label(text){return typeof text==='string'&&text.trim().length>=1&&text.
 const receiptText=row=>row.price===null?'Talebiniz alındı. Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':'Taşıma talebiniz alındı. Planlama için sizinle iletişime geçilecek.';
 async function deliver(row,site,env,origin) {
   if(row.notified||!mailReady(env))return;
+  const contact=await one(env.METRICS_DB,'SELECT email FROM request_emails WHERE request_key=?','tow:'+row.request_key);
   const created=new Date(row.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
   const lines=['Taşıma talebi '+publicReference(row.reference),'Talep zamanı: '+created+' (Türkiye)'];
   if(row.metres===null)lines.push('Mesafe temsilci tarafından teyit edilecek.');
@@ -70,7 +72,7 @@ async function deliver(row,site,env,origin) {
   }else lines.push(row.price===null?'Fiyat için müşteri geri aranacak.':'Taşıma fiyatı: '+money(row.price));
   const req=new Request(origin+'/teklif-iste/',{method:'POST',headers:{Accept:'application/json'},
     body:new URLSearchParams({
-      name:'Taşıma müşterisi',contact:row.phone,message:lines.join('\n'),
+      name:'Taşıma müşterisi',contact:row.phone,email:contact?.email||'',message:lines.join('\n'),
       pickupLabel:row.pickup,pickupCoords:JSON.stringify([row.pickup_lat,row.pickup_lng]),
       dropoffLabel:row.dropoff,dropoffCoords:JSON.stringify([row.dropoff_lat,row.dropoff_lng])
     })});
@@ -104,6 +106,13 @@ export async function transportApi(request,site,env) {
     if((action==='basvuru'||(action==='sms'&&data?.purpose==='basvuru'))&&site.domain!==partnerHost)
       return error('Başvuru sayfasını kullanın.',404);
     if(action==='basvuru')return await applyPartner(request,site,env,data);
+    let email='';
+    if(data?.email!==undefined){
+      if(action!=='odeme'&&action!=='talep')return error('E-posta adresini talebinizi onaylarken girin.',422);
+      email=optionalEmail(data.email);
+      if(email===null)return error('Geçerli bir e-posta adresi yazın veya alanı boş bırakın.',422);
+      delete data.email;
+    }
     if(action==='sms'){
       if(data?.purpose==='giris')return error('Giriş ekranını kullanın.',404);
       const ip=request.headers.get('CF-Connecting-IP')||'local';
@@ -156,7 +165,7 @@ export async function transportApi(request,site,env) {
       await run(db,'INSERT OR IGNORE INTO ops_ai_transport(request_key,question) VALUES(?,?)',data.key,question);
     };
     if(['odeme','kart','sonra'].includes(action)){
-      const response=await transportOrder(action,data,site,env,{notify,request,rememberQuestion,quote});
+      const response=await transportOrder(action,data,site,env,{notify,request,rememberQuestion,quote,email});
       if(action==='odeme'&&response.ok&&data.channel)try{
         await run(db,'INSERT OR IGNORE INTO ops_order_source VALUES(?,?)',data.key,channelOf(data.channel));
       }catch{}
@@ -171,8 +180,9 @@ export async function transportApi(request,site,env) {
         return json({message:'Güncel değerlendirmeyi kontrol edip talebinizi tekrar onaylayın.',quote:q},409);
       cookie=await verifyMobile(request,env,site,'talep',data.phone,data,[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision]);
       if(!cookie)return error(codeError,401);
-      await db.prepare('INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=? AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING')
-        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.kind,q.revision,q.revision,data.key).run();
+      const insert=db.prepare('INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=? AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING')
+        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.kind,q.revision,q.revision,data.key);
+      await insertTransport(db,insert,data,email);
       row=await get();
       if(!row)return error('Tarife güncellendi. Fiyatı yeniden hesaplayın.',409);
     }

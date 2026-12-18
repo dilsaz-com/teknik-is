@@ -4,6 +4,7 @@ import {confirmReceipt,publicReference} from './tracking.js';
 import {saveInquiry,appointment,run} from './ops-data.js';
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,mobileHint} from './transport-sms.js';
 import {locationMail} from './transport-mail.js';
+import {optionalEmail} from './request-email.js';
 import {countDelivery} from './counters.js';
 import {googleTagHead, measurementScripts, preferenceButton, preferencePanel} from './measurement.js';
 import {contactBar, escape} from './ui.js';
@@ -89,7 +90,13 @@ async function processLead(request,site,env,send,receipt) {
   const form = await readFields(request);
   if (!form) return reply(413,'Mesaj çok uzun. Lütfen kısaltıp tekrar deneyin.');
   const get = name => (form.get(name) || '').trim();
-  const name = get('name'), contact = get('contact'), message = get('message'), area = get('area');
+  // Cached forms and transport receipts may still call the phone field "contact".
+  const name = get('name'), contact = get(form.has('phone')?'phone':'contact'), message = get('message'), area = get('area');
+  const email=optionalEmail(form.get('email'));
+  if(email===null||form.getAll('email').length>1)return reply(422,'Geçerli bir e-posta adresi girin veya bu alanı boş bırakın.');
+  const digits=contact.replace(/\D/g,'');
+  if(contact.length>24||!/^\+?[\d() .-]+$/.test(contact)||digits.length<7||digits.length>15||!/[1-9]/.test(digits))
+    return reply(422,'Size ulaşabileceğimiz geçerli bir telefon numarası girin.');
   const quote = url.pathname === '/teklif-iste/';
   const mapped = quote && transportServices.has(site.serviceId);
   const servicePlace = !mapped && selectedPlace(form,'service');
@@ -100,20 +107,19 @@ async function processLead(request,site,env,send,receipt) {
   if (mapped && (!pickup || ((get('dropoffCoords') || get('dropoffLabel')) && !dropoff)))
     return reply(422,'Aracın konumunu telefondan veya haritadan seçin. Eklediğiniz bırakış noktasını kontrol edin.');
   const details = quote ? site.quoteFields.map((label,i)=>({label,value:get('detail'+i)})) : [];
-  const phoneValid = /^\+?[\d() .-]+$/.test(contact) && /^\d{7,15}$/.test(contact.replace(/\D/g,''));
-  if (get('website') || !name || name.length > 90 || /[\r\n]/.test(name) || contact.length > 160 ||
-      (!emailPattern.test(contact) && !phoneValid) || message.length < 10 || message.length > 2400 ||
+  if (get('website') || !name || name.length > 90 || /[\r\n]/.test(name) || message.length < 10 || message.length > 2400 ||
       (!mapped && (area.length > 120 || /[\r\n\t]/.test(area) || (quote && !servicePlace && !area))) ||
       details.some(d=>d.value.length > 160))
-    return reply(422,'Adınızı, geçerli bir telefon veya e-posta adresini, mesajınızı ve istenen bölge bilgisini kontrol edin.');
+    return reply(422,'Adınızı, mesajınızı ve istenen bölge bilgisini kontrol edin.');
   const assistant=get('ai')==='2';
-  if(assistant&&!mobileNumber(contact))return reply(422,'Yapay zekâ yanıtını almak için cep telefonunuzu girin veya asistan seçimini kaldırın.');
+  if(assistant&&!mobileNumber(contact))return reply(422,'RNX-Yardım-Agent yanıtı için cep telefonunuzu girin veya ön değerlendirme seçimini kaldırın.');
   if (!mailReady(env)) return reply(503,unavailable);
   let cookie;
   if (mapped && !receipt) {
     if (!mobileNumber(contact)) return reply(422,mobileHint);
     const proof={smsChallenge:get('smsChallenge'),smsCode:get('smsCode')};
     const fields=[name,contact,message,pickup,dropoff,details,get('kaynak')];
+    if(email)fields.push(email);
     try {
       cookie=await verifyMobile(request,env,site,'teklif',contact,proof,fields);
       if (!cookie) return reply(401,codeError);
@@ -135,7 +141,6 @@ async function processLead(request,site,env,send,receipt) {
       const slot=appointment(get('appointment')),urgent=get('urgent')==='1',callback=get('callback')==='1';
       const promo=get('promo').toUpperCase(),quantity=Number(get('quantity')||1);
       if(!/^[A-Z0-9_-]{0,24}$/.test(promo)||!Number.isInteger(quantity)||quantity<1||quantity>1000)return reply(422,'Kampanya kodunu veya miktarı kontrol edin.');
-      if(callback&&!phoneValid)return reply(422,'Geri arama için bir telefon numarası yazın.');
       if(dropoff)fields.push('Bırakış: '+dropoff.label+' · '+dropoff.lat+', '+dropoff.lon);
       if(urgent)fields.push('Öncelik: Acil');
       if(callback)fields.push('Telefonla aranmak istiyor.');
@@ -143,7 +148,7 @@ async function processLead(request,site,env,send,receipt) {
       if(promo)fields.push('Kampanya kodu: '+promo);
       if(quote&&get('quantity'))fields.push('Miktar: '+quantity);
       const upload=/^[a-f0-9]{32}$/.test(get('upload'))?get('upload'):'';
-      job=await saveInquiry(env,site,{name,contact,area:mapped?'':area,location:pickup||servicePlace,
+      job=await saveInquiry(env,site,{name,contact,...(email?{email}:{}),area:mapped?'':area,location:pickup||servicePlace,
         message:[...fields,message].join('\n'),verified:mapped,slot,urgent,callback,promo,quantity:quote?quantity:null,upload,
         channel:get('kaynak'),consent:assistant?2:!!upload&&get('ai')==='1'});
       if(site.serviceId&&env.METRICS_DB&&!job)throw Error('Missing receipt');
@@ -163,11 +168,11 @@ async function processLead(request,site,env,send,receipt) {
   }
   if (!mapped && area) fields.unshift((servicePlace ? 'Adres tarifi: ' : 'Talep bölgesi: ')+area);
   const content = mapped || servicePlace
-    ? await locationMail({kind,context,name,contact,pickup,dropoff,servicePlace,details:fields,message},env,url.origin)
-    : {text:[kind,...context,'','Ad: '+name,'Geri dönüş: '+contact,...fields,'',message].join('\n')};
+    ? await locationMail({kind,context,name,contact,email,pickup,dropoff,servicePlace,details:fields,message},env,url.origin)
+    : {text:[kind,...context,'','Ad: '+name,'Telefon: '+contact,...(email?['E-posta: '+email]:[]),...fields,'',message].join('\n')};
   const payload = {from:env.RESEND_FROM_EMAIL || env.LEAD_TO_EMAIL, to:[env.LEAD_TO_EMAIL],
     subject:kind+' · '+site.serviceName+' · '+site.regionName, ...content};
-  if (emailPattern.test(contact)) payload.reply_to = contact;
+  if (email) payload.reply_to = email;
   const body = JSON.stringify(payload);
   const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
   const key = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');

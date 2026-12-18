@@ -9,6 +9,7 @@ import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
 import {customerPolicy} from './transport-policy.js';
 import {mailReady} from './leads.js';
+import {optionalEmail} from './request-email.js';
 import {portalLogo} from './ui.js';
 
 const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin','X-Frame-Options':'DENY'};
@@ -61,11 +62,11 @@ function siteOptions(routes){
 async function partnerNotification(env,target,partner){
   if(!mailReady(env))return;
   const subject='İş ortağı başvurusu '+publicReference(partner.reference)+' · '+target.name+' · '+target.region;
-  const text=[partner.name,'Doğrulanan telefon +'+partner.phone,partner.address,partner.schedule,
+  const text=[partner.name,'Doğrulanan telefon +'+partner.phone,...(partner.email?['E-posta: '+partner.email]:[]),partner.address,partner.schedule,
     'https://www.google.com/maps/search/?api=1&query='+partner.lat+'%2C'+partner.lon,'https://admin.rnxyardim.com/'].join('\n');
   const response=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
     headers:{Authorization:'Bearer '+env.RESEND_API_KEY.trim(),'Content-Type':'application/json','Idempotency-Key':'rnx-team/'+partner.id},
-    body:JSON.stringify({from:env.RESEND_FROM_EMAIL||env.LEAD_TO_EMAIL,to:[env.LEAD_TO_EMAIL],subject,text})});
+    body:JSON.stringify({from:env.RESEND_FROM_EMAIL||env.LEAD_TO_EMAIL,to:[env.LEAD_TO_EMAIL],subject,text,...(partner.email?{reply_to:partner.email}:{})})});
   if(!response.ok)throw Error('Notification unavailable');
 }
 async function account(env,who,action,d,sites){
@@ -108,23 +109,28 @@ async function account(env,who,action,d,sites){
   if(action==='join'){
     const target=sites.find(s=>s.site===d.site);
     if(!target||!validLocation(d.coords))bad('Hizmetinizi ve konumu seçin.');
+    const email=optionalEmail(d.email);
+    if(email===null)bad('E-posta adresinizi kontrol edin veya alanı boş bırakın.');
     if(target.service==='cekici')await syncTowPartners(db);
-    const result=await one(db,`INSERT OR IGNORE INTO ops_partners(phone,name,service,address,lat,lon,region,schedule)
-      VALUES(?,?,?,?,?,?,?,?) RETURNING *`,phone,string(d.name,100,3),target.service,string(d.address,240,1),...d.coords,target.region,string(d.schedule,160));
-    const entry=result||await one(db,'SELECT id FROM ops_partners WHERE phone=? AND service=?',phone,target.service);
+    const insert=query(db,`INSERT OR IGNORE INTO ops_partners(phone,name,service,address,lat,lon,region,schedule)
+      VALUES(?,?,?,?,?,?,?,?)`,phone,string(d.name,100,3),target.service,string(d.address,240,1),...d.coords,target.region,string(d.schedule,160));
+    // Keep the private address bound to the first application. A duplicate must not attach or replace it.
+    const saved=email?(await db.batch([insert,query(db,`INSERT INTO request_emails(request_key,email)
+      SELECT 'partner:'||id,? FROM ops_partners WHERE phone=? AND service=? AND changes()=1`,email,phone,target.service)]))[0]:await insert.run();
+    const entry=await one(db,'SELECT * FROM ops_partners WHERE phone=? AND service=?',phone,target.service);
     const reference=await trackingFor(db,'partner:'+entry.id);
-    if(result){
+    if(saved.meta.changes){
       await confirmReceipt(env,reference,phone,'partner');
-      await partnerNotification(env,target,{...result,reference}).catch(()=>console.error('Partner email unavailable'));
+      await partnerNotification(env,target,{...entry,reference,email}).catch(()=>console.error('Partner email unavailable'));
     }
-    return {duplicate:!result,reference:publicReference(reference)};
+    return {duplicate:!saved.meta.changes,reference:publicReference(reference)};
   }
   if(action==='team'){
     await syncTowPartners(db);
     const partners=await rows(db,`SELECT p.*,t.code AS reference,${withFile('p','p')} FROM ops_partners p LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id WHERE phone=?`,phone);
     const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,${premiumSQL} insuranceMinor,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,${teamSQL},
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.address END address,
-      CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.contact END contact,
+      CASE WHEN j.stage IN ('kabul','yolda','sahada') AND instr(j.contact,'@')=0 THEN j.contact END contact,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.message END message,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.lat END lat,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.lon END lon
@@ -230,8 +236,12 @@ async function adminAction(env,routes,action,d,sites){
       CASE WHEN live_time>unixepoch()-120 THEN live_lat END live_lat,CASE WHEN live_time>unixepoch()-120 THEN live_lon END live_lon,
       j.partner,j.revision,j.collected,j.amount,${insuranceFields},j.commission,j.settled,j.rating,j.published,j.notified,j.promo,${withFile('j','j')}
       FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')} WHERE j.id<? ORDER BY j.id DESC LIMIT 201`,num(d.before||2147483647,2147483647));
-    const partners=await rows(db,`SELECT p.*,t.code AS reference,t.sms_state,${withFile('p','p')},(SELECT avg(rating) FROM ops_jobs WHERE partner=p.id) score,
-      (SELECT count(*) FROM ops_jobs WHERE partner=p.id AND stage='bitti') total FROM ops_partners p LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id ORDER BY p.id DESC`);
+    const partners=await rows(db,`SELECT p.*,t.code AS reference,t.sms_state,COALESCE(e.email,te.email) email,${withFile('p','p')},(SELECT avg(rating) FROM ops_jobs WHERE partner=p.id) score,
+      (SELECT count(*) FROM ops_jobs WHERE partner=p.id AND stage='bitti') total FROM ops_partners p
+      LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id
+      LEFT JOIN request_emails e ON e.request_key='partner:'||p.id
+      LEFT JOIN transport_partners tp ON p.service='cekici' AND tp.phone=p.phone
+      LEFT JOIN request_emails te ON te.request_key='towpartner:'||tp.id ORDER BY p.id DESC`);
     const totals=await one(db,`SELECT count(*) total,sum(stage='bitti') done,sum(stage IN ('yeni','arandi')) pending,
       sum(CASE WHEN collected THEN amount ELSE 0 END) revenue,
       sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled THEN service_minor-round(service_minor*commission/10000.0) ELSE 0 END) due
@@ -281,8 +291,10 @@ async function adminAction(env,routes,action,d,sites){
   if(!j)bad('Talep bulunamadı.',404);
   if(action==='detail'){
     const {upload_hash,source_key,...job}=j;
-    Object.assign(job,await one(db,`SELECT t.sms_state,t.prior,${insuranceFields}
-      FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')} WHERE j.id=?`,j.id));
+    Object.assign(job,await one(db,`SELECT t.sms_state,t.prior,e.email,${insuranceFields}
+      FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')}
+      LEFT JOIN request_emails e ON e.request_key=CASE WHEN j.source_key LIKE 'form:%' THEN j.source_key ELSE 'tow:'||tr.request_key END
+      WHERE j.id=?`,j.id));
     if(!job.live_time||job.live_time<=Date.now()/1000-120){job.live_lat=null;job.live_lon=null;}
     return {job:showJob(job),assistant:await adminAi(db,j.id),near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
   }

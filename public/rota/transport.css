@@ -204,7 +204,8 @@ html:has(#insurance-policy[open]){overflow:hidden}
   font-size:.95rem;line-height:1.45;text-wrap:balance;overflow-wrap:anywhere;background:var(--paper);color:var(--ink)
 }
 .prep-location{display:grid;gap:.35rem;padding:.8rem 1rem;background:white;border:1px solid var(--rule);border-radius:.3rem}.quote-stop{scroll-margin-block:1rem}
-.route-contact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(13rem,1fr);align-items:end;gap:1rem;padding-top:1.1rem;border-top:1px solid var(--rule)}
+.route-contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;align-items:end;gap:1rem;padding-top:1.1rem;border-top:1px solid var(--rule)}
+.route-contact small{color:var(--muted);font-weight:450;white-space:nowrap}
 .route-contact input{height:3.25rem;display:block;padding-inline:1rem}
 .transport .use-note,.trip-summary dt,.payment-choices small{font-size:.88rem}
 .trip-summary{display:grid;gap:.15rem;margin:1rem 0;padding:1rem;background:var(--paper);border-radius:.4rem}.trip-summary dt{color:var(--muted);font-weight:650}.trip-summary dd{margin:0;overflow-wrap:anywhere}.trip-summary dd+dt{margin-top:.65rem}

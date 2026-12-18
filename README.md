@@ -160,6 +160,10 @@ Ziyaretçi Analytics ve reklam ölçümüne ayrı izin verebilir. Onay, aynı ta
 
 ## Çok sayfalı hizmet siteleri ve e-posta talepleri
 
+Teklif, iletişim, reklam, taşıma ve iş ortağı formları için telefon zorunludur. SMS doğrulaması veya yapay zekâ yanıtı gereken işlemler cep telefonu gerektirir. E-posta ayrı ve isteğe bağlıdır. Önceden açılmış formlardaki `contact` alanı yalnız telefon numarası içeriyorsa kabul edilir.
+
+Yayından önce D1 üzerinde `migrations/0012-request-emails.sql` dosyasını uygulayın. Girilen e-posta yetkili yöneticiye ve işletme bildirimine eklenir. Bildirim yanıtları için `reply_to` olarak kullanılır. Bu alan SMS, hizmet ekibi, ödeme ve RNX-Yardım-Agent verilerine eklenmez.
+
 Her aktif RNX Yardım alan adının kendi `robots.txt` ve `sitemap.xml` dosyası vardır. Ana sayfa, iletişim, teklif, ilk değerlendirme (`/google/`), fotoğraf hazırlığı (`/instagram/`), paylaşılabilir hizmet kartı (`/facebook/`) ve görüşme notları (`/landingpage/`) aynı alan adında dizine açıktır. Katalogdaki `fieldGuide` her hizmet ve bölge için örnek durumu, iletişim ve teklif kapsamını, kanal içeriklerini ve hazırlık sorularını belirler. Her hizmetin `serviceHub: true` olarak seçilen yayını ayrıca bölge dizinini ve özgün rehberleri kendi haritasında sunar. Eski bölgesel rehber URL’leri tek ana kaynağa 301 ile yönlenir. Yeni bir rehber eklemek için `catalog/services.json` içinde ilgili hizmetin `articles` dizisine benzersiz `slug`, `label`, `title`, `intro`, `sections` (her öğede `heading` ve `text`) ve isteğe bağlı `example` ekleyin. `quoteFields` aynı hizmetin teklif formundaki ek soruları belirler.
 
 Formları etkinleştirmek için **Cloudflare → Workers & Pages → teknik-is → Settings → Variables and Secrets** altında üretim ortamına aşağıdaki değerleri ekleyin. Cloudflare değişikliği kaydederken **Deploy** sunuyorsa uygulayın.

@@ -283,7 +283,7 @@
       signal:endpoint==='durum'?AbortSignal.timeout?.(15000):undefined}:{});
     const data=await r.json();if(!r.ok)throw Object.assign(Error(data.message||'İşlem tamamlanamadı.'),{quote:data.quote,status:r.status});return data;
   }
-  const phone=el('#route-phone'), options=el('[data-payment-options]'),card=el('[data-card]'),later=el('[data-later]');
+  const phone=el('#route-phone'),email=el('#route-email'),options=el('[data-payment-options]'),card=el('[data-card]'),later=el('[data-later]');
   const frame=el('[data-card-panel] iframe'), check=el('[data-check]'), storageName='rainix-tasima-siparis';
   const hideBank=document.createElement('button'),resumeBank=document.createElement('button');
   for(const button of [hideBank,resumeBank]){
@@ -495,7 +495,7 @@
     if(open){
       el('[data-cancel-message]').textContent=locked
         ?'Ödeme adımı kapatılacak ve güzergâh silinecek. İşlemi iptal etmek istiyor musunuz?'
-        :'Güzergâh, telefon ve fiyat bilgileri temizlensin mi?';
+        :'Güzergâh, iletişim ve fiyat bilgileri temizlensin mi?';
       el('[data-keep-trip]').focus();
     }
   }
@@ -517,7 +517,7 @@
     for(const which of ['from','to']){
       if(keepStops)sync(which);else clearStop(which);
     }
-    if(!keepStops)phone.value='';
+    if(!keepStops){phone.value='';if(email)email.value='';}
     for(const name of ['offer-title','offer-note','card-total','later-total','sms-note'])el('[data-'+name+']').textContent='';
     form.reset();if(towQuestion)towQuestion.hidden=true;
   }
@@ -527,7 +527,7 @@
   }
   function backToTrip(editing,nextKey){
     resetTrip(editing);replacementKey=nextKey||null;
-    status.textContent=editing?'Güzergâhı veya telefonunuzu değiştirip fiyatı yeniden hesaplayabilirsiniz.':'İşlem iptal edildi. Yeni bir güzergâh seçebilirsiniz.';
+    status.textContent=editing?'Güzergâhı veya iletişim bilgilerinizi değiştirip fiyatı yeniden hesaplayabilirsiniz.':'İşlem iptal edildi. Yeni bir güzergâh seçebilirsiniz.';
     focusTrip(el('#tasima-title'));
   }
   function complete(r){
@@ -538,7 +538,7 @@
     el('[data-trip-reference]').textContent='Takip no: '+r.reference;
     const tracking=receipt.querySelector('a');
     tracking.href='https://rnxyardim.com/taleplerim/#'+r.reference;
-    tracking.textContent='Taleplerim ve RNX Asistan';
+    tracking.textContent='Taleplerim ve RNX-Yardım-Agent';
     el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
       r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';
     el('[data-total-value]').textContent=callback?'':amount(r.finalMinor/100);
@@ -584,11 +584,13 @@
       'Yol mesafesi doğrulanamadı. Talebinizi bırakın, fiyat için sizi arayalım.');
     renderInsurance(q);
   }
-  phone.addEventListener('input',()=>{if(!locked&&!submitting)invalidate();});
+  for(const input of [phone,email])input?.addEventListener('input',()=>{if(!locked&&!submitting)invalidate();});
   calc.onclick=async()=>{
     if(!stops.from||!stops.to){status.textContent='Alış ve bırakış noktalarının ikisini de seçin.';return;}
     if(!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(phone.value.replace(/[ ().-]/g,''))){
       status.textContent='Cep telefonu numaranızı 05xx xxx xx xx biçiminde yazın.';phone.focus();return;}
+    if(email&&!email.checkValidity()){
+      status.textContent='Geçerli bir e-posta adresi yazın veya alanı boş bırakın.';email.focus();return;}
     const v=++version;calc.disabled=true;calc.setAttribute('aria-busy','true');status.textContent='Güzergâh ve taşıma fiyatı hesaplanıyor…';
     el('[data-offer]').hidden=true;options.hidden=true;result.textContent='';
     try{const q=await call('fiyat',{from:stops.from.coords,to:stops.to.coords});if(v!==version)return;
@@ -602,6 +604,7 @@
     e.preventDefault();if(!offer||submitting||locked||finished)return;
     const action=offer.kind==='fixed'?'odeme':'talep';
     const order=payload();
+    if(email?.value.trim())order.email=email.value.trim();
     const toggle=insurance.querySelector('[data-add-insurance]'),id=insurance.querySelector('[data-owner-id]');
     if(action==='odeme'&&toggle?.checked&&toggle.hasAttribute('data-policy-order')){
       order.policyOrder={version:offer.policyOrder.version};
