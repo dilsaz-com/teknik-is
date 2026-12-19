@@ -24,7 +24,7 @@
 
 ## Öncelikler / kalan riskler
 
-- Cloudflare deploy tokenı olmadan canlı cache kurallarını doğrulamak veya Worker sürümünü dağıtmak mümkün değil.
+- Cloudflare eklentisiyle zone/Worker/DNS okunabildi ve upload session yetkisi doğrulandı; ancak yerel 30.4 MB asset paketini API'ye aktarma ve Worker sürümü yayınlama yapılmadı.
 - Search Console/GSC ve CrUX verisi olmadan gerçek indeksleme ve CWV tespiti yapılamaz.
 - Kampanya URL’leri noindex olsa da Analytics ve dönüştürme akışları mevcut testlerle korunuyor.
 - Görsellerde responsive `srcset/sizes` henüz eklenmedi; mevcut tek kaynağın WebP olması korunuyor.

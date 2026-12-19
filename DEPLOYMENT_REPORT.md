@@ -13,15 +13,15 @@
 
 ## Dağıtım durumu
 
-- GitHub yazma erişimi mevcut; PR açılabilir.
-- Pull Request: https://github.com/dilsaz-com/teknik-is/pull/1
-- Cloudflare shell deploy tokenı veya hesap kimliği oturumda yok.
-- Cloudflare MCP okuma erişimi mevcut; DNS/Worker yapılandırması okunabildi.
-- Canlı `rnxyardim.com` DNS çözümü bu oturumda başarısız olduğu için HTTPS/worker canlı doğrulama ve publish yapılamadı.
+- Pull Request #1 main'e merge edildi: https://github.com/dilsaz-com/teknik-is/pull/1
+- Cloudflare eklentisiyle zone, Worker, DNS ve deployment geçmişi okunabildi; Cloudflare API üzerinden asset-upload-session oluşturma yetkisi de doğrulandı.
+- Cloudflare Workers Builds yapılandırması bulunamadı; shell ortamında deploy tokenı yok. Üretim asset paketi (30.4 MB, 1218 asset) Cloudflare API'ye yüklenmedi.
+- Son canlı Worker deployment'ı hâlâ `8f68d4c6` sürümünde; yeni kod production'a yayımlanmadı.
+- Bu makineden `rnxyardim.com` DNS çözümü başarısız olduğundan canlı HTTPS doğrulaması yapılamadı. Cloudflare'daki apex proxied `AAAA 100::` kaydı ve Worker domain bağlantısı mevcut.
 - Search Console erişimi bulunmadı.
 
 ## Rollback
 
-1. PR’ı merge etmeyin veya hata oluşursa Worker/Asset sürümünü Cloudflare’da önceki sürüme alın.
-2. GitHub’da önceki commit’e dönün: `git revert <commit>`.
-3. Eski HTML sürümü cache’lerde kaldıysa Cloudflare cache purge işlemini uygulayın; müşteri formu, talep ve payment akışları veri kaybı olmadan test edilmelidir.
+1. Hata oluşursa Cloudflare Workers → `teknik-is` → Deployments içinden bir önceki Worker sürümünü yeniden dağıtın.
+2. Kaynak kodu geri almak için ilgili merge commit'ini `git revert <commit>` ile geri alın ve yeni Worker sürümünü yayımlayın.
+3. Eski HTML sürümü cache'lerde kaldıysa Cloudflare cache purge işlemini uygulayın; müşteri formu, talep ve payment akışları veri kaybı olmadan test edilmelidir.
