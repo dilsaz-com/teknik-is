@@ -99,6 +99,8 @@ function keepTicket(value,seconds){
 }
 function readTicket(){try{return sessionStorage.getItem(loginKey)||undefined;}catch{return undefined;}}
 function login(pending){
+  mediaReader?.abort();
+  $('#members')?.close();
   clearInterval(clock);clearInterval(poll);tabs.innerHTML='';$('#tools').innerHTML='';inform('');
   screen.innerHTML=`<section class="box login"><h2>Telefonunuzla giriş yapın</h2>
    <p id="login-lead">${team?'İş ortağı hesabınız için cep telefonu numaranızı girin.':'Talep verirken kullandığınız cep telefonu numarasını girin.'}</p>
@@ -309,9 +311,153 @@ const pendingAi=s=>['pending','upload'].includes(s);
 const aiLabel=s=>s==='ready'?'Yanıtı gör ve yaz':pendingAi(s)?'Yanıt hazırlanıyor…':s?'Sohbete dön':'Asistana sor';
 const stamp=t=>new Date(t*1000).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
 const spark='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3M19 0Q19.5 4.5 24 5Q19.5 5.5 19 10Q18.5 5.5 14 5Q18.5 4.5 19 0"/></svg>';
-let chatTimer;
+const mediaNames={messages:'mesaj',photos:'fotoğraf',videos:'video'};
+const allowances=m=>Object.entries(mediaNames).map(([k,n])=>escape(m.limits[k])+' '+n).join(' · ');
+function usage(m){
+  if(!m)return '';
+  const fields=Object.entries(mediaNames);
+  const left=fields.map(([k,n])=>`<span><b>${Math.max(0,m.limits[k]-m.used[k])}</b> ${n}</span>`).join('');
+  const limit=fields.find(([k])=>m.used[k]>=m.limits[k])?.[1];
+  return `<section class="allowance${m.exhausted?' exhausted':''}" aria-label="Yapay zekâ kullanım haklarınız">
+    <div><b>${escape(m.name)} · ${m.exhausted?'Sınıra ulaştınız':'Kalan haklar'}</b>${btn('plans',m.plan==='free'?'Paketleri gör →':m.canUpgrade&&m.enabled?'Paketi yükselt →':'Üyeliğim →','','link')}</div>
+    <div class="counts">${left}</div>
+    ${m.exhausted?'<p>Bu paketin '+(limit||'kullanım')+' sınırı dolduğu için yeni mesaj gönderemezsiniz. Talepleriniz ve sohbet geçmişiniz açık kalır.</p>':''}
+  </section>`;
+}
+function updateMediaHint(f,m){
+  const kind=f.dataset.media==='video'?'videos':f.dataset.media==='photo'?'photos':null;
+  const last=m&&(m.used.messages+1>=m.limits.messages||kind&&m.used[kind]+1>=m.limits[kind]);
+  const hint=f.querySelector('#media-hint');
+  hint.textContent='Tek fotoğraf veya 30 saniyeye kadar video ekleyin. Videodan yalnızca 3 kare gönderilir. Ses paylaşılmaz.';
+  if(last)hint.textContent+=' Bu mesajla kullanım sınırına ulaşacaksınız. '+(m.plan==='free'?'Sohbete devam etmek için ücretli paket gerekir.':'Bu dönemde yeni mesaj gönderemezsiniz.');
+  hint.classList.toggle('last-credit',!!last);
+}
+function setMembership(m){
+  if(!m)return;
+  data.membership=m;
+  const bar=$('#chat-plan')||$('#account-plan');
+  if(bar)bar.innerHTML=usage(m);
+  const f=$('#compose');
+  if(f){
+    updateMediaHint(f,m);
+    f.classList.toggle('quota-blocked',m.exhausted);
+    f.hidden=f.dataset.waiting==='1'||(m.exhausted&&f.dataset.retry!=='1');
+  }
+}
+let billingTimer;
+const checkoutUrl=o=>/^https:\/\/payment\.rnxyardim\.com\/pay\/[a-f0-9]{32}$/.test(o?.url)?o.url:'';
+function plansDialog(){
+  const dialog=document.createElement('dialog');
+  dialog.id='members';dialog.setAttribute('aria-labelledby','member-title');
+  dialog.innerHTML=`<div class="member-head"><h2 id="member-title">RNX-Yardım-Agent</h2>
+    <button type="button" class="light" aria-label="Kapat">×</button></div>
+    <div id="member-body"></div><p id="member-error" role="alert"></p>`;
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.onclose=()=>{clearTimeout(billingTimer);dialog.remove();};
+  $('main').append(dialog);
+  dialog.showModal();
+  return dialog;
+}
+function canSelect(m,p){
+  return m.enabled&&p?.amountMinor>0&&(m.plan==='free'||
+    (m.canUpgrade&&m.exhausted&&!m.renewing&&m.order?.state==='paid'&&p.amountMinor>m.order.amountMinor));
+}
+function showPlans(dialog,m,notice=''){
+  clearTimeout(billingTimer);
+  dialog.classList.remove('paying');
+  delete dialog.dataset.order;
+  const current=m.plan!=='free',o=m.order;
+  const higher=current&&m.plans.some(p=>p.amountMinor>o?.amountMinor);
+  const hint=!m.enabled?'Ücretli paketler henüz satışa açık değil.':
+    higher&&m.exhausted&&m.renewing?'Üst pakete geçmek için önce otomatik yenilemeyi kapatın.':
+    current&&!m.canUpgrade?'Yeni paket seçimi mevcut dönem sona erince açılır.':'';
+  $('#member-body').innerHTML=`${notice?'<p role="status" class="member-result">'+escape(notice)+'</p>':''}
+    <div class="member-summary"><strong>${spark} ${escape(m.name)}</strong>
+    <p>${allowances(m)}</p>
+    ${m.periodEnd?'<p>'+(m.renewing?'Sonraki yenileme':'Dönem sonu')+' · '+time(m.periodEnd)+'</p>':''}
+    ${m.renewing&&o?btn('cancel-renewal','Otomatik yenilemeyi kapat',o.key,'light'):''}</div>
+    <p>${current?'':'Ücretsiz haklarınız tüm talepleriniz için bir kez tanımlanır. '}Her mesaj, varsa ekiyle birlikte ilgili haklarınızdan düşer. Bir sınır dolduğunda yeni mesaj gönderemezsiniz.</p>
+    ${hint?'<p>'+hint+'</p>':''}<h3>Aylık paketler</h3>
+    <div class="tiers">${m.plans.map(p=>`<article class="tier">
+      <div><b>${escape(p.name)}</b>${p.amountMinor?'<strong>'+money(p.amountMinor)+' / ay</strong>':''}</div>
+      <p>${allowances(p)}</p>
+      ${m.plan===p.plan?'<b>Mevcut paket</b>':canSelect(m,p)?btn('choose-plan','Seç',p.plan):''}</article>`).join('')}</div>`;
+  dialog.scrollTop=0;
+}
+function selectPlan(plan){
+  const m=data.membership,p=m.plans.find(x=>x.plan===plan);
+  if(!canSelect(m,p))return;
+  const amount=money(p.amountMinor),upgrade=m.plan!=='free';
+  $('#member-body').innerHTML=`${btn('plans','← Paketlere dön','','light')}
+    <form id="subscribe" data-plan="${escape(plan)}" data-amount="${p.amountMinor}" ${upgrade?'data-replace="'+escape(m.order.key)+'"':''}>
+      <h3>${escape(p.name)} · ${amount} / ay</h3><p>${allowances(p)}</p>
+      ${upgrade?'<p class="upgrade-terms">Yeni paketin tam ücreti alınır ve yeni bir aylık dönem hemen başlar. Önceki dönemden kalan haklar devretmez.</p>':'<p>Bugün '+amount+' ödersiniz. Paket bir ay geçerlidir.</p>'}
+      <label class="tick"><input name="consent" type="checkbox" required> ${escape(p.name)} paketini ${amount} karşılığında bir aylığına satın almayı kabul ediyorum.</label>
+      ${m.recurringAvailable&&!upgrade?`<label class="tick"><input name="recurring" type="checkbox"> Kartımın ödeme sağlayıcısında saklanmasına ve üyeliğimin her ay ${amount} karşılığında otomatik yenilenmesine izin veriyorum.</label>
+      <p>Yenileme isteğe bağlıdır. Üyeliğim bölümünden bir sonraki tahsilattan önce kapatabilirsiniz.</p>`:'<p>Bu ödeme tek seferliktir. Otomatik yenileme yapılmaz.</p>'}
+      <button type="submit">Ödemeye geç · ${amount}</button>
+    </form>`;
+  $('#members').scrollTop=0;
+}
+// Never infer an entitlement from an iframe redirect, message or local state.
+async function membershipRequest(action='membership',payload={},attempt=0){
+  const dialog=$('#members')||plansDialog();
+  const body=$('#member-body'),error=$('#member-error');
+  clearTimeout(billingTimer);
+  if(dialog.hasAttribute('aria-busy'))return;
+  dialog.setAttribute('aria-busy','true');error.textContent='';
+  if(!body.childElementCount)body.textContent='Paketler yükleniyor…';
+  try{
+    const {membership:m}=await call(action,payload);
+    if(!dialog.open)return;
+    setMembership(m);
+    const o=m.order;
+    if(!o||o.state==='paid'||o.state==='failed'){
+      const previous=dialog.dataset.order;
+      const paid=o?.state==='paid'&&(previous?o.key===previous:o.plan===payload.plan);
+      let notice='';
+      if(paid)notice='Ödeme onaylandı. Yeni paketiniz etkin.';
+      else if(action==='membership-cancel')notice=previous?'Ödeme bağlantısı iptal edildi.':'Otomatik yenileme kapatıldı.';
+      else if(previous||action==='membership-start')notice='Ödeme tamamlanmadı. Paketi yeniden seçebilirsiniz.';
+      showPlans(dialog,m,notice);
+      return;
+    }
+    const url=checkoutUrl(o);
+    if(dialog.dataset.order!==o.key||!$('#payment-state')){
+      dialog.dataset.order=o.key;
+      body.innerHTML=`<div class="member-summary"><strong>${escape(o.name)} · ${money(o.amountMinor)}</strong>
+        <p>${o.recurring?'Her ay otomatik yenilenir.':'Tek seferlik ödeme.'}</p></div>
+        <p id="payment-state" role="status"></p>
+        <div class="payment-actions">${btn('refresh-plan','Durumu yenile','','light')}</div>`;
+      dialog.scrollTop=0;
+    }
+    const state=$('#payment-state');
+    state.textContent=o.state==='review'?'Ödemeniz inceleniyor. Yeni ödeme yapmayın.':o.state==='open'&&url?'Ödemenizi aşağıda tamamlayabilirsiniz.':'Ödeme onayı bekleniyor. Yeni ödeme yapmayın.';
+    const cancel=body.querySelector('[data-act=cancel-payment]');
+    if(o.state==='open'&&!cancel)body.querySelector('.payment-actions').insertAdjacentHTML('beforeend',btn('cancel-payment','Ödemeyi iptal et',o.key,'link'));
+    if(o.state!=='open')cancel?.remove();
+    if(url&&o.state!=='review'&&body.querySelector('iframe')?.src!==url){
+      body.querySelector('.payment-frame')?.remove();
+      dialog.classList.add('paying');
+      state.insertAdjacentHTML('afterend',`<div class="payment-frame">
+        <a href="${url}" target="_blank" rel="noopener noreferrer">Yeni sekmede aç ↗</a>
+        <iframe title="RNX Payment güvenli ödeme" referrerpolicy="no-referrer" src="${url}"></iframe></div>`);
+    }
+    if(o.state==='review')body.querySelector('.payment-frame')?.remove();
+    if(o.state!=='review'&&attempt<75){
+      billingTimer=setTimeout(()=>{if(dialog.open)membershipRequest('membership',{},attempt+1);},attempt<12?4500:10000);
+    }
+  }catch(e){
+    if(!dialog.open)return;
+    if(e.status===401){dialog.close();return handle(e);}
+    if(!body.childElementCount)body.innerHTML=btn('plans','Tekrar dene');
+    error.textContent=e instanceof TypeError?'Bağlantınızı kontrol edip tekrar deneyin.':e.message;
+  }finally{dialog.removeAttribute('aria-busy');}
+}
+let chatTimer,mediaReader;
 function clearChat(){
   clearTimeout(chatTimer);
+  mediaReader?.abort();
   if(selectedRef())history.replaceState(null,'',location.pathname);
 }
 function assistantButton(j){
@@ -326,21 +472,24 @@ function adminNotes(turns){
 }
 async function openChat(j){
   clearTimeout(chatTimer);clearInterval(poll);
+  mediaReader?.abort();
   history.replaceState(null,'',location.pathname+'#'+j.ref);
   screen.innerHTML=`<section id="chat" class="box" aria-label="Talebe özel sohbet">
     <div class="chat-top">${btn('closeChat','← Taleplerim','','light')}<span>Takip no · ${escape(j.ref)}</span></div>
     ${j.insuranceMinor?'<strong>Toplam '+money(j.amount)+'</strong>'+insuranceLine(j):''}
     <div class="chat-heading"><span>${spark}</span><div><h2 tabindex="-1">RNX-Yardım-Agent</h2>${escape(service(j.service))}</div></div>
-    <p class="chat-info">RNX-Yardım-Agent yapay zekâ ile ön bilgi verir. Yanıtlar hatalı olabilir. Acil tehlikede 112’yi arayın.</p>
+    <p class="chat-info">Yapay zekâ yanıtları hatalı olabilir. Acil tehlikede 112’yi arayın.</p>
+    <div id="chat-plan"></div>
     <div id="dialogue" role="log" aria-live="polite"><p>Sohbet yükleniyor…</p></div>
     <form id="compose" data-id="${j.id}" hidden>
-      <label>Mesajınız<textarea name="message" rows="3" maxlength="1200" placeholder="Bir ayrıntı ekleyin veya soru sorun…"></textarea></label>
-      <div class="attachment" hidden><img alt="Eklenecek fotoğraf" width="80" height="70">${btn('removeImage','Kaldır','','link')}</div>
-      <p class="chat-info">RNX-Yardım-Agent mesajınızı, son yazışmalarınızı ve eklediğiniz fotoğrafı yapay zekâ ile inceler. RNX yanıtı, işi kabul eden ekip teknik özeti görür. Fotoğrafa 30 gün erişebilirsiniz. Kişisel bilgi eklemeyin.</p>
-      <label class="tick"><input type="checkbox" name="consent" required> RNX-Yardım-Agent’ın mesajımı ve varsa fotoğrafımı incelemesini ve yanıt hazır olunca SMS almayı kabul ediyorum.</label>
+      <label class="write-message">Mesajınız<textarea name="message" rows="2" maxlength="1200" placeholder="Bir ayrıntı ekleyin veya soru sorun…"></textarea></label>
+      <div class="attachment" hidden><img alt="Eklenecek görsel"><span></span>${btn('removeImage','Kaldır','','link')}</div>
+      <p class="chat-info" id="media-hint" aria-live="polite"></p>
+      <label class="tick"><input type="checkbox" name="consent" required> RNX-Yardım-Agent’ın mesajımı, son yazışmalarımı ve varsa görselleri incelemesini, yanıt hazır olunca SMS almayı kabul ediyorum.</label>
       <p role="alert" id="chat-error"></p>
-      <div class="chat-controls"><label class="pick">＋ Fotoğraf ekle<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-label="Bir fotoğraf ekle"></label>
+      <div class="chat-controls"><label class="pick">＋ Fotoğraf / video<input type="file" name="photo" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" aria-describedby="media-hint"></label>
       <button type="submit">Gönder →</button></div>
+      <p class="chat-info">Kişisel bilgi eklemeyin. RNX yanıtı, işi kabul eden ekip teknik özeti görür. Görsellere 30 gün erişebilirsiniz.</p>
     </form></section>`;
   $('#chat h2').focus({preventScroll:true});$('#chat').scrollIntoView({block:'start'});
   const f=$('#compose');
@@ -348,22 +497,44 @@ async function openChat(j){
     const pick=f.elements.photo,file=pick.files[0];
     resetPhoto(f,false);if(!file)return;
     const button=f.querySelector('[type=submit]');
-    button.disabled=true;$('#chat-error').textContent='Fotoğraf hazırlanıyor…';
+    const video=file.type.startsWith('video/');
+    const reader=mediaReader=new AbortController();
+    button.disabled=true;f.elements.consent.checked=false;
+    $('#chat-error').textContent=video?'Video kareleri hazırlanıyor…':'Fotoğraf hazırlanıyor…';
     try{
-      const jpeg=await scalePhoto(file);
+      const jpeg=video?await videoFrames(file,reader.signal):await scalePhoto(file);
       if(!f.isConnected||file!==pick.files[0])return;
-      $('.attachment img').src=jpeg;$('.attachment').hidden=false;$('#chat-error').textContent='';
+      f.dataset.media=video?'video':'photo';
+      updateMediaHint(f,data.membership);
+      $('.attachment img').src=jpeg;
+      $('.attachment span').textContent=video?'Videodan 3 kare · 1 video hakkı':'1 fotoğraf';
+      $('.attachment').hidden=false;$('#chat-error').textContent='';
     }catch{
-      if(f.isConnected&&file===pick.files[0]){resetPhoto(f);$('#chat-error').textContent='Fotoğraf okunamadı. 10 MB veya daha küçük bir JPEG, PNG ya da WebP seçin.';}
-    }finally{if(!pick.files[0]||file===pick.files[0])button.disabled=false;}
+      if(f.isConnected&&file===pick.files[0]){
+        resetPhoto(f);
+        $('#chat-error').textContent=video?'Video okunamadı. En fazla 30 saniyelik, 25 MB veya daha küçük bir MP4, MOV ya da WebM seçin.':'Fotoğraf okunamadı. 10 MB veya daha küçük bir JPEG, PNG ya da WebP seçin.';
+      }
+    }finally{
+      if(mediaReader===reader)mediaReader=null;
+      if(!pick.files[0]||file===pick.files[0])button.disabled=false;
+    }
   };
   await refreshChat(f);
 }
 function resetPhoto(f,clear=true){
+  mediaReader?.abort();
   if(clear)f.elements.photo.value='';
   f.querySelector('.attachment').hidden=true;
   f.querySelector('.attachment img').removeAttribute('src');
-  delete f.dataset.client;
+  delete f.dataset.media;delete f.dataset.client;
+  updateMediaHint(f,data.membership);
+}
+function encodeJpeg(c){
+  for(const q of [.8,.62,.45,.3]){
+    const jpeg=c.toDataURL('image/jpeg',q);
+    if(jpeg.startsWith('data:image/jpeg;base64,')&&jpeg.length<733300)return jpeg;
+  }
+  throw Error();
 }
 async function scalePhoto(file){
   if(file.size>10485760||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error();
@@ -373,12 +544,48 @@ async function scalePhoto(file){
     const scale=Math.min(1,1080/Math.max(image.width,image.height));
     c.width=Math.max(1,Math.round(image.width*scale));c.height=Math.max(1,Math.round(image.height*scale));
     ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(image,0,0,c.width,c.height);
-    for(const q of [.8,.62,.45,.3]){
-      const jpeg=c.toDataURL('image/jpeg',q);
-      if(jpeg.length<733300)return jpeg;
-    }
-    throw Error();
+    return encodeJpeg(c);
   }finally{image.close();}
+}
+// Decode only on the device. The API receives a single JPEG, never audio or the source video.
+async function videoFrames(file,signal){
+  if(file.size>25*1024*1024||!/^video\/(mp4|webm|quicktime)$/.test(file.type))throw Error();
+  const video=document.createElement('video'),url=URL.createObjectURL(file);
+  video.muted=true;video.playsInline=true;video.preload='auto';
+  function until(event,prepare){
+    return new Promise((resolve,reject)=>{
+      const cleanup=()=>{
+        clearTimeout(timer);
+        video.removeEventListener(event,done);video.removeEventListener('error',fail);
+        signal.removeEventListener('abort',fail);
+      };
+      const done=()=>{cleanup();resolve();};
+      const fail=()=>{cleanup();reject(Error());};
+      const timer=setTimeout(fail,8000);
+      video.addEventListener(event,done);video.addEventListener('error',fail);
+      signal.addEventListener('abort',fail);
+      if(signal.aborted)return fail();
+      try{prepare();}catch{fail();}
+    });
+  }
+  try{
+    await until('loadedmetadata',()=>{video.src=url;});
+    const {duration,videoWidth:w,videoHeight:h}=video;
+    if(!(duration>0&&duration<=30&&w&&h))throw Error();
+    const c=document.createElement('canvas'),ctx=c.getContext('2d');
+    const scale=Math.min(1,640/Math.max(w,h));
+    const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
+    const landscape=w>=h;
+    c.width=landscape?width:3*width;c.height=landscape?3*height:height;
+    for(let i=0;i<3;i++){
+      await until('seeked',()=>{video.currentTime=duration*(.1+.4*i);});
+      if(video.readyState<2)throw Error();
+      ctx.drawImage(video,landscape?0:i*width,landscape?i*height:0,width,height);
+    }
+    return encodeJpeg(c);
+  }finally{
+    video.removeAttribute('src');video.load();URL.revokeObjectURL(url);
+  }
 }
 async function refreshChat(f){
   if(!f.isConnected)return;
@@ -389,15 +596,15 @@ async function refreshChat(f){
     $('#dialogue').innerHTML='<p>Sohbet yüklenemedi.</p>'+btn('refreshChat','Yeniden yükle');
   }
 }
-function renderChat(f,{turns}){
+function renderChat(f,{turns,membership}){
   if(!f.isConnected)return;
   clearTimeout(chatTimer);
   const last=turns.at(-1),waiting=pendingAi(last?.state);
   const thread=$('#dialogue');
   thread.innerHTML=turns.map(t=>`<div class="chat-message from-user"><b>Siz</b><time>${stamp(t.started)}</time>
-    ${t.hasPhoto?'<img loading="lazy" alt="Paylaştığınız fotoğraf" src="/api/merkez/chat-photo?turn='+t.id+'">':''}
+    ${t.hasPhoto?'<img loading="lazy" alt="'+(t.isVideo?'Videodan seçilen 3 kare':'Paylaştığınız fotoğraf')+'" src="/api/merkez/chat-photo?turn='+t.id+'">':''}
     <p>${escape(t.question)}</p></div>${t.answer?`<div class="chat-message from-ai"><b>RNX-Yardım-Agent</b><time>${stamp(t.answered)}</time><p>${escape(t.answer)}</p></div>`:''}`).join('')||
-    '<p>Bu talep için ilk sorunuzu yazın. Dilerseniz mesajınıza bir fotoğraf ekleyin.</p>';
+    '<p>Talebinizle ilgili ilk sorunuzu yazın. Dilerseniz fotoğraf veya kısa video ekleyin.</p>';
   if(waiting){
     thread.insertAdjacentHTML('beforeend','<p class="thinking">'+spark+(last.state==='upload'?'Fotoğraf bekleniyor…':'Yanıt hazırlanıyor…')+'</p>');
     chatTimer=setTimeout(()=>refreshChat(f),3500);
@@ -406,26 +613,36 @@ function renderChat(f,{turns}){
   }
   f.dataset.after=last?.id||0;
   f.hidden=waiting;
+  f.dataset.waiting=waiting?'1':'0';
+  f.dataset.retry=last&&['failed','limited'].includes(last.state)?'1':'0';
+  setMembership(membership||data.membership);
   if(turns.length>1)thread.scrollTop=thread.scrollHeight;
 }
 async function sendChat(f,retry){
+  if(!retry&&data.membership?.exhausted)return membershipRequest();
   const error=$('#chat-error'),button=f.querySelector('button[type=submit]'),image=f.querySelector('.attachment img');
   error.textContent='';
   if(!f.elements.consent.checked){f.elements.consent.reportValidity();return;}
   const message=f.elements.message.value.trim(),photo=image.getAttribute('src')?.split(',')[1];
-  if(!retry&&!message&&!photo){error.textContent='Mesaj yazın veya bir fotoğraf seçin.';return;}
-  if(!retry&&f.elements.photo.files.length&&!photo){error.textContent='Fotoğraf hazırlanıyor.';return;}
+  if(!retry&&f.elements.photo.files.length&&!photo){error.textContent='Görsel hazırlanıyor.';return;}
+  if(!retry&&!message&&!photo){error.textContent='Mesaj yazın, fotoğraf veya video seçin.';return;}
   const id=Number(f.dataset.id);
   f.dataset.client ||= crypto.randomUUID().replaceAll('-','');
-  const payload=retry?{id,turn:retry,consent:true}:{id,consent:true,after:Number(f.dataset.after),message,photo,client:f.dataset.client};
+  const payload=retry?{id,turn:retry,consent:true}:{id,consent:true,after:Number(f.dataset.after),message,client:f.dataset.client};
+  if(!retry&&photo)payload[f.dataset.media==='video'?'video':'photo']=photo;
   button.disabled=true;button.textContent='Gönderiliyor…';
   f.elements.message.readOnly=true;f.elements.photo.disabled=true;
   try{
     const response=await call(retry?'retry-ai':'ask',payload);
-    if(!retry){resetPhoto(f);f.elements.message.value='';}
+    if(!retry){resetPhoto(f);f.elements.message.value='';f.elements.consent.checked=false;}
     renderChat(f,response);
   }catch(e){
     if(e.status===401)throw e;
+    if(e.status===402){
+      await refreshChat(f);
+      if(f.isConnected)return membershipRequest();
+      return;
+    }
     if(e.status===409)await refreshChat(f);
     error.textContent=e instanceof TypeError?'Bağlantınızı kontrol edip tekrar deneyin.':e.message;
   }finally{
@@ -444,7 +661,7 @@ function customer(){
   const history=data.past?.length?`<details class="box past" ${data.jobs.length?'':'open'}><summary>Geçmiş taşıma talepleri (${data.past.length})</summary><p>Bu kayıtlara ait canlı durum bilgisi bulunmuyor.</p>${data.past.map(j=>`<div class="row"><strong>Takip no: ${escape(j.ref)}</strong><small>${time(j.created)}</small></div>`).join('')}</details>`:'';
   const pins=data.jobs.filter(j=>j.live_lat!=null);
   const wa='https://wa.me/905425318856?text=';
-  screen.innerHTML=claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
+  screen.innerHTML='<div id="account-plan">'+usage(data.membership)+'</div>'+claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
     <h3>${j.policyMinor?'Taşıma · ':''}${money(j.amount)} ${j.collected?'· Tahsil edildi':''}</h3>${insuranceLine(j)}${policyLine(j)}
     <a href="${wa+encodeURIComponent('Merhaba, '+j.ref+' numaralı talebimin durumunu öğrenmek istiyorum.')}">WhatsApp ile sor ↗</a>
     ${assistantButton(j)}
@@ -487,13 +704,15 @@ function teamView(){
     ${['sahada','yolda'].includes(j.stage)&&!watch?btn('live','Canlı konumumu paylaş',j.id,'light'):''}</article>`).join('')||empty('Bekleyen iş yok. Profilim bölümünden müsaitliğinizi güncelleyebilirsiniz.')}</div>`;
 }
 async function load(quiet=false){
+  if(quiet&&$('#members'))return;
+  mediaReader?.abort();
   clearInterval(poll);
   if(!quiet){menu();screen.innerHTML='<p>Yükleniyor…</p>';}
   if(map){map.remove();map=null;}
   if(admin&&tab==='Reklam ve SEO')return reports();
   const fresh=await call(admin?(tab==='Tarifeler'?'settings':'board'):team?'team':'mine',{before,ticket:!admin&&!quiet?readTicket():undefined});
   if(!admin&&!quiet)keepTicket(null);
-  if(quiet&&(busy||screen.querySelector('form[data-editing],#chat')))return;
+  if(quiet&&(busy||$('#members')||screen.querySelector('form[data-editing],#chat')))return;
   if(quiet&&admin&&fresh.jobs.some(j=>j.stage==='yeni'&&!data.jobs.some(x=>x.id===j.id)))inform('Yeni bir talep alındı.');
   if(team){
     const offers=fresh.jobs.filter(j=>j.stage==='teklif').map(j=>j.id);
@@ -537,6 +756,16 @@ window.addEventListener('pagehide',()=>{
 });
 async function action(key,val){
   const id=Number(val);
+  if(mine&&(key==='plans'||key==='refresh-plan'))return membershipRequest();
+  if(mine&&key==='choose-plan')return selectPlan(val);
+  if(mine&&key==='cancel-payment'){
+    if(confirm('Bu ödeme bağlantısını iptal etmek istiyor musunuz?'))return membershipRequest('membership-cancel',{key:val,confirm:true});
+    return;
+  }
+  if(mine&&key==='cancel-renewal'){
+    if(confirm('Otomatik yenilemeyi kapatmak istiyor musunuz? Dönem sonuna kadar üyeliğiniz devam eder.'))return membershipRequest('membership-cancel',{key:val,confirm:true});
+    return;
+  }
   if(key==='policy-cancel'){
     if(!confirm('Yalnızca sigorta talebiniz iptal edilecek. Taşıma siparişiniz değişmeyecek. Devam edilsin mi?'))return;
     await call(key,{id});
@@ -596,6 +825,12 @@ async function action(key,val){
 const minor=s=>s===''?null:Math.round(Number(s)*100);
 async function save(f){
   const key=f.id||f.dataset.form,id=Number(f.dataset.id),v=Object.fromEntries(new FormData(f));
+  if(mine&&key==='subscribe'){
+    if(!v.consent||!f.reportValidity())return;
+    const replaceKey=f.dataset.replace;
+    return membershipRequest('membership-start',{plan:f.dataset.plan,amountMinor:Number(f.dataset.amount),consent:true,
+      recurring:!replaceKey&&!!v.recurring,...(replaceKey?{replaceKey}:{})});
+  }
   if(key==='policy-purchase'){
     const field=f.querySelector('[data-owner-id]'),job=data.jobs.find(j=>j.id===id);
     if(!job?.policyVersion||!v.confirmed||!f.reportValidity())return;

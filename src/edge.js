@@ -1,5 +1,6 @@
 import {transportApi,transportPath} from './transport.js';
 import {operations} from './operations.js';
+import {syncMemberships} from './membership.js';
 import {controlHost,rootHost} from './ops-data.js';
 import {eraseExpired} from './transport-insurance.js';
 import {closeExpiredCheckouts} from './transport-order.js';
@@ -21,6 +22,7 @@ export function createWorker(routes, publicPaths) {
       if(!env.METRICS_DB)return;
       await eraseExpired(env.METRICS_DB);
       if(env.PAYMENTS)await closeExpiredCheckouts(env);
+      if(env.PAYMENTS?.membership)await syncMemberships(env);
     },
     async fetch(request, env, ctx) {
       if(ctx?.waitUntil&&request.method==='POST')env={...env,waitForReceipt:promise=>ctx.waitUntil(promise)};

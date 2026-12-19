@@ -1,0 +1,321 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {localTransportEnv} from '../src/transport-local.js';
+import {membership,plans,syncMemberships} from '../src/membership.js';
+import {customerAi,customerPhoto,startAssistant} from '../src/ai-chat.js';
+import {operations} from '../src/operations.js';
+import {rootHost,hash,one,uuid} from '../src/ops-data.js';
+
+const owner='905000000000',other='905000000001',origin='https://'+rootHost;
+const jpeg=btoa('\xff\xd8\xff'+'a'.repeat(15)+'\xff\xd9');
+const plus={plan:'plus',amountMinor:7900,recurring:false,consent:true};
+const url='https://payment.rnxyardim.com/pay/'+'a'.repeat(32);
+const now=()=>Math.floor(Date.now()/1000);
+const period=opts=>({state:'paid',plan:'plus',amountMinor:7900,periodStart:now()-10,periodEnd:now()+86400*30,renewing:false,...opts});
+
+function setup(){
+  const calls=[],answers=[];
+  const pos={enabled:true,recurring:true,result:{state:'open',url}};
+  const env=localTransportEnv({
+    PAYMENTS:{membership:async input=>{
+      if(input.action==='capabilities')return {enabled:pos.enabled,recurring:pos.recurring};
+      calls.push(input);
+      if(pos.offline)throw Error('timeout');
+      return pos.result;
+    }},
+    AI:{run:async (_model,body)=>{answers.push(body);return {response:{answer:'Kontrol önerisi'}};}}
+  },true);
+  const db=env.METRICS_DB;
+  for(const [id,phone] of [[1,owner],[2,owner],[3,other]]){
+    db.prepare(`INSERT INTO ops_jobs(id,source_key,ref,site,service,region,phone,verified)
+      VALUES(?,?,?,?,'sihhi-tesisat','Adana',?,1)`).bind(id,'form:'+id,String(100000+id),id+'.rnxyardim.com',phone).run();
+  }
+  const info=(action='membership',data,phone=owner)=>membership(env,phone,action,data);
+  const ask=(id,after,options={})=>customerAi(env,id===3?other:owner,'ask',{
+    id,after,consent:true,message:'Talebim için ne hazırlayayım?',client:uuid(),...options
+  });
+  const usage=async()=>({...((await info()).used)});
+  return {env,db,pos,calls,answers,info,ask,usage};
+}
+
+test('Üyelik API’si hesap oturumunu ve kaynağı denetler, sipariş yalnızca sahibinin cihazlarında görünür',async()=>{
+  const {env,db,calls}=setup();
+  async function session(phone){
+    const token=uuid()+uuid();
+    db.prepare('INSERT INTO ops_sessions VALUES(?,?,?,unixepoch()+300)').bind(await hash(token),phone,uuid()).run();
+    return '__Host-rnx-account='+token;
+  }
+  const first=await session(owner),second=await session(owner),stranger=await session(other);
+  async function post(key,cookie='',payload={},expected=200,source=origin){
+    const req=new Request(origin+'/api/merkez/'+key,{method:'POST',body:JSON.stringify(payload),
+      headers:{Cookie:cookie,Origin:source,'Content-Type':'application/json'}});
+    const response=await operations(req,{domain:rootHost},env,new Map());
+    assert.equal(response.status,expected,key);
+    assert.match(response.headers.get('Cache-Control'),/no-store/);
+    return (await response.json()).membership;
+  }
+  for(const key of ['membership','membership-start','membership-cancel'])await post(key,'',{},401);
+  await post('membership-start',first,plus,403,'https://other.example.invalid');
+  assert.equal(calls.length,0);
+  const {order}=await post('membership-start',first,plus);
+  assert.equal(order.url,url);
+  assert.equal((await post('membership',second)).order.key,order.key);
+  assert.equal((await post('mine',second)).order.key,order.key);
+  assert.equal((await post('membership',stranger)).order,null);
+  await post('membership-cancel',stranger,{key:order.key,confirm:true},409);
+  await post('membership-cancel',first,{key:order.key,confirm:false},409);
+  assert.equal(calls.some(c=>c.action==='cancel'),false);
+  assert.doesNotMatch(JSON.stringify(calls),/phone|9050000000|token|session|cvv/i);
+});
+
+test('Paket ve yenileme için sunucu fiyatı, açık onay ve POS yetkisi gerekir',async()=>{
+  const {info,pos,calls,db}=setup();
+  const free=await info();
+  assert.equal(free.plan,'free');
+  assert.deepEqual(free.limits,{messages:10,photos:3,videos:1});
+  assert.deepEqual(free.plans.map(p=>p.plan),['plus','plus_max','gold']);
+  for(const input of [{amountMinor:1},{amountMinor:'7900'},{plan:'gold'},{plan:'other'},{consent:false},
+    {recurring:'true'},{status:'paid'},{phone:other},{token:'not-accepted'}])
+    await assert.rejects(info('membership-start',{...plus,...input}),{publicStatus:422});
+  pos.recurring=false;
+  const manual=await info();
+  assert.equal(manual.recurringAvailable,false);
+  await assert.rejects(info('membership-start',{...plus,recurring:true}),{publicStatus:503});
+  pos.enabled=false;
+  await assert.rejects(info('membership-start',plus),{publicStatus:503});
+  assert.equal(calls.length,0);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_memberships')).n,0);
+});
+
+test('Aynı sipariş tekrar kullanılabilir, belirsiz durum veya yanlış tutar hak kazandırmaz',async()=>{
+  const {info,pos,calls,db}=setup();
+  pos.offline=true;
+  const first=await info('membership-start',plus);
+  assert.equal(first.plan,'free');
+  assert.equal(first.order.state,'starting');
+  pos.offline=false;
+  pos.result={state:'open',url:'https://payment.rnxyardim.com.example.invalid/pay/'+'b'.repeat(32)};
+  assert.equal((await info()).order.url,null);
+  pos.result={state:'open',url};
+  const second=await info('membership-start',plus);
+  assert.equal(second.order.key,first.order.key);
+  assert.equal(second.order.url,url);
+  await assert.rejects(info('membership-start',{...plus,recurring:true}),{publicStatus:409});
+  for(const result of [{state:'pending'},period({plan:'gold'}),period({amountMinor:100}),period({renewing:true}),
+    period({periodEnd:now()-1}),period({periodEnd:now()+86400*365})]){
+    pos.result=result;
+    assert.equal((await info()).plan,'free');
+  }
+  assert.equal(new Set(calls.map(c=>c.key)).size,1);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_memberships')).n,1);
+  pos.result=period();
+  const paid=await info();
+  assert.equal(paid.plan,'plus');
+  assert.equal(paid.order.url,null);
+  assert.equal(paid.renewing,false);
+  await assert.rejects(info('membership-start',plus),{publicStatus:409});
+});
+
+test('Otomatik yenilemeyi iptal etmek ödenmiş ayı korur, dönem bitince ücretsiz eski sayaca dönülür',async()=>{
+  const {info,pos,ask,usage,db,env}=setup();
+  await ask(1,0);
+  const {order}=await info('membership-start',{...plus,recurring:true});
+  pos.result=period({renewing:true});
+  db.prepare('UPDATE ops_memberships SET checked_at=0').run();
+  await syncMemberships(env);
+  assert.equal((await info()).renewing,true);
+  assert.deepEqual(await usage(),{messages:0,photos:0,videos:0});
+  await ask(2,0,{photo:jpeg});
+  assert.deepEqual(await usage(),{messages:1,photos:1,videos:0});
+  pos.result={...pos.result,renewing:false};
+  const cancelled=await info('membership-cancel',{key:order.key,confirm:true});
+  assert.equal(cancelled.plan,'plus');
+  assert.equal(cancelled.renewing,false);
+  assert.equal(cancelled.periodEnd,pos.result.periodEnd);
+  db.prepare('UPDATE ops_memberships SET period_end=unixepoch()-1,checked_at=0').run();
+  pos.result={state:'cancelled'};
+  await syncMemberships(env);
+  const expired=await info();
+  assert.equal(expired.order,null);
+  assert.equal(expired.plan,'free');
+  assert.deepEqual({...expired.used},{messages:1,photos:0,videos:0});
+  assert.equal((await info()).plan,'free');
+});
+
+test('Ödenmiş her paketin hakları bağımsızdır, yenilenen dönemin sayacı sıfırlanır',async()=>{
+  for(const plan of plans){
+    const {info,pos,ask,usage,db}=setup();
+    const input={...plus,plan:plan.plan,amountMinor:plan.amountMinor,recurring:true};
+    await info('membership-start',input);
+    pos.result=period({plan:plan.plan,amountMinor:plan.amountMinor,renewing:true});
+    assert.deepEqual((await info()).limits,plan.limits);
+    await ask(1,0,{video:jpeg});
+    await ask(2,0);
+    assert.deepEqual(await usage(),{messages:2,photos:0,videos:1});
+    db.prepare('UPDATE ops_memberships SET period_end=unixepoch()-1,checked_at=0').run();
+    pos.result={...pos.result,periodStart:now(),periodEnd:now()+30*86400};
+    const next=await info();
+    assert.equal(next.plan,plan.plan);
+    assert.deepEqual({...next.used},{messages:0,photos:0,videos:0});
+  }
+});
+
+test('Onuncu mesaj dahil, son hak ayrı talepler arasında da yalnız bir defa harcanır',async()=>{
+  const {ask,info,usage,env,answers}=setup();
+  let after=0;
+  for(let i=0;i<9;i++)after=(await ask(1,after)).turns.at(-1).id;
+  const racing=await Promise.allSettled([ask(1,after),ask(2,0)]);
+  assert.equal(racing.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(racing.find(r=>r.status==='rejected').reason.publicStatus,402);
+  assert.equal((await info()).exhausted,true);
+  assert.deepEqual(await usage(),{messages:10,photos:0,videos:0});
+  assert.equal(answers.length,10);
+  const existing=await customerAi(env,owner,'conversation',{id:1});
+  assert.ok(existing.turns.length>=9);
+  await assert.rejects(ask(1,existing.turns.at(-1).id,{photo:jpeg}),{publicStatus:402});
+  assert.equal((await ask(3,0)).turns.length,1);
+});
+
+test('Üçüncü fotoğraf veya ilk video sonrası ortak hak tükenir, tekrarlanan istemci mesajı sayılmaz',async()=>{
+  for(const key of ['photo','video']){
+    const {ask,info,env,db,answers}=setup();
+    const limit=key==='photo'?3:1;
+    await assert.rejects(ask(1,0,{photo:jpeg,video:jpeg}),{publicStatus:422});
+    await assert.rejects(ask(1,0,{video:'not-an-image'}),{publicStatus:422});
+    let after=0,last;
+    for(let i=0;i<limit;i++){
+      const client=uuid();
+      const msg={client,[key]:jpeg};
+      const chat=await ask(1,after,msg);
+      last=chat.turns.at(-1);
+      assert.ok(last.hasPhoto);
+      assert.equal(!!last.isVideo,key==='video');
+      assert.equal((await ask(1,after,msg)).turns.length,i+1);
+      after=last.id;
+    }
+    assert.equal((await info()).exhausted,true);
+    assert.equal((await info()).used[key+'s'],limit);
+    await assert.rejects(ask(2,0),{publicStatus:402});
+    assert.equal(answers.length,limit);
+    await assert.rejects(customerPhoto(db,other,last.id),{publicStatus:404});
+    assert.equal((await customerPhoto(db,owner,last.id)).status,200);
+  }
+});
+
+test('Bekleyen video hakkı ayırır, başarısız yanıttan sonra tekrar deneme yalnızca bir hak kullanır',async()=>{
+  const {env,ask,usage,info}=setup(),pending=[];
+  const model=env.AI;
+  let reject;
+  const hold=new Promise((_,fail)=>{reject=fail;});
+  env.waitForReceipt=p=>pending.push(p);
+  env.AI={run:()=>hold};
+  const turn=(await ask(1,0,{video:jpeg})).turns[0];
+  assert.equal(turn.state,'pending');
+  assert.equal((await info()).exhausted,true);
+  await assert.rejects(ask(2,0),{publicStatus:402});
+  reject(Error('model offline'));
+  await Promise.all(pending);
+  assert.deepEqual(await usage(),{messages:0,photos:0,videos:0});
+  env.AI=model;
+  delete env.waitForReceipt;
+  const payload={id:1,turn:turn.id,consent:true};
+  await customerAi(env,owner,'retry-ai',payload);
+  await assert.rejects(customerAi(env,owner,'retry-ai',payload),{publicStatus:409});
+  assert.deepEqual(await usage(),{messages:1,photos:0,videos:1});
+  assert.equal((await info()).exhausted,true);
+});
+
+test('Ücretsiz limit doluyken yeni bir talep açmak yapay zekâ sınırını aşmaz',async()=>{
+  const {db,env,ask,answers}=setup();
+  await ask(1,0,{video:jpeg});
+  const job=await one(db,'SELECT * FROM ops_jobs WHERE id=2');
+  await startAssistant(env,job,'Yeni teklifimi inceleyebilir misiniz?');
+  assert.equal(answers.length,1);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_jobs')).n,3);
+});
+
+test('Plus, ücretsiz video sınırından sonra açılır. Dördüncü videodan sonra yeni sohbet durur',async()=>{
+  const {info,pos,ask,usage,db}=setup();
+  await ask(1,0,{video:jpeg});
+  assert.equal((await info()).exhausted,true);
+  await info('membership-start',plus);
+  pos.result=period();
+  assert.equal((await info()).exhausted,false);
+  // Free-service capacity is separate from paid plans.
+  db.prepare("UPDATE ops_usage SET n=10 WHERE kind='vision'").run();
+  let after=0;
+  for(let i=0;i<4;i++){
+    const response=await ask(2,after,{video:jpeg});
+    assert.equal(response.turns.at(-1).state,'ready');
+    after=response.turns.at(-1).id;
+  }
+  assert.deepEqual(await usage(),{messages:4,photos:0,videos:4});
+  await assert.rejects(ask(2,after),{publicStatus:402});
+});
+
+test('Başkası doğrulanmamış telefon numarasıyla talep oluşturunca ücretli haklar harcanmaz',async()=>{
+  const {info,pos,env,db,usage}=setup();
+  await info('membership-start',plus);
+  pos.result=period();
+  await info();
+  db.prepare("UPDATE ops_jobs SET verified=0 WHERE id=2").run();
+  const job=await one(db,'SELECT * FROM ops_jobs WHERE id=2');
+  await startAssistant(env,job,'Görüşmede hangi bilgiler gerekiyor?');
+  assert.deepEqual(await usage(),{messages:0,photos:0,videos:0});
+  db.prepare("UPDATE ops_jobs SET verified=1 WHERE id=2").run();
+  assert.deepEqual(await usage(),{messages:0,photos:0,videos:0});
+});
+
+test('İptalden önce başlayan yavaş durum sorgusu otomatik yenilemeyi tekrar açamaz',async()=>{
+  const {info,pos,env}=setup();
+  const {order}=await info('membership-start',{...plus,recurring:true});
+  pos.result=period({renewing:true});
+  await info();
+  const oldStatus=pos.result;
+  const requested=Promise.withResolvers(),pending=Promise.withResolvers();
+  const rpc=env.PAYMENTS.membership;
+  env.PAYMENTS.membership=async input=>{
+    if(input.action==='status'){
+      requested.resolve();
+      return pending.promise;
+    }
+    return rpc(input);
+  };
+  const late=info();
+  await requested.promise;
+  pos.result={...oldStatus,renewing:false};
+  const cancelled=await info('membership-cancel',{key:order.key,confirm:true});
+  assert.equal(cancelled.renewing,false);
+  pending.resolve(oldStatus);
+  assert.equal((await late).renewing,false);
+  assert.equal((await info('read')).renewing,false);
+});
+
+test('Ücretli sınırda yalnız açık onaylı üst pakete geçilir. Başarısız yükseltme önceki dönemi korur',async()=>{
+  const {info,pos,ask,db}=setup();
+  const {order}=await info('membership-start',plus);
+  const upgrade={...plus,plan:'plus_max',amountMinor:14900,replaceKey:order.key};
+  pos.result=period();
+  assert.equal((await info()).canUpgrade,false);
+  await assert.rejects(info('membership-start',upgrade),{publicStatus:409});
+  let after=0;
+  for(let i=0;i<4;i++)after=(await ask(1,after,{video:jpeg})).turns.at(-1).id;
+  assert.equal((await info()).canUpgrade,true);
+  await assert.rejects(info('membership-start',{...upgrade,recurring:true}),{publicStatus:422});
+  await assert.rejects(info('membership-start',{...plus,replaceKey:order.key}),{publicStatus:409});
+  pos.result={state:'open',url};
+  const opened=await info('membership-start',upgrade);
+  assert.equal(opened.order.plan,'plus_max');
+  assert.equal(opened.exhausted,true);
+  await assert.rejects(ask(2,0),{publicStatus:402});
+  pos.result={state:'failed'};
+  assert.equal((await info()).order.key,order.key);
+  pos.result={state:'open',url};
+  const retry=await info('membership-start',upgrade);
+  assert.notEqual(retry.order.key,opened.order.key);
+  pos.result=period({plan:'plus_max',amountMinor:14900});
+  const active=await info();
+  assert.equal(active.plan,'plus_max');
+  assert.deepEqual({...active.used},{messages:0,photos:0,videos:0});
+  assert.equal((await one(db,"SELECT count(*) n FROM ops_memberships WHERE state='paid'")).n,1);
+});

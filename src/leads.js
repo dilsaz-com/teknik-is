@@ -33,11 +33,11 @@ export function applyMailState(html, env, source) {
     .replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields disabled>');
 }
 
-function feedback(request, status, message, site, receipt,reference) {
+function feedback(request, status, message, site, receipt,reference,aiQueued) {
   const headers = {'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
   if (status === 429) headers['Retry-After'] = '60';
   if (request.headers.get('Accept')?.includes('application/json'))
-    return Response.json({ok:status === 200, message, reference, ...(receipt ? {receipt} : {})},{status,headers});
+    return Response.json({ok:status === 200, message, reference, aiQueued, ...(receipt ? {receipt} : {})},{status,headers});
   const path = new URL(request.url).pathname;
   const back = isLeadPage(path) ? path : '/iletisim/';
   headers['Content-Type'] = 'text/html; charset=utf-8';
@@ -80,7 +80,8 @@ export function sendTransportReceipt(request,site,env) {
 }
 
 async function processLead(request,site,env,send,receipt) {
-  const reply = (code, message, receipt,ref) => feedback(request,code,message,site,receipt,ref);
+  let aiQueued;
+  const reply = (code, message, receipt,ref) => feedback(request,code,message,site,receipt,ref,aiQueued);
   const url = new URL(request.url);
   if (!isLeadPage(url.pathname)) return reply(404,'Sayfa bulunamadı.');
   const origin = request.headers.get('Origin');
@@ -154,8 +155,8 @@ async function processLead(request,site,env,send,receipt) {
       if(site.serviceId&&env.METRICS_DB&&!job)throw Error('Missing receipt');
       if(job){
         await confirmReceipt(env,job.ref,job.phone,callback?'callback':'request');
-        if(assistant)await startAssistant(env,job,message,!!upload&&get('aiPhoto')==='1')
-          .catch(()=>console.error('RNX request assessment unavailable'));
+        if(assistant)aiQueued=await startAssistant(env,job,message,!!upload&&get('aiPhoto')==='1')
+          .catch(()=>{console.error('RNX request assessment unavailable');return false;});
         reference=publicReference(job.ref);
         context.push('Takip no: '+reference);
         if(job.amount)fields.push('Tahmini ücret: '+(job.amount/100).toLocaleString('tr-TR')+' TL');

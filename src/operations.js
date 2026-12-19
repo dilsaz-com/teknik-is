@@ -4,6 +4,7 @@ import {validLocation} from './locations.js';
 import {checkChallenge,codeError,sendChallenge,mobileNumber,loginTicket,restoreLogin,pendingLogin} from './transport-sms.js';
 import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,num,string} from './ops-data.js';
 import {customerAi,customerPhoto,adminAi,finishUpload,stateSQL,teamSQL} from './ai-chat.js';
+import {membership} from './membership.js';
 import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
@@ -54,7 +55,8 @@ function page(title,admin){
   <noscript>Paneli kullanmak için JavaScript’i açın.</noscript></main>
   ${admin?'':mapPanel}</body></html>`;
   return new Response(markup,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
-    'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}});
+    'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"+
+      (title==='Taleplerim'?"; media-src blob:; frame-src https://payment.rnxyardim.com":"")}});
 }
 function siteOptions(routes){
   return [...routes].filter(([k,v])=>k===v.domain&&v.serviceId).map(([site,v])=>({site,service:v.serviceId,name:v.serviceName,region:v.regionName,area:v.regionId}));
@@ -72,6 +74,8 @@ async function partnerNotification(env,target,partner){
 async function account(env,who,action,d,sites){
   const db=env.METRICS_DB;
   const phone=who.phone;
+  if(['membership','membership-start','membership-cancel'].includes(action))
+    return {membership:await membership(env,phone,action,d)};
   if(['policy-purchase','policy-cancel'].includes(action))return customerPolicy(env,phone,action,d);
   if(['conversation','ask','retry-ai'].includes(action))return customerAi(env,phone,action,d);
   if(action==='mine'){
@@ -87,7 +91,7 @@ async function account(env,who,action,d,sites){
       WHERE t.sms_state='legacy' AND (j.id IS NULL OR (j.stage='arsiv' AND j.verified=1 AND j.phone=?))
         AND replace(replace(replace(replace(replace(r.phone,' ',''),'(',''),')',''),'-',''),'.','') IN (?,?,?,?,?)
       ORDER BY r.id DESC LIMIT 100`,phone,phone,'+'+phone,'00'+phone,'0'+local,local);
-    return {jobs:jobs.map(showJob),past:past.map(showJob),claim:!!unclaimed,ref:ref?.code,sites};
+    return {jobs:jobs.map(showJob),past:past.map(showJob),claim:!!unclaimed,ref:ref?.code,sites,membership:await membership(env,phone)};
   }
   if(action==='claim'){
     const ref=string(d.ref,20,4).toUpperCase();
@@ -386,7 +390,7 @@ export async function operations(req,site,env,routes){
     if(req.headers.get('Origin')!==url.origin)return json({},403);
     if(!db)return json({message:'Panel bağlantısı kullanılamıyor.'},503);
     const ip=req.headers.get('CF-Connecting-IP')||'local';
-    const limit=['join','upload','document','sms','login','ask','retry-ai'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
+    const limit=['join','upload','document','sms','login','ask','retry-ai','membership-start','membership-cancel'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
     const bucket=action==='sms'||action==='login'?action+':':['ask','retry-ai'].includes(action)?'assistant:':'';
     if(limit&&!(await limit.limit({key:'ops:'+bucket+ip})).success)
       return json({message:'Çok sayıda deneme yapıldı.',retryAfter:60},429,{'Retry-After':'60'});

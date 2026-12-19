@@ -314,12 +314,28 @@ Cloudflare Worker değişkenlerini ve gizli anahtarlarını aşağıdaki adlarla
 
 `npm run build:cloudflare` katalog ve testleri çalıştırır, Worker paketini ve yönetim raporunu üretir. `test/operations.test.js` dış servisleri taklit ederek giriş, müşteri ve iş ortağı yetkileri, atama, tahsilat, Google sorguları, dosya erişimi ve fotoğraf iznini sınar.
 
-### RNX Asistan
+### RNX-Yardım-Agent ve üyelikler
 
 Önce `METRICS_DB` üzerinde `migrations/0009-assistant.sql` dosyasını ve ödeme Worker’ında `assistant` türündeki sabit bildirim şablonunu yayımlayın. Mevcut AI, D1 ve PAYMENTS bağlantıları kullanılır. Eski fotoğraf izinleri yalnızca yönetici değerlendirmesi içindir. Geçmiş notlar müşteriye açılmaz.
 
 - İletişim ve teklif formunda yeni izin veren müşteri cep telefonu kullanır. İlk analiz yalnızca açıklama ve seçili fotoğrafla yapılır. Video incelenmez. Taşıma siparişinde hizmet türü ve isteğe bağlı soru kullanılır. Sipariş kesinleşmeden veya geri arama talebi kaydedilmeden analiz başlamaz.
 - Müşteri SMS ile giriş yapar. Henüz doğrulanmamış talebini takip numarasıyla hesabına ekler. SMS bağlantısındaki numara yalnızca talebi seçer. Tek başına erişim sağlamaz. Asistan yanıtı, teknik gözlem ve görüşme önerisi yönetici panelinde görüntülenir. Atanan ekip yalnızca kabul ettiği ve halen yürüttüğü işin teknik özetini alır.
-- Mesaj başına bir JPEG gönderilebilir. Tarayıcı fotoğrafı en fazla 550.000 bayta küçültür. Sohbet fotoğrafları için erişim 30 gündür. Eski sohbet fotoğrafları bir sonraki fotoğraf yüklemesinde temizlenir. Metin geçmişi kayıtlı kalır. Son altı soru ve yanıt, yeni mesajla birlikte modele iletilir. İletişim ve konum alanları eklenmez.
-- Asistanın günlük metin kotası 100, yöneticiyle ortak görsel kotası 10 istektir. Bir talep en çok 100 mesaj içerir. Hazır yanıt için bir SMS gönderimi ayrılır. Numara başına saatlik sınır doğrulanmamış taleplerde 5, doğrulanmış taleplerde 20 bildirimdir. Belirsiz SMS sonuçları ücretli tekrarları önlemek için yeniden gönderilmez. SMS durumu yanıtın yanında yöneticiye gösterilir.
+- Sohbette mesaj başına bir fotoğraf veya en çok 30 saniyelik, 25 MB boyutunda bir video seçilebilir. Tarayıcı fotoğrafı veya videodan seçtiği üç kareyi en fazla 550.000 baytlık bir JPEG olarak gönderir. Sohbet videosu ve sesi yüklenmez. Sohbet fotoğrafları için erişim 30 gündür. Eski sohbet fotoğrafları bir sonraki fotoğraf yüklemesinde temizlenir. Metin geçmişi kayıtlı kalır. Son altı soru ve yanıt, yeni mesajla birlikte modele iletilir. İletişim ve konum alanları eklenmez.
+- Günlük sunucu koruma sınırları ücretsiz kullanımda 100 metin ve yöneticiyle ortak 10 görsel, ücretli kullanımda ayrı olarak 2.000 metin ve 500 görseldir. Yanıt alınamayan işlemler üyelik hakkı tüketmez. Hazır yanıt için bir SMS gönderimi ayrılır. Numara başına saatlik sınır doğrulanmamış taleplerde 5, doğrulanmış taleplerde 20 bildirimdir. Belirsiz SMS sonuçları ücretli tekrarları önlemek için yeniden gönderilmez. SMS durumu yanıtın yanında yöneticiye gösterilir.
 - Model yanıt veremezse hizmet talebi korunur. Müşteri sohbetten yeniden deneyebilir. SMS’e özel mesaj, fotoğraf veya erişim anahtarı eklenmez.
+
+#### Kullanım ve ödeme akışı
+
+Müşteri `/taleplerim/` ekranında kalan haklarını ve paketleri görür. Haklar doğrulanmış cep telefonu üzerinden tüm taleplerde ortaktır. Her yanıt için bir mesaj ve kullanıldıysa ilgili medya hakkı düşer. Sınırların biri dolduğunda yeni yapay zekâ mesajı için ek paket gerekir. Servis talebi, geçmiş ve takip erişimi devam eder.
+
+| Paket | Dönem | Mesaj | Fotoğraf | Video |
+| --- | --- | ---: | ---: | ---: |
+| Ücretsiz | Hesap başına bir kez | 10 | 3 | 1 |
+| Plus | 79 TL / ay | 60 | 15 | 4 |
+| Plus+ | 149 TL / ay | 150 | 40 | 10 |
+| Altın | 299 TL / ay | 400 | 100 | 25 |
+
+1. Önce RNX Payment veritabanına `0012_memberships.sql`, ardından RNX Yardım veritabanına `0013-ai-memberships.sql` uygulanır. Eski sohbetler geriye dönük sayılmaz. Yeni ilk ön değerlendirmeler de sayılır. Doğrulanmamış bir form ücretli haktan düşemez.
+2. Üyelik fiyatını hem `src/membership.js` hem de RNX Payment içindeki `src/memberships.js` denetler. RNX Payment, başlangıçta yalnızca bir aylık satın alıma izin verecek şekilde `RNX_SUBSCRIPTIONS=1` ile çalışır. Yalnız sağlayıcı doğrulamasından geçmiş ve tutarı eşleşen tahsilat hak tanımlar. Tarayıcıdan gelen ödeme durumu kabul edilmez.
+3. Kart saklama ve otomatik yenileme için RNX Payment kurulum belgesindeki sağlayıcı yetkileri, kasa anahtarı ve ayrıca kullanıcı onayı gerekir. RNX Yardım tarafında kart numarası, güvenlik kodu veya kart belirteci tutulmaz. Otomatik yenileme kapatılınca doğrulanmış dönem geçerliliğini korur.
+4. Dönem sonu Türkiye saatine göre bir takvim ayıdır. Paket hakkı tükenince daha yüksek pakete geçilebilir. Otomatik yenileme varsa önce kapatılır. Tam ücret, yeni dönem ve hakların devretmeyeceği ödeme öncesinde gösterilir. Ağ hatasında ikinci bir sipariş açılmaz. İptal edilen veya başarısız olan yükseltme önceki dönemi korur.

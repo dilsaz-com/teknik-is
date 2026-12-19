@@ -101,3 +101,82 @@
 .desk #chat-error{color:#942d13}
 .desk .thinking{color:#125d60;font-weight:bold}
 @media(max-width:390px){.desk #compose .pick,.desk #compose button[type=submit]{font-size:.83rem;padding-inline:.55rem}}
+
+/* Customer allowance and monthly plans */
+.desk .allowance{border:1px solid #d4e3eb;background:#f4f9fc;border-radius:.8rem;margin:.65rem 0;padding:.25rem .85rem .75rem;color:#163e56}
+.allowance>div,.member-head,.tier>div,.member-summary strong,.payment-actions{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.allowance>div{font-size:.89rem}
+.desk main .allowance button{padding:.4rem 0;color:#14597a;font-size:.85rem;text-decoration:underline;text-underline-offset:3px}
+.allowance .counts{font-size:.84rem;color:#455e70;font-variant-numeric:tabular-nums;justify-content:flex-start;gap:.5rem 1.2rem}
+.counts b{color:#153b51}
+.desk .allowance.exhausted{background:#fff8e7;border-color:#efd291}
+.desk .allowance p{font-size:.83rem;line-height:1.45;margin:.45rem 0 0}
+.desk #account-plan .allowance{display:flex;gap:.15rem 2rem;align-items:center;flex-wrap:wrap;padding:.45rem 1rem;background:#fff}
+#account-plan .allowance>div:first-child{flex:auto;gap:.2rem 1rem}
+#account-plan .allowance p{flex-basis:100%;margin-bottom:.3rem}
+.desk #compose.quota-blocked :is(.write-message,.attachment,.chat-controls,.chat-info){display:none}
+.desk #media-hint.last-credit{background:#fff4d6;color:#714315;border-radius:.6rem;padding:.7rem}
+.desk #compose .attachment{border-radius:.6rem;background:#f1f6f9;padding:.5rem .6rem;font-size:.84rem;flex-wrap:wrap}
+.attachment img{max-height:6rem;max-width:min(14rem,100%);object-fit:contain}
+.attachment button{margin-left:auto}
+.desk #compose .tick,.desk #compose .chat-info{font-size:.82rem;margin:.6rem 0;line-height:1.42}
+.desk #compose .tick{font-weight:500}
+.desk #compose .write-message{margin:.55rem 0}
+.desk #compose .pick{overflow:hidden}
+.desk #compose .chat-controls{margin-top:1rem}
+.desk #dialogue{margin:.8rem 0;padding:.2rem 0;max-height:clamp(14rem,42dvh,34rem)}
+.desk #dialogue .chat-message{max-width:min(96%,34rem)}
+.desk #members{color:var(--ink);background:white;border:none;max-width:none;width:min(94vw,35rem);max-height:90vh;max-height:92dvh;border-radius:1rem;padding:0;box-shadow:0 1.25rem 4rem #072e4b38;overscroll-behavior:contain}
+.desk #members::backdrop{background:#0a253aaa}
+html:has(#members[open]){overflow:hidden}
+#members .member-head{position:sticky;top:0;z-index:1;background:#fff;border-top:4px solid #ffbe34;padding:.55rem 1rem .55rem 1.25rem;border-bottom:1px solid #deeaef}
+.desk #member-title{font-size:clamp(1.25rem,5.6vw,1.52rem)}
+#members .member-head button{font-size:1.55rem;width:44px;padding:0;background:#edf4f8}
+#members :is(#member-body,#member-error){padding:1rem 1.25rem 1.25rem}
+#members #member-error:empty{display:none}
+#members #member-error{color:#8a2b15;font-size:.9rem;margin:0;padding-top:0}
+#members p{font-size:.88rem;line-height:1.5;margin:.62rem 0}
+#members .member-result,#members .upgrade-terms{background:#edf5fa;color:#133e59;border-radius:.65rem;padding:.75rem;margin-top:0}
+#members .upgrade-terms{background:#fff4d6;color:#714315}
+#members .member-summary{background:#112e48;color:white;border-radius:.75rem;padding:.9rem 1rem}
+#members .member-summary strong{justify-content:flex-start;font-size:1.1rem}
+#members .member-summary svg{color:#ffc249}
+#members .member-summary p{margin:.2rem 0 0;color:#e5f0f6}
+#members .member-summary .light{white-space:normal;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:.45rem 0;margin-top:.2rem}
+#members .member-summary .light:hover{background:transparent;color:#ffca5b}
+#members h3{margin:.85rem 0 .6rem}
+.tiers{display:grid;gap:.55rem}
+#members .tier{position:relative;border:1px solid #d3e2ea;border-radius:.75rem;padding:.8rem 1rem}
+#members .tier:has(button){padding-right:5.3rem}
+#members .tier b{font-size:1.1rem}
+#members .tier strong{font-size:.89rem;color:#116162}
+#members .tier p{margin:.18rem 0 0}
+#members .tier button{position:absolute;inset:50% .8rem auto auto;transform:translateY(-50%)}
+#members .tier>b{display:inline-block;font-size:.84rem;color:#116162;padding-top:.25rem}
+#members .tick{align-items:flex-start;font-weight:500;font-size:.94rem;line-height:1.45}
+#members .tick input{flex:none;margin:0;accent-color:var(--accent)}
+#members [type=submit]{width:100%;background:#ffbe34;color:#112e48;font-size:1rem}
+#members[aria-busy] [type=submit]{opacity:.6;pointer-events:none}
+.payment-frame iframe{border:none;width:100%;height:80vh;height:max(790px,87dvh);display:block}
+.payment-frame a{display:block;width:fit-content;padding:.4rem 0 .75rem}
+.payment-actions button{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){
+  .desk #chat{padding:.6rem .9rem}
+  #chat .chat-top{font-size:.77rem;gap:.15rem}
+  #chat .chat-top button{font-size:.83rem;padding-right:.25rem}
+  #chat .chat-heading{gap:.65rem;margin:.28rem 0}
+  .desk .chat-heading>span{width:2.4rem;height:2.4rem;border-radius:.75rem}
+  .desk .chat-heading h2{font-size:clamp(1.22rem,5.7vw,1.5rem)}
+  .desk .allowance{padding:.1rem .65rem .55rem}
+  .allowance .counts{font-size:.81rem;gap:.3rem .72rem}
+  .allowance>div,.desk main .allowance button{font-size:.8rem;gap:.25rem}
+  .desk #account-plan .allowance{padding:.12rem .8rem .72rem}
+  .desk #dialogue .chat-message{padding:.75rem .85rem}
+  #members :is(#member-body,#member-error){padding:.85rem}
+  #members .member-head{padding:.4rem .8rem}
+  .desk #members.paying{width:100vw;max-height:100dvh;border-radius:0}
+  #members.paying .payment-frame{margin-inline:-.85rem}
+  #members.paying .payment-frame a{padding-left:.85rem}
+  #members .tier:has(button){padding:.7rem .8rem}
+  #members .tier button{position:static;transform:none;width:100%;margin-top:.65rem}
+}

@@ -138,7 +138,9 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
         }catch{result.append(' Dosya eklenemedi. Dosyayı WhatsApp’tan takip numaranızla paylaşabilirsiniz.');}
       }
       if(data.reference){
-        if(assistant)result.append(' Yanıt hazır olduğunda SMS ile bilgilendirileceksiniz.');
+        if(assistant)result.append(data.aiQueued===false
+          ?' Ön değerlendirme başlamadı. Taleplerim ekranında kullanım haklarınızı kontrol edebilirsiniz.'
+          :' Yanıt hazır olduğunda SMS ile bilgilendirileceksiniz.');
         const a=document.createElement('a');a.href='https://rnxyardim.com/taleplerim/'+(assistant?'#'+data.reference:'');a.textContent=assistant?'RNX-Yardım-Agent ile konuş →':'Taleplerim →';
         result.append(document.createElement('br'),a);
       }
