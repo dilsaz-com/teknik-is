@@ -5,7 +5,7 @@ import {createWorker} from '../src/edge.js';
 const adana = {id:'adana',domain:'cekici.example.org'};
 const mersin = {id:'mersin',domain:'tasima.example.net'};
 const alias = 'alternatif.example.org';
-const worker = createWorker(new Map([[adana.domain,adana],[mersin.domain,mersin],[alias,adana]]),new Set(['/site.css']));
+const worker = createWorker(new Map([[adana.domain,adana],[mersin.domain,mersin],[alias,adana]]),new Set(['/site.css','/assets/site.1234567890abcdef1234567890abcdef.css']));
 const env = {ASSETS:{fetch(request) {
   return new Response(request.method === 'HEAD' ? null : new URL(request.url).pathname);
 }}};
@@ -16,6 +16,8 @@ test('Worker yalnız ilgili yayının belgesini sunar, iç dosyaları ve bilinme
       const response = await worker.fetch(new Request('https://' + site.domain + path + '?gclid=1'),env);
       assert.equal(response.status,200);
       assert.equal(await response.text(),'/_sites/' + site.id + '/' + file);
+      assert.match(response.headers.get('Cache-Control') || '',/public, max-age=/);
+      assert.match(response.headers.get('Referrer-Policy') || '',/strict-origin/);
     }
   }
   for (const url of ['https://tasima.example.net/_sites/adana/index.html','https://unknown.example.net/site.css']) {
@@ -23,6 +25,9 @@ test('Worker yalnız ilgili yayının belgesini sunar, iç dosyaları ve bilinme
   }
   const asset = new Request('https://' + adana.domain + '/site.css');
   assert.equal(await (await worker.fetch(asset,env)).text(),'/site.css');
+  assert.match((await worker.fetch(asset,env)).headers.get('Cache-Control') || '',/public, max-age=86400/);
+  const immutable = new Request('https://' + adana.domain + '/assets/site.1234567890abcdef1234567890abcdef.css');
+  assert.match((await worker.fetch(immutable,env)).headers.get('Cache-Control') || '',/max-age=31536000, immutable/);
   assert.equal(await (await worker.fetch(new Request(asset,{method:'HEAD'}),env)).text(),'');
 });
 
