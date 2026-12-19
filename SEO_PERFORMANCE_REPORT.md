@@ -28,4 +28,5 @@
 - Search Console/GSC ve CrUX verisi olmadan gerçek indeksleme ve CWV tespiti yapılamaz.
 - Kampanya URL’leri noindex olsa da Analytics ve dönüştürme akışları mevcut testlerle korunuyor.
 - Görsellerde responsive `srcset/sizes` henüz eklenmedi; mevcut tek kaynağın WebP olması korunuyor.
+- Sabit URL kullanan statik dosyalar 5 dakika tarayıcı / 1 saat CDN süresiyle yeniden doğrulanır; yalnız gerçek hashli URL’lerde immutable cache kullanılabilir.
 

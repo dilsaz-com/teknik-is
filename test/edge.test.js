@@ -25,7 +25,7 @@ test('Worker yalnız ilgili yayının belgesini sunar, iç dosyaları ve bilinme
   }
   const asset = new Request('https://' + adana.domain + '/site.css');
   assert.equal(await (await worker.fetch(asset,env)).text(),'/site.css');
-  assert.match((await worker.fetch(asset,env)).headers.get('Cache-Control') || '',/public, max-age=86400/);
+  assert.match((await worker.fetch(asset,env)).headers.get('Cache-Control') || '',/public, max-age=300, s-maxage=3600/);
   const immutable = new Request('https://' + adana.domain + '/assets/site.1234567890abcdef1234567890abcdef.css');
   assert.match((await worker.fetch(immutable,env)).headers.get('Cache-Control') || '',/max-age=31536000, immutable/);
   assert.equal(await (await worker.fetch(new Request(asset,{method:'HEAD'}),env)).text(),'');

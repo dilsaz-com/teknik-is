@@ -138,8 +138,10 @@ export function createWorker(routes, publicPaths) {
             headers.set('Cache-Control','public, max-age=31536000, immutable');
             headers.set('CDN-Cache-Control','public, max-age=31536000, immutable');
           } else {
-            headers.set('Cache-Control','public, max-age=86400, s-maxage=604800');
-            headers.set('CDN-Cache-Control','public, max-age=604800');
+            // Public assets use stable URLs, not per-version URLs. Keep browser
+            // caching short so a new deployment cannot leave old client code active.
+            headers.set('Cache-Control','public, max-age=300, s-maxage=3600');
+            headers.set('CDN-Cache-Control','public, max-age=3600');
           }
         } else {
           headers.set('Cache-Control','no-store');
