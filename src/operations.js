@@ -58,10 +58,11 @@ const publicJobs=enabled=>`SELECT ${enabled?offerColumn('ops_jobs.id')+',':''}op
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lat END live_lat,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lon END live_lon
   FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')}
-  WHERE ops_jobs.phone=? AND verified=1 AND stage!='arsiv' ORDER BY ${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
+  WHERE ops_jobs.phone=? AND verified=1 AND stage!='arsiv'
+  ORDER BY (ops_jobs.ref=?) DESC,${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
 function page(title,admin,profiles=false){
-  const version=profiles?'?offers=1':'';
+  const version=profiles?'?offers=2':'';
   const markup=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} · RNX Yardım</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/rota/transport.css"><link rel="stylesheet" href="/merkez.css${version}">
@@ -108,7 +109,9 @@ async function account(env,who,action,d,sites){
   if(['policy-purchase','policy-cancel'].includes(action))return customerPolicy(env,phone,action,d);
   if(['conversation','ask','retry-ai'].includes(action))return customerAi(env,phone,action,d);
   if(action==='mine'){
-    const jobs=await rows(db,publicJobs(flexible(env)),phone);
+    // The SMS reference only affects ordering within the authenticated account.
+    const offerRef=typeof d.offerRef==='string'&&/^RNX-[1-9]\d{5}$/.test(d.offerRef)?trackingDigits(d.offerRef):'';
+    const jobs=await rows(db,publicJobs(flexible(env)),phone,offerRef);
     const ref=await one(db,'SELECT code FROM ops_referrals WHERE phone=?',phone);
     const unclaimed=await one(db,"SELECT 1 FROM ops_jobs WHERE phone=? AND verified=0 AND stage!='arsiv' LIMIT 1",phone);
     // A legacy transport request may not yet have been imported by the admin

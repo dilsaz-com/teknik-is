@@ -2,7 +2,7 @@ import {cleanupDevices,deviceApi} from './devices.js';
 import {flexible} from './service-options.js';
 import {limitedBody,transportApi,transportPath} from './transport.js';
 import {operations} from './operations.js';
-import {confirmOffer,syncOffers} from './service-offers.js';
+import {confirmOffer,syncOffers,syncOfferSms} from './service-offers.js';
 import {syncMemberships} from './membership.js';
 import {controlHost,rootHost,syncServiceRefunds} from './ops-data.js';
 import {eraseExpired} from './transport-insurance.js';
@@ -27,6 +27,7 @@ export function createWorker(routes, publicPaths) {
       if(flexible(env))await cleanupDevices(env.METRICS_DB).catch(()=>console.error('Device cleanup unavailable'));
       if(env.PAYMENTS?.service)await syncServiceInquiries(env,routes).catch(()=>console.error('Service confirmation pending'));
       if(env.PAYMENTS?.service)await syncOffers(env).catch(()=>console.error('Offer confirmation pending'));
+      if(env.PAYMENTS?.sendReceipt)await syncOfferSms(env).catch(()=>console.error('Offer SMS queue unavailable'));
       if(env.PAYMENTS?.feeStatus)await syncServiceRefunds(env).catch(()=>console.error('Refund sync pending'));
       if(env.PAYMENTS)await closeExpiredCheckouts(env);
       if(env.PAYMENTS?.membership)await syncMemberships(env);

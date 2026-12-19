@@ -7,7 +7,7 @@ const validPayment=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
 const busy="status IN ('offered','checkout')";
 const forJob=`SELECT o.*,j.phone,j.site,j.service,j.address FROM ops_offers o JOIN ops_jobs j ON j.id=o.job`;
 const projection=admin=>`json_object('id',id,'status',status,'totalMinor',total_minor,'note',note,'created',created
-  ${admin?",'commissionBps',commission_bps":""})`;
+  ${admin?",'commissionBps',commission_bps,'smsState',(SELECT state FROM ops_offer_sms WHERE offer=ops_offers.id)":""})`;
 
 // Project only public terms. Keys, payment IDs, and the SMS identity never
 // come from the client and never appear in the customer's list.
@@ -18,6 +18,44 @@ export function terms(offer){
 }
 const view=o=>terms({id:o.id,status:o.status,totalMinor:o.total_minor,note:o.note,created:o.created});
 const result=(o,state=o.status)=>({state,offer:view(o)});
+
+// The SMS provider has no idempotency key. Claim once, even if the scheduled
+// worker wakes up during publication. An ambiguous send is never replayed.
+async function notifyOffer(env,id){
+  const db=env.METRICS_DB;
+  const claim=await one(db,`UPDATE ops_offer_sms SET attempted=unixepoch(),
+    state=CASE WHEN NOT EXISTS(
+      SELECT 1 FROM ops_offers o JOIN ops_jobs j ON j.id=o.job
+      WHERE o.id=ops_offer_sms.offer AND o.status='offered' AND j.verified=1
+        AND j.method='quote' AND j.stage IN ('yeni','arandi')
+    ) THEN 'skipped' WHEN ?=0 THEN 'unavailable' ELSE 'sending' END
+    WHERE offer=? AND state='pending' RETURNING state`,+!!env.PAYMENTS?.sendReceipt,id);
+  if(!claim)return (await one(db,'SELECT state FROM ops_offer_sms WHERE offer=?',id))?.state;
+  if(claim.state!=='sending')return claim.state;
+  const job=await one(db,`SELECT j.phone,j.ref FROM ops_offers o JOIN ops_jobs j ON j.id=o.job
+    WHERE o.id=? AND o.status='offered' AND j.verified=1`,id);
+  let state='skipped';
+  if(job&&/^905\d{9}$/.test(job.phone)&&/^[1-9]\d{5}$/.test(job.ref)){
+    state='unknown';
+    try{
+      const sent=await env.PAYMENTS.sendReceipt({kind:'offer',phone:job.phone,reference:job.ref});
+      if(sent===true)state='accepted';
+      if(sent===false)state='failed';
+    }catch{/* Provider may have accepted the message before the timeout. */}
+  }
+  await run(db,"UPDATE ops_offer_sms SET state=? WHERE offer=? AND state='sending'",state,id);
+  return state;
+}
+
+export async function syncOfferSms(env){
+  const db=env.METRICS_DB;
+  const queue=await rows(db,`SELECT offer,state FROM ops_offer_sms WHERE state IN ('pending','sending')
+    AND (attempted IS NULL OR attempted<unixepoch()-300) ORDER BY offer LIMIT 5`);
+  for(const item of queue){
+    if(item.state==='pending')await notifyOffer(env,item.offer);
+    else await run(db,"UPDATE ops_offer_sms SET state='unknown' WHERE offer=? AND state='sending'",item.offer);
+  }
+}
 
 export async function manageOffer(env,j,action,d){
   if(!flexible(env))bad('Teklif sistemi şu anda kapalı.',409);
@@ -44,7 +82,15 @@ export async function manageOffer(env,j,action,d){
       num(d.offerId),j.id,j.id,j.revision);
   }
   if(!row)changed();
-  return {ok:true,offer:{...view(row),commissionBps:row.commission_bps}};
+  const offer={...view(row),commissionBps:row.commission_bps};
+  if(action==='offer-publish'){
+    // The offer is already committed. A messaging failure must not cause
+    // the operator to publish the same price again.
+    const sending=notifyOffer(env,row.id).catch(()=>{console.warn('Offer SMS status unavailable');return 'unknown';});
+    env.waitForReceipt?.(sending);
+    offer.smsState=await sending;
+  }
+  return {ok:true,offer};
 }
 
 export async function checkManualUpdate(db,j,d){

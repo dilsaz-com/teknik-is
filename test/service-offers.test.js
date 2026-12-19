@@ -4,7 +4,7 @@ import {localTransportEnv} from '../src/transport-local.js';
 import {operations} from '../src/operations.js';
 import {createWorker} from '../src/edge.js';
 import {controlHost,rootHost,hash,one,run,saveInquiry,importTransport} from '../src/ops-data.js';
-import {confirmOffer,syncOffers} from '../src/service-offers.js';
+import {confirmOffer,syncOffers,syncOfferSms} from '../src/service-offers.js';
 
 const site={domain:'sihhi-tesisat.rnxyardim.com',serviceId:'sihhi-tesisat',serviceName:'Tesisat',regionName:'Adana'};
 const routes=new Map([[site.domain,site]]);
@@ -376,4 +376,89 @@ test('Randevulu çekici teklifinde ilk kayıt, aynı takip numarası ve doğru �
   assert.equal(converted.appointment,slot);
   assert.equal(converted.stage,'yeni');
   assert.equal((await one(db,'SELECT mode FROM transport_request_choices WHERE request_key=?',key)).mode,'free');
+});
+
+test('Her yayımlanan sürüm için yalnızca doğrulanmış talep sahibine bir teklif SMS’i gider',async()=>{
+  const {admin,env,db,ref,id,messages,detail,mine,publish}=await setup();
+  const data={id,revision:1,totalMinor:price,note,phone:'905000000001',reference:'654321',kind:'request'};
+  await admin('offer-publish',{...data,totalMinor:500},422);
+  assert.equal(messages.length,0);
+  const {offer}=await admin('offer-publish',data);
+  assert.equal(offer.smsState,'accepted');
+  assert.equal((await detail()).offer.smsState,'accepted');
+  assert.equal((await admin('board')).jobs[0].offer.smsState,'accepted');
+  assert.ok(!Object.hasOwn((await mine()).offer,'smsState'));
+  await admin('offer-publish',data,409);
+  await syncOfferSms(env);
+  assert.deepEqual(messages,[{kind:'offer',phone:'905000000000',reference:ref}]);
+  const next=await publish(price+100);
+  assert.deepEqual(messages[1],messages[0]);
+  assert.notEqual(offer.id,next.offerId);
+  await admin('offer-withdraw',{...next,revision:(await detail()).revision});
+  assert.equal(messages.length,2);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_offer_sms')).n,2);
+  assert.equal((await one(db,'SELECT sms_state FROM rnx_tracking WHERE code=?',ref)).sms_state,'pending');
+});
+
+test('Teklif SMS sonucu belirsizse yeniden gönderilmez ve teklif satın alınabilir',async()=>{
+  for(const outcome of ['unknown','unavailable','failed']){
+    const {env,admin,id,ref,detail,mine,customer}=await setup();
+    let attempts=0;
+    if(outcome==='unavailable')delete env.PAYMENTS.sendReceipt;
+    else env.PAYMENTS.sendReceipt=async()=>{
+      attempts++;
+      if(outcome==='unknown')throw Error('timeout');
+      return false;
+    };
+    const {offer}=await admin('offer-publish',{id,revision:1,totalMinor:price,note});
+    assert.equal(offer.smsState,outcome);
+    await syncOfferSms(env);
+    assert.equal(attempts,outcome==='unavailable'?0:1);
+    assert.equal((await detail()).offer.smsState,outcome);
+    assert.equal((await mine()).ref,'RNX-'+ref);
+    const opened=await customer('offer-start',accept({id,offerId:offer.id}));
+    assert.equal(opened.state,'open');
+  }
+});
+
+test('Kesinti sonrası SMS kuyruğu yalnızca güncel ve henüz denenmemiş teklifleri gönderir',async()=>{
+  const {env,db,id,messages,ref,detail}=await setup();
+  const enqueue=()=>one(db,`INSERT INTO ops_offers(job,service_key,total_minor,note,commission_bps)
+    VALUES(?,?,?,'',1500) RETURNING id`,id,crypto.randomUUID(),price);
+  const old=await enqueue();
+  const current=await enqueue();
+  await Promise.all([syncOfferSms(env),syncOfferSms(env)]);
+  assert.deepEqual(messages,[{kind:'offer',phone:'905000000000',reference:ref}]);
+  assert.equal((await one(db,'SELECT state FROM ops_offer_sms WHERE offer=?',old.id)).state,'skipped');
+  assert.equal((await detail()).offer.smsState,'accepted');
+  // Simulate a crash after the provider accepted but before the status was saved.
+  await run(db,"UPDATE ops_offer_sms SET state='sending',attempted=unixepoch()-600 WHERE offer=?",current.id);
+  await syncOfferSms(env);
+  assert.equal((await detail()).offer.smsState,'unknown');
+  assert.equal(messages.length,1);
+  const withdrawn=await enqueue();
+  await run(db,"UPDATE ops_offers SET status='withdrawn' WHERE id=?",withdrawn.id);
+  await syncOfferSms(env);
+  assert.equal((await detail()).offer.smsState,'skipped');
+  assert.equal(messages.length,1);
+});
+
+test('SMS bağlantısı yalnızca oturum sahibinin ilgili teklifini, yüz kayıt sınırının önünde getirir',async()=>{
+  const {customer,other,db,id,ref,publish}=await setup();
+  await publish();
+  const start=+ref<200000?200000:100000;
+  for(let i=0;i<101;i++){
+    const row=await one(db,`INSERT INTO ops_jobs(source_key,ref,site,service,region,phone,verified,method)
+      VALUES(?,?,?,'sihhi-tesisat','Adana','905000000000',1,'quote') RETURNING id`,
+      'choice:'+crypto.randomUUID(),String(start+i),site.domain);
+    await run(db,`INSERT INTO ops_offers(job,service_key,total_minor,note,commission_bps)
+      VALUES(?,?,?,'',1500)`,row.id,crypto.randomUUID(),price);
+  }
+  assert.equal((await customer('mine')).jobs.some(j=>j.id===id),false);
+  const target={offerRef:'RNX-'+ref};
+  const {jobs}=await customer('mine',target);
+  assert.equal(jobs.length,100);
+  assert.equal(jobs[0].id,id);
+  assert.equal(jobs[0].offer.status,'offered');
+  assert.equal((await other('mine',target)).jobs.length,0);
 });
