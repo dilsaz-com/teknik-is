@@ -59,9 +59,13 @@ export async function transportAdmin(request,env) {
   await eraseExpired(db);
   const tariff=await db.prepare(tariffSql).first();
   const before=Number(url.searchParams.get('once'))||Number.MAX_SAFE_INTEGER;
-  const {results}=await db.prepare(`SELECT r.*,e.email,o.method,o.final_minor,t.code,t.sms_state,i.premium_minor,i.provider,i.issued_at,
-      c.mode,c.appointment,c.base_minor,c.total_minor,
-      i.owner_cipher IS NOT NULL id_available,j.stage,j.amount,j.collected,f.fee_minor,sf.refunded_minor,sf.pending_minor,p.premium_minor policy_amount,p.terms_version policy_terms,
+  // A quote keeps its original transport snapshot. Only a confirmed service
+  // payment in operations turns that quote into a guaranteed job here.
+  const {results}=await db.prepare(`SELECT r.*,e.email,o.method,coalesce(o.final_minor,opt.base_minor) final_minor,
+      t.code,t.sms_state,i.premium_minor,i.provider,i.issued_at,
+      coalesce(opt.mode,c.mode) mode,c.appointment,c.base_minor,c.total_minor,
+      i.owner_cipher IS NOT NULL id_available,j.stage,j.amount,j.collected,
+      coalesce(sf.fee_minor,f.fee_minor) fee_minor,sf.refunded_minor,sf.pending_minor,p.premium_minor policy_amount,p.terms_version policy_terms,
       p.accepted_at policy_accepted,p.issued_at policy_issued,p.collected_at policy_collected,p.cancelled_at policy_cancelled
     FROM transport_requests r LEFT JOIN transport_orders o ON r.request_key=o.request_key
     LEFT JOIN request_emails e ON e.request_key='tow:'||r.request_key
@@ -70,7 +74,9 @@ export async function transportAdmin(request,env) {
     LEFT JOIN transport_fee_orders f ON f.request_key=r.request_key
     LEFT JOIN transport_request_choices c ON c.request_key=r.request_key
     LEFT JOIN ops_jobs j ON j.source_key='tow:'||r.id
-    LEFT JOIN ops_service_fees sf ON sf.source_key=j.source_key WHERE r.id<? ORDER BY r.id DESC LIMIT 31`).bind(before).all();
+    LEFT JOIN ops_service_fees sf ON sf.source_key=j.source_key
+    LEFT JOIN ops_job_options opt ON opt.source_key=sf.source_key AND opt.mode='guaranteed'
+    WHERE r.id<? ORDER BY r.id DESC LIMIT 31`).bind(before).all();
   const fields=(key,value,max)=>'<input type="number" name="'+key+'" value="'+value+'" min="1" max="'+max+'" step="1" required>';
   const place=(label,y,x)=>'<a rel="noreferrer" href="https://www.openstreetmap.org/?mlat='+y+'&amp;mlon='+x+'#map=17/'+y+'/'+x+'">'+escape(label)+'</a>';
   return respond(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RNX Yardım · Taşıma tarifesi ve talepler</title><link rel="stylesheet" href="/admin.css"></head><body><main>

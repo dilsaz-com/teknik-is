@@ -1,0 +1,379 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {localTransportEnv} from '../src/transport-local.js';
+import {operations} from '../src/operations.js';
+import {createWorker} from '../src/edge.js';
+import {controlHost,rootHost,hash,one,run,saveInquiry,importTransport} from '../src/ops-data.js';
+import {confirmOffer,syncOffers} from '../src/service-offers.js';
+
+const site={domain:'sihhi-tesisat.rnxyardim.com',serviceId:'sihhi-tesisat',serviceName:'Tesisat',regionName:'Adana'};
+const routes=new Map([[site.domain,site]]);
+const paymentId='f'.repeat(32),url='https://payment.rnxyardim.com/pay/'+paymentId;
+const paid={state:'paid',paymentId,paidMinor:100000,refundedMinor:0,refundPendingMinor:0};
+const price=180003,note='Bağlantı değişimi ve işçilik';
+const refusal=[403,404,409,422];
+async function setup(mode='free'){
+  const calls=[],checks=[],grants=[],messages=[];
+  const remote={state:'open',url,paymentId};
+  const env=localTransportEnv({
+    METRICS_ADMIN_SHA256:await hash('test-password'),RNX_SERVICE_FEE:'1',RNX_FLEX_SERVICE:'1',
+    TRANSPORT_SMS_SECRET:'test'.repeat(12),
+    PAYMENTS:{
+      async service(data){
+        calls.push(data);
+        if(data.action==='cancel'&&['open','failed','selecting'].includes(remote.state))remote.state='cancelled';
+        return {...remote};
+      },
+      async feeStatus(data){checks.push(data);return {...remote};},
+      async wallet(data){grants.push(data);return {enabled:true,grant:'verified-owner-grant'};},
+      async sendReceipt(data){messages.push(data);return true;}
+    }
+  },true);
+  const db=env.METRICS_DB;
+  const call=(host,headers={})=>async(action,data={},expected=200)=>{
+    const origin='https://'+host;
+    const response=await operations(new Request(origin+'/api/merkez/'+action,{method:'POST',
+      headers:{Origin:origin,'Content-Type':'application/json',...headers},body:JSON.stringify(data)}),site,env,routes);
+    const result=await response.json();
+    assert.ok([expected].flat().includes(response.status),action+' '+response.status+' '+(result.message||''));
+    return result;
+  };
+  const account=async(phone,token)=>{
+    await run(db,'INSERT INTO ops_sessions VALUES(?,?,?,unixepoch()+900)',await hash(token),phone,token);
+    return call(rootHost,{Cookie:'__Host-rnx-account='+token});
+  };
+  const admin=call(controlHost,{Authorization:'Basic '+btoa('admin:test-password')});
+  const customer=await account('905000000000','a'.repeat(64)),other=await account('905000000001','b'.repeat(64));
+  const request={name:'Test',contact:'05000000000',verified:true,email:'test@example.org',message:'Musluk sızıntısı',
+    quantity:1,location:{label:'Seyhan',lat:37,lon:35},urgent:false,callback:false,consent:false,slot:'',
+    promo:'',serviceMode:mode,choiceKey:crypto.randomUUID(),baseMinor:price,totalMinor:mode==='free'?null:216004};
+  const {id,ref,source_key}=await saveInquiry(env,site,request);
+  const detail=async()=>(await admin('detail',{id})).job;
+  const mine=async()=>(await customer('mine')).jobs[0];
+  const publish=async(totalMinor=price,commissionBps)=>{
+    await admin('offer-publish',{id,revision:(await detail()).revision,totalMinor,note,commissionBps});
+    const {offer}=await detail();
+    assert.equal(offer.status,'offered');
+    return {id,offerId:offer.id};
+  };
+  const count=async()=> (await one(db,'SELECT COUNT(*) AS n FROM ops_service_fees')).n;
+  return {env,db,id,ref,source_key,customer,other,admin,guest:call(rootHost),detail,mine,publish,count,
+    remote,calls,checks,grants,messages};
+}
+const accept=(offer,totalMinor=price)=>({...offer,totalMinor,accept:true});
+
+test('Yalnızca doğrulanmış ve fiyatı belirlenmemiş açık ücretsiz taleplere teklif gönderilebilir',async()=>{
+  const {id,admin,db,customer,detail,mine,publish,calls}=await setup();
+  const data={id,revision:1,totalMinor:price,note};
+  assert.equal((await detail()).offer,null);
+  assert.equal((await mine()).offer,null);
+  for(const patch of [{totalMinor:99999},{totalMinor:100000001},{totalMinor:100000.5},{totalMinor:'180003'},{note:'a'.repeat(401)}]){
+    await admin('offer-publish',{...data,...patch},422);
+  }
+  await customer('offer-publish',data,refusal);
+  await admin('offer-publish',{...data,revision:99},409);
+  await run(db,'UPDATE ops_jobs SET verified=0 WHERE id=?',id);
+  await admin('offer-publish',data,refusal);
+  await run(db,"UPDATE ops_jobs SET verified=1,stage='iptal' WHERE id=?",id);
+  await admin('offer-publish',data,refusal);
+  await run(db,"UPDATE ops_jobs SET stage='yeni',amount=120000 WHERE id=?",id);
+  await admin('offer-publish',data,refusal);
+  await run(db,"UPDATE ops_jobs SET amount=NULL,partner=1 WHERE id=?",id);
+  await admin('offer-publish',data,refusal);
+  await run(db,"UPDATE ops_jobs SET partner=NULL WHERE id=?",id);
+  const offer=await publish();
+  const board=await admin('board');
+  for(const job of [await mine(),await detail(),board.jobs[0]]){
+    assert.equal(job.offer.id,offer.offerId);
+    assert.equal(job.offer.status,'offered');
+    assert.equal(job.offer.note,note);
+    assert.equal(job.offer.totalMinor,price);
+    assert.equal(job.offer.feeMinor,100000);
+    assert.equal(job.offer.remainingMinor,80003);
+    assert.equal(job.amount,null);
+  }
+  assert.equal(board.offerMetrics.sent,1);
+  assert.equal(board.offerMetrics.converted,0);
+  const revision=(await detail()).revision;
+  await admin('offer-publish',data,409);
+  await admin('update',{id,revision,stage:'plan',amount:200000,notes:''},refusal);
+  assert.equal((await detail()).amount,null);
+  assert.equal(calls.length,0);
+  const later=await setup('deferred');
+  await later.admin('offer-publish',{...data,id:later.id},refusal);
+});
+
+test('Teklif yalnızca oturum sahibinindir, tutar ve onay ödeme çağrısından önce doğrulanır',async()=>{
+  const {customer,other,guest,publish,admin,detail,calls,count}=await setup();
+  const offer=await publish(),data=accept(offer);
+  await guest('offer-start',data,401);
+  for(const action of ['offer-start','offer-decline','offer-status','offer-cancel']){
+    await other(action,action==='offer-start'?data:offer,404);
+  }
+  for(const patch of [{accept:false},{accept:1},{totalMinor:price-1},{totalMinor:undefined}]){
+    await customer('offer-start',{...data,...patch},422);
+  }
+  await customer('offer-start',{...data,offerId:offer.offerId+1},409);
+  await admin('offer-withdraw',{...offer,revision:(await detail()).revision});
+  assert.equal((await detail()).offer.status,'withdrawn');
+  await customer('offer-start',data,409);
+  const replacement=await publish(price+1000);
+  assert.notEqual(offer.offerId,replacement.offerId);
+  await customer('offer-start',data,409);
+  await customer('offer-decline',offer,409);
+  assert.equal((await customer('offer-decline',replacement)).state,'declined');
+  assert.equal((await detail()).offer.status,'declined');
+  assert.equal(calls.length,0);
+  assert.equal(await count(),0);
+});
+
+test('Başlatılan teklif sırasında fiyat değişmez, bankada bekleyen işlem iptal edilemez',async()=>{
+  const {customer,admin,detail,publish,calls,grants,remote,mine,count}=await setup();
+  const offer=await publish();
+  const opened=await customer('offer-start',accept(offer));
+  assert.equal(opened.state,'open');
+  assert.equal(opened.url,url);
+  assert.equal(opened.paymentId,paymentId);
+  assert.equal(opened.grant,'verified-owner-grant');
+  assert.equal(grants[0].phone,'905000000000');
+  assert.equal((await mine()).offer.status,'checkout');
+  const {key}=calls[0];
+  assert.match(key,/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
+  assert.deepEqual(calls[0],{key,origin:'https://'+site.domain,service:site.serviceId,totalMinor:price,action:'card',portal:true});
+  assert.ok(!JSON.stringify([opened,await mine(),await detail()]).includes(key));
+  const revision=(await detail()).revision;
+  await admin('update',{id:offer.id,revision,stage:'plan',notes:'',amount:200000},refusal);
+  await admin('offer-withdraw',{...offer,revision},refusal);
+  await customer('offer-decline',offer,refusal);
+  remote.state='pending';
+  assert.equal((await customer('offer-cancel',offer)).state,'pending');
+  assert.equal((await mine()).offer.status,'checkout');
+  remote.state='failed';
+  assert.equal((await customer('offer-status',offer)).state,'failed');
+  assert.equal((await customer('offer-cancel',offer)).state,'cancelled');
+  assert.equal((await detail()).offer.status,'cancelled');
+  assert.equal(await count(),0);
+  assert.ok(calls.every(c=>c.key===key));
+});
+
+test('Doğrulanmamış, iade edilmiş veya tutarı uyuşmayan ödeme işe dönüştürülmez',async()=>{
+  const {customer,publish,remote,detail,count}=await setup();
+  const offer=await publish();
+  await customer('offer-start',accept(offer));
+  for(const patch of [{paidMinor:99999},{paidMinor:100001},{paymentId:'invalid'},{refundedMinor:100000},{refundPendingMinor:1}]){
+    Object.assign(remote,paid,patch);
+    await customer('offer-status',offer,409);
+    assert.equal(await count(),0);
+    assert.equal((await detail()).amount,null);
+  }
+});
+
+test('Eşzamanlı onay ve yinelenen bildirim aynı talep ve aynı servis ücretini korur',async()=>{
+  const {env,customer,admin,publish,ref,remote,detail,mine,calls,checks,count,db,source_key,messages}=await setup();
+  const offer=await publish();
+  await customer('offer-start',accept(offer));
+  const {key}=calls[0];
+  assert.equal(await confirmOffer(env,crypto.randomUUID()),false);
+  Object.assign(remote,paid);
+  await Promise.all([confirmOffer(env,key),confirmOffer(env,key)]);
+  assert.equal(await confirmOffer(env,key),true);
+  assert.equal((await customer('offer-status',offer)).state,'paid');
+  const sent=messages.length;
+  assert.equal(await confirmOffer(env,key),true);
+  assert.equal(messages.length,sent);
+  assert.equal(await count(),1);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_jobs')).n,1);
+  const fee=await one(db,'SELECT * FROM ops_service_fees');
+  assert.equal(fee.source_key,source_key);
+  assert.equal(fee.fee_minor,100000);
+  assert.equal(fee.payment_id,paymentId);
+  const board=await admin('board');
+  for(const job of [await mine(),await detail(),board.jobs[0]]){
+    assert.equal(job.ref,'RNX-'+ref);
+    assert.equal(job.offer.status,'paid');
+    assert.equal(job.method,'service');
+    assert.equal(job.serviceMode,'guaranteed');
+    assert.equal(job.amount,price);
+    assert.equal(job.remainingMinor,80003);
+    assert.equal(job.collected,0);
+  }
+  assert.equal(board.offerMetrics.sent,1);
+  assert.equal(board.offerMetrics.converted,1);
+  assert.equal(board.offerMetrics.netMinor,100000);
+  assert.equal(board.totals.revenue,100000);
+  assert.equal(calls.filter(c=>c.action==='card').length,1);
+  assert.ok(!JSON.stringify(await mine()).includes(paymentId));
+  await admin('check-fee',{id:offer.id});
+  assert.deepEqual(checks.at(-1),{key,origin:'https://'+site.domain});
+  remote.refundedMinor=30000;
+  await admin('check-fee',{id:offer.id});
+  assert.deepEqual((await admin('board')).offerMetrics,{sent:1,converted:1,netMinor:70000,commissionMinor:0});
+  await admin('offer-publish',{id:offer.id,revision:(await detail()).revision,totalMinor:price,note},refusal);
+  await admin('update',{id:offer.id,revision:(await detail()).revision,stage:'plan',amount:200000,notes:''},refusal);
+});
+
+test('Güncellenen teklif önceki sürümü geçersiz kılar ve dönüşüm raporu işi bir kez sayar',async()=>{
+  const {admin,customer,publish,calls,db,detail}=await setup();
+  const prior=await publish();
+  const replacement=await publish(price+1000);
+  assert.notEqual(replacement.offerId,prior.offerId);
+  assert.equal((await one(db,'SELECT status FROM ops_offers WHERE id=?',prior.offerId)).status,'superseded');
+  await customer('offer-start',accept(prior),409);
+  await admin('offer-withdraw',{...prior,revision:(await detail()).revision},409);
+  await customer('offer-start',accept(replacement),422);
+  assert.equal(calls.length,0);
+  await customer('offer-start',accept(replacement,price+1000));
+  assert.equal(calls[0].totalMinor,price+1000);
+  assert.deepEqual((await admin('board')).offerMetrics,{sent:1,converted:0,netMinor:0,commissionMinor:0});
+});
+
+test('Tarayıcı kapandığında zamanlanmış doğrulama 1.000 TL tutarlı işi tek tahsilatla tamamlar',async()=>{
+  const {db,env,customer,publish,count,remote,calls,detail}=await setup();
+  const offer=await publish(100000);
+  await customer('offer-start',accept(offer,100000));
+  Object.assign(remote,paid);
+  await run(db,"UPDATE ops_offers SET next_check=0 WHERE status='checkout'");
+  await syncOffers(env);
+  await syncOffers(env);
+  const saved=await detail();
+  assert.equal(saved.offer.status,'paid');
+  assert.equal(saved.remainingMinor,0);
+  assert.equal(saved.collected,1);
+  assert.equal(await count(),1);
+  assert.equal(calls.filter(c=>c.action==='card').length,1);
+  assert.equal((await one(db,"SELECT count(*) n FROM ops_events WHERE actor='RNX Payment'")).n,1);
+});
+
+test('Çift tıklama aynı ödeme anahtarını kullanır. Ödenen teklif yeni kart işlemi başlatmaz',async()=>{
+  const {env,customer,admin,publish,calls,db,detail,remote,count}=await setup();
+  const offer=await publish();
+  const [first,second]=await Promise.all([customer('offer-start',accept(offer)),customer('offer-start',accept(offer))]);
+  assert.equal(first.url,url);
+  assert.equal(second.url,url);
+  assert.equal(first.paymentId,second.paymentId);
+  assert.equal(new Set(calls.map(c=>c.key)).size,1);
+  assert.equal((await one(db,"SELECT count(*) n FROM ops_events WHERE event LIKE 'Teklif kabul edildi%'")).n,1);
+  await admin('offer-publish',{id:offer.id,revision:(await detail()).revision,totalMinor:price+1,note},409);
+  remote.state='pending';
+  assert.equal(await confirmOffer(env,calls[0].key),false);
+  assert.equal(await count(),0);
+  assert.equal((await customer('offer-status',{...offer,...paid})).state,'pending');
+  assert.equal(await count(),0);
+  Object.assign(remote,paid);
+  assert.equal(await confirmOffer(env,calls[0].key),true);
+  const activated=calls.length;
+  assert.equal((await customer('offer-start',accept(offer))).state,'paid');
+  assert.equal((await customer('offer-cancel',offer)).state,'paid');
+  assert.equal(calls.length,activated);
+  assert.equal(await count(),1);
+});
+
+test('İlk teklifin geri çekilmesi ve yeniden sunulması yalnızca son sürüme onay verir',async()=>{
+  const {admin,customer,detail,publish,calls,mine}=await setup();
+  const old=await publish();
+  await admin('offer-withdraw',{...old,revision:(await detail()).revision});
+  const next=await publish(price+10);
+  await customer('offer-start',accept(old),409);
+  const checkout=await customer('offer-start',accept(next,price+10));
+  assert.equal(checkout.state,'open');
+  assert.equal(checkout.offer.id,next.offerId);
+  assert.equal((await mine()).offer.id,next.offerId);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].totalMinor,price+10);
+});
+
+test('Merkez bildirim adresi yalnızca sunucudan alınan ödeme durumunu kabul eder',async()=>{
+  const {env,customer,publish,remote,calls,count}=await setup();
+  const worker=createWorker(new Map([...routes,[rootHost,{domain:rootHost}]]),new Set());
+  const offer=await publish();
+  await customer('offer-start',accept(offer));
+  const {key}=calls[0];
+  const notify=(host=rootHost,origin=host,extra={})=>worker.fetch(
+    new Request('https://'+host+'/api/teklif/teyit',{method:'POST',headers:{Origin:'https://'+origin,'Content-Type':'application/json'},
+      body:JSON.stringify({key,...extra})}),env);
+  assert.equal((await notify(site.domain)).status,403);
+  assert.equal((await notify(rootHost,'other.example.com')).status,403);
+  assert.equal(calls.length,1);
+  assert.equal((await notify(rootHost,rootHost,{state:'paid',paidMinor:100000})).status,409);
+  assert.equal(await count(),0);
+  Object.assign(remote,paid);
+  for(const reply of await Promise.all([notify(),notify()])){
+    assert.equal(reply.status,200);
+    assert.deepEqual(await reply.json(),{confirmed:true});
+  }
+  assert.equal(await count(),1);
+});
+
+test('Teklif komisyonu yöneticiye özeldir ve ödeme doğrulanınca iş kaydına geçer',async()=>{
+  const {id,admin,db,detail,customer,publish,mine,remote}=await setup();
+  await run(db,'UPDATE ops_jobs SET commission=1250 WHERE id=?',id);
+  for(const commissionBps of [-1,10001,2500.5,'2500']){
+    await admin('offer-publish',{id,revision:1,totalMinor:price,note,commissionBps},422);
+  }
+  await publish();
+  assert.equal((await detail()).offer.commissionBps,1250);
+  await publish(price,0);
+  assert.equal((await detail()).offer.commissionBps,0);
+  await publish(price,10000);
+  assert.equal((await detail()).offer.commissionBps,10000);
+  const offer=await publish(price,2500);
+  assert.equal((await detail()).commission,1250);
+  assert.equal((await detail()).offer.commissionBps,2500);
+  assert.equal((await admin('board')).jobs[0].offer.commissionBps,2500);
+  const before=await mine();
+  assert.doesNotMatch(JSON.stringify(before),/commission/i);
+  const opened=await customer('offer-start',{...accept(offer),commissionBps:0});
+  assert.doesNotMatch(JSON.stringify(opened),/commission/i);
+  assert.equal((await detail()).commission,1250);
+  Object.assign(remote,paid);
+  const confirmed=await customer('offer-status',offer);
+  assert.doesNotMatch(JSON.stringify([confirmed,await mine()]),/commission/i);
+  assert.equal((await detail()).commission,2500);
+  assert.equal((await admin('board')).offerMetrics.commissionMinor,0);
+  await run(db,`INSERT INTO ops_partners(phone,name,service,address,status,lat,lon,available,active_until)
+    VALUES('905000000001','Test',?,'Merkez','onay',37,35,1,unixepoch()+1800)`,site.serviceId);
+  await admin('assign',{id,revision:(await detail()).revision,partner:1});
+  assert.equal((await admin('board')).offerMetrics.commissionMinor,0);
+  const finish={id,stage:'bitti',amount:price,notes:''};
+  await admin('update',{...finish,revision:(await detail()).revision});
+  assert.equal((await admin('board')).offerMetrics.commissionMinor,0);
+  await admin('update',{...finish,revision:(await detail()).revision,collected:true});
+  const {offerMetrics,totals}=await admin('board');
+  assert.deepEqual(offerMetrics,{sent:1,converted:1,netMinor:100000,commissionMinor:45001});
+  assert.equal(totals.due,price-45001);
+  remote.refundPendingMinor=5000;
+  await admin('check-fee',{id});
+  assert.equal((await admin('board')).offerMetrics.commissionMinor,0);
+  Object.assign(remote,{refundedMinor:5000,refundPendingMinor:0});
+  await admin('check-fee',{id});
+  assert.deepEqual((await admin('board')).offerMetrics,{sent:1,converted:1,netMinor:95000,commissionMinor:0});
+});
+
+test('Randevulu çekici teklifinde ilk kayıt, aynı takip numarası ve doğru ödeme anahtarı korunur',async()=>{
+  const {admin,customer,db,calls,checks,remote}=await setup();
+  const key=crypto.randomUUID(),slot='2030-06-12T10:30';
+  const transport={...site,serviceId:'cekici',domain:'cekici.rnxyardim.com'};
+  await run(db,`INSERT INTO transport_requests(id,request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,kind,revision)
+    VALUES(77,?,?,'05000000000','Alış','Bırakış',37,35,37.5,35.5,'manual',1)`,key,transport.domain);
+  await run(db,"INSERT INTO transport_request_choices(request_key,mode,appointment) VALUES(?,'free',?)",key,slot);
+  const request=await one(db,'SELECT * FROM transport_requests WHERE id=77');
+  await importTransport(db,transport,{...request,appointment:slot,serviceMode:'free',finalMinor:null});
+  const j=(await admin('board')).jobs.find(j=>j.service==='cekici');
+  const {offer}=await admin('offer-publish',{id:j.id,revision:j.revision,totalMinor:180000,commissionBps:1500,note:'Çekici'});
+  const data={id:j.id,offerId:offer.id};
+  await customer('offer-start',accept(data,180000));
+  assert.equal(calls[0].origin,'https://'+transport.domain);
+  assert.equal(calls[0].service,'cekici');
+  assert.notEqual(calls[0].key,key);
+  Object.assign(remote,paid);
+  await customer('offer-status',data);
+  await admin('check-fee',{id:j.id});
+  assert.deepEqual(checks.at(-1),{key:calls[0].key,origin:'https://'+transport.domain});
+  const converted=(await customer('mine')).jobs.find(job=>job.id===j.id);
+  assert.equal(converted.ref,j.ref);
+  assert.equal(converted.serviceMode,'guaranteed');
+  assert.equal(converted.remainingMinor,80000);
+  assert.equal(converted.appointment,slot);
+  assert.equal(converted.stage,'yeni');
+  assert.equal((await one(db,'SELECT mode FROM transport_request_choices WHERE request_key=?',key)).mode,'free');
+});

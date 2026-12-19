@@ -43,6 +43,8 @@ export async function assign(db,j,id){
   const update=await run(db,`UPDATE ops_jobs SET stage='teklif',partner=?,assigned=unixepoch(),updated=unixepoch(),revision=revision+1
     WHERE id=? AND revision=? AND stage IN ('yeni','arandi','plan') AND partner IS NULL
     AND (coalesce(method,'')<>'quote' OR amount>0)
+    AND NOT EXISTS(SELECT 1 FROM ops_offers WHERE job=ops_jobs.id AND status IN ('offered','checkout'))
+    AND (coalesce(method,'')<>'service' OR EXISTS(SELECT 1 FROM ops_service_fees WHERE source_key=ops_jobs.source_key))
     AND EXISTS(SELECT 1 FROM ops_partners p WHERE p.id=? AND p.service=ops_jobs.service AND status='onay' AND available=1 AND active_until>unixepoch())
     AND NOT EXISTS(SELECT 1 FROM ops_jobs WHERE partner=? AND stage IN ('teklif','kabul','yolda','sahada'))
     AND NOT EXISTS(SELECT 1 FROM ops_service_fees WHERE source_key=ops_jobs.source_key AND (refunded_minor>0 OR pending_minor>0))
@@ -172,16 +174,33 @@ export async function syncLegacy(db,sites){
   await syncTowPartners(db);
 }
 
+// Count each job once, even if several versions of its offer were sent.
+// A completed refund reduces the net deposit, not the historical conversion count.
+export async function offerMetrics(db){
+  const metrics=await one(db,`SELECT count(*) sent,coalesce(sum(o.converted),0) converted,
+    coalesce(sum(CASE WHEN o.converted THEN f.fee_minor-f.refunded_minor ELSE 0 END),0) netMinor,
+    coalesce(sum(CASE WHEN o.converted AND j.partner IS NOT NULL AND j.stage='bitti' AND j.collected
+      AND f.refunded_minor=0 AND f.pending_minor=0 THEN round(j.amount*j.commission/10000.0) ELSE 0 END),0) commissionMinor
+    FROM (SELECT job,max(status='paid') converted FROM ops_offers GROUP BY job) o
+    JOIN ops_jobs j ON j.id=o.job LEFT JOIN ops_service_fees f ON f.source_key=j.source_key`);
+  return {...metrics};
+}
+
 // Query only the private binding. The UI cannot set either refund amount.
 // Never re-open a refunded deposit or collect its value again from the customer.
 export async function refreshServiceFee(env,j){
   if(j.method!=='service')bad('Bu talepte kartla ödenen bir servis ücreti yok.',409);
   const db=env.METRICS_DB;
-  const fee=await one(db,`SELECT f.*,tr.request_key FROM ops_service_fees f
+  const fee=await one(db,`SELECT f.*,tr.request_key,o.service_key offer_key,o.payment_id offer_payment
+    FROM ops_service_fees f JOIN ops_jobs job ON job.source_key=f.source_key
+    LEFT JOIN ops_offers o ON o.job=job.id AND o.status='paid'
     LEFT JOIN transport_requests tr ON tr.id=CAST(substr(f.source_key,5) AS INTEGER) AND 'tow:'||tr.id=f.source_key
     WHERE f.source_key=?`,j.source_key);
-  const key=j.source_key.startsWith('service:')?j.source_key.slice(8):fee?.request_key;
-  if(!key||!fee)bad('Servis ücreti kaydı eşleşmiyor.',409);
+  // Converted quotes keep the original job's source and site. Only their
+  // accepted offer has a payment key, including requests imported from towing.
+  const key=fee?.offer_key??(j.source_key.startsWith('service:')?j.source_key.slice(8):fee?.request_key);
+  if(!key||!fee||fee.offer_key&&(!validJobKey(key)||fee.offer_payment!==fee.payment_id))
+    bad('Servis ücreti kaydı eşleşmiyor.',409);
   let status;
   try{status=await env.PAYMENTS.feeStatus({key,origin:'https://'+j.site});}
   catch{bad('Servis ücretinin iade durumu doğrulanamadı. Lütfen tekrar deneyin.',503);}

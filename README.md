@@ -213,12 +213,21 @@ Konumdan adres bulmak için kullanılan mahalle, ilçe ve il sınırları ile ad
 | Seçenek | Talep sırasında | Sonrasında |
 |---|---|---|
 | Garantili hizmet | RNX Payment, bir kez 1.000 TL kart ödemesini doğrular. | Tutar toplamdan düşer. 1.800 TL için kalan 800 TL’dir. Toplam henüz bilinmiyorsa asgari bedel 1.000 TL’dir. |
-| Ücretsiz teklif | Ödeme ve otomatik ekip ataması yoktur. | Ekip atamak için müşteriyle anlaşılan tutar kaydedilir. Bu tutar 1.000 TL’nin altında olabilir. |
+| Ücretsiz teklif | Ödeme ve otomatik ekip ataması yoktur. | Yönetici fiyatı Taleplerim’e iletebilir. Alternatif olarak müşteriyle ayrıca anlaşılan tutar kaydedilebilir. Bu tutar 1.000 TL’nin altında olabilir. |
 | İş sonunda ödeme | Fiyatı belli hizmette müşteri %20 farkı içeren toplamı ayrıca onaylar. | Online fiyat 1.800 TL ise iş bitiminde 2.160 TL tahsil edilir. Sonradan tarife değişse de bu tutar korunur. |
 
 Ödeme avantajı, tahsilat zamanına bağlıdır. Garanti kapsamında kart ödemesi doğrulanıp sipariş tutarından düşülür. Randevu ve varış zamanı ekip teyidi gerektirir. Randevu 90 gün içinde Türkiye saatiyle seçilebilir. Randevulu talepleri operatör yönlendirir. Kart sonucu belirsizken ikinci ödeme başlatılamaz. Tamamlanmış servis ücreti olan işlerde iptal için tam iade onayı gerekir.
 
-Önce RNX Payment D1 geçişlerini 0022’ye kadar, bu uygulamadaki geçişleri 0019’a kadar uygulayın. RNX Payment’ı ve ardından hizmet Worker’ını güncelleyin. Eski kart ödemeleri ve önceden başlamış taslaklar kendi şartlarıyla devam eder. Yalnızca `RNX_SERVICE_FEE=1` açıksa eski zorunlu ödeme modeli çalışır. Esnek seçimler ve doğrulanmış tarayıcılar varken her iki ayarı da açık tutun.
+**Ücretsiz tekliften garantili hizmete geçiş**
+
+1. [Operasyon merkezinde](https://admin.rnxyardim.com/) **Talepler → İncele → Müşteriye fiyat teklifi** bölümüne toplam fiyatı, ekiple anlaştığınız RNX hizmet komisyonunu ve varsa kapsam notunu girin. Ücretsiz, doğrulanmış, henüz fiyatlandırılmamış ve ekip atanmamış Yeni veya Arandı durumundaki talepler uygundur. Online teklifte toplam 1.000–1.000.000 TL olabilir.
+2. **Teklifi yayınla** ile müşterinin hesabında gösterin. **WhatsApp taslağı** bağlantı içeren bir taslak açar. Göndermeyi operatör tamamlar. Otomatik SMS gönderilmez. Müşteri kabul edene kadar teklifi değiştirebilir veya geri çekebilirsiniz. Yeni sürüm eski onayı engeller.
+3. Müşteri [Taleplerim](https://rnxyardim.com/taleplerim/) ekranında doğrulanmış numarasına ait teklifi reddedebilir veya toplamı onaylayıp kartla 1.000 TL ödeyebilir. Ödeme başlamışsa bedel sabitlenir. Bankada bekleyen tahsilat sonuçlanmadan yenisi açılamaz. Müşteri açık ödemeyi iptal ederse yeni teklif gerekir.
+4. RNX Payment doğrulamasından sonra aynı takip numarasıyla garantili hizmete geçilir. 1.800 TL için bakiye 800 TL olur. Ekip payı ve komisyon 1.800 TL üzerinden hesaplanır. Bölgesel tarife yoksa panelde değiştirilebilir %15 önerilir. Bu örnekte RNX brüt komisyonu 270 TL, ekip payı 1.530 TL olur. Bayinin POS komisyon ayarları ayrıca korunur.
+
+**Genel bakış** ve **Finans** raporlarında her talep bir kez sayılır. Net ön tahsilattan tamamlanan iadeler düşülür. Brüt komisyona yalnızca atanmış, tamamlanmış, tüm bedeli tahsil edilmiş ve iadesi olmayan işler dahildir. Banka, reklam ve diğer işletme giderleri bu hesaba girmez. Ödeme bildirimi gecikirse özel bağlantı üzerinden sorgulama tekrarlanır.
+
+Önce RNX Payment D1 geçişlerini 0023’e kadar, bu uygulamadaki geçişleri 0020’ye kadar uygulayın. RNX Payment’ı ve ardından hizmet Worker’ını güncelleyin. Eski kart ödemeleri ve önceden başlamış taslaklar kendi şartlarıyla devam eder. Yalnızca `RNX_SERVICE_FEE=1` açıksa eski zorunlu ödeme modeli çalışır. Esnek seçimler ve doğrulanmış tarayıcılar varken her iki ayarı da açık tutun.
 
 `rnx_identities.member_id` hizmetler arasında sabit müşteri kimliğidir. Telefon numarası değişikliği ve hesap birleştirme otomatik yapılmaz. RNX Payment tarafındaki `customerId` yalnız doğrulanmış telefona özel Worker bağlantısından alınır. Gelecekte üyelik tablolarını `member_id` ile ilişkilendirin. Mevcut SMS ve kasa anahtarları, kimlik eşleştirme için de kullanılır. Anahtar değişiminden önce kayıtları yeni anahtarla eşleştirin.
 

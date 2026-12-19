@@ -1,0 +1,147 @@
+import {autoAssign,bad,num,one,rootHost,rows,run,serviceFeeMinor,string} from './ops-data.js';
+import {flexible,linkPayment} from './service-options.js';
+
+const changed=()=>bad('Teklif değişti. Güncel teklifi görmek için talebi yenileyin.',409);
+const gatewayError=()=>bad('Ödeme durumu doğrulanamadı. Lütfen tekrar kontrol edin.',503);
+const validPayment=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
+const busy="status IN ('offered','checkout')";
+const forJob=`SELECT o.*,j.phone,j.site,j.service,j.address FROM ops_offers o JOIN ops_jobs j ON j.id=o.job`;
+const projection=admin=>`json_object('id',id,'status',status,'totalMinor',total_minor,'note',note,'created',created
+  ${admin?",'commissionBps',commission_bps":""})`;
+
+// Project only public terms. Keys, payment IDs, and the SMS identity never
+// come from the client and never appear in the customer's list.
+export const offerColumn=(job,admin=false)=>`(SELECT ${projection(admin)} FROM ops_offers WHERE job=${job} ORDER BY id DESC LIMIT 1) offerJSON`;
+export const offerFirst=job=>`EXISTS(SELECT 1 FROM ops_offers WHERE job=${job} AND ${busy}) DESC`;
+export function terms(offer){
+  return offer&&{...offer,feeMinor:serviceFeeMinor,remainingMinor:offer.totalMinor-serviceFeeMinor};
+}
+const view=o=>terms({id:o.id,status:o.status,totalMinor:o.total_minor,note:o.note,created:o.created});
+const result=(o,state=o.status)=>({state,offer:view(o)});
+
+export async function manageOffer(env,j,action,d){
+  if(!flexible(env))bad('Teklif sistemi şu anda kapalı.',409);
+  if(j.serviceMode!=='free'||j.method!=='quote'||j.amount!==null||j.partner!=null||
+    !['yeni','arandi'].includes(j.stage)||!j.verified||!/^905\d{9}$/.test(j.phone)||j.settled||j.collected||j.discount)
+    bad('Yalnızca fiyatı kesinleşmemiş, açık ve doğrulanmış ücretsiz taleplere teklif sunabilirsiniz.',409);
+  const db=env.METRICS_DB;
+  let row;
+  if(action==='offer-publish'){
+    if(!Number.isSafeInteger(d.totalMinor)||d.totalMinor<serviceFeeMinor||d.totalMinor>100000000)
+      bad('Garantili hizmet için 1.000 TL ile 1.000.000 TL arasında toplam fiyat girin.');
+    const note=string(d.note??'',400);
+    const commission=num(d.commissionBps===undefined?j.commission:d.commissionBps,10000);
+    // Insert and supersede together. Stale panel tabs and locked terms
+    // cannot replace a version the customer has already accepted.
+    row=await one(db,`INSERT INTO ops_offers(job,service_key,total_minor,note,commission_bps)
+      SELECT id,?,?,?,? FROM ops_jobs j WHERE j.id=? AND j.revision=?
+      AND NOT EXISTS(SELECT 1 FROM ops_offers WHERE job=j.id AND status IN ('checkout','paid'))
+      AND NOT EXISTS(SELECT 1 FROM ops_service_fees WHERE source_key=j.source_key)
+      RETURNING *`,crypto.randomUUID(),d.totalMinor,note,commission,j.id,j.revision);
+  }else{
+    row=await one(db,`UPDATE ops_offers SET status='withdrawn' WHERE id=? AND job=? AND status='offered'
+      AND EXISTS(SELECT 1 FROM ops_jobs WHERE id=? AND revision=?) RETURNING *`,
+      num(d.offerId),j.id,j.id,j.revision);
+  }
+  if(!row)changed();
+  return {ok:true,offer:{...view(row),commissionBps:row.commission_bps}};
+}
+
+export async function checkManualUpdate(db,j,d){
+  if(j.method!=='quote'||j.amount!==null)return;
+  if((d.amount!==null||d.collected||d.settled||d.apply||!['yeni','arandi'].includes(d.stage))&&
+    await one(db,`SELECT 1 FROM ops_offers WHERE job=? AND ${busy}`,j.id))
+    bad('Aktif teklifi önce geri çekin. Başlatılan ödeme sonuçlanmadan talebi değiştiremezsiniz.',409);
+}
+
+async function reconcile(env,o,action){
+  const db=env.METRICS_DB;
+  if(o.status!=='checkout')return result(o);
+  const origin='https://'+o.site;
+  const payment=await env.PAYMENTS.service({key:o.service_key,origin,service:o.service,
+    totalMinor:o.total_minor,portal:true,action});
+  const state=payment?.state;
+  if(state==='paid'||state==='cancelled'){
+    const paid=state==='paid';
+    if(paid&&(payment.paidMinor!==serviceFeeMinor||!validPayment(payment.paymentId)||
+       payment.refundedMinor!==0||payment.refundPendingMinor!==0))
+      bad('Tahsilat eşleşmiyor. Ödeme kaydını kontrol edin.',409);
+    // Only the current checkout can win. Concurrent webhook, poll and cron
+    // calls re-read the same final state and cannot credit the deposit twice.
+    const saved=await one(db,`UPDATE ops_offers SET status=?,payment_id=?,
+      paid=CASE WHEN ? THEN unixepoch() END,next_check=NULL
+      WHERE id=? AND status='checkout' RETURNING *`,state,paid?payment.paymentId:null,+paid,o.id);
+    const current=saved||await one(db,'SELECT * FROM ops_offers WHERE id=?',o.id);
+    if(current.status!==state||paid&&current.payment_id!==payment.paymentId)changed();
+    if(paid&&saved){
+      try{await autoAssign(db,await one(db,'SELECT * FROM ops_jobs WHERE id=?',o.job));}
+      catch{console.warn('Paid offer awaiting dispatch');}
+    }
+    return result(current);
+  }
+  if(!['open','selecting','starting','pending','failed','review'].includes(state))gatewayError();
+  const response=result(o,payment.needsReview?'review':state);
+  if(action==='card'&&state==='open'||response.state==='pending'&&payment.url){
+    const {paymentId,url}=payment;
+    if(!validPayment(paymentId)||url!=='https://payment.rnxyardim.com/pay/'+paymentId)gatewayError();
+    if(state==='pending')return {...response,paymentId,url};
+    await linkPayment(env,o.phone,paymentId,origin);
+    Object.assign(response,{url,paymentId,phone:'0'+o.phone.slice(-10),address:(o.address||'').slice(0,400)});
+    if(env.PAYMENTS.wallet){
+      try{
+        const wallet=await env.PAYMENTS.wallet({action:'grant',tenant:'rnxyardim',phone:o.phone,paymentId,origin:'https://'+rootHost});
+        if(wallet?.enabled&&wallet.grant)response.grant=wallet.grant;
+      }catch{/* Allow one-time card entry when the wallet is unavailable. */}
+    }
+  }
+  return response;
+}
+
+export async function customerOffer(env,phone,action,d){
+  const db=env.METRICS_DB,id=num(d.id),offerId=num(d.offerId);
+  const latest=()=>one(db,forJob+` WHERE j.id=? AND j.verified=1 AND j.phone=? AND j.stage!='arsiv'
+    ORDER BY o.id DESC LIMIT 1`,id,phone);
+  let o=await latest();
+  if(!o)bad('Teklif bulunamadı.',404);
+  if(o.id!==offerId)changed();
+  if(action==='offer-decline'){
+    const row=await one(db,"UPDATE ops_offers SET status='declined' WHERE id=? AND status='offered' RETURNING *",o.id);
+    if(!row)changed();
+    return result(row);
+  }
+  if(action==='offer-start'){
+    if(d.accept!==true||d.totalMinor!==o.total_minor)bad('Güncel toplam fiyatı ve 1.000 TL ön ödemeyi onaylayın.');
+    if(o.status==='paid')return result(o);
+    if(!env.PAYMENTS?.service)gatewayError();
+    if(o.status==='offered'){
+      if(!flexible(env))bad('Yeni ödemeler şu anda kapalı.',409);
+      await run(db,`UPDATE ops_offers SET status='checkout',accepted=unixepoch(),next_check=unixepoch()+120
+        WHERE id=? AND status='offered'`,o.id);
+      o=await latest();
+    }
+    if(!o||o.id!==offerId||!['checkout','paid'].includes(o.status))changed();
+    return reconcile(env,o,'card');
+  }
+  if(action==='offer-cancel'&&!['checkout','paid','cancelled'].includes(o.status))changed();
+  return reconcile(env,o,action==='offer-cancel'?'cancel':'status');
+}
+
+// Notification is a wake-up signal only. A redirect or client-provided
+// success flag is never evidence of payment.
+export async function confirmOffer(env,key){
+  if(typeof key!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(key))return false;
+  const o=await one(env.METRICS_DB,forJob+' WHERE o.service_key=?',key);
+  return !!o&&(await reconcile(env,o,'status')).state==='paid';
+}
+export async function syncOffers(env){
+  const db=env.METRICS_DB;
+  const queue=await rows(db,forJob+" WHERE o.status='checkout' AND o.next_check<=unixepoch() ORDER BY o.next_check LIMIT 5");
+  for(const o of queue){
+    const claim=await run(db,`UPDATE ops_offers SET next_check=unixepoch()+CASE WHEN accepted<unixepoch()-86400 THEN 86400 ELSE 900 END
+      WHERE id=? AND status='checkout' AND next_check=?`,o.id,o.next_check);
+    if(claim.meta.changes){
+      try{await reconcile(env,o,'status');}
+      catch{console.warn('Offer verification pending');}
+    }
+  }
+}

@@ -197,3 +197,59 @@ html:has(#members[open]){overflow:hidden}
   .desk #tabs.customer-tabs:not(:empty){display:grid;grid-template-columns:1fr 1fr;overflow:visible}
   .desk #tabs.customer-tabs button{min-width:0;white-space:normal;padding:.5rem;font-size:.88rem}
 }
+
+/* Fiyat teklifleri ve tek seferlik servis ücreti */
+.desk .offer-metrics{margin:1rem 0 1.5rem}
+.desk :is(.offer-metrics,.offer-editor,.customer-offer) h3{margin:0 0 .5rem}
+.desk .offer-metrics dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem;margin:.9rem 0}
+.offer-metrics dl div{border-left:3px solid #b9d8e7;padding-left:.75rem}
+.offer-metrics dl div:last-child{border-color:#18816e}
+.offer-metrics dt{font-size:.87rem;color:#39596f}
+.offer-metrics dd{font-weight:750;margin:0;font-size:clamp(1.04rem,2vw,1.4rem);font-variant-numeric:tabular-nums}
+.desk .offer-metrics p{margin:0;font-size:.84rem}
+.offer-editor,.customer-offer{margin:1.2rem 0;padding:1rem;border-radius:.9rem;background:#f3f8fb;border:1px solid #d2e2ed}
+.customer-offer{border-top:4px solid #ffbf36}
+.desk :is(.offer-editor,.customer-offer) p,.desk #offer-payment p{font-size:.9rem;line-height:1.45;margin:.65rem 0}
+.desk .customer-offer>.row h3{margin:0}
+.desk .customer-offer>.row span,.desk .offer-editor>.row span{font-size:.84rem;color:#466579}
+.desk .offer-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.offer-summary{color:#173c54;font-size:.92rem;font-variant-numeric:tabular-nums;background:white;border:1px solid #d5e3ec;border-radius:.65rem;margin:.75rem 0}
+.desk .offer-summary .row{padding:.52rem .71rem;gap:.16rem .65rem}
+.offer-summary .row:first-child{background:#153b56;color:white;border-radius:.62rem .62rem 0 0}
+.offer-summary .row:first-child b{color:#ffd16e;font-size:1.18rem}
+.offer-summary .row:last-child{border-top:1px solid #d5e3ec}
+.desk main .customer-offer .tick{align-items:flex-start;font-size:.94rem;font-weight:550}
+.desk .customer-offer .tick input{margin:.12rem 0;flex:none;accent-color:#125c6b}
+.desk main .customer-offer button,.desk main .offer-editor [type=submit]{margin:.25rem 0;width:100%;white-space:normal}
+.desk main :is(.customer-offer [type=submit],.customer-offer [data-act=offer-status]){background:#ffbf36;color:#102f48;min-height:48px}
+.desk main :is(.customer-offer [type=submit],.customer-offer [data-act=offer-status]):hover{background:#ffce6a}
+.desk main :is(.offer-editor,.customer-offer,#offer-payment) button.link{color:#8f3225;text-decoration:underline;text-underline-offset:.18rem;white-space:normal;background:transparent}
+.desk .offer-editor summary{cursor:pointer;font-weight:700;color:var(--accent);padding:.6rem 0}
+.desk .offer-editor textarea{resize:vertical}
+.desk .offer-split{background:#e2f1ed;color:#174b42;font-size:.875rem;padding:.8rem;border-radius:.65rem}
+.desk .offer-split strong:not(:empty){display:block;margin-bottom:.35rem}
+.desk .offer-copy,.desk .offer-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.desk .offer-copy input{min-width:7rem;flex:1}
+.desk .offer-copy a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem}
+.desk .box[id^="teklif-"]{border-color:#d29415;outline:3px solid #ffcf70;scroll-margin-top:.8rem}
+.desk main :is(.offer-copy,.offer-actions,#offer-payment .member-head) button.light{background:#e6eff4;white-space:normal}
+.desk #copy-status{color:#165e55;font-size:.9rem}
+.desk #offer-payment{color:var(--ink);background:white;border:none;max-width:none;width:min(94vw,36rem);max-height:92vh;max-height:92dvh;border-radius:1rem;padding:0;box-shadow:0 1.25rem 4rem #072e4b38;overscroll-behavior:contain}
+.desk #offer-payment::backdrop{background:#0a253aaa}
+html:has(#offer-payment[open]){overflow:hidden}
+#offer-payment .member-head{position:sticky;top:0;z-index:1;background:white;border-top:4px solid #ffbf36;padding:.45rem 1rem;border-bottom:1px solid #deeaef}
+.desk #offer-title{font-size:1.45rem}
+#offer-payment .offer-info{padding:.2rem 1rem 1rem}
+#offer-payment [data-result]{scroll-margin-top:5rem}
+#offer-payment .offer-success{color:#065948;background:#e3f4ed;border-radius:.6rem;padding:.75rem}
+#offer-payment iframe{display:block;width:100%;min-height:250px;border:none;background:white}
+#offer-payment button:disabled{opacity:.65;cursor:progress}
+#offer-payment [hidden],#offer-payment .offer-actions:not(:has(button:not([hidden]))){display:none}
+@media(max-width:640px){
+  .desk .offer-metrics dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .desk .offer-metrics dl div:last-child:nth-child(odd){grid-column:1/-1}
+  .desk .offer-editor,.desk .customer-offer{padding:.85rem;margin-inline:-.25rem}
+  .desk #offer-payment{width:100vw;max-height:100vh;max-height:100dvh;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
+  .desk #offer-payment .member-head{padding-top:calc(.42rem + env(safe-area-inset-top))}
+  .desk #offer-payment .offer-actions button{flex:1 1 auto;padding:.65rem}
+}

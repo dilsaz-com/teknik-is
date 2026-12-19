@@ -2,6 +2,7 @@ import {cleanupDevices,deviceApi} from './devices.js';
 import {flexible} from './service-options.js';
 import {limitedBody,transportApi,transportPath} from './transport.js';
 import {operations} from './operations.js';
+import {confirmOffer,syncOffers} from './service-offers.js';
 import {syncMemberships} from './membership.js';
 import {controlHost,rootHost,syncServiceRefunds} from './ops-data.js';
 import {eraseExpired} from './transport-insurance.js';
@@ -25,6 +26,7 @@ export function createWorker(routes, publicPaths) {
       await eraseExpired(env.METRICS_DB);
       if(flexible(env))await cleanupDevices(env.METRICS_DB).catch(()=>console.error('Device cleanup unavailable'));
       if(env.PAYMENTS?.service)await syncServiceInquiries(env,routes).catch(()=>console.error('Service confirmation pending'));
+      if(env.PAYMENTS?.service)await syncOffers(env).catch(()=>console.error('Offer confirmation pending'));
       if(env.PAYMENTS?.feeStatus)await syncServiceRefunds(env).catch(()=>console.error('Refund sync pending'));
       if(env.PAYMENTS)await closeExpiredCheckouts(env);
       if(env.PAYMENTS?.membership)await syncMemberships(env);
@@ -53,8 +55,9 @@ export function createWorker(routes, publicPaths) {
       if(url.pathname.startsWith('/api/cihaz/'))return deviceApi(request,env,routes);
       // Notification only wakes reconciliation. The server retrieves the fee
       // through a private service binding before releasing the stored request.
-      if(url.pathname==='/api/servis/teyit'){
-        if(!site.serviceId||request.method!=='POST'||request.headers.get('Origin')!==url.origin||
+      const offerNotice=url.pathname==='/api/teklif/teyit';
+      if(offerNotice||url.pathname==='/api/servis/teyit'){
+        if((offerNotice?host!==rootHost:!site.serviceId)||request.method!=='POST'||request.headers.get('Origin')!==url.origin||
           request.headers.get('Content-Type')!=='application/json'||!env.PAYMENTS?.service||
           Number(request.headers.get('Content-Length'))>100)return new Response(null,{status:403});
         const ip=request.headers.get('CF-Connecting-IP')||'internal';
@@ -62,7 +65,10 @@ export function createWorker(routes, publicPaths) {
         let confirmed=false;
         try{
           const raw=await limitedBody(request,100);
-          if(raw)confirmed=await finalizePaidService(env,site,JSON.parse(raw).key);
+          if(raw){
+            const {key}=JSON.parse(raw);
+            confirmed=offerNotice?await confirmOffer(env,key):await finalizePaidService(env,site,key);
+          }
         }catch{}
         return Response.json({confirmed},{status:confirmed?200:409,headers:{'Cache-Control':'no-store'}});
       }

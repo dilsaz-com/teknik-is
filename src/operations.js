@@ -3,13 +3,14 @@ import {confirmReceipt,trackingFor,syncTowPartners,publicReference,trackingDigit
 import {authenticated} from './counters.js';
 import {validLocation} from './locations.js';
 import {checkChallenge,codeError,sendChallenge,mobileNumber,loginTicket,restoreLogin,pendingLogin} from './transport-sms.js';
-import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,refreshServiceFee,serviceFeeMinor,num,string} from './ops-data.js';
+import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,offerMetrics,refreshServiceFee,serviceFeeMinor,num,string} from './ops-data.js';
 import {customerAi,customerPhoto,adminAi,finishUpload,stateSQL,teamSQL} from './ai-chat.js';
 import {membership} from './membership.js';
 import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
 import {customerPolicy} from './transport-policy.js';
+import {checkManualUpdate,customerOffer,manageOffer,offerColumn,offerFirst,terms} from './service-offers.js';
 import {flexible,servicePrices} from './service-options.js';
 import {mailReady} from './leads.js';
 import {optionalEmail} from './request-email.js';
@@ -25,7 +26,9 @@ const current=async(req,db)=>{
 };
 const withFile=(kind,alias)=>`EXISTS(SELECT 1 FROM ops_files WHERE owner='${kind}'||${alias}.id AND created>=unixepoch()-2592000) hasFile`;
 function showJob(j){
-  const item={...j,ref:publicReference(j.ref)};
+  const {offerJSON,...values}=j;
+  const item={...values,ref:publicReference(j.ref)};
+  if(offerJSON!==undefined)item.offer=terms(JSON.parse(offerJSON));
   if(j.serviceFeeMinor||j.serviceMode){
     item.remainingMinor=j.collected||j.stage==='iptal'?0:
       j.amount==null||j.feeRefundedMinor||j.feePendingMinor?null:j.amount-(j.serviceFeeMinor||0);
@@ -46,7 +49,7 @@ const premiumSQL='COALESCE(ins.premium_minor,0)';
 const insuranceFields=`${feeFields},${premiumSQL} insuranceMinor,ins.issued_at insuranceIssuedAt,
   po.premium_minor policyMinor,po.terms_version IS NOT NULL policyReady,po.accepted_at policyAcceptedAt,
   po.issued_at policyIssuedAt,po.collected_at policyCollectedAt,po.cancelled_at policyCancelledAt`;
-const publicJobs=`SELECT ops_jobs.id,ref,${stateSQL},service,region,ops_jobs.created,stage,amount,${insuranceFields},appointment,rating,method,collected,discount,verified,
+const publicJobs=enabled=>`SELECT ${enabled?offerColumn('ops_jobs.id')+',':''}ops_jobs.id,ref,${stateSQL},service,region,ops_jobs.created,stage,amount,${insuranceFields},appointment,rating,method,collected,discount,verified,
   po.terms_version policyVersion,
   CASE WHEN po.terms_version IS NOT NULL THEN po.provider END policyProvider,
   CASE WHEN po.terms_version IS NOT NULL THEN po.details END policyDetails,
@@ -55,10 +58,10 @@ const publicJobs=`SELECT ops_jobs.id,ref,${stateSQL},service,region,ops_jobs.cre
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lat END live_lat,
   CASE WHEN verified=1 AND stage IN ('yolda','sahada') AND live_time>unixepoch()-120 THEN live_lon END live_lon
   FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')}
-  WHERE ops_jobs.phone=? AND verified=1 AND stage!='arsiv' ORDER BY ops_jobs.id DESC LIMIT 100`;
+  WHERE ops_jobs.phone=? AND verified=1 AND stage!='arsiv' ORDER BY ${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
 function page(title,admin,profiles=false){
-  const version=profiles?'?choices=1':'';
+  const version=profiles?'?offers=1':'';
   const markup=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} · RNX Yardım</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/rota/transport.css"><link rel="stylesheet" href="/merkez.css${version}">
@@ -70,7 +73,7 @@ function page(title,admin,profiles=false){
   ${admin?'':mapPanel}</body></html>`;
   return new Response(markup,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"+
-      (title==='Taleplerim'?"; media-src blob:; frame-src https://payment.rnxyardim.com":"")}});
+      (title==='Taleplerim'?" https://payment.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com":"")}});
 }
 function siteOptions(routes){
   return [...routes].filter(([k,v])=>k===v.domain&&v.serviceId).map(([site,v])=>({site,service:v.serviceId,name:v.serviceName,region:v.regionName,area:v.regionId}));
@@ -88,6 +91,8 @@ async function partnerNotification(env,target,partner){
 async function account(env,who,action,d,sites){
   const db=env.METRICS_DB;
   const phone=who.phone;
+  if(['offer-start','offer-status','offer-cancel','offer-decline'].includes(action))
+    return customerOffer(env,phone,action,d);
   if(action==='cards'||action==='remove-card'){
     const deleting=action==='remove-card';
     if(!env.PAYMENTS?.wallet)bad('Kart yönetimi şu anda kullanılamıyor.',503);
@@ -103,7 +108,7 @@ async function account(env,who,action,d,sites){
   if(['policy-purchase','policy-cancel'].includes(action))return customerPolicy(env,phone,action,d);
   if(['conversation','ask','retry-ai'].includes(action))return customerAi(env,phone,action,d);
   if(action==='mine'){
-    const jobs=await rows(db,publicJobs,phone);
+    const jobs=await rows(db,publicJobs(flexible(env)),phone);
     const ref=await one(db,'SELECT code FROM ops_referrals WHERE phone=?',phone);
     const unclaimed=await one(db,"SELECT 1 FROM ops_jobs WHERE phone=? AND verified=0 AND stage!='arsiv' LIMIT 1",phone);
     // A legacy transport request may not yet have been imported by the admin
@@ -262,9 +267,9 @@ async function adminAction(env,routes,action,d,sites){
   const db=env.METRICS_DB;
   if(action==='board'){
     await syncLegacy(db,routes);
-    const jobs=await rows(db,`SELECT j.id,j.ref,t.prior,t.sms_state,j.name,j.service,j.site,j.region,j.contact,j.created,j.stage,j.urgent,j.appointment,j.callback,j.channel,j.lat,j.lon,
+    const jobs=await rows(db,`SELECT ${flexible(env)?offerColumn('j.id',true)+',':''}j.id,j.ref,t.prior,t.sms_state,j.name,j.service,j.site,j.region,j.contact,j.created,j.stage,j.urgent,j.appointment,j.callback,j.channel,j.lat,j.lon,
       CASE WHEN live_time>unixepoch()-120 THEN live_lat END live_lat,CASE WHEN live_time>unixepoch()-120 THEN live_lon END live_lon,
-      j.partner,j.revision,j.collected,j.amount,${insuranceFields},j.commission,j.settled,j.rating,j.published,j.notified,j.promo,${withFile('j','j')}
+      j.partner,j.revision,j.method,j.verified,j.collected,j.amount,${insuranceFields},j.commission,j.settled,j.rating,j.published,j.notified,j.promo,${withFile('j','j')}
       FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')} WHERE j.id<? ORDER BY j.id DESC LIMIT 201`,num(d.before||2147483647,2147483647));
     const partners=await rows(db,`SELECT p.*,t.code AS reference,t.sms_state,COALESCE(e.email,te.email) email,${withFile('p','p')},(SELECT avg(rating) FROM ops_jobs WHERE partner=p.id) score,
       (SELECT count(*) FROM ops_jobs WHERE partner=p.id AND stage='bitti') total FROM ops_partners p
@@ -279,7 +284,8 @@ async function adminAction(env,routes,action,d,sites){
         THEN service_minor-round(service_minor*commission/10000.0) ELSE 0 END) due
       FROM (SELECT stage,partner,settled,collected,amount,commission,opt.mode,sf.fee_minor,sf.refunded_minor,sf.pending_minor,amount-${premiumSQL} service_minor
         FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')} WHERE stage!='arsiv')`);
-    return {jobs:jobs.slice(0,200).map(showJob),more:jobs.length>200,partners:partners.map(showPartner),totals,sites};
+    return {jobs:jobs.slice(0,200).map(showJob),more:jobs.length>200,partners:partners.map(showPartner),totals,sites,
+      ...(flexible(env)?{offerMetrics:await offerMetrics(db)}:{})};
   }
   if(action==='settings')return {sites,rates:await rows(db,'SELECT * FROM ops_rates'),codes:await rows(db,'SELECT * FROM ops_campaigns')};
   if(action==='rate'){
@@ -325,7 +331,8 @@ async function adminAction(env,routes,action,d,sites){
   if(!j)bad('Talep bulunamadı.',404);
   if(action==='detail'){
     const {upload_hash,source_key,...job}=j;
-    Object.assign(job,await one(db,`SELECT t.sms_state,t.prior,e.email,sf.payment_id feePaymentId,${insuranceFields}
+    Object.assign(job,await one(db,`SELECT ${flexible(env)?offerColumn('j.id',true)+',':''}t.sms_state,t.prior,e.email,
+      EXISTS(SELECT 1 FROM ops_rates rate WHERE rate.site=j.site) hasRate,sf.payment_id feePaymentId,${insuranceFields}
       FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')}
       LEFT JOIN request_emails e ON e.request_key=CASE WHEN j.source_key LIKE 'tow:%' THEN 'tow:'||tr.request_key ELSE j.source_key END
       WHERE j.id=?`,j.id));
@@ -339,11 +346,13 @@ async function adminAction(env,routes,action,d,sites){
   if(action==='vision'&&j.ai_consent===2)bad('Otomatik değerlendirme talep ekranındadır.',409);
   if(action==='vision')return analyze(env,j);
   if(j.revision!==d.revision)bad('Talep değişti. Yenileyin.',409);
+  if(action==='offer-publish'||action==='offer-withdraw')return manageOffer(env,j,action,d);
   let event;
   if(action==='assign'){
     if(j.serviceMode==='free'&&!j.amount)bad('Ekip atamadan önce müşteriyle anlaştığınız tutarı kaydedin.');
     await assign(db,j,num(d.partner));event='Ekip teklifi #'+d.partner;
   }else if(action==='update'){
+    await checkManualUpdate(db,j,d);
     const stage=d.stage;
     const allowed=['yeni','arandi','plan','bitti','iptal',j.stage];
     const feeJob=j.method==='service',quote=j.serviceMode==='free',cancel=stage==='iptal';
