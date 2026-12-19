@@ -10,7 +10,7 @@ import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
 import {customerPolicy} from './transport-policy.js';
-import {checkManualUpdate,customerOffer,manageOffer,offerColumn,offerFirst,terms} from './service-offers.js';
+import {checkManualUpdate,customerOffer,endOfferSession,manageOffer,offerColumn,offerFirst,offerLink,terms} from './service-offers.js';
 import {flexible,servicePrices} from './service-options.js';
 import {mailReady} from './leads.js';
 import {optionalEmail} from './request-email.js';
@@ -61,20 +61,21 @@ const publicJobs=enabled=>`SELECT ${enabled?offerColumn('ops_jobs.id')+',':''}op
   WHERE ops_jobs.phone=? AND verified=1 AND stage!='arsiv'
   ORDER BY (ops_jobs.ref=?) DESC,${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
-function page(title,admin,profiles=false){
-  const version=profiles?'?offers=2':'';
+function page(title,admin,profiles=false,ticket=false){
+  const version=profiles||ticket?'?offers=3':'';
   const markup=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} · RNX Yardım</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/rota/transport.css"><link rel="stylesheet" href="/merkez.css${version}">
-  ${admin?'':'<link rel="manifest" href="/app.webmanifest">'}<script defer src="/merkez.js${version}"></script></head>
-  <body class="desk" data-admin="${admin}" data-profiles="${profiles}"><header><div class="top wrap">${portalLogo}<a href="https://rnxyardim.com/">Hizmetler</a></div></header>
+  ${admin||ticket?'':'<link rel="manifest" href="/app.webmanifest">'}<script defer src="/merkez.js${version}"></script></head>
+  <body class="desk" data-admin="${admin}" data-profiles="${profiles}"${ticket?' data-ticket="true"':''}><header><div class="top wrap">${portalLogo}<a href="https://rnxyardim.com/">Hizmetler</a></div></header>
   <main class="wrap"><div class="desk-head"><div><small>RNX YARDIM</small><h1>${title}</h1></div><div id="tools"></div></div>
   <nav id="tabs"></nav><div id="notice" role="status"></div><div id="screen"><p>Yükleniyor…</p></div>
   <noscript>Paneli kullanmak için JavaScript’i açın.</noscript></main>
-  ${admin?'':mapPanel}</body></html>`;
+  ${admin||ticket?'':mapPanel}</body></html>`;
   return new Response(markup,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"+
-      (title==='Taleplerim'?" https://payment.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com":"")}});
+      (ticket?"; frame-src https://payment.rnxyardim.com; connect-src 'self'":
+       title==='Taleplerim'?" https://payment.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com":"")}});
 }
 function siteOptions(routes){
   return [...routes].filter(([k,v])=>k===v.domain&&v.serviceId).map(([site,v])=>({site,service:v.serviceId,name:v.serviceName,region:v.regionName,area:v.regionId}));
@@ -432,6 +433,12 @@ export async function operations(req,site,env,routes){
       bad('Bir dakika bekleyin.',429);
     if(admin&&!await authenticated(req,env.METRICS_ADMIN_SHA256))
       return new Response(null,{status:401,headers:{...headers,'WWW-Authenticate':'Basic realm="RNX operasyon", charset="UTF-8"'}});
+    // Inert shell for ordinary navigation and link previews. Tickets live
+    // in the URL fragment and can only be exchanged by a same-origin POST.
+    if(home&&path==='/teklif/'&&['HEAD','GET'].includes(req.method)){
+      const shell=page('Fiyat teklifiniz',false,false,true);
+      return req.method==='HEAD'?new Response(null,{headers:shell.headers}):shell;
+    }
     if(req.method==='GET'){
       if(admin&&path==='/')return page('Operasyon merkezi',true,flexible(env));
       if(admin&&path==='/seo-report.json'){
@@ -480,6 +487,12 @@ export async function operations(req,site,env,routes){
     if(raw===null)bad('İstek çok büyük veya boş.',413);
     let d;try{d=JSON.parse(raw);}catch{}
     if(!d||typeof d!=='object'||Array.isArray(d))bad();
+    if(action.startsWith('offer-link-')){
+      if(!home||url.protocol!=='https:'||url.port)return json({},403);
+      if(!['offer-link-open','offer-link-view','offer-link-start','offer-link-status'].includes(action))return json({},403);
+      const {body,cookie}=await offerLink(req,env,routes,action,d);
+      return json(body,200,cookie?{'Set-Cookie':cookie}:{});
+    }
     if(admin)return json(await adminAction(env,routes,action,d,siteOptions(routes)));
     if(action==='vital'){
       const bound={LCP:2500,CLS:100,INP:200};
@@ -562,6 +575,7 @@ export async function operations(req,site,env,routes){
     if(action==='logout'){
       await run(db,'DELETE FROM ops_sessions WHERE token=?',who.token);
       const signedOut=json({ok:true},200,cookieFor('',0));
+      signedOut.headers.append('Set-Cookie',await endOfferSession(req,db));
       if(flexible(env)){
         await forgetBrowser(req,env,rootHost);
         signedOut.headers.append('Set-Cookie',clearDevice);

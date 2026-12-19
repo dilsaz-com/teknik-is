@@ -378,6 +378,11 @@ test('Randevulu çekici teklifinde ilk kayıt, aynı takip numarası ve doğru �
   assert.equal((await one(db,'SELECT mode FROM transport_request_choices WHERE request_key=?',key)).mode,'free');
 });
 
+function checkOfferSms(message,ref){
+  assert.match(message.ticket,/^[a-f0-9]{48}$/);
+  assert.deepEqual(message,{kind:'offer',phone:'905000000000',reference:ref,ticket:message.ticket});
+}
+
 test('Her yayımlanan sürüm için yalnızca doğrulanmış talep sahibine bir teklif SMS’i gider',async()=>{
   const {admin,env,db,ref,id,messages,detail,mine,publish}=await setup();
   const data={id,revision:1,totalMinor:price,note,phone:'905000000001',reference:'654321',kind:'request'};
@@ -390,9 +395,11 @@ test('Her yayımlanan sürüm için yalnızca doğrulanmış talep sahibine bir 
   assert.ok(!Object.hasOwn((await mine()).offer,'smsState'));
   await admin('offer-publish',data,409);
   await syncOfferSms(env);
-  assert.deepEqual(messages,[{kind:'offer',phone:'905000000000',reference:ref}]);
+  assert.equal(messages.length,1);
+  checkOfferSms(messages[0],ref);
   const next=await publish(price+100);
-  assert.deepEqual(messages[1],messages[0]);
+  checkOfferSms(messages[1],ref);
+  assert.notEqual(messages[0].ticket,messages[1].ticket);
   assert.notEqual(offer.id,next.offerId);
   await admin('offer-withdraw',{...next,revision:(await detail()).revision});
   assert.equal(messages.length,2);
@@ -402,7 +409,7 @@ test('Her yayımlanan sürüm için yalnızca doğrulanmış talep sahibine bir 
 
 test('Teklif SMS sonucu belirsizse yeniden gönderilmez ve teklif satın alınabilir',async()=>{
   for(const outcome of ['unknown','unavailable','failed']){
-    const {env,admin,id,ref,detail,mine,customer}=await setup();
+    const {env,db,admin,id,ref,detail,mine,customer}=await setup();
     let attempts=0;
     if(outcome==='unavailable')delete env.PAYMENTS.sendReceipt;
     else env.PAYMENTS.sendReceipt=async()=>{
@@ -414,6 +421,7 @@ test('Teklif SMS sonucu belirsizse yeniden gönderilmez ve teklif satın alınab
     assert.equal(offer.smsState,outcome);
     await syncOfferSms(env);
     assert.equal(attempts,outcome==='unavailable'?0:1);
+    assert.equal((await one(db,'SELECT COUNT(*) n FROM ops_offer_links')).n,outcome==='unknown'?1:0);
     assert.equal((await detail()).offer.smsState,outcome);
     assert.equal((await mine()).ref,'RNX-'+ref);
     const opened=await customer('offer-start',accept({id,offerId:offer.id}));
@@ -428,7 +436,8 @@ test('Kesinti sonrası SMS kuyruğu yalnızca güncel ve henüz denenmemiş tekl
   const old=await enqueue();
   const current=await enqueue();
   await Promise.all([syncOfferSms(env),syncOfferSms(env)]);
-  assert.deepEqual(messages,[{kind:'offer',phone:'905000000000',reference:ref}]);
+  assert.equal(messages.length,1);
+  checkOfferSms(messages[0],ref);
   assert.equal((await one(db,'SELECT state FROM ops_offer_sms WHERE offer=?',old.id)).state,'skipped');
   assert.equal((await detail()).offer.smsState,'accepted');
   // Simulate a crash after the provider accepted but before the status was saved.
@@ -461,4 +470,195 @@ test('SMS bağlantısı yalnızca oturum sahibinin ilgili teklifini, yüz kayıt
   assert.equal(jobs[0].id,id);
   assert.equal(jobs[0].offer.status,'offered');
   assert.equal((await other('mine',target)).jobs.length,0);
+});
+
+async function offerPost(env,action,data={},cookie='',expected=200,origin=rootHost,host=rootHost){
+  const headers={'Content-Type':'application/json',Cookie:cookie};
+  if(origin)headers.Origin='https://'+origin;
+  const request=new Request('https://'+host+'/api/merkez/'+action,{method:'POST',headers,body:JSON.stringify(data)});
+  const response=await operations(request,site,env,routes);
+  const result=await response.json();
+  assert.ok([expected].flat().includes(response.status),action+' '+response.status+' '+(result.message||''));
+  assert.match(response.headers.get('Cache-Control'),/no-store/);
+  const setCookie=response.headers.get('Set-Cookie')||'';
+  return {result,status:response.status,setCookie,cookie:setCookie.split(';')[0]};
+}
+
+test('SMS önizlemesi bileti tüketmez, aynı biletle eşzamanlı iki girişten yalnızca biri başarılı olur',async()=>{
+  const {env,db,ref,id,messages,publish,detail,mine,admin}=await setup();
+  const {offerId}=await publish(price,1250);
+  const {ticket}=messages[0];
+  const worker=createWorker(new Map([...routes,[rootHost,{domain:rootHost}]]),new Set());
+  for(const method of ['HEAD','GET']){
+    const page=await worker.fetch(new Request('https://'+rootHost+'/teklif/?ticket='+ticket,{method}),env);
+    assert.equal(page.status,200);
+    assert.match(page.headers.get('Cache-Control'),/no-store/);
+    assert.match(page.headers.get('X-Robots-Tag'),/noindex/);
+    assert.equal(page.headers.get('Set-Cookie'),null);
+    const html=await page.text();
+    if(method==='HEAD')assert.equal(html,'');
+    else assert.match(html,/teklif/i);
+    assert.ok(!html.includes(ticket)&&!html.includes(note)&&!html.includes('RNX-'+ref));
+  }
+  for(const origin of [null,site.domain])await offerPost(env,'offer-link-open',{ticket},'',403,origin);
+  await offerPost(env,'offer-link-open',{ticket},'',403,site.domain,site.domain);
+  for(const invalid of [null,ref,'0'.repeat(48),ticket+'0'])await offerPost(env,'offer-link-open',{ticket:invalid},'',410);
+  const lookup=()=>one(db,'SELECT *,unixepoch() now FROM ops_offer_links WHERE offer=?',offerId);
+  const issued=await lookup();
+  assert.equal(issued.token_hash,await hash(ticket));
+  assert.ok(issued.expires-issued.now>=86390&&issued.expires-issued.now<=86400);
+  assert.ok(!JSON.stringify([issued,await detail(),await mine(),await admin('board')]).includes(ticket));
+  const race=await Promise.all([1,2].map(()=>offerPost(env,'offer-link-open',{ticket},'',[200,410])));
+  const [opened,rejected]=race.sort((a,b)=>a.status-b.status);
+  assert.equal(opened.status,200);
+  assert.equal(rejected.status,410);
+  assert.equal(rejected.setCookie,'');
+  const {cookie,setCookie}=opened;
+  assert.match(cookie,/^__Host-rnx-offer=[a-f0-9]{64}$/);
+  for(const attribute of ['HttpOnly','Secure','SameSite=Strict','Max-Age=1800','Path=/']){
+    assert.ok(setCookie.split('; ').includes(attribute));
+  }
+  assert.doesNotMatch(setCookie,/Domain=|__Host-rnx-account/i);
+  const session=await lookup();
+  assert.equal(session.token_hash,null);
+  assert.equal(session.session_hash,await hash(cookie.split('=')[1]));
+  assert.ok(session.session_expires-session.now>=1790&&session.session_expires-session.now<=1800);
+  const job={id,ref:'RNX-'+ref,serviceName:site.serviceName,region:site.regionName,verified:1,offer:(await mine()).offer};
+  assert.deepEqual(opened.result,{job});
+  await offerPost(env,'offer-link-open',{ticket},cookie,410);
+  const refresh=await offerPost(env,'offer-link-view',{},cookie);
+  assert.deepEqual(refresh.result,{job});
+  assert.equal(refresh.setCookie,'');
+  assert.equal((await lookup()).session_expires,session.session_expires);
+});
+
+test('Teklif oturumu yalnızca ilgili sürümün ödeme ve izleme işlemlerine izin verir',async()=>{
+  const {env,messages,publish,customer,other,calls,grants,mine}=await setup();
+  const offer=await publish(),data=accept(offer);
+  const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[0].ticket});
+  for(const action of ['mine','cards','profile','offer-start','offer-status','offer-decline','offer-cancel']){
+    await offerPost(env,action,data,cookie,401);
+  }
+  for(const action of ['offer-link-view','offer-link-start','offer-link-status']){
+    await offerPost(env,action,data,'',410);
+    await offerPost(env,action,data,cookie,403,site.domain);
+    await offerPost(env,action,{...data,id:offer.id+1},cookie,409);
+    await offerPost(env,action,{...data,offerId:offer.offerId+1},cookie,409);
+  }
+  for(const action of ['offer-link-cancel','offer-link-decline'])await offerPost(env,action,data,cookie,403);
+  await offerPost(env,'offer-link-start',{...data,accept:false},cookie,422);
+  await offerPost(env,'offer-link-start',{...data,totalMinor:price-1},cookie,422);
+  await other('offer-start',data,404);
+  assert.deepEqual((await other('mine')).jobs,[]);
+  assert.equal(calls.length,0);
+  assert.equal(grants.length,0);
+  assert.equal((await mine()).offer.id,offer.offerId);
+  const opened=await customer('offer-start',data);
+  assert.equal(opened.grant,'verified-owner-grant');
+  assert.equal(grants.length,1);
+});
+
+test('Süresi dolan bilet ve oturum kullanılamaz, normal hesap girişi etkilenmez',async()=>{
+  const {env,db,publish,messages,mine,customer,calls}=await setup();
+  const first=await publish();
+  await run(db,'UPDATE ops_offer_links SET expires=unixepoch()-1 WHERE offer=?',first.offerId);
+  await offerPost(env,'offer-link-open',{ticket:messages[0].ticket},'',410);
+  const next=await publish();
+  const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[1].ticket});
+  await run(db,'UPDATE ops_offer_links SET session_expires=unixepoch()-1 WHERE offer=?',next.offerId);
+  await offerPost(env,'offer-link-view',{},cookie,410);
+  await offerPost(env,'offer-link-start',accept(next),cookie,410);
+  await offerPost(env,'offer-link-open',{ticket:messages[1].ticket},'',410);
+  await syncOfferSms(env);
+  assert.equal((await one(db,'SELECT COUNT(*) n FROM ops_offer_links')).n,0);
+  assert.equal(calls.length,0);
+  assert.equal((await mine()).offer.id,next.offerId);
+  assert.equal((await customer('offer-start',accept(next))).state,'open');
+});
+
+test('Yeni fiyat ve geri çekme SMS yetkisini kaldırır, aktif teklif başka telefona aktarılamaz',async()=>{
+  const {env,db,id,publish,messages,admin,detail,calls}=await setup();
+  const open=(expected=200)=>offerPost(env,'offer-link-open',{ticket:messages.at(-1).ticket},'',expected);
+  await publish();
+  const first=messages[0].ticket;
+  await publish();
+  await offerPost(env,'offer-link-open',{ticket:first},'',410);
+  const old=await open();
+  const next=await publish(price+100);
+  await offerPost(env,'offer-link-start',accept(next,price+100),old.cookie,410);
+  const current=await open();
+  await admin('offer-withdraw',{...next,revision:(await detail()).revision});
+  await offerPost(env,'offer-link-view',{},current.cookie,410);
+  const withdrawn=await publish();
+  await admin('offer-withdraw',{...withdrawn,revision:(await detail()).revision});
+  await open(410);
+  await publish();
+  await assert.rejects(async()=>run(db,"UPDATE ops_jobs SET phone='905000000001' WHERE id=?",id),/Active offer/);
+  assert.equal(calls.length,0);
+});
+
+test('SMS üzerinden ödeme cüzdan ve iletişim verilerini paylaşmaz, 1.000 TL doğrulanınca tek kez işlenir',async()=>{
+  const {env,db,publish,messages,remote,grants,calls,count,mine,detail}=await setup();
+  const offer=await publish();
+  const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[0].ticket});
+  const status=async(expected=200)=>(await offerPost(env,'offer-link-status',{...offer,...paid},cookie,expected)).result;
+  const opened=await offerPost(env,'offer-link-start',accept(offer),cookie);
+  const terms=(await mine()).offer;
+  assert.deepEqual(opened.result,{state:'open',offer:terms,paymentId,url});
+  assert.equal(terms.status,'checkout');
+  assert.equal(calls[0].action,'card');
+  assert.equal(calls[0].totalMinor,price);
+  remote.state='pending';
+  assert.deepEqual(await status(),{state:'pending',offer:terms});
+  assert.equal(await count(),0);
+  for(const invalid of [{paidMinor:price},{paymentId:'bad'},{refundedMinor:1},{refundPendingMinor:1}]){
+    Object.assign(remote,paid,invalid);
+    await status(409);
+    assert.equal(await count(),0);
+  }
+  Object.assign(remote,paid);
+  assert.equal((await status()).state,'paid');
+  assert.equal((await status()).state,'paid');
+  const receipt=(await offerPost(env,'offer-link-view',{},cookie)).result.job;
+  assert.equal(receipt.offer.status,'paid');
+  assert.equal(receipt.offer.remainingMinor,price-100000);
+  assert.ok(!JSON.stringify(receipt).includes(paymentId));
+  assert.equal((await detail()).amount,price);
+  assert.equal(await count(),1);
+  assert.equal(grants.length,0);
+  assert.equal(calls.filter(c=>c.action==='card').length,1);
+  await run(db,"UPDATE ops_jobs SET phone='905000000001' WHERE id=?",offer.id);
+  await offerPost(env,'offer-link-view',{},cookie,410);
+});
+
+test('Hesap ve teklif oturumları birbirinden bağımsızdır, çıkışta teklif oturumu da kapanır',async()=>{
+  const {env,publish,messages}=await setup();
+  await publish();
+  const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[0].ticket});
+  const account='__Host-rnx-account='+'b'.repeat(64);
+  const both=account+'; '+cookie;
+  await offerPost(env,'offer-link-view',{},account,410);
+  assert.deepEqual((await offerPost(env,'mine',{},both)).result.jobs,[]);
+  await offerPost(env,'logout',{},both);
+  await offerPost(env,'offer-link-view',{},cookie,410);
+  await offerPost(env,'mine',{},account,401);
+});
+
+test('Hesaptan ödenen teklifin okunmamış SMS’i ve iade sürecindeki makbuz tekrar açılamaz',async()=>{
+  for(const redeemed of [false,true]){
+    const {env,publish,messages,customer,remote,admin}=await setup();
+    const offer=await publish();
+    const ticket=messages[0].ticket;
+    const session=redeemed?await offerPost(env,'offer-link-open',{ticket}):null;
+    await customer('offer-start',accept(offer));
+    Object.assign(remote,paid);
+    assert.equal((await customer('offer-status',offer)).state,'paid');
+    await offerPost(env,'offer-link-open',{ticket},'',410);
+    if(session){
+      assert.equal((await offerPost(env,'offer-link-view',{},session.cookie)).result.job.offer.status,'paid');
+      remote.refundPendingMinor=100000;
+      await admin('check-fee',{id:offer.id});
+      await offerPost(env,'offer-link-view',{},session.cookie,410);
+    }
+  }
 });

@@ -253,3 +253,18 @@ html:has(#offer-payment[open]){overflow:hidden}
   .desk #offer-payment .member-head{padding-top:calc(.42rem + env(safe-area-inset-top))}
   .desk #offer-payment .offer-actions button{flex:1 1 auto;padding:.65rem}
 }
+
+/* SMS ile açılan tek teklif */
+.desk[data-ticket=true] main{width:min(92vw,34rem);padding-block:clamp(1rem,4vw,2.4rem)}
+.desk[data-ticket=true] .desk-head{margin-bottom:1rem}
+.desk[data-ticket=true] h1{font-size:clamp(2.25rem,8vw,3rem)}
+.desk[data-ticket=true] h2{font-size:clamp(1.42rem,5vw,1.8rem);line-height:1.18}
+.desk .ticket-card>.row{font-size:.9rem;color:#446078;margin-bottom:.55rem}
+.desk .ticket-card>.row b{color:#115871;letter-spacing:.035em}
+.desk .ticket-card .customer-offer{margin-block:1rem}
+.desk .ticket-card .ticket-hint{font-size:.85rem;margin:.3rem 0 0}
+.desk .ticket-paid{background:#e5f6f0;color:#0d5649;border-top:4px solid #17816d;border-radius:.8rem;padding:1rem;margin:1rem 0}
+.desk .ticket-paid h3{margin:0;font-size:1.25rem}
+.desk .ticket-paid p{color:inherit}
+.desk .ticket-paid .row{font-variant-numeric:tabular-nums;border-top:1px solid #c1e0d5;padding-top:.55rem;margin-top:.55rem}
+.desk .ticket-fallback a{display:inline-flex;align-items:center;min-height:44px}

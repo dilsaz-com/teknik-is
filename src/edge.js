@@ -77,11 +77,11 @@ export function createWorker(routes, publicPaths) {
         if(host!==controlHost)return new Response(null,{status:404});
         return operations(request,site,env,routes);
       }
-      if(host===rootHost&&['/is-ortagi','/taleplerim'].includes(url.pathname)){
+      if(host===rootHost&&['/is-ortagi','/taleplerim','/teklif'].includes(url.pathname)){
         url.pathname+='/';return Response.redirect(url.href,308);
       }
       if(host===controlHost&&!publicPaths.has(url.pathname)||url.pathname.startsWith('/api/merkez/')||
-          host===rootHost&&['/is-ortagi/','/taleplerim/'].includes(url.pathname))
+          host===rootHost&&['/is-ortagi/','/taleplerim/','/teklif/'].includes(url.pathname))
         return operations(request,site,env,routes);
       if (!url.pathname.endsWith('/') && paths.includes(url.pathname + '/')) {
         url.pathname += '/';

@@ -1,11 +1,11 @@
-import {autoAssign,bad,num,one,rootHost,rows,run,serviceFeeMinor,string} from './ops-data.js';
+import {autoAssign,bad,hash,num,one,rootHost,rows,run,serviceFeeMinor,string} from './ops-data.js';
 import {flexible,linkPayment} from './service-options.js';
 
 const changed=()=>bad('Teklif değişti. Güncel teklifi görmek için talebi yenileyin.',409);
 const gatewayError=()=>bad('Ödeme durumu doğrulanamadı. Lütfen tekrar kontrol edin.',503);
 const validPayment=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
 const busy="status IN ('offered','checkout')";
-const forJob=`SELECT o.*,j.phone,j.site,j.service,j.address FROM ops_offers o JOIN ops_jobs j ON j.id=o.job`;
+const forJob=`SELECT o.*,j.phone,j.site,j.service,j.address,j.ref,j.region FROM ops_offers o JOIN ops_jobs j ON j.id=o.job`;
 const projection=admin=>`json_object('id',id,'status',status,'totalMinor',total_minor,'note',note,'created',created
   ${admin?",'commissionBps',commission_bps,'smsState',(SELECT state FROM ops_offer_sms WHERE offer=ops_offers.id)":""})`;
 
@@ -18,6 +18,53 @@ export function terms(offer){
 }
 const view=o=>terms({id:o.id,status:o.status,totalMinor:o.total_minor,note:o.note,created:o.created});
 const result=(o,state=o.status)=>({state,offer:view(o)});
+const randomHex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
+const offerCookie='__Host-rnx-offer';
+const sessionLifetime=1800;
+const sessionToken=req=>req.headers.get('cookie')?.match(/(?:^|;\s*)__Host-rnx-offer=([a-f0-9]{64})(?:;|$)/)?.[1];
+const offerCookieFor=(token,seconds)=>offerCookie+'='+token+'; Path=/; Max-Age='+seconds+'; HttpOnly; Secure; SameSite=Strict';
+const invalidLink=()=>bad('Bağlantı geçersiz, kullanılmış veya süresi dolmuş. Güncel teklifi Taleplerim’den kontrol edebilirsiniz.',410);
+
+export async function endOfferSession(req,db){
+  const token=sessionToken(req);
+  if(token)await run(db,'DELETE FROM ops_offer_links WHERE session_hash=?',await hash(token));
+  return offerCookieFor('',0);
+}
+
+// These endpoints never look up a full account or trust a caller-supplied
+// phone, tracking number, job or price as authorization.
+export async function offerLink(req,env,routes,action,d){
+  const db=env.METRICS_DB,opening=action==='offer-link-open';
+  const token=opening?randomHex(32):sessionToken(req);
+  if(!token)invalidLink();
+  const digest=await hash(token);
+  if(opening){
+    if(typeof d.ticket!=='string'||!/^[a-f0-9]{48}$/.test(d.ticket))invalidLink();
+    const claimed=await one(db,`UPDATE ops_offer_links SET token_hash=NULL,session_hash=?,session_expires=unixepoch()+?
+      WHERE token_hash=? AND expires>unixepoch() AND session_hash IS NULL
+      AND EXISTS(SELECT 1 FROM ops_offers o JOIN ops_jobs j ON j.id=o.job
+        WHERE o.id=ops_offer_links.offer AND o.status IN ('offered','checkout') AND j.verified=1
+        AND j.method='quote' AND j.stage IN ('yeni','arandi'))
+      RETURNING offer`,digest,sessionLifetime,await hash(d.ticket));
+    if(!claimed)invalidLink();
+  }
+  const o=await one(db,forJob+` JOIN ops_offer_links l ON l.offer=o.id
+    WHERE l.session_hash=? AND l.session_expires>unixepoch() AND j.verified=1
+      AND j.stage NOT IN ('iptal','arsiv') AND o.status IN ('offered','checkout','paid')
+      AND NOT EXISTS(SELECT 1 FROM ops_service_fees f WHERE f.source_key=j.source_key
+        AND (f.refunded_minor>0 OR f.pending_minor>0))`,digest);
+  if(!o)invalidLink();
+  if(opening||action==='offer-link-view'){
+    if(!opening&&((d.id!=null&&d.id!==o.job)||(d.offerId!=null&&d.offerId!==o.id)))changed();
+    const job={id:o.job,ref:'RNX-'+o.ref,serviceName:routes.get(o.site)?.serviceName||'RNX Yardım',
+      region:o.region,verified:1,offer:view(o)};
+    return {body:{job},cookie:opening?offerCookieFor(token,sessionLifetime):null};
+  }
+  if(d.id!==o.job||d.offerId!==o.id)changed();
+  const op=action==='offer-link-start'?'offer-start':action==='offer-link-status'?'offer-status':null;
+  if(!op)bad('Bu işlem için Taleplerim üzerinden giriş yapın.',403);
+  return {body:await customerOffer(env,o.phone,op,d,true)};
+}
 
 // The SMS provider has no idempotency key. Claim once, even if the scheduled
 // worker wakes up during publication. An ambiguous send is never replayed.
@@ -38,9 +85,21 @@ async function notifyOffer(env,id){
   if(job&&/^905\d{9}$/.test(job.phone)&&/^[1-9]\d{5}$/.test(job.ref)){
     state='unknown';
     try{
-      const sent=await env.PAYMENTS.sendReceipt({kind:'offer',phone:job.phone,reference:job.ref});
-      if(sent===true)state='accepted';
-      if(sent===false)state='failed';
+      const ticket=randomHex(24);
+      const issued=await one(db,`INSERT INTO ops_offer_links(offer,token_hash,expires)
+        SELECT o.id,?,unixepoch()+86400 FROM ops_offers o JOIN ops_jobs j ON j.id=o.job
+        WHERE o.id=? AND o.status='offered' AND j.phone=? AND j.ref=? AND j.verified=1
+          AND j.method='quote' AND j.stage IN ('yeni','arandi')
+        RETURNING offer`,await hash(ticket),id,job.phone,job.ref);
+      if(!issued)state='skipped';
+      else{
+        const sent=await env.PAYMENTS.sendReceipt({kind:'offer',phone:job.phone,reference:job.ref,ticket});
+        if(sent===true)state='accepted';
+        if(sent===false){
+          state='failed';
+          await run(db,'DELETE FROM ops_offer_links WHERE offer=?',id);
+        }
+      }
     }catch{/* Provider may have accepted the message before the timeout. */}
   }
   await run(db,"UPDATE ops_offer_sms SET state=? WHERE offer=? AND state='sending'",state,id);
@@ -49,6 +108,7 @@ async function notifyOffer(env,id){
 
 export async function syncOfferSms(env){
   const db=env.METRICS_DB;
+  await run(db,'DELETE FROM ops_offer_links WHERE coalesce(session_expires,expires)<=unixepoch()');
   const queue=await rows(db,`SELECT offer,state FROM ops_offer_sms WHERE state IN ('pending','sending')
     AND (attempted IS NULL OR attempted<unixepoch()-300) ORDER BY offer LIMIT 5`);
   for(const item of queue){
@@ -100,7 +160,7 @@ export async function checkManualUpdate(db,j,d){
     bad('Aktif teklifi önce geri çekin. Başlatılan ödeme sonuçlanmadan talebi değiştiremezsiniz.',409);
 }
 
-async function reconcile(env,o,action){
+async function reconcile(env,o,action,linkOnly=false){
   const db=env.METRICS_DB;
   if(o.status!=='checkout')return result(o);
   const origin='https://'+o.site;
@@ -130,8 +190,11 @@ async function reconcile(env,o,action){
   if(action==='card'&&state==='open'||response.state==='pending'&&payment.url){
     const {paymentId,url}=payment;
     if(!validPayment(paymentId)||url!=='https://payment.rnxyardim.com/pay/'+paymentId)gatewayError();
-    if(state==='pending')return {...response,paymentId,url};
+    if(state==='pending')return linkOnly?response:{...response,paymentId,url};
     await linkPayment(env,o.phone,paymentId,origin);
+    // A link can start a one-off card payment, but cannot read contact
+    // details, access stored cards or obtain a wallet grant.
+    if(linkOnly)return {...response,paymentId,url};
     Object.assign(response,{url,paymentId,phone:'0'+o.phone.slice(-10),address:(o.address||'').slice(0,400)});
     if(env.PAYMENTS.wallet){
       try{
@@ -143,7 +206,7 @@ async function reconcile(env,o,action){
   return response;
 }
 
-export async function customerOffer(env,phone,action,d){
+export async function customerOffer(env,phone,action,d,linkOnly=false){
   const db=env.METRICS_DB,id=num(d.id),offerId=num(d.offerId);
   const latest=()=>one(db,forJob+` WHERE j.id=? AND j.verified=1 AND j.phone=? AND j.stage!='arsiv'
     ORDER BY o.id DESC LIMIT 1`,id,phone);
@@ -166,10 +229,10 @@ export async function customerOffer(env,phone,action,d){
       o=await latest();
     }
     if(!o||o.id!==offerId||!['checkout','paid'].includes(o.status))changed();
-    return reconcile(env,o,'card');
+    return reconcile(env,o,'card',linkOnly);
   }
   if(action==='offer-cancel'&&!['checkout','paid','cancelled'].includes(o.status))changed();
-  return reconcile(env,o,action==='offer-cancel'?'cancel':'status');
+  return reconcile(env,o,action==='offer-cancel'?'cancel':'status',linkOnly);
 }
 
 // Notification is a wake-up signal only. A redirect or client-provided
