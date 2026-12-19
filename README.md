@@ -206,7 +206,14 @@ Yol ve adres verisini güncellemek için `osmium` Python paketiyle `python3 scri
 
 Konumdan adres bulmak için kullanılan mahalle, ilçe ve il sınırları ile adlandırılmış yolları aynı kaynaktan `python3 scripts/build-locations.py mediterranean.osm.pbf` komutuyla güncelleyin. Tarayıcı konum seçildikten sonra ilgili bölgenin dosyasını yükler. Yol adları yakınlık bilgisi verir. Rota hesabı ve ekibe iletilen harita bağlantısı kullanıcının seçtiği noktayı esas alır.
 
-Çekici ve yol yardım tekliflerinde müşteri iki konumu seçip telefonunu girerek güzergâh fiyatını görür. Sabit ücretli güzergâhlarda hizmet sonunda tam tutar veya kartla peşin ödemede %5 indirim geçerlidir. Tarife dışındaki güzergâhlar geri arama talebi olarak kaydedilir. Yönetim paneli tahsil edilen veya hizmet sonunda alınacak tutarı gösterir.
+### Talep öncesi servis ücreti
+
+`RNX_SERVICE_FEE=1` iken her yeni teklif, iletişim, geri arama ve taşıma işi için 1.000 TL kart ödemesi gerekir. Fiyat görüntülemek, iş ortağı başvurusu yapmak ve mevcut işi takip etmek ücret doğurmaz. Servis ücreti toplamdan düşülür. Örneğin 1.800 TL taşıma işinde kalan 800 TL olur. Bedel henüz belirlenmemişse müşteri en az 1.000 TL ödeyeceğini görür. Önceki tekliflerdeki kart indirimi ve iş sonunda tamamını ödeme seçeneği yeni işlere uygulanmaz.
+
+1. RNX Payment tarafında 0018–0021 geçişlerini uygulayın ve ödeme Worker’ını güncelleyin. Ardından bu projedeki D1 veritabanına `0014-service-tow.sql`, `0015-service-inquiries.sql` ve `0016-service-operations.sql` dosyalarını uygulayın.
+2. `PAYMENTS`, SMS ve e-posta ayarları hazırken yeni sürümü `RNX_SERVICE_FEE=1` ile açın. Tarayıcı durum bildirimleri tek başına iş oluşturamaz. RNX Payment aynı işi özel hizmet bağlantısı üzerinden doğrular. Kart kaydına ayrıca onay veren müşteri `/taleplerim/` üzerinden kartlarını yönetir.
+3. Ödeme sonucu belirsiz kaldığında yeni çekim başlatmayın. Önce RNX Payment’ta sağlayıcı durumunu kontrol edin. Ödeme onayı sayfa kapalıyken gelse de sunucular talebi tamamlayabilir. İş iptali için tam iadenin doğrulanması gerekir. Yönetim panelinde iş bedeli, servis ücreti ve kalan tutar ayrı görünür.
+4. Geri dönüşte yeni taleplerde ücret aşamasını kapatmak için `RNX_SERVICE_FEE` değerini `0` yapın. Başlamış işlemler için ödeme bağlantısını, zamanlanmış kontrolleri ve tabloları koruyun.
 
 Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını taşıma D1 veritabanına uygulayın. `PAYMENTS` hizmet bağlantısı `rainix-payment` Worker’ının `TowPayments` giriş noktasını kullanır. Ödeme projesinin taşıma şemasını ve giriş noktasını önce yayımlayın.
 
@@ -220,7 +227,7 @@ Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını ta�
 {"enabled":true,"mode":"on_delivery","services":["cekici","yol-yardim","motosiklet-yol-yardim","motosiklet-yardim"]}
 ```
 
-1. Müşteri sabit fiyatlı taşıma teklifine 490 TL’lik sigorta seçeneğini ekler. Taşıma için kart veya hizmet sonunda ödeme tercihinde yalnız taşıma tutarı tahsil edilir. Sigorta seçimi teminat başlatmaz.
+1. Müşteri sabit fiyatlı taşıma teklifine 490 TL’lik sigorta seçeneğini ekler. Eski ücret modelinde taşıma için kart veya hizmet sonunda ödeme tercihinde yalnız taşıma tutarı tahsil edilir. Sigorta seçimi teminat başlatmaz.
 2. RNX [taşıma panelinde](https://cekici.rnxyardim.com/admin/tasima/) ilgili takip numarasının **Sigorta siparişi** bölümünü açar. Sigortacı, onaylı koşullar, teminat sınırları, istisnalar ve aydınlatma bağlantısı girilir. Bu aşamaya kadar sipariş beklemededir. Müşteriye koşulların hazır olduğunu RNX bildirir.
 3. Müşteri doğrulanmış numarasıyla [Taleplerim](https://rnxyardim.com/taleplerim/) sayfasında teklifin güncel sürümünü inceler. Satın almak isterse araç sahibinin kimlik numarasını girip koşulları onaylar. Kimlik numarası yalnız bu aşamada alınır, şifrelenir ve yöneticiye ayrı işlemle gösterilir. Poliçe teslimine kadar müşteri sigorta kısmını iptal edebilir.
 4. RNX, taşıma başlamadan poliçenin sigortacı tarafından düzenlenmesini ve müşteriye teslimini sağlar. Panelde teslimi teyit etmek kimlik kaydını siler. İptal de kaydı siler. Teslimi tamamlanmamış kimlik kaydına erişim yedi gün sonunda kapanır. Saatlik görev süresi dolmuş kayıtları temizler.

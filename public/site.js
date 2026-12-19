@@ -66,6 +66,8 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
   const button = inquiry.querySelector('button[type=submit]');
   if (button.disabled) return;
   const result = inquiry.querySelector('.form-result');
+  const fee=!!inquiry.querySelector('[data-service-fee]');
+  if(fee&&!window.rnxInquiryPayment){result.textContent='Ödeme ekranı yüklenmedi. Sayfayı yenileyin.';return;}
   const pickup = inquiry.elements.namedItem('pickupCoords');
   if (inquiry.querySelector(':is([data-quote-location],[data-service-location])[aria-busy="true"]')) {
     result.textContent='Seçtiğiniz konumun adresi belirleniyor. Adres göründüğünde tekrar gönderin.';
@@ -87,7 +89,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     result.textContent='Geçerli bir telefon numarası girin.';
     phoneField.focus();return;
   }
-  if((assistant||pickup)&&!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(phone.replace(/[ ().-]/g,''))){
+  if((assistant||pickup||fee)&&!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(phone.replace(/[ ().-]/g,''))){
     result.textContent=assistant?'RNX-Yardım-Agent yanıtı için cep telefonunuzu girin veya ön değerlendirme seçimini kaldırın.':'SMS doğrulaması için cep telefonunuzu girin.';
     phoneField.focus();return;
   }
@@ -102,7 +104,11 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     body.set('upload',inquiry.dataset.upload);
   }
   button.disabled = true;
-  result.textContent = pickup ? 'Telefon kontrol ediliyor…' : '';
+  result.textContent = pickup||fee ? 'Telefon kontrol ediliyor…' : '';
+  if(fee){
+    inquiry.dataset.inquiryKey ||= crypto.randomUUID();
+    body.set('inquiryKey',inquiry.dataset.inquiryKey);
+  }
   async function send(proof) {
     if (proof) {
       body.set('smsChallenge',proof.smsChallenge);
@@ -118,8 +124,12 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     return data;
   }
   try {
-    const data = pickup ? await window.rainixVerifyPhone(phone,'teklif',send) : await send();
+    const data = pickup||fee ? await window.rainixVerifyPhone(phone,'teklif',send) : await send();
     if (!data) {result.textContent='';return;}
+    if(fee){
+      await window.rnxInquiryPayment(inquiry.dataset.inquiryKey,data,attachment);
+      return;
+    }
     result.textContent = data.message;
     if (data.ok) {
       if(/^RNX-[1-9]\d{5}$/.test(data.reference)&&data.message.includes('Takip no: '+data.reference)){
@@ -262,7 +272,7 @@ if(inquiry){
       sessionStorage.setItem(key,JSON.stringify(draft));expire=setTimeout(remove,1800000);
     }catch{notice.hidden=true;}
   });
-  inquiry.addEventListener('reset',()=>{remove();showAttachment();});
+  inquiry.addEventListener('reset',()=>{remove();showAttachment();delete inquiry.dataset.inquiryKey;});
   clear.onclick=()=>{inquiry.reset();field('name').focus();};
   if(incoming.get('ara')==='1'){
     field('callback').checked=true;
@@ -308,8 +318,9 @@ if(reviewBox)new IntersectionObserver(([entry],obs)=>{
   }).catch(()=>{});
 },{rootMargin:'300px'}).observe(reviewBox.parentElement);
 window.rnxOrder=r=>{
-  if(!r.conversion||!r.finalMinor)return;
-  window.rainixGoogleEvent?.('purchase',{transaction_id:String(r.reference).replace(/^RNX-/, ''),currency:'TRY',value:r.finalMinor/100},r.conversion);
+  const paid=r.paidMinor??r.finalMinor;
+  if(!r.conversion||!paid)return;
+  window.rainixGoogleEvent?.('purchase',{transaction_id:String(r.reference).replace(/^RNX-/, ''),currency:'TRY',value:paid/100},r.conversion);
 };
 if(window.rainixLocalMetrics&&window.PerformanceObserver){
   const values={};let cls=0,start=0,last=0;

@@ -15,13 +15,13 @@
     status.toggleAttribute('data-error',error);
   }
 
-  window.rainixVerifyPhone=async(phone,purpose,submit)=>{
+  window.rainixVerifyPhone=async(phone,purpose,submit,fresh=false)=>{
     const compact=phone.replace(/[ ().-]/g,'');
     if(!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(compact)){
       throw Error('Türkiye’deki cep telefonu numaranızı 05xx xxx xx xx biçiminde girin.');
     }
     if(dialog.open)return null;
-    const key=purpose+':'+compact.slice(-10);
+    const key=purpose+':'+compact.slice(-10)+(fresh?':fresh':'');
     let sending=false,checking=false,closed=false;
     let challenge=recent.get(key);
     if(challenge?.expires<=Date.now())challenge=null;
@@ -38,7 +38,7 @@
     async function requestCode(checkOnly=false){
       try{
         const r=await fetch('/api/tasima/sms',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({phone,purpose,checkOnly})});
+          body:JSON.stringify({phone,purpose,checkOnly,...(fresh?{fresh:true}:{})})});
         const data=await r.json();
         if(r.ok&&data.verified===true)return {verified:true};
         if(r.ok&&checkOnly)return {message:'Son gelen SMS kodunu kullanabilirsiniz.'};
@@ -52,9 +52,9 @@
       }
     }
     const initial=await requestCode(Boolean(challenge));
-    if(initial.verified){recent.delete(key);return submit();}
+    if(initial.verified){recent.delete(key);return submit(fresh?{fresh:true}:undefined);}
     phoneLabel.textContent=phone;
-    confirm.textContent=purpose==='odeme'?'Doğrula ve ödemeye geç':purpose==='basvuru'?'Doğrula ve başvur':'Doğrula ve talebi gönder';
+    confirm.textContent=fresh?'Doğrula ve kartları göster':(purpose==='odeme'||purpose==='teklif'&&document.querySelector('[data-service-fee]'))?'Doğrula ve ödemeye geç':purpose==='basvuru'?'Doğrula ve başvur':'Doğrula ve talebi gönder';
     input.value='';
     inform(initial.message,initial.error);
     return new Promise((resolve,reject)=>{
@@ -77,7 +77,7 @@
         sending=false;
         if(reply.verified){
           checking=true;update();recent.delete(key);
-          try{finish(await submit());}catch(error){finish(null,error);}
+          try{finish(await submit(fresh?{fresh:true}:undefined));}catch(error){finish(null,error);}
           return;
         }
         if(!reply.error)input.value='';
@@ -89,7 +89,7 @@
         if(!challenge||checking||sending)return;
         checking=true;update();inform('Kod doğrulanıyor…');
         try{
-          const response=await submit({smsChallenge:challenge.id,smsCode:input.value});
+          const response=await submit({smsChallenge:challenge.id,smsCode:input.value,...(fresh?{fresh:true}:{})});
           recent.delete(key);
           finish(response);
         }catch(error){

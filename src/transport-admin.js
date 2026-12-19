@@ -7,6 +7,23 @@ import {publicReference} from './tracking.js';
 import {partnerList,partnerUpdate} from './partners.js';
 
 const path='/admin/tasima/';
+const moneyMinor=n=>(n/100).toLocaleString('tr-TR')+' TL';
+function paidSummary(r){
+  if(!r.fee_minor)return r.method?moneyMinor(r.final_minor)+' · '+(r.method==='paid'?'Kartla ödendi':'Hizmet sonunda tahsil edilecek'):
+    r.price===null?'Fiyat için geri arayın':moneyMinor(r.price*100);
+  const lines=['Kartla alınan servis ücreti '+moneyMinor(r.fee_minor)];
+  if(r.refunded_minor)lines.push('İade edilen '+moneyMinor(r.refunded_minor));
+  if(r.pending_minor)lines.push('İade bekliyor '+moneyMinor(r.pending_minor));
+  const total=r.amount??r.final_minor;
+  if(total===null)lines.push('Fiyat için geri arayın');
+  else{
+    lines.push('Toplam '+moneyMinor(total));
+    if(!r.refunded_minor&&!r.pending_minor&&r.stage!=='iptal')
+      lines.push(r.collected?'Tamamı ödendi':'Kalan '+moneyMinor(total-r.fee_minor));
+  }
+  return lines.join('<br>');
+}
+
 export async function transportAdmin(request,env) {
   const url=new URL(request.url), headers={...adminHeaders,'Referrer-Policy':'same-origin','Content-Type':'text/html; charset=utf-8'};
   const respond=(body,status=200,extra={})=>new Response(request.method==='HEAD'?null:body,{status,headers:{...headers,...extra}});
@@ -38,23 +55,25 @@ export async function transportAdmin(request,env) {
   const tariff=await db.prepare(tariffSql).first();
   const before=Number(url.searchParams.get('once'))||Number.MAX_SAFE_INTEGER;
   const {results}=await db.prepare(`SELECT r.*,e.email,o.method,o.final_minor,t.code,t.sms_state,i.premium_minor,i.provider,i.issued_at,
-      i.owner_cipher IS NOT NULL id_available,j.stage,p.premium_minor policy_amount,p.terms_version policy_terms,
+      i.owner_cipher IS NOT NULL id_available,j.stage,j.amount,j.collected,f.fee_minor,sf.refunded_minor,sf.pending_minor,p.premium_minor policy_amount,p.terms_version policy_terms,
       p.accepted_at policy_accepted,p.issued_at policy_issued,p.collected_at policy_collected,p.cancelled_at policy_cancelled
     FROM transport_requests r LEFT JOIN transport_orders o ON r.request_key=o.request_key
     LEFT JOIN request_emails e ON e.request_key='tow:'||r.request_key
     LEFT JOIN transport_insurance i ON i.request_key=r.request_key LEFT JOIN rnx_tracking t ON t.subject='tow:'||r.id
     LEFT JOIN transport_policy_orders p ON p.request_key=r.request_key
-    LEFT JOIN ops_jobs j ON j.source_key='tow:'||r.id WHERE r.id<? ORDER BY r.id DESC LIMIT 31`).bind(before).all();
+    LEFT JOIN transport_fee_orders f ON f.request_key=r.request_key
+    LEFT JOIN ops_jobs j ON j.source_key='tow:'||r.id
+    LEFT JOIN ops_service_fees sf ON sf.source_key=j.source_key WHERE r.id<? ORDER BY r.id DESC LIMIT 31`).bind(before).all();
   const fields=(key,value,max)=>'<input type="number" name="'+key+'" value="'+value+'" min="1" max="'+max+'" step="1" required>';
   const place=(label,y,x)=>'<a rel="noreferrer" href="https://www.openstreetmap.org/?mlat='+y+'&amp;mlon='+x+'#map=17/'+y+'/'+x+'">'+escape(label)+'</a>';
   return respond(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RNX Yardım · Taşıma tarifesi ve talepler</title><link rel="stylesheet" href="/admin.css"></head><body><main>
     <p><a href="/admin/">Kullanım raporu</a> · <a href="?basvurular=1">Çekici başvuruları</a></p><h1>Araç taşıma tarifesi</h1>
-    <p>Bu tarife tüm çekici ve yol yardım sitelerinde araç taşımasına uygulanır. Her dilimin üst kilometre sınırı fiyata dahildir.</p>
+    <p>Bu tarife tüm çekici ve yol yardım sitelerinde araç taşımasına uygulanır. Her dilimin üst kilometre sınırı fiyata dahildir.${env.RNX_SERVICE_FEE==='1'?' Servis ücreti toplamdan düşülür. En düşük taşıma bedeli 1.000 TL’dir.':''}</p>
     ${url.searchParams.get('kaydedildi')==='1'?'<p role="status">Tarife kaydedildi.</p>':''}
     <form action="${path}" method="post"><input type="hidden" name="revision" value="${tariff.revision}">
     ${[['first','Birinci'],['second','İkinci']].map(([key,title])=>`<fieldset><legend>${title} dilim</legend><label>Son kilometre${fields(key+'_km',tariff[key+'_km'],5000)}</label><label>Fiyat (TL)${fields(key+'_price',tariff[key+'_price'],10000000)}</label></fieldset>`).join('')}
     <button>Tarifeyi kaydet</button></form><h2>Taşıma talepleri</h2>
     <div class="table-wrap"><table><thead><tr><th>Talep</th><th>Site / zaman (Türkiye)</th><th>Telefon</th><th>E-posta</th><th>Alış</th><th>Bırakış</th><th>Mesafe</th><th>Toplam</th><th>Sigorta</th></tr></thead><tbody>
-    ${results.slice(0,30).map(r=>`<tr><th>${publicReference(r.code)||'—'}</th><td>${escape(r.site)}<br>${new Date(r.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})}</td><td><a href="tel:${escape(r.phone.replace(/[^+\d]/g,''))}">${escape(r.phone)}</a></td><td><bdi>${escape(r.email||"—")}</bdi></td><td>${place(r.pickup,r.pickup_lat,r.pickup_lng)}</td><td>${place(r.dropoff,r.dropoff_lat,r.dropoff_lng)}</td><td>${r.metres===null?'Temsilci teyidi':(r.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:4})+' km'}</td><td>${r.method?(r.final_minor/100).toLocaleString('tr-TR')+' TL · '+(r.method==='paid'?'Kartla ödendi':'Hizmet sonunda tahsil edilecek'):r.price===null?'Fiyat için geri arayın':r.price.toLocaleString('tr-TR')+' TL'}</td><td>${r.policy_amount?policyCell(r):insuranceCell(r)}</td></tr>`).join('')||'<tr><td colspan="9">Henüz taşıma talebi yok.</td></tr>'}
+    ${results.slice(0,30).map(r=>`<tr><th>${publicReference(r.code)||'—'}</th><td>${escape(r.site)}<br>${new Date(r.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})}</td><td><a href="tel:${escape(r.phone.replace(/[^+\d]/g,''))}">${escape(r.phone)}</a></td><td><bdi>${escape(r.email||"—")}</bdi></td><td>${place(r.pickup,r.pickup_lat,r.pickup_lng)}</td><td>${place(r.dropoff,r.dropoff_lat,r.dropoff_lng)}</td><td>${r.metres===null?'Temsilci teyidi':(r.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:4})+' km'}</td><td>${paidSummary(r)}</td><td>${r.policy_amount?policyCell(r):insuranceCell(r)}</td></tr>`).join('')||'<tr><td colspan="9">Henüz taşıma talebi yok.</td></tr>'}
     </tbody></table></div>${results.length>30?'<a href="?once='+results[29].id+'">Önceki talepler</a>':''}</main></body></html>`);
 }

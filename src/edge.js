@@ -1,14 +1,14 @@
-import {transportApi,transportPath} from './transport.js';
+import {limitedBody,transportApi,transportPath} from './transport.js';
 import {operations} from './operations.js';
 import {syncMemberships} from './membership.js';
-import {controlHost,rootHost} from './ops-data.js';
+import {controlHost,rootHost,syncServiceRefunds} from './ops-data.js';
 import {eraseExpired} from './transport-insurance.js';
 import {closeExpiredCheckouts} from './transport-order.js';
 import {transportAdmin} from './transport-admin.js';
 import {adminReport,countEvent,counterPrefix} from './counters.js';
 import {configPath, googleConfigScript} from './measurement.js';
 import {domainRedirect, sharedDestination} from './redirects.js';
-import {applyMailState, campaignSource, isLeadPage, submitLead} from './leads.js';
+import {finalizePaidService, syncServiceInquiries, applyMailState, campaignSource, isLeadPage, submitLead} from './leads.js';
 
 // routes and publicPaths are compiled from the validated publication catalog and public directory.
 export function createWorker(routes, publicPaths) {
@@ -21,6 +21,8 @@ export function createWorker(routes, publicPaths) {
     async scheduled(_event,env){
       if(!env.METRICS_DB)return;
       await eraseExpired(env.METRICS_DB);
+      if(env.PAYMENTS?.service)await syncServiceInquiries(env,routes).catch(()=>console.error('Service confirmation pending'));
+      if(env.PAYMENTS?.feeStatus)await syncServiceRefunds(env).catch(()=>console.error('Refund sync pending'));
       if(env.PAYMENTS)await closeExpiredCheckouts(env);
       if(env.PAYMENTS?.membership)await syncMemberships(env);
     },
@@ -44,6 +46,21 @@ export function createWorker(routes, publicPaths) {
       if (url.protocol !== 'https:' || host !== site.domain) {
         const {status,location} = domainRedirect(host,site.domain,request.method,url.pathname + url.search,paths);
         return Response.redirect(location,status);
+      }
+      // Notification only wakes reconciliation. The server retrieves the fee
+      // through a private service binding before releasing the stored request.
+      if(url.pathname==='/api/servis/teyit'){
+        if(!site.serviceId||request.method!=='POST'||request.headers.get('Origin')!==url.origin||
+          request.headers.get('Content-Type')!=='application/json'||!env.PAYMENTS?.service||
+          Number(request.headers.get('Content-Length'))>100)return new Response(null,{status:403});
+        const ip=request.headers.get('CF-Connecting-IP')||'internal';
+        if(env.EVENT_LIMIT&&!(await env.EVENT_LIMIT.limit({key:'fee-sync:'+ip})).success)return new Response(null,{status:429});
+        let confirmed=false;
+        try{
+          const raw=await limitedBody(request,100);
+          if(raw)confirmed=await finalizePaidService(env,site,JSON.parse(raw).key);
+        }catch{}
+        return Response.json({confirmed},{status:confirmed?200:409,headers:{'Cache-Control':'no-store'}});
       }
       if(url.pathname==='/seo-report.json'){
         if(host!==controlHost)return new Response(null,{status:404});

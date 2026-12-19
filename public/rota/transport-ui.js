@@ -294,19 +294,40 @@
   frame.before(hideBank);check.after(resumeBank);
   const edit=el('[data-edit-trip]'),cancel=el('[data-cancel-trip]'),confirmCancel=el('[data-confirm-cancel]');
   const controls=el('[data-trip-controls]'),lockNote=el('[data-payment-lock]'),receipt=el('[data-trip-complete]');
+  const walletVerify=document.createElement('button');
+  walletVerify.type='button';walletVerify.className='bank-control';walletVerify.hidden=true;
+  walletVerify.textContent='Kayıtlı kartlarım için SMS ile doğrula';
+  frame.before(walletVerify);
+  const deposit=document.createElement('section');
+  deposit.className='trip-deposit';deposit.hidden=true;
+  deposit.setAttribute('aria-label','Servis ücreti ve kalan ödeme');
+  lockNote.after(deposit);
   const insurance=document.createElement('div');
   insurance.className='trip-insurance';insurance.hidden=true;
-  lockNote.after(insurance);
+  deposit.after(insurance);
   const policyReceipt=document.createElement('p');
   policyReceipt.className='insurance-receipt';policyReceipt.hidden=true;
   receipt.querySelector('.trip-total').after(policyReceipt);
 
   function paymentTotals(base,premium=0){
+    if(offer.serviceFeeMinor){
+      const fee=amount(offer.serviceFeeMinor/100);
+      const remaining=base===null?null:base*100+premium-offer.serviceFeeMinor;
+      deposit.hidden=false;
+      deposit.innerHTML=`
+        <div><b>Şimdi kartla ödenecek servis ücreti</b><strong>${fee}</strong></div>
+        <div><span>Hizmet sonunda kalan</span><b>${remaining===null?'Fiyat belirlenince':amount(remaining/100)}</b></div>
+        <p>${base===null?'Taşıma bedelini temsilcimiz belirler. En düşük toplam '+fee+'’dir. ':''}Servis ücreti toplamdan düşülür. Talebiniz ödeme onaylanınca iletilir.</p>`;
+      el('[data-card-total]').textContent=fee;
+      card.querySelector('small').textContent='Servis ücreti bu iş için bir kez alınır.';
+      return;
+    }
     el('[data-card-total]').textContent=amount((base*95+premium)/100);
     el('[data-later-total]').textContent=amount(base+premium/100);
     card.querySelector('small').textContent=premium?'Taşıma ücretinde %5 indirim':'%5 indirimli';
   }
   function clearInsurance(){
+    deposit.hidden=true;deposit.replaceChildren();
     const id=insurance.querySelector('[data-owner-id]');
     if(id)id.value='';
     insurance.querySelector('dialog[open]')?.close();
@@ -340,7 +361,7 @@
     if(saved){
       insurance.innerHTML=`
         <p class="insurance-breakdown"><b>Taşıma sigortası talebi</b><strong>+${fee}</strong></p>
-        <p class="policy-order-note">Aşağıdaki ödeme seçenekleri yalnızca taşıma ücretini kapsar. Sigorta koşullarını siparişten sonra Taleplerim’de onaylar, sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</p>`;
+        <p class="policy-order-note">Bu ödeme yalnızca taşıma ücretini kapsar. Sigorta koşullarını siparişten sonra Taleplerim’de onaylar, sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</p>`;
       return;
     }
     insurance.innerHTML=`
@@ -355,11 +376,11 @@
         <table aria-label="Ödeme şekline göre taşıma ücreti ve sigorta dahil toplam">
           <thead><tr><th scope="col">Ödeme</th><th scope="col">Taşıma</th><th scope="col">Sigorta dahil toplam</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Hizmet sonunda</th><td>${amount(q.price)}</td><td data-total>${amount(q.price+minor/100)}</td></tr>
-            <tr><th scope="row">Kartla şimdi</th><td>${amount(q.price*95/100)}</td><td data-policy-card-total>${amount((q.price*95+minor)/100)}</td></tr>
+            <tr><th scope="row">${q.serviceFeeMinor?'Toplam':'Hizmet sonunda'}</th><td>${amount(q.price)}</td><td data-total>${amount(q.price+minor/100)}</td></tr>
+            ${q.serviceFeeMinor?'':`<tr><th scope="row">Kartla şimdi</th><td>${amount(q.price*95/100)}</td><td data-policy-card-total>${amount((q.price*95+minor)/100)}</td></tr>`}
           </tbody>
         </table>
-        <p class="policy-order-note">Bu adımda yalnızca taşıma ücretini nasıl ödeyeceğinizi seçersiniz. <b>${fee} sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</b></p>
+        <p class="policy-order-note">Bu adımda sigorta için ödeme alınmaz. <b>${fee} sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</b></p>
         <p class="policy-order-note">RNX Yardım sigorta sürecini yürütür. Siparişten sonra <b>Taleplerim</b> ekranında koşulları onaylar ve araç sahibinin T.C. kimlik numarasını girersiniz. Sipariş tek başına teminat başlatmaz.</p>
       </div>
       <dialog id="insurance-policy" aria-labelledby="insurance-title">
@@ -367,7 +388,7 @@
         <p data-provider>İsteğe bağlı · ${fee}</p>
         <p>Aracınız çekiciyle taşınırken oluşabilecek hasarlar, poliçede belirtilen koşul ve limitlere göre karşılanabilir. Sipariş vermek veya taşıma ücretini ödemek tek başına teminat başlatmaz.</p>
         <p>RNX Yardım sigorta sürecini sizin için yürütür. Siparişten sonra Taleplerim ekranında poliçe koşullarını inceleyip onaylar, araç sahibinin T.C. kimlik numarasını orada girersiniz.</p>
-        <p>Bu aşamada yalnızca taşıma için ödeme yöntemi seçersiniz. ${fee} sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz. Kart indirimi yalnızca taşıma ücretine uygulanır.</p>
+        <p>${fee} sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</p>
         <button class="button primary" type="button" data-close-policy>Kapat</button>
       </dialog>`;
     const toggle=insurance.querySelector('[data-policy-order]');
@@ -377,7 +398,7 @@
   }
   function renderInsurance(q){
     clearInsurance();
-    if(q.kind!=='fixed')return;
+    if(q.kind!=='fixed'){if(q.serviceFeeMinor)paymentTotals(null);return;}
     const premium=q.insuranceMinor;
     paymentTotals(q.price,premium);
     if(premium){
@@ -533,7 +554,7 @@
   function complete(r){
     finished=true;window.rnxOrder?.(r);
     resetTrip();
-    const callback=r.state==='callback',title=el('#trip-complete-title');
+    const callback=r.state==='callback'||(r.summary?.serviceFeeMinor&&r.finalMinor===null),title=el('#trip-complete-title');
     title.textContent=callback?'Geri arama talebiniz alındı':'Siparişiniz alındı';
     el('[data-trip-reference]').textContent='Takip no: '+r.reference;
     const tracking=receipt.querySelector('a');
@@ -542,6 +563,13 @@
     el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
       r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';
     el('[data-total-value]').textContent=callback?'':amount(r.finalMinor/100);
+    if(r.summary?.serviceFeeMinor){
+      const fee=amount(r.paidMinor/100);
+      el('[data-total-label]').textContent=callback?
+        'Servis ücreti kartla ödendi. Temsilcimiz sizi arayacak ve bu tutar toplamdan düşülecek.':
+        'Kartla ödenen servis ücreti '+fee+'. Hizmet sonunda kalan tutar';
+      el('[data-total-value]').textContent=callback?fee:amount(r.summary.remainingMinor/100);
+    }
     const premium=r.summary?.insuranceMinor;
     policyReceipt.hidden=!premium;
     policyReceipt.textContent=premium?'Toplama '+amount(premium/100)+' taşıma sigortası primi dahildir. Teminat, düzenlenen poliçenin koşullarına bağlıdır.':'';
@@ -573,10 +601,10 @@
   el('[data-keep-trip]').onclick=()=>{toggleCancel(false);cancel.focus();};
   confirmCancel.onclick=()=>leaveOffer(false);
   function showOffer(q){
-    offer=q;showStep(2,q.kind!=='fixed');form.hidden=false;
+    offer=q;showStep(2,q.kind!=='fixed'&&!q.serviceFeeMinor);form.hidden=false;
     if(!locked)tripActions('offer');
     el('[data-sms-note]').textContent='Bu tarayıcıda daha önce doğruladığınız numarayla tekrar SMS kodu girmeden devam edebilirsiniz.';
-    el('[data-buy]').textContent=q.kind==='fixed'?'Hizmeti satın al':'Geri arama talebi oluştur';
+    el('[data-buy]').textContent=q.serviceFeeMinor?'Ödemeye geç · '+amount(q.serviceFeeMinor/100):q.kind==='fixed'?'Hizmeti satın al':'Geri arama talebi oluştur';
     el('[data-offer-title]').textContent=q.kind==='fixed'?'Taşıma fiyatınız · '+amount(q.price):'Temsilciden fiyat alın';
     const km=q.metres===null?'':'Karayoluyla yaklaşık '+(q.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km. ';
     el('[data-offer-note]').textContent=km+(q.kind==='fixed'?'Seçtiğiniz güzergâha uygulanan RNX Yardım taşıma tarifesi.':q.kind==='long'?
@@ -594,15 +622,15 @@
     const v=++version;calc.disabled=true;calc.setAttribute('aria-busy','true');status.textContent='Güzergâh ve taşıma fiyatı hesaplanıyor…';
     el('[data-offer]').hidden=true;options.hidden=true;result.textContent='';
     try{const q=await call('fiyat',{from:stops.from.coords,to:stops.to.coords});if(v!==version)return;
-      status.textContent='';key=(q.kind==='fixed'&&replacementKey)||crypto.randomUUID();showOffer(q);focusTrip(el('[data-offer-title]'));}
+      status.textContent='';key=((q.kind==='fixed'||q.serviceFeeMinor)&&replacementKey)||crypto.randomUUID();showOffer(q);focusTrip(el('[data-offer-title]'));}
     catch(e){if(v===version)status.textContent=e.message;}
     finally{if(v===version){calc.disabled=false;calc.removeAttribute('aria-busy');}}
   };
   const payload=()=>({channel:window.rnxSource?.(),from:stops.from.coords,to:stops.to.coords,pickup:stops.from.label,dropoff:stops.to.label,phone:phone.value.trim(),key,
-    revision:offer.revision,price:offer.price,kind:offer.kind});
+    revision:offer.revision,price:offer.price,kind:offer.kind,serviceFeeMinor:offer.serviceFeeMinor});
   form.onsubmit=async e=>{
     e.preventDefault();if(!offer||submitting||locked||finished)return;
-    const action=offer.kind==='fixed'?'odeme':'talep';
+    const action=offer.kind==='fixed'||offer.serviceFeeMinor?'odeme':'talep';
     const order=payload();
     if(email?.value.trim())order.email=email.value.trim();
     const toggle=insurance.querySelector('[data-add-insurance]'),id=insurance.querySelector('[data-owner-id]');
@@ -648,10 +676,10 @@
       submitting=false;el('[data-buy]').disabled=false;if(!form.hidden)lockRoute(false);
     }
   };
-  function setFrame(url){
+  function setFrame(url,walletGrant){
     const panel=el('[data-card-panel]');
     if(!url){
-      hideBank.hidden=true;
+      hideBank.hidden=walletVerify.hidden=true;
       document.documentElement.classList.remove('tow-checkout-open');
       activeFrame=null;panel.hidden=true;
       frame.removeAttribute('src');frame.removeAttribute('height');el('[data-bank-link]').removeAttribute('href');return;
@@ -662,10 +690,20 @@
     if(id===returnedId)return setFrame();
     panel.hidden=false;
     document.documentElement.classList.add('tow-checkout-open');
-    if(activeFrame?.id!==id){
+    if(activeFrame?.id!==id||walletGrant){
       rememberReturn('');pollCount=0;
       activeFrame={id,origin:new URL(url).origin};
-      frame.removeAttribute('height');frame.src=url;
+      frame.removeAttribute('height');
+      if(walletGrant&&activeFrame.origin==='https://payment.rnxyardim.com'){
+        // The grant is a short-lived, single-use bearer secret. Never place
+        // it in the link, storage, analytics or a general postMessage event.
+        // The browsing context must be created with its target name or
+        // Chromium may open a new tab instead of posting into this frame.
+        frame.remove();frame.removeAttribute('src');
+        frame.name='rnx-tow-'+crypto.randomUUID();
+        walletVerify.after(frame);
+        prefill(frame.name,walletGrant);
+      }else frame.src=url;
     }
     el('[data-bank-link]').href=url;
   }
@@ -708,15 +746,21 @@
   el('[data-bank-link]').addEventListener('click',event=>{
     if(!activeFrame?.open||activeFrame.origin!=='https://payment.rnxyardim.com')return;
     event.preventDefault();
+    prefill('_blank');
+  });
+  function prefill(target,walletGrant){
     const tab=document.createElement('form');
     tab.action=activeFrame.origin+'/pay/'+activeFrame.id+'/prefill';
-    tab.method='post';tab.target='_blank';tab.rel='noopener';
-    for(const [name,value] of Object.entries(checkoutDetails())){
+    tab.method='post';tab.target=target;
+    if(target==='_blank')tab.rel='noopener';
+    const fields=checkoutDetails();
+    if(walletGrant)fields.wallet_grant=walletGrant;
+    for(const [name,value] of Object.entries(fields)){
       const input=document.createElement('input');
       input.type='hidden';input.name=name;input.value=value;tab.append(input);
     }
     document.body.append(tab);tab.submit();tab.remove();
-  });
+  }
   window.addEventListener('message',event=>{
     const data=event.data;
     if(!activeFrame||event.source!==frame.contentWindow||event.origin!==activeFrame.origin||data?.id!==activeFrame.id)return;
@@ -768,16 +812,26 @@
       open:'Kartla ödemek için güvenli formu tamamlayın.',starting:'Ödeme oturumu açılıyor…',
       pending:returned||paused||!r.url?'Banka sonucu bekleniyor. Bu sayfa otomatik güncellenecek. Lütfen yeni bir ödeme başlatmayın.':'Bankadan ödeme sonucu bekleniyor.',selecting:'Ödeme yönteminizi seçin.'};
     result.dataset.payment=state==='pending'&&(returned||paused||!r.url)?'waiting':state;
+    const fee=!!summary?.serviceFeeMinor;
+    if(fee){
+      if(r.needsReview)messages.pending='Ödeme süresi doldu. Banka sonucu henüz doğrulanamadı. Yeniden ödeme yapmadan 0 (850) 532 12 42’yi arayın.';
+      messages.failed='Kart ödemesi başarısız oldu. Talebinizi tamamlamak için tekrar deneyin.';
+      messages.unavailable='Kart ödemesi şu anda açılamadı. Biraz sonra tekrar deneyin.';
+      messages.selecting='Talebinizi onaylamak için servis ücretini kartla ödeyin.';
+    }
     const message=messages[state]||'Ödeme durumu kontrol ediliyor.';
     if(result.textContent!==message)result.textContent=message;
-    setFrame(paused?null:r.url);card.hidden=Boolean(r.url)||controls.hidden;later.hidden=controls.hidden;
+    if(state!=='open'||!r.url||r.walletGrant)walletVerify.hidden=true;
+    else if(r.walletVerify)walletVerify.hidden=false;
+    setFrame(paused?null:r.url,r.walletGrant);
+    card.hidden=Boolean(r.url)||controls.hidden;later.hidden=fee||controls.hidden;
     if(activeFrame)activeFrame.open=state==='open';
     hideBank.hidden=state!=='pending'||!activeFrame;
     resumeBank.hidden=!paused;
     resumeBank.dataset.attempt=paused?r.url.slice(-32):'';
     const heading=options.querySelector('h4');
     heading.hidden=card.hidden;
-    heading.textContent=state==='failed'?'Kart ödemesi başarısız oldu':'Nasıl ödemek istersiniz?';
+    heading.textContent=state==='failed'?'Kart ödemesi başarısız oldu':fee?'Servis ücretini ödeyin':'Nasıl ödemek istersiniz?';
     options.hidden=!activeFrame&&card.hidden&&later.hidden;
     if(r.url||controls.hidden){
       check.hidden=false;
@@ -813,6 +867,23 @@
       if(refreshQueued){refreshQueued=false;refresh();}
     }
   }
+  walletVerify.onclick=async()=>{
+    if(busy||!checkoutPhone||!activeFrame?.open)return;
+    clearTimeout(timer);busy=true;walletVerify.disabled=true;
+    const current=activeFrame;
+    try{
+      const r=await window.rainixVerifyPhone(checkoutPhone,'odeme',
+        proof=>call('durum',{key,restoreContact:true,...proof}),true);
+      if(r&&current===activeFrame){
+        renderOrder(r);
+        if(!r.walletGrant&&r.state==='open')result.textContent='Kayıtlı kartlar açılamadı. Yeni bir kartla ödeyebilirsiniz.';
+      }
+    }catch(e){result.textContent=e.message;}
+    finally{
+      walletVerify.disabled=false;busy=false;
+      if(!finished&&key&&!check.hidden)poll(5000);
+    }
+  };
   card.onclick=()=>change('kart');later.onclick=()=>change('sonra');check.onclick=()=>change('durum');
   key=currentKey();if(key){
     try{returnedId=sessionStorage.getItem(returnedStorage)||'';}catch{}

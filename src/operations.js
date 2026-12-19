@@ -2,7 +2,7 @@ import {confirmReceipt,trackingFor,syncTowPartners,publicReference,trackingDigit
 import {authenticated} from './counters.js';
 import {validLocation} from './locations.js';
 import {checkChallenge,codeError,sendChallenge,mobileNumber,loginTicket,restoreLogin,pendingLogin} from './transport-sms.js';
-import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,num,string} from './ops-data.js';
+import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,refreshServiceFee,serviceFeeMinor,num,string} from './ops-data.js';
 import {customerAi,customerPhoto,adminAi,finishUpload,stateSQL,teamSQL} from './ai-chat.js';
 import {membership} from './membership.js';
 import {readFile,storeFile,analyze} from './ops-files.js';
@@ -22,15 +22,24 @@ const current=async(req,db)=>{
   return id&&one(db,'SELECT token,phone FROM ops_sessions WHERE token=? AND expires>unixepoch()',await hash(id));
 };
 const withFile=(kind,alias)=>`EXISTS(SELECT 1 FROM ops_files WHERE owner='${kind}'||${alias}.id AND created>=unixepoch()-2592000) hasFile`;
-const showJob=j=>({...j,ref:publicReference(j.ref)});
+function showJob(j){
+  const item={...j,ref:publicReference(j.ref)};
+  if(j.serviceFeeMinor){
+    item.remainingMinor=j.collected||j.stage==='iptal'?0:
+      j.amount==null||j.feeRefundedMinor||j.feePendingMinor?null:j.amount-j.serviceFeeMinor;
+  }
+  return item;
+}
 const showPartner=p=>({...p,reference:publicReference(p.reference)});
 // Only legacy bundled premiums are included in the job amount. RNX bills new policies separately.
 // Look up each tow by numeric ID and confirm its full source key. Never project identity fields.
 const insuranceJoin=key=>`LEFT JOIN transport_requests tr ON tr.id=CAST(substr(${key},5) AS INTEGER) AND 'tow:'||tr.id=${key}
   LEFT JOIN transport_insurance ins ON ins.request_key=tr.request_key
-  LEFT JOIN transport_policy_orders po ON po.request_key=tr.request_key`;
+  LEFT JOIN transport_policy_orders po ON po.request_key=tr.request_key
+  LEFT JOIN ops_service_fees sf ON sf.source_key=${key}`;
+const feeFields='sf.fee_minor serviceFeeMinor,sf.refunded_minor feeRefundedMinor,sf.pending_minor feePendingMinor';
 const premiumSQL='COALESCE(ins.premium_minor,0)';
-const insuranceFields=`${premiumSQL} insuranceMinor,ins.issued_at insuranceIssuedAt,
+const insuranceFields=`${feeFields},${premiumSQL} insuranceMinor,ins.issued_at insuranceIssuedAt,
   po.premium_minor policyMinor,po.terms_version IS NOT NULL policyReady,po.accepted_at policyAcceptedAt,
   po.issued_at policyIssuedAt,po.collected_at policyCollectedAt,po.cancelled_at policyCancelledAt`;
 const publicJobs=`SELECT ops_jobs.id,ref,${stateSQL},service,region,ops_jobs.created,stage,amount,${insuranceFields},appointment,rating,method,collected,discount,verified,
@@ -74,6 +83,16 @@ async function partnerNotification(env,target,partner){
 async function account(env,who,action,d,sites){
   const db=env.METRICS_DB;
   const phone=who.phone;
+  if(action==='cards'||action==='remove-card'){
+    const deleting=action==='remove-card';
+    if(!env.PAYMENTS?.wallet)bad('Kart yönetimi şu anda kullanılamıyor.',503);
+    if(deleting&&(d.confirm!==true||typeof d.cardId!=='string'||!/^[0-9a-f]{32}$/.test(d.cardId)))bad();
+    // Only the phone bound to this SMS login can select or delete a card.
+    const result=await env.PAYMENTS.wallet({action:deleting?'delete':'list',phone,tenant:'rnxyardim',
+      ...(deleting?{cardId:d.cardId}:{})});
+    if(!result?.enabled)bad('Kayıtlı kart hizmeti şu anda kullanılamıyor.',503);
+    return {cards:result.cards.map(({id,brand,last4})=>({id,brand,last4})),pending:!!result.pending,deleted:!!result.deleted};
+  }
   if(['membership','membership-start','membership-cancel'].includes(action))
     return {membership:await membership(env,phone,action,d)};
   if(['policy-purchase','policy-cancel'].includes(action))return customerPolicy(env,phone,action,d);
@@ -132,7 +151,7 @@ async function account(env,who,action,d,sites){
   if(action==='team'){
     await syncTowPartners(db);
     const partners=await rows(db,`SELECT p.*,t.code AS reference,${withFile('p','p')} FROM ops_partners p LEFT JOIN rnx_tracking t ON t.subject='partner:'||p.id WHERE phone=?`,phone);
-    const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,${premiumSQL} insuranceMinor,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,${teamSQL},
+    const jobs=await rows(db,`SELECT j.id,j.ref,j.region,j.service,j.stage,j.amount,j.collected,${feeFields},${premiumSQL} insuranceMinor,j.commission,j.settled,j.appointment,j.urgent,j.revision,j.created,j.partner,j.rating,${teamSQL},
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.address END address,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') AND instr(j.contact,'@')=0 THEN j.contact END contact,
       CASE WHEN j.stage IN ('kabul','yolda','sahada') THEN j.message END message,
@@ -161,7 +180,9 @@ async function account(env,who,action,d,sites){
     if(!Array.isArray(next))bad();
     const [before,after]=next,decline=d.move==='reject';
     const updated=await one(db,`UPDATE ops_jobs SET stage=?,partner=?,revision=revision+1,updated=unixepoch(),live_lat=NULL,live_lon=NULL
-      WHERE id=? AND partner=? AND stage=? AND revision=? RETURNING *`,after,decline?null:partner.id,id,partner.id,before,num(d.revision));
+      WHERE id=? AND partner=? AND stage=? AND revision=?
+      AND (?=1 OR NOT EXISTS(SELECT 1 FROM ops_service_fees WHERE source_key=ops_jobs.source_key AND (refunded_minor>0 OR pending_minor>0)))
+      RETURNING *`,after,decline?null:partner.id,id,partner.id,before,num(d.revision),+decline);
     if(!updated)bad('İş güncellendi. Listeyi yenileyin.',409);
     if(decline){
       await run(db,'INSERT OR IGNORE INTO ops_declined VALUES(?,?)',id,partner.id);
@@ -247,9 +268,11 @@ async function adminAction(env,routes,action,d,sites){
       LEFT JOIN transport_partners tp ON p.service='cekici' AND tp.phone=p.phone
       LEFT JOIN request_emails te ON te.request_key='towpartner:'||tp.id ORDER BY p.id DESC`);
     const totals=await one(db,`SELECT count(*) total,sum(stage='bitti') done,sum(stage IN ('yeni','arandi')) pending,
-      sum(CASE WHEN collected THEN amount ELSE 0 END) revenue,
-      sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled THEN service_minor-round(service_minor*commission/10000.0) ELSE 0 END) due
-      FROM (SELECT stage,partner,settled,collected,amount,commission,amount-${premiumSQL} service_minor
+      sum((CASE WHEN collected THEN amount ELSE coalesce(fee_minor,0) END)-coalesce(refunded_minor,0)) revenue,
+      sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled AND
+        (fee_minor IS NULL OR (collected AND refunded_minor=0 AND pending_minor=0))
+        THEN service_minor-round(service_minor*commission/10000.0) ELSE 0 END) due
+      FROM (SELECT stage,partner,settled,collected,amount,commission,sf.fee_minor,sf.refunded_minor,sf.pending_minor,amount-${premiumSQL} service_minor
         FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')} WHERE stage!='arsiv')`);
     return {jobs:jobs.slice(0,200).map(showJob),more:jobs.length>200,partners:partners.map(showPartner),totals,sites};
   }
@@ -272,8 +295,9 @@ async function adminAction(env,routes,action,d,sites){
       if(!['google','facebook','instagram','landingpage'].includes(d.channel))bad();
       await run(db,'INSERT OR REPLACE INTO ops_spend VALUES(?,?,?)',month,d.channel,num(d.amount,1e10));
     }
-    return {ads:await rows(db,`SELECT channel,count(*) leads,sum(stage='bitti' OR (coalesce(method,'') IN ('paid','later') AND stage!='iptal')) sales,
-      sum(CASE WHEN collected THEN amount ELSE 0 END) revenue FROM ops_jobs WHERE stage!='arsiv' AND strftime('%Y-%m',created,'unixepoch','+3 hours')=? GROUP BY channel`,month),
+    return {ads:await rows(db,`SELECT channel,count(*) leads,sum((stage='bitti' OR (coalesce(method,'') IN ('paid','later','service') AND stage!='iptal')) AND coalesce(refunded_minor,0)<coalesce(fee_minor,1)) sales,
+      sum((CASE WHEN collected THEN amount ELSE coalesce(fee_minor,0) END)-coalesce(refunded_minor,0)) revenue
+      FROM ops_jobs LEFT JOIN ops_service_fees USING(source_key) WHERE stage!='arsiv' AND strftime('%Y-%m',created,'unixepoch','+3 hours')=? GROUP BY channel`,month),
       spend:await rows(db,'SELECT * FROM ops_spend WHERE month=?',month),
       regions:await rows(db,"SELECT region,count(*) n FROM ops_jobs WHERE strftime('%Y-%m',created,'unixepoch','+3 hours')=? GROUP BY region ORDER BY n DESC",month),
       vitals:await rows(db,"SELECT metric,sum(n) n,sum(good) good FROM ops_vitals WHERE substr(day,1,7)=? GROUP BY metric",month),
@@ -295,12 +319,16 @@ async function adminAction(env,routes,action,d,sites){
   if(!j)bad('Talep bulunamadı.',404);
   if(action==='detail'){
     const {upload_hash,source_key,...job}=j;
-    Object.assign(job,await one(db,`SELECT t.sms_state,t.prior,e.email,${insuranceFields}
+    Object.assign(job,await one(db,`SELECT t.sms_state,t.prior,e.email,sf.payment_id feePaymentId,${insuranceFields}
       FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')}
-      LEFT JOIN request_emails e ON e.request_key=CASE WHEN j.source_key LIKE 'form:%' THEN j.source_key ELSE 'tow:'||tr.request_key END
+      LEFT JOIN request_emails e ON e.request_key=CASE WHEN j.source_key LIKE 'form:%' OR j.source_key LIKE 'service:%' THEN j.source_key ELSE 'tow:'||tr.request_key END
       WHERE j.id=?`,j.id));
     if(!job.live_time||job.live_time<=Date.now()/1000-120){job.live_lat=null;job.live_lon=null;}
     return {job:showJob(job),assistant:await adminAi(db,j.id),near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
+  }
+  if(action==='check-fee'){
+    await refreshServiceFee(env,j);
+    return {ok:true};
   }
   if(action==='vision'&&j.ai_consent===2)bad('Otomatik değerlendirme talep ekranındadır.',409);
   if(action==='vision')return analyze(env,j);
@@ -311,25 +339,43 @@ async function adminAction(env,routes,action,d,sites){
   }else if(action==='update'){
     const stage=d.stage;
     const allowed=['yeni','arandi','plan','bitti','iptal',j.stage];
-    if(!allowed.includes(stage)||j.settled&&stage!==j.stage||j.collected&&stage==='iptal'||j.stage==='bitti'&&stage!=='bitti')bad('Bu durum değişikliği yapılamaz.');
+    const feeJob=j.method==='service',cancel=stage==='iptal';
+    if(!allowed.includes(stage)||j.settled&&stage!==j.stage||j.stage==='bitti'&&stage!=='bitti'||
+       j.collected&&cancel&&(!feeJob||j.amount!==serviceFeeMinor)||feeJob&&j.stage==='iptal'&&!cancel)
+      bad('Bu durum değişikliği yapılamaz.');
     let amount=d.amount===null?null:num(d.amount,1e10),discount=j.discount,invited=j.invited_by;
-    if((j.method||j.collected||j.settled||j.discount||j.stage==='bitti')&&amount!==j.amount)bad('Kesinleşmiş tutarı değiştiremezsiniz.');
+    const priceLocked=j.method&&(!feeJob||j.amount!==null);
+    if((priceLocked||j.collected||j.settled||j.discount||j.stage==='bitti'||feeJob&&cancel)&&amount!==j.amount)
+      bad('Kesinleşmiş tutarı değiştiremezsiniz.');
     if(d.apply){
-      if(!j.verified||!j.phone||j.collected||j.method||j.discount||!amount||j.stage==='bitti')bad('Bu işlem doğrulanmış, açık servis talepleri içindir.');
+      if(!j.verified||!j.phone||j.collected||j.method&&!j.source_key.startsWith('service:')||j.discount||!amount||j.stage==='bitti'||cancel)bad('Bu işlem doğrulanmış, açık servis talepleri içindir.');
       const ref=await one(db,'SELECT phone FROM ops_referrals WHERE code=? AND phone<>?',j.promo,j.phone);
       const c=await one(db,"SELECT percent FROM ops_campaigns WHERE enabled=1 AND ((kind='first' AND code=?) OR (kind='invite' AND ?=1)) ORDER BY percent DESC LIMIT 1",j.promo,+!!ref);
       if(!c)bad('Geçerli kampanya bulunamadı.');
       discount=Math.round(amount*c.percent/100);amount-=discount;invited=ref?.phone||null;
     }
-    const collected=j.collected||+!!d.collected,settled=j.settled||+!!d.settled;
-    if(stage==='iptal'&&collected)bad('Tahsil edilen işlem önce ödeme sisteminden kontrol edilmelidir.');
+    let fee;
+    if(feeJob){
+      if(amount!==null&&amount<serviceFeeMinor)bad('İndirim sonrası toplam tutar ödenen 1.000 TL servis ücretinden düşük olamaz.');
+      if(stage==='bitti'&&amount===null)bad('İş tamamlanmadan önce toplam tutarı girin.');
+      fee=cancel||d.settled||d.collected?await refreshServiceFee(env,j):
+        await one(db,'SELECT * FROM ops_service_fees WHERE source_key=?',j.source_key);
+      if(!fee)bad('Servis ücreti kaydı bulunamadı.',409);
+      if(cancel&&(fee.refunded_minor!==serviceFeeMinor||d.collected||d.settled))
+        bad('İptalden önce RNX Payment üzerinden servis ücretini tamamen iade edin.',409);
+      if(!cancel&&(fee.refunded_minor||fee.pending_minor))bad('Bu talebin iade kaydını RNX Payment üzerinden inceleyin.',409);
+    }
+    const collected=feeJob&&cancel?0:j.collected||+(!!d.collected||feeJob&&amount===serviceFeeMinor),settled=j.settled||+!!d.settled;
+    if(cancel&&collected)bad('Tahsil edilen işlem önce ödeme sisteminden kontrol edilmelidir.');
     if((collected||settled)&&!amount||settled&&(!j.partner||stage!=='bitti'||!collected))bad('Hakediş için atanmış, tamamlanmış ve tahsil edilmiş iş gerekiyor.');
     const clear=stage!==j.stage&&['plan','arandi','yeni','iptal'].includes(stage);
     const update=query(db,`UPDATE ops_jobs SET stage=?,notes=?,partner=?,amount=?,collected=?,settled=?,published=?,discount=?,invited_by=?,
       live_lat=CASE WHEN ? THEN live_lat END,live_lon=CASE WHEN ? THEN live_lon END,updated=unixepoch(),revision=revision+1
-      WHERE id=? AND revision=? AND (?=0 OR NOT EXISTS(SELECT 1 FROM ops_jobs WHERE phone=? AND id<>? AND (discount>0 OR stage='bitti')))`,
+      WHERE id=? AND revision=? AND (coalesce(method,'')<>'service' OR EXISTS
+        (SELECT 1 FROM ops_service_fees WHERE source_key=ops_jobs.source_key AND refunded_minor=? AND pending_minor=0))
+        AND (?=0 OR NOT EXISTS(SELECT 1 FROM ops_jobs WHERE phone=? AND id<>? AND (discount>0 OR stage='bitti')))`,
       stage,string(d.notes,3000),clear?null:j.partner,amount,collected,settled,+(!!d.publish&&!!j.rating&&stage==='bitti'),discount,invited,
-      +(stage===j.stage),+(stage===j.stage),j.id,j.revision,+!!d.apply,j.phone,j.id);
+      +(stage===j.stage),+(stage===j.stage),j.id,j.revision,fee?.refunded_minor??0,+!!d.apply,j.phone,j.id);
     // Atomically erase only the cancelled tow's identity. Keep its premium and policy history.
     let r;
     if(stage==='iptal'&&j.source_key.startsWith('tow:')){
@@ -390,7 +436,7 @@ export async function operations(req,site,env,routes){
     if(req.headers.get('Origin')!==url.origin)return json({},403);
     if(!db)return json({message:'Panel bağlantısı kullanılamıyor.'},503);
     const ip=req.headers.get('CF-Connecting-IP')||'local';
-    const limit=['join','upload','document','sms','login','ask','retry-ai','membership-start','membership-cancel'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
+    const limit=['join','upload','document','sms','login','ask','retry-ai','membership-start','membership-cancel','remove-card'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
     const bucket=action==='sms'||action==='login'?action+':':['ask','retry-ai'].includes(action)?'assistant:':'';
     if(limit&&!(await limit.limit({key:'ops:'+bucket+ip})).success)
       return json({message:'Çok sayıda deneme yapıldı.',retryAfter:60},429,{'Retry-After':'60'});
@@ -425,7 +471,8 @@ export async function operations(req,site,env,routes){
         const event={event_name:d.name,event_id:d.id,event_time:Math.floor(Date.now()/1000),action_source:'website',
           event_source_url:url.origin+d.path,user_data:{client_ip_address:ip,client_user_agent:req.headers.get('User-Agent')}};
         if(d.name==='Purchase'){
-          const order=await one(db,`SELECT o.request_key,o.final_minor FROM transport_orders o JOIN transport_requests t ON t.request_key=o.request_key
+          const order=await one(db,`SELECT o.request_key,coalesce(f.fee_minor,o.final_minor) final_minor FROM transport_orders o JOIN transport_requests t ON t.request_key=o.request_key
+            LEFT JOIN transport_fee_orders f ON f.request_key=o.request_key
             JOIN rnx_tracking x ON x.subject='tow:'||t.id
             WHERE o.site=? AND x.code=? AND o.method IS NOT NULL`,site.domain,trackingDigits(string(d.ref,32)).replace(/^T-/,''));
           if(!order||d.id!==await hash('conversion:'+order.request_key))bad();
@@ -437,7 +484,7 @@ export async function operations(req,site,env,routes){
       }
       if(action==='rate'){
         const rate=await quoteRate(db,site.domain,num(d.quantity,1000,1));
-        return json(rate?{amount:rate.amount,unitName:rate.unit_name,variable:!!rate.unit}:{});
+        return json(rate?{amount:env.RNX_SERVICE_FEE==='1'?Math.max(serviceFeeMinor,rate.amount):rate.amount,unitName:rate.unit_name,variable:!!rate.unit}:{});
       }
       return json({},404);
     }

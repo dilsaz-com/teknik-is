@@ -11,9 +11,13 @@ function mimeOf(a,doc){
   if(!doc&&tag(0,4)==='\x1aE\xdf\xa3')return 'video/webm';
   bad('JPEG, PNG, WebP veya uygun bir belge ya da video seçin.');
 }
-export async function storeFile(req,db,partner){
+export async function storeFile(req,db,partner,stagedKey){
   let owner;
-  if(partner){
+  if(stagedKey){
+    // Only the verified service checkout can supply this server-generated key.
+    if(!/^[a-f0-9-]{36}$/.test(stagedKey))bad();
+    owner='s'+stagedKey;
+  }else if(partner){
     if(!partner.id||partner.status!=='yeni')bad('Belge yalnız incelemeden önce yüklenebilir.',403);
     owner='p'+partner.id;
   }else{
@@ -47,7 +51,7 @@ export async function storeFile(req,db,partner){
   for(let start=0;start<size;start+=524288)parts.push(query(db,'INSERT INTO ops_files(owner,part,mime,bytes) VALUES(?,?,?,?)',
     owner,start/524288,mime,bytes.slice(start,start+524288).buffer));
   await db.batch(parts);
-  return partner?{ok:true}:{ok:true,job:Number(owner.slice(1)),mime,size};
+  return partner||stagedKey?{ok:true}:{ok:true,job:Number(owner.slice(1)),mime,size};
 }
 export async function readFile(db,owner){
   if(!/^[pj]\d+$/.test(owner))bad();

@@ -106,6 +106,11 @@ html:has(.route-map-panel[open]){overflow:hidden}
 .trip-controls button:hover,.trip-complete button:hover{border-color:currentColor}
 .trip-confirm{background:white;margin-top:.8rem;padding:1rem;border-radius:.4rem;border:1px solid #cea69e}
 .trip-confirm p{margin-bottom:.75rem;font-weight:600}
+.trip-deposit{margin:1rem 0;padding:1rem;border-radius:.75rem;background:#fff8e5;border:1px solid #f0d896;color:#132d43}
+.trip-deposit div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.18rem .75rem}
+.trip-deposit div+div{padding-top:.5rem;margin-top:.5rem;border-top:1px solid #eadbc1}
+.trip-deposit strong{font-size:1.25rem;white-space:nowrap}
+.trip-deposit p{margin:.55rem 0 0;font-size:.88rem;color:#4e5c66;line-height:1.45}
 .trip-insurance{
   margin:1rem 0;padding:.7rem 1rem;border:1px solid #bfced8;border-radius:.8rem;background:#fff;
   --policy-color:color-mix(in srgb,var(--accent) 72%,var(--ink))

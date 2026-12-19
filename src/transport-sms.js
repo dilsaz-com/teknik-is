@@ -34,25 +34,39 @@ async function sign(env,...values){
 const cookieName='__Host-rainix-mobile';
 const lifetime=365*24*60*60;
 export const receiptRecipient=(env,phone)=>sign(env,'receipt-phone',phone);
-const browserProof=(site,number,expiry,nonce)=>['browser-v1',site.domain,number,expiry,nonce];
+export const walletLifetime=8*60*60;
+const browserProof=(site,number,expiry,nonce,version='browser-v2')=>[version,site.domain,number,expiry,nonce];
 
 // No number or SMS code is stored in the browser. The host and normalized number
 // are authenticated on every request and only the server can issue a new proof.
-export async function remembered(request,site,env,number){
-  if(!request||!number||request.headers.get('Origin')!==new URL(request.url).origin)return false;
+async function mobileProof(request,site,env,number,maxAge){
+  if(!request||!number||request.headers.get('Origin')!==new URL(request.url).origin)return null;
   const cookie=request.headers.get('Cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(cookieName+'='));
   const match=cookie?.slice(cookieName.length+1).match(/^(\d{10})\.([a-f0-9-]{36})\.([A-Za-z0-9+/]{43}=)$/);
-  if(!match||Number(match[1])<=Date.now()/1000)return false;
+  if(!match)return null;
   const [,expiry,nonce,token]=match;
+  const remaining=Number(expiry)-Math.floor(Date.now()/1000);
+  if(remaining<=0||remaining>lifetime||lifetime-remaining>=maxAge)return null;
   const signature=Uint8Array.from(atob(token),c=>c.charCodeAt(0));
-  return crypto.subtle.verify('HMAC',await signingKey(env),signature,
-    encoder.encode(JSON.stringify(browserProof(site,number,expiry,nonce))));
+  const key=await signingKey(env);
+  const valid=version=>crypto.subtle.verify('HMAC',key,signature,
+    encoder.encode(JSON.stringify(browserProof(site,number,expiry,nonce,version))));
+  // Older proofs were refreshed even without an SMS. They retain their
+  // convenience for booking, but never unlock a card.
+  if(!await valid('browser-v2')&&!(maxAge===Infinity&&await valid('browser-v1')))return null;
+  return cookie+'; Max-Age='+remaining+'; Path=/; Secure; HttpOnly; SameSite=Strict';
 }
 
-export async function verifyMobile(request,env,site,purpose,phone,proof,fields){
+export async function remembered(request,site,env,number,maxAge=Infinity){
+  return !!await mobileProof(request,site,env,number,maxAge);
+}
+
+export async function verifyMobile(request,env,site,purpose,phone,proof,fields,fresh=false){
   const number=mobileNumber(phone);
   if(!number||!purposes.has(purpose))return null;
-  if(!await remembered(request,site,env,number)&&!await checkChallenge(env,site,purpose,phone,proof,fields))return null;
+  const existing=await mobileProof(request,site,env,number,fresh?walletLifetime:Infinity);
+  if(existing)return existing;
+  if(!await checkChallenge(env,site,purpose,phone,proof,fields))return null;
   const expiry=String(Math.floor(Date.now()/1000)+lifetime),nonce=crypto.randomUUID();
   const token=await sign(env,...browserProof(site,number,expiry,nonce));
   return `${cookieName}=${expiry}.${nonce}.${token}; Max-Age=${lifetime}; Path=/; Secure; HttpOnly; SameSite=Strict`;
@@ -67,7 +81,7 @@ export async function sendChallenge(data,site,ip,env,request){
   const phone=mobileNumber(data?.phone);
   const purpose=data?.purpose;
   if(!phone||!purposes.has(purpose))return {status:422,message:mobileHint};
-  if(purpose!=='giris'&&await remembered(request,site,env,phone))return {status:200,verified:true};
+  if(purpose!=='giris'&&await remembered(request,site,env,phone,data.fresh===true?walletLifetime:Infinity))return {status:200,verified:true};
   if(data.checkOnly===true)return {status:200,verified:false};
   const db=env.METRICS_DB;
   const challenge=crypto.randomUUID(),code=randomCode();

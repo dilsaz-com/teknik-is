@@ -3,7 +3,7 @@ import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {insuranceOffer,premiumMinor} from './transport-insurance.js';
 import {policyOffer} from './transport-policy.js';
-import {insertTransport,transportOrder} from './transport-order.js';
+import {insertTransport,transportOrder,withServiceFee} from './transport-order.js';
 import {optionalEmail} from './request-email.js';
 import {trackingFor,confirmReceipt,publicReference} from './tracking.js';
 import {startAssistant} from './ai-chat.js';
@@ -65,7 +65,12 @@ async function deliver(row,site,env,origin) {
         'Taşıma sigortası talebi: '+money(row.insuranceMinor/100)+' (toplama dahil)',
         'Poliçe durumunu taşıma panelinden kontrol edin. https://cekici.rnxyardim.com/admin/tasima/');
     }
-    lines.push(payment+money(row.finalMinor/100));
+    if(row.serviceFeeMinor){
+      lines.push('Kartla alınan servis ücreti: '+money(row.serviceFeeMinor/100)+' (toplamdan düşülür)');
+      if(row.finalMinor===null)lines.push('Fiyat için geri arayın. Müşteriyle belirlenen toplamdan servis ücretini düşün.');
+      else lines.push('Hizmet toplamı: '+money(row.finalMinor/100),
+        'Hizmet sonunda kalan: '+money((row.finalMinor-row.serviceFeeMinor)/100));
+    }else lines.push(payment+money(row.finalMinor/100));
     if(row.policyOrderMinor)lines.push('Ayrı taşıma sigortası siparişi: '+money(row.policyOrderMinor/100)+
       ' (taşıma tutarına dahil değil, poliçe tesliminde RNX tahsil eder).',
       'Taşımadan önce koşulları müşteriye sunun. https://cekici.rnxyardim.com/admin/tasima/');
@@ -84,8 +89,9 @@ async function deliver(row,site,env,origin) {
 }
 
 export async function transportApi(request,site,env) {
-  if(!transportServices.has(site.serviceId))return error('Sayfa bulunamadı.',404);
   const url=new URL(request.url),action=url.pathname.slice(transportPath.length);
+  const leadSms=!transportServices.has(site.serviceId);
+  if(leadSms&&!(action==='sms'&&site.serviceId&&env.RNX_SERVICE_FEE==='1'))return error('Sayfa bulunamadı.',404);
   if(!['fiyat','sms','talep','odeme','kart','sonra','durum','iptal','duzenle','basvuru'].includes(action))return error('Sayfa bulunamadı.',404);
   if(request.method!=='POST')return error('İstek yöntemi geçersiz.',405);
   if(!env.METRICS_DB)return error('Taşıma hizmetine şu anda telefonla ulaşabilirsiniz.',503);
@@ -114,6 +120,7 @@ export async function transportApi(request,site,env) {
       delete data.email;
     }
     if(action==='sms'){
+      if(leadSms&&data?.purpose!=='teklif')return error('Sayfa bulunamadı.',404);
       if(data?.purpose==='giris')return error('Giriş ekranını kullanın.',404);
       const ip=request.headers.get('CF-Connecting-IP')||'local';
       const {status,...response}=await sendChallenge(data,site,ip,env,request);
@@ -122,7 +129,7 @@ export async function transportApi(request,site,env) {
     const notify=async row=>{
       const reference=await trackingFor(env.METRICS_DB,'tow:'+row.id);
       row={...row,reference};
-      await confirmReceipt(env,reference,row.phone,row.paymentMethod?'order':'callback');
+      await confirmReceipt(env,reference,row.phone,row.paymentMethod&&row.price!==null?'order':'callback');
       try{
         const attr=await one(env.METRICS_DB,'SELECT channel FROM ops_order_source WHERE request_key=?',row.request_key);
         await importTransport(env.METRICS_DB,site,row,attr?.channel||data.channel);
@@ -152,7 +159,7 @@ export async function transportApi(request,site,env) {
         else if(insurance)q.insurance=insurance;
         else if(!env.TRANSPORT_INSURANCE_CONFIG)q.insurancePreviewMinor=premiumMinor;
       }
-      return q;
+      return withServiceFee(q,env);
     };
     if(action==='fiyat')return json(await quote());
     if(!validKey(data.key)||!label(data.pickup)||!label(data.dropoff)||typeof data.phone!=='string'||!/^\+?[\d\s().-]{7,24}$/.test(data.phone)||
@@ -171,6 +178,8 @@ export async function transportApi(request,site,env) {
       }catch{}
       return response;
     }
+    if(env.RNX_SERVICE_FEE==='1')
+      return json({message:'Talep göndermek için servis ücretini onaylayıp ödemeye geçin.',quote:await quote()},409);
     if(await db.prepare('SELECT 1 FROM transport_orders WHERE request_key=?').bind(data.key).first())return error('Bu siparişin ödeme adımını kullanın.',409);
     const get=()=>db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
     let row=await get(),cookie;

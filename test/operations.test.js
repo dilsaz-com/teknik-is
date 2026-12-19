@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {localTransportEnv} from '../src/transport-local.js';
 import {createWorker} from '../src/edge.js';
-import {rootHost,controlHost,hash,one,importTransport} from '../src/ops-data.js';
+import {rootHost,controlHost,hash,one,importTransport,saveInquiry,syncServiceRefunds} from '../src/ops-data.js';
 import {leadContext,buildSites,readCatalog} from '../src/catalog.js';
 
 const host='sihhi-tesisat.rnxyardim.com';
@@ -596,4 +596,159 @@ test('RNX- ve tam altı rakam her panelde aynıdır. Öneksiz ve küçük harfli
     await action('claim',{ref:kind==='digits'?ref:kind==='lower'?reference.toLowerCase():reference},customer);
     assert.equal((await action('mine',{},customer)).jobs[0].ref,reference);
   }
+});
+
+function feeData(totalMinor){
+  return {
+    serviceKey:crypto.randomUUID(),paymentId:crypto.randomUUID().replaceAll('-',''),totalMinor,
+    name:'Deneme',contact:'05000000000',message:'Musluk sızdırıyor',email:'deneme@example.org',
+    verified:true,serviceFeeMinor:100000,quantity:1,slot:'',urgent:false,callback:false,consent:false,promo:'',channel:'google'
+  };
+}
+
+test('Servis ücreti aynı talep için bir kez muhasebeleşir ve hakediş tam tahsilatı bekler',async t=>{
+  const {admin,action,login,env,db}=await setup(t);
+  const customer=await login('05000000000'),team=await login('05000000001');
+  env.RNX_SERVICE_FEE='1';
+  const paid=feeData(180000);
+  const status={paymentId:paid.paymentId,paidMinor:100000,refundedMinor:0,refundPendingMinor:0};
+  env.PAYMENTS.feeStatus=async input=>{
+    assert.deepEqual(input,{key:paid.serviceKey,origin:'https://'+host});return status;
+  };
+  await admin('rate',{site:host,base:220000,unit:0,commission:1500,unitName:'Adet',auto:false});
+  for(const invalid of [{serviceFeeMinor:1},{serviceKey:null},{totalMinor:95000},{verified:false}]){
+    await assert.rejects(saveInquiry(env,site,{...paid,...invalid}),{publicStatus:409});
+  }
+  const [oneJob,two]=await Promise.all([saveInquiry(env,site,paid),saveInquiry(env,site,paid)]);
+  const {id}=oneJob;
+  assert.equal(id,two.id);assert.equal(oneJob.source_key,'service:'+paid.serviceKey);
+  assert.equal(oneJob.amount,180000);assert.equal(oneJob.collected,0);
+  await assert.rejects(saveInquiry(env,site,{...paid,contact:'05000000001'}),{publicStatus:409});
+  await assert.rejects(saveInquiry(env,site,{...paid,serviceKey:crypto.randomUUID()}),/UNIQUE/);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_jobs')).n,1);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_service_fees')).n,1);
+  db.prepare("INSERT INTO ops_partners(phone,name,service,address,status,lat,lon) VALUES('905000000001','Test','sihhi-tesisat','Seyhan','onay',37,35)").run();
+  db.prepare("UPDATE ops_jobs SET partner=1,stage='kabul'").run();
+  const detail=(await admin('detail',{id})).job;
+  assert.equal(detail.email,paid.email);assert.equal(detail.feePaymentId,paid.paymentId);
+  const board=await admin('board');
+  assert.equal(board.totals.revenue,100000);
+  const mine=(await action('mine',{},customer)).jobs[0],assigned=(await action('team',{},team)).jobs[0];
+  for(const j of [detail,mine,assigned,board.jobs[0]]){
+    assert.equal(j.serviceFeeMinor,100000);assert.equal(j.remainingMinor,80000);
+  }
+  assert.ok(![paid.serviceKey,paid.paymentId,paid.email].some(v=>JSON.stringify([mine,assigned]).includes(v)));
+  const update={id,notes:'',stage:'bitti',revision:1,amount:180000};
+  await admin('update',{...update,amount:999999},422);
+  await admin('update',update);
+  assert.equal((await admin('board')).totals.due,0);
+  await admin('update',{...update,revision:2,settled:true},422);
+  await admin('update',{...update,revision:2,collected:true});
+  const settled=await admin('board');
+  assert.equal(settled.totals.revenue,180000);
+  assert.equal(settled.totals.due,153000);
+  assert.equal(settled.jobs[0].remainingMinor,0);
+  await admin('update',{...update,revision:3,settled:true});
+  assert.equal((await admin('board')).totals.due,0);
+});
+
+test('Asgari bedel tarifeye, indirimlere ve satış raporlarına yansır',async t=>{
+  const {admin,call,env}=await setup(t);
+  env.RNX_SERVICE_FEE='1';
+  await admin('rate',{site:host,base:35000,unit:0,commission:1000,unitName:'Adet',auto:false});
+  assert.equal((await (await call(host,'/api/merkez/rate',{quantity:1})).json()).amount,100000);
+  const first=feeData(100000),j=await saveInquiry(env,site,first);
+  assert.equal(j.collected,1);
+  assert.equal((await admin('detail',{id:j.id})).job.remainingMinor,0);
+  const month=new Date((j.created+10800)*1000).toISOString().slice(0,7);
+  const sales=async()=>(await admin('reports',{month})).ads[0];
+  assert.deepEqual(await sales(),{channel:'google',leads:1,sales:1,revenue:100000});
+  env.PAYMENTS.feeStatus=async()=>({paymentId:first.paymentId,paidMinor:100000,refundedMinor:100000,refundPendingMinor:0});
+  await admin('update',{id:j.id,stage:'iptal',amount:100000,revision:1,notes:''});
+  assert.deepEqual(await sales(),{channel:'google',leads:1,sales:0,revenue:0});
+  await admin('promo',{kind:'first',code:'TEST',enabled:true,percent:20});
+  const {id}=await saveInquiry(env,site,{...feeData(null),promo:'TEST'});
+  const update={id,stage:'plan',revision:1,notes:'',apply:true};
+  await admin('update',{...update,amount:110000},422);
+  await admin('update',{...update,amount:125000});
+  const job=(await admin('detail',{id})).job;
+  assert.equal(job.collected,1);assert.equal(job.discount,25000);assert.equal(job.remainingMinor,0);
+  assert.deepEqual(await sales(),{channel:'google',leads:2,sales:1,revenue:100000});
+});
+
+test('Bedeli bilinmeyen talep, doğrulanmış iade ve ödeme eşleşmesi',async t=>{
+  const {admin,db,env,action,login}=await setup(t);
+  const customer=await login('05000000000');
+  const paid=feeData(null),{id}=await saveInquiry(env,site,paid);
+  const mine=async()=>(await action('mine',{},customer)).jobs[0];
+  assert.equal((await mine()).remainingMinor,null);
+  assert.equal((await admin('board')).totals.revenue,100000);
+  const quote={id,notes:'',stage:'arandi',revision:1,amount:125000};
+  await admin('update',{...quote,amount:99999},422);
+  await admin('update',{...quote,stage:'bitti',amount:null},422);
+  await admin('update',quote);
+  await admin('update',{...quote,revision:2,amount:140000},422);
+  assert.equal((await mine()).remainingMinor,25000);
+  const cancel={...quote,revision:2,stage:'iptal',refundedMinor:100000};
+  await admin('update',cancel,503);
+  const status={paymentId:'e'.repeat(32),paidMinor:100000,refundedMinor:100000,refundPendingMinor:0};
+  env.PAYMENTS.feeStatus=async()=>status;
+  await admin('update',cancel,409);
+  Object.assign(status,{paymentId:paid.paymentId,refundedMinor:0,refundPendingMinor:100000});
+  await admin('update',cancel,409);
+  assert.equal((await mine()).feePendingMinor,100000);
+  Object.assign(status,{refundedMinor:30000,refundPendingMinor:0});
+  db.prepare('UPDATE ops_service_fees SET checked=NULL').run();
+  await syncServiceRefunds(env);
+  assert.equal((await admin('board')).totals.revenue,70000);
+  assert.equal((await mine()).remainingMinor,null);
+  await admin('update',{...cancel,stage:'bitti',collected:true},409);
+  await admin('update',cancel,409);
+  status.refundedMinor=100000;
+  await admin('check-fee',{id});
+  await admin('update',cancel);
+  assert.equal((await mine()).stage,'iptal');
+  assert.equal((await admin('board')).totals.revenue,0);
+  await admin('update',{...quote,revision:3},422);
+});
+
+test('Taşıma kaydı yarım kalan bildirimden kurtarılır ve servis ücreti tahsilata bir kez yansır',async t=>{
+  const {admin,db,env}=await setup(t);
+  const {serviceKey:key,paymentId}=feeData(180000);
+  const req=await one(db,`INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,price,kind,revision)
+    VALUES(?,?,'05000000000','A','B',37,35,37.01,35,1800,'fixed',1) RETURNING *`,key,host);
+  db.prepare(`INSERT INTO transport_orders(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,revision,method,final_minor)
+    SELECT request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,1000,price,revision,NULL,NULL
+    FROM transport_requests WHERE request_key=?`).bind(key).run();
+  db.prepare("INSERT INTO transport_fee_orders(request_key,kind,price,fee_minor,payment_id) VALUES(?,'fixed',1800,100000,?)").bind(key,paymentId).run();
+  assert.equal((await admin('board')).jobs.length,0);
+  db.prepare("UPDATE transport_orders SET method='paid',final_minor=180000").run();
+  const first=await admin('board');
+  assert.equal(first.jobs[0].stage,'yeni');assert.equal(first.jobs[0].remainingMinor,80000);
+  await importTransport(db,site,{...req,serviceFeeMinor:100000,paymentMethod:'paid',finalMinor:180000,paymentId},'google');
+  assert.equal((await admin('board')).totals.revenue,100000);
+  env.PAYMENTS.feeStatus=async input=>{
+    assert.deepEqual(input,{origin:'https://'+host,key});
+    return {paymentId,paidMinor:100000,refundedMinor:100000,refundPendingMinor:0};
+  };
+  await admin('update',{id:first.jobs[0].id,revision:1,amount:180000,notes:'',stage:'iptal'});
+  assert.equal((await admin('board')).totals.revenue,0);
+});
+
+test('Kart yönetimi yalnızca SMS oturumundaki telefonla çalışır, sağlayıcı bilgileri istemciye gitmez',async t=>{
+  const {env,login,action}=await setup(t);
+  const id='a'.repeat(32),phone='905000000000',card={id,brand:'Visa',last4:'1234'},calls=[];
+  env.PAYMENTS.wallet=async input=>{
+    calls.push(input);
+    return input.action==='delete'?{enabled:true,cards:[],deleted:true}:{enabled:true,cards:[{...card,privateToken:'secret'}]};
+  };
+  await action('cards',{},'',401);
+  const cookie=await login('05000000000');
+  const forged={phone:'905111111111',tenant:'elsewhere'};
+  const list=await action('cards',forged,cookie);
+  assert.deepEqual(list.cards,[card]);
+  await action('remove-card',{cardId:id},cookie,422);
+  const result=await action('remove-card',{...forged,cardId:id,confirm:true},cookie);
+  assert.equal(result.deleted,true);
+  assert.deepEqual(calls,[{action:'list',phone,tenant:'rnxyardim'},{action:'delete',phone,tenant:'rnxyardim',cardId:id}]);
 });

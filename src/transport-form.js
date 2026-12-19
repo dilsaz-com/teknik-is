@@ -111,7 +111,7 @@ export function transportForm(region,headline,motorcycle,guide) {
         <p class="use-note">Yanıt hazır olunca SMS gelir. Teknik özeti RNX ve işi kabul eden ekip görebilir. Adres, plaka veya kişisel bilgi yazmayın.</p></div>
       </div><p class="use-note" data-sms-note></p><button class="button primary" type="submit" data-buy>Hizmeti satın al</button></form>
     <section data-payment-options hidden aria-label="Ödeme seçenekleri"><h4>Nasıl ödemek istersiniz?</h4>
-    <div class="payment-choices"><button type="button" data-card>Kartla şimdi öde <strong data-card-total></strong><small>%5 indirimli</small></button>
+    <div class="payment-choices"><button type="button" data-card>Kartla şimdi öde <strong data-card-total></strong><small></small></button>
     <button type="button" data-later>Hizmet sonunda öde <strong data-later-total></strong><small>Taşıma tamamlandığında tahsil edilir</small></button></div>
     <div data-card-panel hidden><h4>Güvenli kart ödemesi</h4><iframe title="RNX Yardım güvenli kart ödeme formu" referrerpolicy="no-referrer" allow="payment"></iframe>
     <a data-bank-link target="_blank" rel="noopener noreferrer">Ödemeyi ayrı sekmede aç</a></div></section>
