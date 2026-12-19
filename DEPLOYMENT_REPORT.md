@@ -14,6 +14,7 @@
 ## Dağıtım durumu
 
 - GitHub yazma erişimi mevcut; PR açılabilir.
+- Pull Request: https://github.com/dilsaz-com/teknik-is/pull/1
 - Cloudflare shell deploy tokenı veya hesap kimliği oturumda yok.
 - Cloudflare MCP okuma erişimi mevcut; DNS/Worker yapılandırması okunabildi.
 - Canlı `rnxyardim.com` DNS çözümü bu oturumda başarısız olduğu için HTTPS/worker canlı doğrulama ve publish yapılamadı.
