@@ -69,7 +69,7 @@ asset('/seo-report.json',Buffer.from(JSON.stringify({total:pagesForAudit.length,
 const handler = readFileSync(new URL('../src/edge.js', import.meta.url),'utf8');
 const entry = '\nexport default createWorker(new Map(' + JSON.stringify(routes) + '), new Set(' + JSON.stringify(files) + '));\n';
 writeFileSync(out + '/worker.js', handler + entry);
-for (const name of ['leads.js','service-inquiries.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','transport-insurance.js','transport-policy.js','request-email.js','road-network.js','locations.js','address-details.js','transport-mail.js','transport-sms.js','partners.js','ops-data.js','operations.js','ops-files.js','ai-chat.js','membership.js','assistant-context.js','tracking.js','transport-form.js']) {
+for (const name of ['leads.js','service-inquiries.js','service-options.js','devices.js','redirects.js','ui.js','measurement.js','counters.js','transport.js','transport-admin.js','transport-order.js','transport-insurance.js','transport-policy.js','request-email.js','road-network.js','locations.js','address-details.js','transport-mail.js','transport-sms.js','partners.js','ops-data.js','operations.js','ops-files.js','ai-chat.js','membership.js','assistant-context.js','tracking.js','transport-form.js']) {
   writeFileSync(out + '/' + name, readFileSync(new URL('../src/' + name,import.meta.url)));
 }
 writeFileSync(out + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');

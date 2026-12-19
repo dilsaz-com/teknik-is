@@ -10,19 +10,36 @@
   const cancel=form.querySelector('[data-sms-cancel]');
   const recent=new Map();
 
+  // Exchange a short-lived one-time ticket, never the SMS code or the session
+  // cookie. No third-party sites, localStorage, query strings or redirects.
+  async function exchange(phone,fresh,save){
+    const hub='https://rnxyardim.com',source=save?'':hub,target=save?hub:'';
+    const post=async(url,data)=>{
+      const r=await fetch(url,{method:'POST',credentials:'include',redirect:'error',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'text/plain'},body:JSON.stringify(data),signal:AbortSignal.timeout(3500)});
+      return r.ok?r.json():{};
+    };
+    try{
+      const {ticket}=await post(source+'/api/cihaz/aktar',{phone,fresh});
+      if(ticket)return (await post(target+'/api/cihaz/kabul',{phone,fresh,ticket})).verified===true;
+    }catch{/* Verification on this site is still available. */}
+    return false;
+  }
+
   function inform(message,error=false){
     status.textContent=message;
     status.toggleAttribute('data-error',error);
   }
 
-  window.rainixVerifyPhone=async(phone,purpose,submit,fresh=false)=>{
+  window.rainixVerifyPhone=async(phone,purpose,submit,fresh=false,confirmText)=>{
     const compact=phone.replace(/[ ().-]/g,'');
     if(!/^(?:0|(?:\+|00)?90)?5\d{9}$/.test(compact)){
       throw Error('Türkiye’deki cep telefonu numaranızı 05xx xxx xx xx biçiminde girin.');
     }
     if(dialog.open)return null;
     const key=purpose+':'+compact.slice(-10)+(fresh?':fresh':'');
-    let sending=false,checking=false,closed=false;
+    const shared=location.protocol==='https:'&&location.hostname.endsWith('.rnxyardim.com')&&purpose!=='basvuru';
+    let sending=false,checking=false,closed=false,transfer=false;
     let challenge=recent.get(key);
     if(challenge?.expires<=Date.now())challenge=null;
     let nextSend=challenge?.nextSend||0;
@@ -41,6 +58,11 @@
           body:JSON.stringify({phone,purpose,checkOnly,...(fresh?{fresh:true}:{})})});
         const data=await r.json();
         if(r.ok&&data.verified===true)return {verified:true};
+        if(r.ok&&checkOnly&&shared&&data.shared){
+          transfer=true;
+          if(await exchange(phone,fresh,false))return {verified:true};
+        }
+        if(r.ok&&checkOnly&&!challenge)return requestCode(false);
         if(r.ok&&checkOnly)return {message:'Son gelen SMS kodunu kullanabilirsiniz.'};
         if(data.retryAfter)nextSend=Date.now()+data.retryAfter*1000;
         if(!r.ok||!data.challenge)return {message:data.message||'SMS gönderilemedi.',error:true};
@@ -51,10 +73,14 @@
         return {message:'Telefon doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.',error:true};
       }
     }
-    const initial=await requestCode(Boolean(challenge));
+    const initial=await requestCode(shared||Boolean(challenge));
     if(initial.verified){recent.delete(key);return submit(fresh?{fresh:true}:undefined);}
     phoneLabel.textContent=phone;
-    confirm.textContent=fresh?'Doğrula ve kartları göster':(purpose==='odeme'||purpose==='teklif'&&document.querySelector('[data-service-fee]'))?'Doğrula ve ödemeye geç':purpose==='basvuru'?'Doğrula ve başvur':'Doğrula ve talebi gönder';
+    const paying=purpose==='odeme'||purpose==='teklif'&&document.querySelector('[data-service-fee]')&&
+      !document.querySelector('input[name=serviceMode]:checked:not([value=guaranteed])');
+    confirm.textContent=confirmText||(fresh?'Doğrula ve kartları göster':paying?'Doğrula ve ödemeye geç':
+      purpose==='basvuru'?'Doğrula ve başvur':'Doğrula ve talebi gönder');
+    if(transfer)dialog.querySelector('.sms-remember').textContent='RNX Yardım hizmetlerinde bu numarayı bu tarayıcıda bir yıl hatırlarız. Hesabım bölümünden kayıtlı tarayıcıları kaldırabilirsiniz.';
     input.value='';
     inform(initial.message,initial.error);
     return new Promise((resolve,reject)=>{
@@ -91,6 +117,7 @@
         try{
           const response=await submit({smsChallenge:challenge.id,smsCode:input.value,...(fresh?{fresh:true}:{})});
           recent.delete(key);
+          if(transfer&&response)void exchange(phone,true,true);
           finish(response);
         }catch(error){
           if(error.status===409){recent.delete(key);finish(null,error);return;}

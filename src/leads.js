@@ -11,6 +11,7 @@ import {contactBar, escape} from './ui.js';
 
 import {smsDialog} from './transport-form.js';
 import {serviceFeeMinor,stageInquiry,inquiryPayment,syncInquiries,finalizeInquiry} from './service-inquiries.js';
+import {flexible} from './service-options.js';
 
 const formPaths = new Set(['/iletisim/', '/teklif-iste/']);
 const unavailable = 'E-posta formu şu anda kullanılamıyor. Talebinizi telefon veya WhatsApp ile iletebilirsiniz.';
@@ -27,6 +28,37 @@ export function campaignSource(path) {
   return path.endsWith('/') && campaignSources.has(channel) ? channel : undefined;
 }
 
+const serviceChoices=`<fieldset class="service-options" data-service-fee>
+  <legend>Nasıl ilerlemek istersiniz?</legend>
+  <label>
+    <input type="radio" name="serviceMode" value="guaranteed" required checked>
+    <span><strong>Garantili hizmet</strong> <small class="service-recommend">Önerilen</small>
+      <b data-online>Şimdi 1.000 TL</b>
+      <span data-saving hidden></span>
+      <span>Kartla ödediğiniz 1.000 TL, RNX Payment güvencesiyle kayıt altına alınır ve toplamdan düşülür. Ekip ve varış saati ayrıca teyit edilir.</span>
+      <span data-minimum>Hizmet bedeli en az 1.000 TL’dir. Kalan tutar teklif kesinleşince belli olur.</span>
+    </span>
+  </label>
+  <label>
+    <input type="radio" name="serviceMode" value="free">
+    <span><strong>Ücretsiz teklif iste</strong>
+      <span>Ön ödeme yok. Yalnızca teklif istemek ücretsizdir. Hizmet veya ekip garantisi verilmez.</span>
+    </span>
+  </label>
+  <label>
+    <input type="radio" name="serviceMode" value="deferred" disabled>
+    <span><strong>İş sonunda öde</strong>
+      <b data-deferred></b>
+      <span>Ön ödeme yok. Online fiyata %20 eklenir.</span>
+      <span data-unpriced>Bu seçenek yalnızca fiyat belli olduğunda kullanılabilir.</span>
+    </span>
+  </label>
+  <label class="service-confirm" hidden><input type="checkbox" name="confirmedMinor" disabled><span></span></label>
+  <input type="hidden" name="serviceFee" value="100000">
+  <p class="use-note">Her seçenekte cep telefonu doğrulaması gerekir. Bu tarayıcıda daha önce doğruladığınız numarayı kullanabilirsiniz.</p>
+  <noscript>Talep gönderebilmek için JavaScript’i etkinleştirin.</noscript>
+</fieldset>`;
+
 export function applyMailState(html, env, source) {
   if(env.RNX_SERVICE_FEE==='1'&&html.includes('data-inquiry>')){
     if(!html.includes('id="sms-code"')){
@@ -34,15 +66,21 @@ export function applyMailState(html, env, source) {
         .replace('</body>',smsDialog+'</body>');
     }
     html=html.replace('</head>','<script defer src="/inquiry-payment.js"></script></head>');
+    if(flexible(env)){
+      // A cached card-only script must never describe a free quote as paid.
+      html=html.replace(/"\/(site\.js|rota\/sms\.js|inquiry-payment\.js|site\.css)"/g,'"/$1?choices=1"')
+        .replace(/<details class="extras"><summary>Randevu veya indirim kodu<\/summary>([\s\S]*?id="appointment-hint".*?<\/p>)/,
+          '$1<details class="extras"><summary>Kampanya veya davet kodu</summary>');
+    }
     html=html.replace(/<button class="button primary" type="submit">(?:Teklif talebini gönder|Mesajı gönder)/,
-      `<div class="service-price" data-service-fee>
+      (flexible(env)?serviceChoices:`<div class="service-price" data-service-fee>
         <div><strong>Servis ücreti</strong><b>1.000 TL</b></div>
         <p>Talebinizi göndermeden önce cep telefonunuzu doğrulayın ve kredi kartıyla ödeyin. Bu ücret her iş için bir kez alınır ve toplamdan düşülür.</p>
         <p>Fiyat henüz belli olmasa da en düşük hizmet bedeli 1.000 TL’dir. Örneğin 1.800 TL’lik işte geriye 800 TL kalır.</p>
         <input type="hidden" name="serviceFee" value="100000">
         <noscript>Ödeme yapabilmek için JavaScript’i etkinleştirin.</noscript>
-      </div>
-      <button class="button primary" type="submit">1.000 TL ödemeye geç`);
+      </div>`)+
+      '<button class="button primary" type="submit">1.000 TL ödemeye geç');
   }
   if (campaignSources.has(source)) {
     html = html.replace('<fieldset data-mail-fields>', '<fieldset data-mail-fields><input type="hidden" name="kaynak" value="'+source+'">');
@@ -113,9 +151,14 @@ async function processLead(request,site,env,send,receipt) {
   const get = name => (form.get(name) || '').trim();
   // Cached forms and transport receipts may still call the phone field "contact".
   const fee=!receipt&&env.RNX_SERVICE_FEE==='1';
-  if(!receipt&&(fee||form.has('serviceFee'))&&(!fee||get('serviceFee')!==String(serviceFeeMinor)||
+  const mode=form.has('serviceMode')?get('serviceMode'):'guaranteed';
+  if(!receipt&&(fee||form.has('serviceFee')||form.has('serviceMode'))&&(!fee||get('serviceFee')!==String(serviceFeeMinor)||
+      form.getAll('serviceMode').length>1||form.getAll('inquiryKey').length!==1||form.getAll('serviceFee').length!==1||
+      !['guaranteed','free','deferred'].includes(mode)||mode!=='guaranteed'&&!flexible(env)||
       !request.headers.get('Accept')?.includes('application/json')||!get('inquiryKey')))
     return reply(409,'Ödeme koşulları güncellendi. Sayfayı yenileyip tekrar deneyin.');
+  if(fee&&mode==='deferred'&&(form.getAll('confirmedMinor').length!==1||!/^\d+$/.test(get('confirmedMinor'))))
+    return reply(422,'İş sonunda ödenecek toplam tutarı onaylayın.');
   const name = get('name'), contact = get(form.has('phone')?'phone':'contact'), message = get('message'), area = get('area');
   const email=optionalEmail(form.get('email'));
   if(email===null||form.getAll('email').length>1)return reply(422,'Geçerli bir e-posta adresi girin veya bu alanı boş bırakın.');
@@ -146,6 +189,7 @@ async function processLead(request,site,env,send,receipt) {
     const fields=[name,contact,message,pickup,dropoff,details,get('kaynak')];
     if(email)fields.push(email);
     if(fee)fields.push('service-fee',get('inquiryKey'));
+    if(fee&&mode!=='guaranteed')fields.push(mode,get('confirmedMinor'));
     try {
       cookie=await verifyMobile(request,env,site,'teklif',contact,proof,fields);
       if (!cookie) return reply(401,codeError);
@@ -184,13 +228,13 @@ async function processLead(request,site,env,send,receipt) {
   }
   const data={inquiry,kind,context,name,contact,email,message,fields,area,servicePlace,pickup,dropoff,
     mapped,assistant,photo:!!inquiry?.upload&&get('aiPhoto')==='1'};
-  if(fee)return stageInquiry(request,site,env,get('inquiryKey'),data,cookie);
+  if(fee)return stageInquiry(request,site,env,get('inquiryKey'),data,cookie,mode,get('confirmedMinor'),publisher(env,send));
   return publishLead(request,site,env,send,data,cookie);
 }
 
-// The payment callback and cron can only publish the original validated draft.
+// All three flows publish the original verified draft, including on retries.
 function publisher(env,send){
-  return (site,path,data,paid)=>publishLead(new Request('https://'+site.domain+path),site,env,send,data,null,paid);
+  return (site,path,data,order)=>publishLead(new Request('https://'+site.domain+path),site,env,send,data,null,order);
 }
 export function syncServiceInquiries(env,_routes,send=fetch){
   return syncInquiries(env,publisher(env,send));
@@ -199,44 +243,54 @@ export function finalizePaidService(env,site,key,send=fetch){
   return finalizeInquiry(env,site,key,publisher(env,send));
 }
 
-async function publishLead(request,site,env,send,data,cookie,paid){
+const money=minor=>(minor/100).toLocaleString('tr-TR')+' TL';
+async function publishLead(request,site,env,send,data,cookie,order){
   const {inquiry,kind,context,name,contact,email,message,fields,area,servicePlace,pickup,dropoff,mapped,assistant,photo}=data;
   const url=new URL(request.url);
+  const keyOfOrder=order?.serviceKey||order?.choiceKey;
+  const free=order?.serviceMode==='free',deferred=order?.serviceMode==='deferred';
+  const summary=free?'Ücretsiz teklif talebiniz alındı. Ön ödeme yapılmadı.':
+    deferred?'Talebiniz alındı. İş sonunda ödenecek toplam '+money(order.totalMinor)+'.':
+    '1.000 TL servis ücretiniz ödendi. Talebiniz alındı.';
   let job,reference,aiQueued;
   const reply=(code,message,receipt,ref)=>{
-    if(!paid)return feedback(request,code,message,site,receipt,ref,aiQueued);
-    if(code!==200||!job||!ref)throw Error('Paid inquiry not saved');
-    return {job,response:{ok:true,message:'1.000 TL servis ücretiniz ödendi. Talebiniz alındı. Takip no: '+ref,
+    if(!order)return feedback(request,code,message,site,receipt,ref,aiQueued);
+    if(code!==200||!job||!ref)throw Error('Verified inquiry not saved');
+    return {job,response:{ok:true,message:summary+' Takip no: '+ref,
       reference:ref,aiQueued,receipt}};
   };
   if(inquiry){
     try{
-      job=await saveInquiry(env,site,paid?{...inquiry,...paid,upload:''}:inquiry);
+      job=await saveInquiry(env,site,order?{...inquiry,...order,upload:''}:inquiry);
       if(site.serviceId&&env.METRICS_DB&&!job)throw Error('Missing receipt');
       if(job){
         let file;
-        if(paid){
+        if(order){
           if(inquiry.upload){
             const owner='j'+job.id;
-            await run(env.METRICS_DB,'UPDATE ops_files SET owner=? WHERE owner=?',owner,'s'+paid.serviceKey);
+            await run(env.METRICS_DB,'UPDATE ops_files SET owner=? WHERE owner=?',owner,'s'+keyOfOrder);
             file=await one(env.METRICS_DB,'SELECT mime,SUM(length(bytes)) size FROM ops_files WHERE owner=? GROUP BY mime',owner);
           }
-          fields.push('Kredi kartıyla alınan servis ücreti: 1.000 TL');
-          if(paid.totalMinor!==null)fields.push('Tahmini kalan tutar: '+((paid.totalMinor-serviceFeeMinor)/100).toLocaleString('tr-TR')+' TL');
+          if(free)fields.push('Ücretsiz teklif talebi · Ön ödeme ve hizmet garantisi yok.');
+          else if(deferred)fields.push('İş sonunda ödenecek toplam: '+money(order.totalMinor)+' (online fiyat '+money(order.baseMinor)+' + %20). Ön ödeme yok.');
+          else{
+            fields.push('Kredi kartıyla alınan servis ücreti: 1.000 TL');
+            if(order.totalMinor!==null)fields.push('Tahmini kalan tutar: '+money(order.totalMinor-serviceFeeMinor));
+          }
         }
         await confirmReceipt(env,job.ref,job.phone,inquiry.callback?'callback':'request');
         if(assistant){
-          aiQueued=await startAssistant(env,job,message,photo&&(!paid||!!file))
+          aiQueued=await startAssistant(env,job,message,photo&&(!order||!!file))
             .catch(()=>{console.error('RNX request assessment unavailable');return false;});
           if(file&&aiQueued&&photo)await finishUpload(env,job.id,file.mime,file.size)
             .catch(()=>console.error('RNX attachment assessment unavailable'));
         }
         reference=publicReference(job.ref);
         context.push('Takip no: '+reference);
-        if(job.amount)fields.push('Tahmini ücret: '+(job.amount/100).toLocaleString('tr-TR')+' TL');
+        if(job.amount&&!deferred&&!free)fields.push('Tahmini ücret: '+money(job.amount));
       }
     }catch(e){
-      if(paid)throw e;
+      if(order)throw e;
       if(e.publicStatus)return reply(e.publicStatus,e.message);
       console.error('Operations inbox unavailable');
       return reply(503,'Talep kaydedilemedi. Lütfen tekrar deneyin.');
@@ -250,7 +304,7 @@ async function publishLead(request,site,env,send,data,cookie,paid){
     subject:kind+' · '+site.serviceName+' · '+site.regionName, ...content};
   if (email) payload.reply_to = email;
   const body = JSON.stringify(payload);
-  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(paid?'service-fee:'+paid.serviceKey:body));
+  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(order?'service-fee:'+keyOfOrder:body));
   const key = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
   try {
     // This Workers compatibility date supports manual redirects. Never forward the API key.

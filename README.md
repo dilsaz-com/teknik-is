@@ -206,14 +206,23 @@ Yol ve adres verisini güncellemek için `osmium` Python paketiyle `python3 scri
 
 Konumdan adres bulmak için kullanılan mahalle, ilçe ve il sınırları ile adlandırılmış yolları aynı kaynaktan `python3 scripts/build-locations.py mediterranean.osm.pbf` komutuyla güncelleyin. Tarayıcı konum seçildikten sonra ilgili bölgenin dosyasını yükler. Yol adları yakınlık bilgisi verir. Rota hesabı ve ekibe iletilen harita bağlantısı kullanıcının seçtiği noktayı esas alır.
 
-### Talep öncesi servis ücreti
+### Hizmet seçenekleri ve telefon hesabı
 
-`RNX_SERVICE_FEE=1` iken her yeni teklif, iletişim, geri arama ve taşıma işi için 1.000 TL kart ödemesi gerekir. Fiyat görüntülemek, iş ortağı başvurusu yapmak ve mevcut işi takip etmek ücret doğurmaz. Servis ücreti toplamdan düşülür. Örneğin 1.800 TL taşıma işinde kalan 800 TL olur. Bedel henüz belirlenmemişse müşteri en az 1.000 TL ödeyeceğini görür. Önceki tekliflerdeki kart indirimi ve iş sonunda tamamını ödeme seçeneği yeni işlere uygulanmaz.
+`RNX_SERVICE_FEE=1` ve `RNX_FLEX_SERVICE=1` birlikte açıkken teklif, iletişim, kampanya ve taşıma ekranlarında aynı seçenekler kullanılır.
 
-1. RNX Payment tarafında 0018–0021 geçişlerini uygulayın ve ödeme Worker’ını güncelleyin. Ardından bu projedeki D1 veritabanına `0014-service-tow.sql`, `0015-service-inquiries.sql` ve `0016-service-operations.sql` dosyalarını uygulayın.
-2. `PAYMENTS`, SMS ve e-posta ayarları hazırken yeni sürümü `RNX_SERVICE_FEE=1` ile açın. Tarayıcı durum bildirimleri tek başına iş oluşturamaz. RNX Payment aynı işi özel hizmet bağlantısı üzerinden doğrular. Kart kaydına ayrıca onay veren müşteri `/taleplerim/` üzerinden kartlarını yönetir.
-3. Ödeme sonucu belirsiz kaldığında yeni çekim başlatmayın. Önce RNX Payment’ta sağlayıcı durumunu kontrol edin. Ödeme onayı sayfa kapalıyken gelse de sunucular talebi tamamlayabilir. İş iptali için tam iadenin doğrulanması gerekir. Yönetim panelinde iş bedeli, servis ücreti ve kalan tutar ayrı görünür.
-4. Geri dönüşte yeni taleplerde ücret aşamasını kapatmak için `RNX_SERVICE_FEE` değerini `0` yapın. Başlamış işlemler için ödeme bağlantısını, zamanlanmış kontrolleri ve tabloları koruyun.
+| Seçenek | Talep sırasında | Sonrasında |
+|---|---|---|
+| Garantili hizmet | RNX Payment, bir kez 1.000 TL kart ödemesini doğrular. | Tutar toplamdan düşer. 1.800 TL için kalan 800 TL’dir. Toplam henüz bilinmiyorsa asgari bedel 1.000 TL’dir. |
+| Ücretsiz teklif | Ödeme ve otomatik ekip ataması yoktur. | Ekip atamak için müşteriyle anlaşılan tutar kaydedilir. Bu tutar 1.000 TL’nin altında olabilir. |
+| İş sonunda ödeme | Fiyatı belli hizmette müşteri %20 farkı içeren toplamı ayrıca onaylar. | Online fiyat 1.800 TL ise iş bitiminde 2.160 TL tahsil edilir. Sonradan tarife değişse de bu tutar korunur. |
+
+Ödeme avantajı, tahsilat zamanına bağlıdır. Garanti kapsamında kart ödemesi doğrulanıp sipariş tutarından düşülür. Randevu ve varış zamanı ekip teyidi gerektirir. Randevu 90 gün içinde Türkiye saatiyle seçilebilir. Randevulu talepleri operatör yönlendirir. Kart sonucu belirsizken ikinci ödeme başlatılamaz. Tamamlanmış servis ücreti olan işlerde iptal için tam iade onayı gerekir.
+
+Önce RNX Payment D1 geçişlerini 0022’ye kadar, bu uygulamadaki geçişleri 0019’a kadar uygulayın. RNX Payment’ı ve ardından hizmet Worker’ını güncelleyin. Eski kart ödemeleri ve önceden başlamış taslaklar kendi şartlarıyla devam eder. Yalnızca `RNX_SERVICE_FEE=1` açıksa eski zorunlu ödeme modeli çalışır. Esnek seçimler ve doğrulanmış tarayıcılar varken her iki ayarı da açık tutun.
+
+`rnx_identities.member_id` hizmetler arasında sabit müşteri kimliğidir. Telefon numarası değişikliği ve hesap birleştirme otomatik yapılmaz. RNX Payment tarafındaki `customerId` yalnız doğrulanmış telefona özel Worker bağlantısından alınır. Gelecekte üyelik tablolarını `member_id` ile ilişkilendirin. Mevcut SMS ve kasa anahtarları, kimlik eşleştirme için de kullanılır. Anahtar değişiminden önce kayıtları yeni anahtarla eşleştirin.
+
+Hizmet siteleri 60 saniyelik tek kullanımlık bilet aracılığıyla portalda doğrulanmış numarayı tanır. Çerezler yalnız kendi alan adında geçerlidir. Biletler oturum açamaz ve ödeme başlatamaz. Bir yıllık tarayıcı tanıma süresi ve 8 saatlik kart doğrulama süresi ilk SMS zamanından hesaplanır. `/taleplerim/` ayrı bir SMS oturumuyla korunur. **Hesabım** son 20 bağlantılı servis ödemesini gösterir. **Tüm tarayıcıları unut** hizmet doğrulamalarını kaldırır. Hesaptan çıkış o hesap oturumunu ve o tarayıcının hizmet doğrulamasını sonlandırır.
 
 Cloudflare yayını için `migrations/0003-transport-orders.sql` dosyasını taşıma D1 veritabanına uygulayın. `PAYMENTS` hizmet bağlantısı `rainix-payment` Worker’ının `TowPayments` giriş noktasını kullanır. Ödeme projesinin taşıma şemasını ve giriş noktasını önce yayımlayın.
 

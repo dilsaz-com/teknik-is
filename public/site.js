@@ -119,6 +119,7 @@ if (inquiry) inquiry.addEventListener('submit', async event => {
     const data = await response.json();
     if (!response.ok) {
       result.textContent = '';
+      if(data.rateChanged)inquiry.dispatchEvent(new Event('rnx-rate-change'));
       throw Object.assign(Error(data.message),{status:response.status});
     }
     return data;
@@ -280,26 +281,77 @@ if(inquiry){
   }
   const code=incoming.get('davet');
   if(/^D[A-F0-9]{10}$/.test(code||'')){field('promo').value=code;inquiry.querySelector('.extras').open=true;}
+  const options=inquiry.querySelector('.service-options');
+  const money=n=>(n/100).toLocaleString('tr-TR')+' TL';
+  const deferred=options?.querySelector('[value="deferred"]');
+  const confirmation=field('confirmedMinor');
+  const submit=inquiry.querySelector('button[type=submit]');
+  function selectService(){
+    const mode=field('serviceMode').value;
+    const later=mode==='deferred'&&!deferred.disabled;
+    confirmation.parentElement.hidden=confirmation.disabled=!later;
+    confirmation.required=later;
+    if(!later)confirmation.checked=false;
+    submit.firstChild.nodeValue=mode==='free'?'Ücretsiz teklif iste ':later?'İş sonunda ödemeyi seç ve gönder ':
+      mode==='guaranteed'?'1.000 TL ödemeye geç ':'Hizmet seçin ';
+  }
+  function showPrices(prices){
+    if(!options)return;
+    const online=prices?.onlineMinor,later=prices?.deferredMinor;
+    const known=Number.isSafeInteger(online)&&online>=100000;
+    const canDefer=known&&Number.isSafeInteger(later)&&later>online;
+    options.querySelector('[data-online]').textContent=known?
+      'Toplam '+money(online)+' · Şimdi 1.000 TL · Kalan '+money(online-100000):'Şimdi 1.000 TL';
+    options.querySelector('[data-minimum]').hidden=known;
+    const saving=options.querySelector('[data-saving]');
+    saving.textContent=canDefer?'İş sonunda ödemeye göre '+money(later-online)+' daha az ödersiniz.':'';
+    saving.hidden=!canDefer;
+    if(!canDefer||confirmation.value!==String(later)){
+      deferred.checked=false;
+      confirmation.checked=false;
+    }
+    deferred.disabled=!canDefer;
+    options.querySelector('[data-unpriced]').hidden=canDefer;
+    options.querySelector('[data-deferred]').textContent=canDefer?'İş bitiminde toplam '+money(later):'';
+    confirmation.value=canDefer?String(later):'';
+    confirmation.nextElementSibling.textContent=canDefer?'İş sonunda '+money(later)+' ödemeyi kabul ediyorum.':'';
+    selectService();
+  }
+  if(options){
+    options.addEventListener('change',selectService);
+    inquiry.addEventListener('reset',()=>setTimeout(selectService));
+    showPrices();
+  }
   const estimate=inquiry.querySelector('[data-estimate]');
   if(estimate){
     const quantity=field('quantity'),out=estimate.querySelector('output');
-    let seq=0;
+    let seq=0,timer;
     async function update(){
       const id=++seq;
       const n=Number(quantity.value);
-      if(!Number.isInteger(n)||n<1||n>1000){out.textContent='Miktarı kontrol edin.';return;}
+      if(!Number.isInteger(n)||n<1||n>1000){showPrices();out.textContent='Miktarı kontrol edin.';return;}
       try{
         const r=await fetch('/api/merkez/rate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({quantity:n})});
         const rate=await r.json();
         if(seq!==id)return;
+        if(!r.ok)throw Error();
+        showPrices(rate);
         estimate.hidden=!rate.amount;
         if(!rate.amount)return;
         quantity.disabled=!rate.variable;quantity.parentElement.hidden=!rate.variable;
         estimate.querySelector('span').textContent=rate.unitName;
-        out.textContent='Tahmini ücret · '+(rate.amount/100).toLocaleString('tr-TR')+' TL. Kesin ücret işin kapsamı teyit edildiğinde belirlenir.';
-      }catch{estimate.hidden=true;}
+        out.textContent=options?'':'Tahmini ücret · '+money(rate.amount)+'. Kesin ücret işin kapsamı teyit edildiğinde belirlenir.';
+        if(options)estimate.hidden=!rate.variable;
+      }catch{if(seq===id){showPrices();estimate.hidden=quantity.disabled;out.textContent='Tarife şu anda görüntülenemiyor.';}}
     }
-    quantity.onchange=update;inquiry.addEventListener('reset',()=>setTimeout(update));update();
+    quantity.oninput=()=>{
+      ++seq;
+      showPrices();
+      clearTimeout(timer);
+      timer=setTimeout(update,300);
+    };
+    inquiry.addEventListener('rnx-rate-change',()=>{showPrices();update();});
+    inquiry.addEventListener('reset',()=>setTimeout(update));update();
   }
 }
 const reviewBox=document.querySelector('.feedback-list');

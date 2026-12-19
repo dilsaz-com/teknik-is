@@ -1,12 +1,34 @@
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,remembered,walletLifetime} from './transport-sms.js';
 import {insuranceOffer,reserveInsurance,validOwnerId} from './transport-insurance.js';
 import {reservePolicy} from './transport-policy.js';
-import {hash,serviceFeeMinor as feeMinor} from './ops-data.js';
+import {appointment,bad,hash,serviceFeeMinor as feeMinor} from './ops-data.js';
+import {deferredTotal,flexible,linkPayment} from './service-options.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
 export function withServiceFee(q,env){
   if(env.RNX_SERVICE_FEE!=='1')return q;
   const price=q.price===null?null:Math.max(q.price,feeMinor/100);
-  return {...q,price,serviceFeeMinor:feeMinor,remainingMinor:price===null?null:price*100-feeMinor};
+  const quote={...q,price,serviceFeeMinor:feeMinor,remainingMinor:price===null?null:price*100-feeMinor};
+  if(flexible(env)){
+    quote.serviceModes=['guaranteed','free'];
+    if(price!==null){
+      quote.serviceModes.push('deferred');
+      quote.deferredMinor=deferredTotal(price*100);
+    }
+  }
+  return quote;
+}
+
+export function transportChoice(data,q,premium=0){
+  if(!q.serviceModes)return null;
+  const mode=data.serviceMode;
+  if(!q.serviceModes.includes(mode))bad('Bu güzergâh için geçerli bir talep türü seçin.',409);
+  if(data.appointment!==undefined&&typeof data.appointment!=='string')bad('Randevu saati geçersiz.');
+  const slot=appointment(data.appointment);
+  const baseMinor=mode==='free'||q.price===null?null:q.price*100;
+  const totalMinor=mode==='deferred'?q.deferredMinor:baseMinor===null?null:baseMinor+premium;
+  if(mode==='deferred'&&data.confirmedTotalMinor!==totalMinor)
+    bad('Hizmet sonunda ödeyeceğiniz toplam tutarı onaylayın.',409);
+  return {mode,slot,baseMinor,totalMinor};
 }
 
 function paymentTerms(order,insuranceMinor=0){
@@ -20,8 +42,8 @@ export const cardTotal=(price,premiumMinor=0)=>price*95+premiumMinor;
 
 // Reserve the optional contact in the same transaction as the first insert.
 // A replay, including one racing a request without email, cannot add or replace it.
-export async function insertTransport(db,insert,data,email,extra,terms){
-  if(!email&&!extra&&!terms)return insert.run();
+export async function insertTransport(db,insert,data,email,extra,terms,choice){
+  if(!email&&!extra&&!terms&&!choice)return insert.run();
   const statements=[];
   if(email)statements.push(db.prepare(`INSERT INTO request_emails(request_key,email)
     SELECT ?,? FROM transport_tariff WHERE id=1 AND revision=?
@@ -29,6 +51,11 @@ export async function insertTransport(db,insert,data,email,extra,terms){
       AND NOT EXISTS(SELECT 1 FROM transport_requests WHERE request_key=?)`)
     .bind('tow:'+data.key,email,data.revision,data.key,data.key));
   if(extra)statements.push(extra);
+  if(choice)statements.push(db.prepare(`INSERT INTO transport_request_choices(request_key,mode,appointment,base_minor,total_minor)
+    SELECT ?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=?
+    AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?)
+    AND NOT EXISTS(SELECT 1 FROM transport_requests WHERE request_key=?)`)
+    .bind(data.key,choice.mode,choice.slot,choice.baseMinor,choice.totalMinor,data.revision,data.key,data.key));
   if(terms)statements.push(db.prepare(`INSERT INTO transport_fee_orders(request_key,kind,price,metres,fee_minor)
     SELECT ?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=?
     AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?)
@@ -92,19 +119,29 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   const db=env.METRICS_DB;
   const get=()=>db.prepare(`SELECT o.*,i.premium_minor,i.offer_version,
       f.fee_minor,f.kind fee_kind,f.price fee_price,f.metres fee_metres,f.payment_id,
+      c.mode serviceMode,c.appointment,c.base_minor baseMinor,
       p.offer_version policy_version,CASE WHEN p.cancelled_at IS NULL THEN p.premium_minor END policy_order_minor,
       i.expires_at>unixepoch() AND i.owner_cipher IS NOT NULL AS identity_available
     FROM transport_orders o LEFT JOIN transport_insurance i ON i.request_key=o.request_key
     LEFT JOIN transport_fee_orders f ON f.request_key=o.request_key
+    LEFT JOIN transport_request_choices c ON c.request_key=o.request_key
     LEFT JOIN transport_policy_orders p ON p.request_key=o.request_key
     WHERE o.request_key=? AND o.site=?`).bind(data.key,site.domain).first();
   let order=await get();
   let created=false,cookie;
+  if(data.serviceMode!==undefined&&data.serviceMode!=='guaranteed')
+    return json({message:'Bu ödeme yalnız garantili talep için kullanılabilir.'},409);
   if(action!=='durum'&&quote){
+    // The preceding version explicitly confirmed the same 1,000 TL deposit
+    // without a selector. Never infer consent from a pre-deposit checkout.
+    if(action==='odeme'&&data.serviceMode===undefined&&data.serviceFeeMinor===feeMinor&&
+        data.appointment===undefined&&data.confirmedTotalMinor===undefined&&
+        (order?order.serviceMode==='guaranteed':flexible(env)))data={...data,serviceMode:'guaranteed'};
     if(!order){
       if(action!=='odeme')return json({message:'Satın almadan önce cep telefonunuzu doğrulayın.'},401);
       const q=await quote();
       if((q.serviceFeeMinor?q.kind!==data.kind:q.kind!=='fixed')||q.price!==data.price||
+          (q.serviceModes?data.serviceMode!=='guaranteed':data.serviceMode!==undefined||data.appointment!==undefined)||
           q.revision!==data.revision||q.serviceFeeMinor!==data.serviceFeeMinor)
         return json({message:'Güncel güzergâh fiyatını kontrol edip yeniden onaylayın.',quote:q},409);
       const fields=[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision];
@@ -122,6 +159,8 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
         // The SMS service stores a keyed digest of these fields, never the ID.
         fields.push(q.insurance.version,data.insurance.ownerId);
       }
+      const choice=transportChoice(data,q,insured?q.insurance.premiumMinor:0);
+      if(choice)fields.push(choice.mode,choice.slot,choice.totalMinor);
       cookie=await verifyMobile(request,env,site,'odeme',data.phone,data,fields);
       if(!cookie&&!await verifiedEdit(db,site,data))return json({message:codeError},401);
       // Legacy orders require a numeric route and amount. For a callback their
@@ -132,7 +171,7 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
         .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres??0,q.price??feeMinor/100,q.revision,q.revision,data.key);
       const extra=insured?await reserveInsurance(env,site,data,q.insurance):
         data.policyOrder?reservePolicy(db,data,q.policyOrder):null;
-      const inserted=await insertTransport(db,insert,data,email,extra,q.serviceFeeMinor?q:null);
+      const inserted=await insertTransport(db,insert,data,email,extra,q.serviceFeeMinor?q:null,choice);
       created=inserted.meta.changes===1;
       if(created&&rememberQuestion)await rememberQuestion().catch(()=>console.error('RNX transport assistant unavailable'));
       order=await get();
@@ -142,6 +181,7 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
         Boolean(order.premium_minor)!==(data.insurance!==undefined)))
       return json({message:'Sigorta seçimini değiştirmek için teklifi düzenleyin.'},409);
     if(!order||order.phone!==data.phone.trim()||(order.fee_minor?order.fee_price:order.price)!==data.price||order.revision!==data.revision||
+      (order.serviceMode??undefined)!==data.serviceMode||(order.appointment??'')!==(data.appointment??'')||
       (order.fee_minor&&(order.fee_kind!==data.kind||order.fee_minor!==data.serviceFeeMinor))||
       order.pickup_lat!==data.from[0]||order.pickup_lng!==data.from[1]||order.dropoff_lat!==data.to[0]||order.dropoff_lng!==data.to[1])
       return json({message:'Seçiminiz değişti. Güzergâhı yeniden hesaplayın.'},409);
@@ -174,6 +214,7 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   if(state.state==='cancelled')return closeOrder(db,order,action==='duzenle');
   const summary={pickup:order.pickup,dropoff:order.dropoff,from:[order.pickup_lat,order.pickup_lng],to:[order.dropoff_lat,order.dropoff_lng],
     metres:fee?order.fee_metres:order.metres,price:fee?order.fee_price:order.price,kind:order.fee_kind||'fixed',
+    ...(order.serviceMode?{serviceMode:order.serviceMode,appointment:order.appointment,baseMinor:order.baseMinor}:{}),
     ...(fee?{serviceFeeMinor:feeMinor,remainingMinor:terms.totalMinor===null?null:terms.totalMinor-feeMinor}:{}),
     revision:order.revision,...(insuranceMinor?{insuranceMinor}:{}),
     ...(policyOrderMinor?{policyOrderMinor}:{})};
@@ -185,6 +226,7 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
       const number=mobileNumber(order.phone);
       if(await remembered(request,site,env,number)){
         response.checkoutPhone='0'+number.slice(-10);
+        if(fee&&state.paymentId)await linkPayment(env,number,state.paymentId,origin);
         if(fee&&state.paymentId&&env.PAYMENTS.wallet){
           const fresh=await remembered(request,site,env,number,walletLifetime);
           if(!fresh&&data.fresh===true){
@@ -219,6 +261,7 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   ]);
   const receipt=await db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
   const reference=await notify({...receipt,paymentMethod:state.state,finalMinor,insuranceMinor,policyOrderMinor,
+    ...(order.serviceMode?{serviceMode:order.serviceMode,appointment:order.appointment,baseMinor:order.baseMinor}:{}),
     ...(fee?{serviceFeeMinor:feeMinor,paymentId:state.paymentId}:{})});
   return json({state:state.state,reference,finalMinor,summary,...(fee?{paidMinor:feeMinor}:{}),conversion:await hash('conversion:'+data.key)});
 }

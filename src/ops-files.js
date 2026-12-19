@@ -48,9 +48,16 @@ export async function storeFile(req,db,partner,stagedKey){
     ON CONFLICT(day,kind) DO UPDATE SET n=n+excluded.n WHERE n+excluded.n<=25165824 RETURNING n`,size,size);
   if(!quota)bad('Dosya kapasitesi doldu. Lütfen çağrı merkezini arayın.',429);
   const parts=[];
-  for(let start=0;start<size;start+=524288)parts.push(query(db,'INSERT INTO ops_files(owner,part,mime,bytes) VALUES(?,?,?,?)',
-    owner,start/524288,mime,bytes.slice(start,start+524288).buffer));
-  await db.batch(parts);
+  for(let start=0;start<size;start+=524288){
+    const values=[owner,start/524288,mime,bytes.slice(start,start+524288).buffer];
+    // Check the draft again inside the write transaction. A slow parallel
+    // upload must not recreate a file after another request moved or erased it.
+    parts.push(stagedKey?query(db,`INSERT INTO ops_files(owner,part,mime,bytes)
+      SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM service_inquiries WHERE service_key=? AND state='file')`,
+      ...values,stagedKey):query(db,'INSERT INTO ops_files(owner,part,mime,bytes) VALUES(?,?,?,?)',...values));
+  }
+  const saved=await db.batch(parts);
+  if(stagedKey&&!saved[0].meta.changes)bad('Dosya yüklenirken talep değişti. Durumu kontrol edin.',409);
   return partner||stagedKey?{ok:true}:{ok:true,job:Number(owner.slice(1)),mime,size};
 }
 export async function readFile(db,owner){

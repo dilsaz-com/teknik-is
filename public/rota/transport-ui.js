@@ -302,6 +302,24 @@
   deposit.className='trip-deposit';deposit.hidden=true;
   deposit.setAttribute('aria-label','Servis ücreti ve kalan ödeme');
   lockNote.after(deposit);
+  const choices=document.createElement('fieldset');
+  choices.className='trip-choices';choices.hidden=true;
+  deposit.before(choices);
+  const schedule=document.createElement('div');
+  schedule.hidden=true;schedule.className='trip-schedule';
+  schedule.innerHTML=`<label>Randevu tercihiniz <small>(isteğe bağlı)</small>
+    <input type="datetime-local" name="appointment" autocomplete="off" aria-describedby="trip-appointment-note"></label>
+    <p class="use-note" id="trip-appointment-note">Türkiye saatiyle önümüzdeki 90 gün içinde bir saat seçebilirsiniz. Randevu ekip teyidiyle kesinleşir.</p>`;
+  const slot=schedule.querySelector('input');
+  form.prepend(schedule);
+  const deferredConfirm=document.createElement('label');
+  deferredConfirm.className='trip-consent';deferredConfirm.hidden=true;
+  deferredConfirm.innerHTML='<input type="checkbox" data-confirm-deferred autocomplete="off" disabled required><span></span>';
+  const confirmLater=deferredConfirm.querySelector('input');
+  el('[data-buy]').before(deferredConfirm);
+  const scheduleReceipt=document.createElement('p');
+  scheduleReceipt.hidden=true;
+  receipt.querySelector('.trip-total').before(scheduleReceipt);
   const insurance=document.createElement('div');
   insurance.className='trip-insurance';insurance.hidden=true;
   deposit.after(insurance);
@@ -332,6 +350,55 @@
     if(id)id.value='';
     insurance.querySelector('dialog[open]')?.close();
     insurance.replaceChildren();insurance.hidden=true;
+  }
+  const choiceMode=()=>choices.querySelector('input:checked')?.value;
+  const slotLabel=value=>'Randevu tercihiniz '+value.slice(0,10).split('-').reverse().join('.')+
+    ' '+value.slice(11)+' (Türkiye saati). Randevu ekip teyidiyle kesinleşir.';
+  function selectMode(){
+    const mode=choiceMode(),deferred=mode==='deferred',free=mode==='free';
+    confirmLater.checked=false;
+    deferredConfirm.hidden=confirmLater.disabled=!deferred;
+    if(deferred)deferredConfirm.querySelector('span').textContent=
+      'Hizmet tamamlandığında %20 fark dahil '+amount(offer.deferredMinor/100)+' ödemeyi onaylıyorum.';
+    el('[data-last-step]').textContent=free||deferred?'Talep':'Ödeme';
+    el('[data-buy]').textContent=free?'Ücretsiz teklif iste':deferred?'Hizmet sonunda öde · '+amount(offer.deferredMinor/100):
+      'Kartla ödemeye geç · '+amount(offer.serviceFeeMinor/100);
+    if(free||deferred)clearInsurance();
+    else{
+      renderInsurance(offer);
+      // The selected card shows the split. Keep the standalone breakdown in checkout.
+      deposit.hidden=true;
+    }
+  }
+  choices.onchange=selectMode;
+  function showChoices(q){
+    choices.replaceChildren();
+    choices.hidden=schedule.hidden=slot.disabled=!q.serviceModes;
+    deferredConfirm.hidden=confirmLater.disabled=true;
+    if(!q.serviceModes){
+      renderInsurance(q);
+      if(q.appointment){
+        const text=document.createElement('p');text.textContent=slotLabel(q.appointment);deposit.append(text);
+      }
+      return;
+    }
+    const localTime=days=>new Date(Date.now()+10800000+days*86400000).toISOString().slice(0,16);
+    slot.min=localTime(0);slot.max=localTime(90);
+    const fee=amount(q.serviceFeeMinor/100);
+    const guarantee=' Ödemeniz kayıt altına alınır. Varış saati ayrıca teyit edilir.';
+    const savings=q.price===null?'':'<em>İş sonuna göre '+amount((q.deferredMinor-q.price*100)/100)+' daha az ödersiniz.</em>';
+    const option=(mode,title,price,details)=>`<label><input type="radio" name="serviceMode" value="${mode}" autocomplete="off"${mode==='guaranteed'?' checked':''}>
+      <span><b>${title}</b><strong>${price}</strong><small>${details}</small></span></label>`;
+    choices.innerHTML=`<legend>Nasıl devam etmek istersiniz?</legend><div>`+
+      option('guaranteed','Garantili hizmet',q.price===null?'Fiyat görüşmeyle':amount(q.price),
+        (q.price===null?'Şimdi kartla '+fee+' ödeyin. Bu tutar kesinleşen fiyattan düşülür. En düşük toplam '+fee+'.':
+          'Şimdi kartla '+fee+' servis ücreti, hizmet sonunda kalan '+amount(q.remainingMinor/100)+'.'+savings)+guarantee)+
+      (q.serviceModes.includes('deferred')?option('deferred','Hizmet sonunda öde',amount(q.deferredMinor/100),
+        'Ön ödeme yok. Online fiyata %20 fark eklenir. Toplam tutarı taşıma bitince ödersiniz.'):'')+
+      option('free','Sadece teklif iste','Ücretsiz',
+        'Ödeme yapmadan fiyat isteyin. Bu talep taşıma garantisi vermez. Otomatik ekip gönderilmez.')+'</div>';
+    choices.disabled=false;
+    selectMode();
   }
   function validOwnerId(value){
     if(!/^[1-9]\d{10}$/.test(value))return false;
@@ -506,6 +573,7 @@
   function currentKey(){try{return sessionStorage.getItem(storageName);}catch{return null;}}
   function lockRoute(value){
     locked=value;
+    choices.disabled=value;slot.disabled=value||schedule.hidden;confirmLater.disabled=value||deferredConfirm.hidden;
     phone.placeholder=value&&!phone.value?'Telefon doğrulandı':defaultPhoneHint;
     for(const n of calculator.querySelectorAll('.route-stops button,.route-stops input,.route-contact input,[data-calculate]'))n.disabled=value;
     if(value)closePicker();
@@ -555,7 +623,8 @@
     finished=true;window.rnxOrder?.(r);
     resetTrip();
     const callback=r.state==='callback'||(r.summary?.serviceFeeMinor&&r.finalMinor===null),title=el('#trip-complete-title');
-    title.textContent=callback?'Geri arama talebiniz alındı':'Siparişiniz alındı';
+    const free=r.summary?.serviceMode==='free';
+    title.textContent=free?'Ücretsiz teklif talebiniz alındı':callback?'Geri arama talebiniz alındı':'Siparişiniz alındı';
     el('[data-trip-reference]').textContent='Takip no: '+r.reference;
     const tracking=receipt.querySelector('a');
     tracking.href='https://rnxyardim.com/taleplerim/#'+r.reference;
@@ -563,6 +632,10 @@
     el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
       r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';
     el('[data-total-value]').textContent=callback?'':amount(r.finalMinor/100);
+    if(free)el('[data-total-label]').textContent='Ödeme alınmadı. Temsilcimiz fiyat için sizi arayacak. Otomatik ekip gönderilmez.';
+    if(r.summary?.serviceMode==='deferred')el('[data-total-label]').textContent='Ön ödeme alınmadı. Hizmet sonunda %20 fark dahil ödenecek tutar';
+    scheduleReceipt.hidden=!r.summary?.appointment;
+    scheduleReceipt.textContent=scheduleReceipt.hidden?'':slotLabel(r.summary.appointment);
     if(r.summary?.serviceFeeMinor){
       const fee=amount(r.paidMinor/100);
       el('[data-total-label]').textContent=callback?
@@ -605,12 +678,12 @@
     if(!locked)tripActions('offer');
     el('[data-sms-note]').textContent='Bu tarayıcıda daha önce doğruladığınız numarayla tekrar SMS kodu girmeden devam edebilirsiniz.';
     el('[data-buy]').textContent=q.serviceFeeMinor?'Ödemeye geç · '+amount(q.serviceFeeMinor/100):q.kind==='fixed'?'Hizmeti satın al':'Geri arama talebi oluştur';
-    el('[data-offer-title]').textContent=q.kind==='fixed'?'Taşıma fiyatınız · '+amount(q.price):'Temsilciden fiyat alın';
+    el('[data-offer-title]').textContent=q.serviceModes?'Taşıma seçenekleri':q.kind==='fixed'?'Taşıma fiyatınız · '+amount(q.price):'Temsilciden fiyat alın';
     const km=q.metres===null?'':'Karayoluyla yaklaşık '+(q.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km. ';
     el('[data-offer-note]').textContent=km+(q.kind==='fixed'?'Seçtiğiniz güzergâha uygulanan RNX Yardım taşıma tarifesi.':q.kind==='long'?
       'Bu güzergâh için fiyatı müşteri temsilcimiz belirler. Talebinizi bırakın, sizi arayalım.':
       'Yol mesafesi doğrulanamadı. Talebinizi bırakın, fiyat için sizi arayalım.');
-    renderInsurance(q);
+    showChoices(q);
   }
   for(const input of [phone,email])input?.addEventListener('input',()=>{if(!locked&&!submitting)invalidate();});
   calc.onclick=async()=>{
@@ -630,8 +703,16 @@
     revision:offer.revision,price:offer.price,kind:offer.kind,serviceFeeMinor:offer.serviceFeeMinor});
   form.onsubmit=async e=>{
     e.preventDefault();if(!offer||submitting||locked||finished)return;
-    const action=offer.kind==='fixed'||offer.serviceFeeMinor?'odeme':'talep';
+    const mode=offer.serviceModes?choiceMode():null;
+    const action=mode?mode==='guaranteed'?'odeme':'talep':offer.kind==='fixed'||offer.serviceFeeMinor?'odeme':'talep';
     const order=payload();
+    if(mode){
+      order.serviceMode=mode;order.appointment=slot.value;
+      if(mode==='deferred'){
+        if(!confirmLater.checked){confirmLater.reportValidity();return;}
+        order.confirmedTotalMinor=offer.deferredMinor;
+      }
+    }
     if(email?.value.trim())order.email=email.value.trim();
     const toggle=insurance.querySelector('[data-add-insurance]'),id=insurance.querySelector('[data-owner-id]');
     if(action==='odeme'&&toggle?.checked&&toggle.hasAttribute('data-policy-order')){
@@ -665,7 +746,7 @@
         checkoutPhone='0'+order.phone.replace(/\D/g,'').slice(-10);
         replacementKey=null;remember(key);renderOrder(r);
         if(!options.hidden&&!card.hidden)card.focus();
-      }else complete({...r,state:'callback'});
+      }else complete({state:'callback',...r});
     }catch(e){
       if(e.quote){key=crypto.randomUUID();showOffer(e.quote);}
       result.textContent=e instanceof TypeError?'Telefon doğrulanamadı. Sayfayı yenileyip tekrar deneyin.':e.message;

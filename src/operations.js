@@ -1,3 +1,4 @@
+import {accountProfile,registerDevice,clearDevice,forgetBrowser,forgetAll} from './devices.js';
 import {confirmReceipt,trackingFor,syncTowPartners,publicReference,trackingDigits} from './tracking.js';
 import {authenticated} from './counters.js';
 import {validLocation} from './locations.js';
@@ -9,6 +10,7 @@ import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
 import {customerPolicy} from './transport-policy.js';
+import {flexible,servicePrices} from './service-options.js';
 import {mailReady} from './leads.js';
 import {optionalEmail} from './request-email.js';
 import {portalLogo} from './ui.js';
@@ -24,9 +26,9 @@ const current=async(req,db)=>{
 const withFile=(kind,alias)=>`EXISTS(SELECT 1 FROM ops_files WHERE owner='${kind}'||${alias}.id AND created>=unixepoch()-2592000) hasFile`;
 function showJob(j){
   const item={...j,ref:publicReference(j.ref)};
-  if(j.serviceFeeMinor){
+  if(j.serviceFeeMinor||j.serviceMode){
     item.remainingMinor=j.collected||j.stage==='iptal'?0:
-      j.amount==null||j.feeRefundedMinor||j.feePendingMinor?null:j.amount-j.serviceFeeMinor;
+      j.amount==null||j.feeRefundedMinor||j.feePendingMinor?null:j.amount-(j.serviceFeeMinor||0);
   }
   return item;
 }
@@ -36,8 +38,10 @@ const showPartner=p=>({...p,reference:publicReference(p.reference)});
 const insuranceJoin=key=>`LEFT JOIN transport_requests tr ON tr.id=CAST(substr(${key},5) AS INTEGER) AND 'tow:'||tr.id=${key}
   LEFT JOIN transport_insurance ins ON ins.request_key=tr.request_key
   LEFT JOIN transport_policy_orders po ON po.request_key=tr.request_key
+  LEFT JOIN ops_job_options opt ON opt.source_key=${key}
   LEFT JOIN ops_service_fees sf ON sf.source_key=${key}`;
-const feeFields='sf.fee_minor serviceFeeMinor,sf.refunded_minor feeRefundedMinor,sf.pending_minor feePendingMinor';
+const feeFields=`opt.mode serviceMode,opt.base_minor baseMinor,
+  sf.fee_minor serviceFeeMinor,sf.refunded_minor feeRefundedMinor,sf.pending_minor feePendingMinor`;
 const premiumSQL='COALESCE(ins.premium_minor,0)';
 const insuranceFields=`${feeFields},${premiumSQL} insuranceMinor,ins.issued_at insuranceIssuedAt,
   po.premium_minor policyMinor,po.terms_version IS NOT NULL policyReady,po.accepted_at policyAcceptedAt,
@@ -53,12 +57,13 @@ const publicJobs=`SELECT ops_jobs.id,ref,${stateSQL},service,region,ops_jobs.cre
   FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')}
   WHERE ops_jobs.phone=? AND verified=1 AND stage!='arsiv' ORDER BY ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
-function page(title,admin){
+function page(title,admin,profiles=false){
+  const version=profiles?'?choices=1':'';
   const markup=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} · RNX Yardım</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/rota/transport.css"><link rel="stylesheet" href="/merkez.css">
-  ${admin?'':'<link rel="manifest" href="/app.webmanifest">'}<script defer src="/merkez.js"></script></head>
-  <body class="desk" data-admin="${admin}"><header><div class="top wrap">${portalLogo}<a href="https://rnxyardim.com/">Hizmetler</a></div></header>
+  <link rel="stylesheet" href="/rota/transport.css"><link rel="stylesheet" href="/merkez.css${version}">
+  ${admin?'':'<link rel="manifest" href="/app.webmanifest">'}<script defer src="/merkez.js${version}"></script></head>
+  <body class="desk" data-admin="${admin}" data-profiles="${profiles}"><header><div class="top wrap">${portalLogo}<a href="https://rnxyardim.com/">Hizmetler</a></div></header>
   <main class="wrap"><div class="desk-head"><div><small>RNX YARDIM</small><h1>${title}</h1></div><div id="tools"></div></div>
   <nav id="tabs"></nav><div id="notice" role="status"></div><div id="screen"><p>Yükleniyor…</p></div>
   <noscript>Paneli kullanmak için JavaScript’i açın.</noscript></main>
@@ -270,9 +275,9 @@ async function adminAction(env,routes,action,d,sites){
     const totals=await one(db,`SELECT count(*) total,sum(stage='bitti') done,sum(stage IN ('yeni','arandi')) pending,
       sum((CASE WHEN collected THEN amount ELSE coalesce(fee_minor,0) END)-coalesce(refunded_minor,0)) revenue,
       sum(CASE WHEN stage='bitti' AND partner IS NOT NULL AND NOT settled AND
-        (fee_minor IS NULL OR (collected AND refunded_minor=0 AND pending_minor=0))
+        ((fee_minor IS NULL AND mode IS NULL) OR (collected AND coalesce(refunded_minor,0)=0 AND coalesce(pending_minor,0)=0))
         THEN service_minor-round(service_minor*commission/10000.0) ELSE 0 END) due
-      FROM (SELECT stage,partner,settled,collected,amount,commission,sf.fee_minor,sf.refunded_minor,sf.pending_minor,amount-${premiumSQL} service_minor
+      FROM (SELECT stage,partner,settled,collected,amount,commission,opt.mode,sf.fee_minor,sf.refunded_minor,sf.pending_minor,amount-${premiumSQL} service_minor
         FROM ops_jobs ${insuranceJoin('ops_jobs.source_key')} WHERE stage!='arsiv')`);
     return {jobs:jobs.slice(0,200).map(showJob),more:jobs.length>200,partners:partners.map(showPartner),totals,sites};
   }
@@ -315,13 +320,14 @@ async function adminAction(env,routes,action,d,sites){
     if(!r.meta.changes)bad('Önce aktif işin atamasını kaldırın.',409);
     return {ok:true};
   }
-  const j=await one(db,'SELECT * FROM ops_jobs WHERE id=?',num(d.id));
+  const j=await one(db,`SELECT j.*,opt.mode serviceMode FROM ops_jobs j
+    LEFT JOIN ops_job_options opt ON opt.source_key=j.source_key WHERE j.id=?`,num(d.id));
   if(!j)bad('Talep bulunamadı.',404);
   if(action==='detail'){
     const {upload_hash,source_key,...job}=j;
     Object.assign(job,await one(db,`SELECT t.sms_state,t.prior,e.email,sf.payment_id feePaymentId,${insuranceFields}
       FROM ops_jobs j LEFT JOIN rnx_tracking t ON t.subject=j.source_key ${insuranceJoin('j.source_key')}
-      LEFT JOIN request_emails e ON e.request_key=CASE WHEN j.source_key LIKE 'form:%' OR j.source_key LIKE 'service:%' THEN j.source_key ELSE 'tow:'||tr.request_key END
+      LEFT JOIN request_emails e ON e.request_key=CASE WHEN j.source_key LIKE 'tow:%' THEN 'tow:'||tr.request_key ELSE j.source_key END
       WHERE j.id=?`,j.id));
     if(!job.live_time||job.live_time<=Date.now()/1000-120){job.live_lat=null;job.live_lon=null;}
     return {job:showJob(job),assistant:await adminAi(db,j.id),near:await nearest(db,j),log:await rows(db,'SELECT * FROM ops_events WHERE job=? ORDER BY id DESC LIMIT 20',j.id)};
@@ -335,18 +341,23 @@ async function adminAction(env,routes,action,d,sites){
   if(j.revision!==d.revision)bad('Talep değişti. Yenileyin.',409);
   let event;
   if(action==='assign'){
+    if(j.serviceMode==='free'&&!j.amount)bad('Ekip atamadan önce müşteriyle anlaştığınız tutarı kaydedin.');
     await assign(db,j,num(d.partner));event='Ekip teklifi #'+d.partner;
   }else if(action==='update'){
     const stage=d.stage;
     const allowed=['yeni','arandi','plan','bitti','iptal',j.stage];
-    const feeJob=j.method==='service',cancel=stage==='iptal';
+    const feeJob=j.method==='service',quote=j.serviceMode==='free',cancel=stage==='iptal';
     if(!allowed.includes(stage)||j.settled&&stage!==j.stage||j.stage==='bitti'&&stage!=='bitti'||
-       j.collected&&cancel&&(!feeJob||j.amount!==serviceFeeMinor)||feeJob&&j.stage==='iptal'&&!cancel)
+       j.collected&&cancel&&(!feeJob||j.amount!==serviceFeeMinor)||(feeJob||j.serviceMode)&&j.stage==='iptal'&&!cancel)
       bad('Bu durum değişikliği yapılamaz.');
     let amount=d.amount===null?null:num(d.amount,1e10),discount=j.discount,invited=j.invited_by;
-    const priceLocked=j.method&&(!feeJob||j.amount!==null);
-    if((priceLocked||j.collected||j.settled||j.discount||j.stage==='bitti'||feeJob&&cancel)&&amount!==j.amount)
+    const priceLocked=j.method&&(!(feeJob||quote)||j.amount!==null);
+    if((priceLocked||j.collected||j.settled||j.discount||j.stage==='bitti'||(feeJob||quote)&&cancel)&&amount!==j.amount)
       bad('Kesinleşmiş tutarı değiştiremezsiniz.');
+    if(quote&&(amount===0||amount===null&&['plan','bitti'].includes(stage)))
+      bad('Planlama ve hizmet için müşteriyle anlaştığınız tutarı girin.');
+    if((quote||j.serviceMode==='deferred')&&d.collected&&stage!=='bitti')
+      bad('Tahsilatı hizmet tamamlandığında işaretleyin.');
     if(d.apply){
       if(!j.verified||!j.phone||j.collected||j.method&&!j.source_key.startsWith('service:')||j.discount||!amount||j.stage==='bitti'||cancel)bad('Bu işlem doğrulanmış, açık servis talepleri içindir.');
       const ref=await one(db,'SELECT phone FROM ops_referrals WHERE code=? AND phone<>?',j.promo,j.phone);
@@ -410,12 +421,12 @@ export async function operations(req,site,env,routes){
     if(admin&&!await authenticated(req,env.METRICS_ADMIN_SHA256))
       return new Response(null,{status:401,headers:{...headers,'WWW-Authenticate':'Basic realm="RNX operasyon", charset="UTF-8"'}});
     if(req.method==='GET'){
-      if(admin&&path==='/')return page('Operasyon merkezi',true);
+      if(admin&&path==='/')return page('Operasyon merkezi',true,flexible(env));
       if(admin&&path==='/seo-report.json'){
         const report=await env.ASSETS.fetch(new Request(url.origin+path));
         return new Response(report.body,{headers:{...headers,'Content-Type':'application/json'}});
       }
-      if(home&&homePaths.has(path))return page(homePaths.get(path),false);
+      if(home&&homePaths.has(path))return page(homePaths.get(path),false,flexible(env));
       if(home&&action==='chat-photo'){
         const who=await current(req,db);if(!who)bad('Oturum açın.',401);
         return await customerPhoto(db,who.phone,Number(url.searchParams.get('turn')));
@@ -484,7 +495,10 @@ export async function operations(req,site,env,routes){
       }
       if(action==='rate'){
         const rate=await quoteRate(db,site.domain,num(d.quantity,1000,1));
-        return json(rate?{amount:env.RNX_SERVICE_FEE==='1'?Math.max(serviceFeeMinor,rate.amount):rate.amount,unitName:rate.unit_name,variable:!!rate.unit}:{});
+        if(!rate)return json({});
+        const prices=servicePrices(rate.amount);
+        return json({amount:env.RNX_SERVICE_FEE==='1'?prices.onlineMinor:rate.amount,unitName:rate.unit_name,
+          variable:!!rate.unit,...(flexible(env)?prices:{})});
       }
       return json({},404);
     }
@@ -515,16 +529,32 @@ export async function operations(req,site,env,routes){
       const [,created]=await db.batch([query(db,'DELETE FROM ops_sessions WHERE expires<=unixepoch()'),
         query(db,'INSERT OR IGNORE INTO ops_sessions VALUES(?,?,?,unixepoch()+28800)',await hash(token),phone,d.smsChallenge)]);
       if(!created.meta.changes)bad('Kod kullanıldı. Yeni kod alın.',401);
-      return json({ok:true},200,cookieFor(token,28800));
+      const loggedIn=json({ok:true},200,cookieFor(token,28800));
+      if(flexible(env)&&url.hostname===rootHost){
+        try{loggedIn.headers.append('Set-Cookie',await registerDevice(req,env,rootHost,phone));}
+        catch{console.warn('Device registration unavailable');}
+      }
+      return loggedIn;
     }
     const who=await current(req,db);
     if(!who){
       const pending=['mine','team'].includes(action)&&d.ticket?await restoreLogin(env,site,d.ticket):null;
       return json({message:'SMS ile giriş yapın.',pending},401);
     }
+    if(flexible(env)&&action==='profile')return json(await accountProfile(env,who.phone));
+    if(flexible(env)&&action==='forget-devices'){
+      if(d.confirm!==true)bad();
+      await forgetAll(env,who.phone);
+      return json({ok:true},200,{'Set-Cookie':clearDevice});
+    }
     if(action==='logout'){
       await run(db,'DELETE FROM ops_sessions WHERE token=?',who.token);
-      return json({ok:true},200,cookieFor('',0));
+      const signedOut=json({ok:true},200,cookieFor('',0));
+      if(flexible(env)){
+        await forgetBrowser(req,env,rootHost);
+        signedOut.headers.append('Set-Cookie',clearDevice);
+      }
+      return signedOut;
     }
     return json(await account(env,who,action,d,siteOptions(routes)));
   }catch(e){

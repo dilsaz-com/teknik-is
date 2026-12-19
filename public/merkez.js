@@ -1,6 +1,7 @@
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s),screen=$('#screen'),note=$('#notice'),tabs=$('#tabs'),admin=document.body.dataset.admin==='true';
+const profiles=document.body.dataset.profiles==='true';
 const team=location.pathname==='/is-ortagi/',mine=!team&&!admin;
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>v==null?'Görüşülecek':(v/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
@@ -8,6 +9,17 @@ const insuranceLine=j=>j.insuranceMinor>0?`<p>Taşıma sigortası talebi · ${mo
   ${j.insuranceIssuedAt?'<br>Poliçe düzenlendi · '+time(j.insuranceIssuedAt):''}</p>`:'';
 function feeReview(j){return !!(j.feePendingMinor||j.feeRefundedMinor);}
 function feeLine(j,controls=false){
+  if(j.serviceMode==='free'||j.serviceMode==='deferred'){
+    const free=j.serviceMode==='free';
+    const status=j.stage==='iptal'?'Talep iptal edildi.':j.collected?'Tutarın tamamı ödendi.':
+      j.amount!=null?'İş sonunda ödenecek tutar '+money(j.remainingMinor):
+      'Ön ödeme yok. Hizmet bedeli ve randevu ayrıca görüşülür. Ekip ataması yapılmadı.';
+    return `<div class="service-fee ${free?'quote-only':'deferred'}">
+      <strong>${free?(j.amount==null?'Ücretsiz teklif talebi':'Teklif sonrası anlaşılan hizmet'):'İş sonunda ödeme'}</strong>
+      ${free?'':`<div class="row"><span>Online fiyat</span><b>${money(j.baseMinor)}</b></div>
+        <div class="row"><span>İş sonunda ödeme farkı (%20)</span><b>+${money(j.amount-j.baseMinor)}</b></div>`}
+      <p>${status}</p></div>`;
+  }
   if(!j.serviceFeeMinor)return '';
   const refunded=j.feeRefundedMinor===j.serviceFeeMinor;
   const remaining=feeReview(j)?(refunded?'Servis ücreti tamamen iade edildi.':
@@ -16,6 +28,7 @@ function feeLine(j,controls=false){
     :j.remainingMinor===null?'Hizmet bedeli kesinleşince servis ücreti toplamdan düşülür.':'';
   const refundUrl='https://payment.rnxyardim.com/admin/refunds'+(j.feePaymentId?'?source=pos&amp;id='+encodeURIComponent(j.feePaymentId):'');
   return `<div class="service-fee">
+    ${j.serviceMode==='guaranteed'?'<strong>Garantili hizmet</strong>':''}
     <div class="row"><span>Kartla ödenen servis ücreti</span><b>${money(j.serviceFeeMinor)}</b></div>
     ${j.feeRefundedMinor?'<div class="row"><span>İade edilen</span><b>'+money(j.feeRefundedMinor)+'</b></div>':''}
     ${j.feePendingMinor?'<div class="row"><span>İade bekliyor</span><b>'+money(j.feePendingMinor)+'</b></div>':''}
@@ -128,7 +141,7 @@ function login(pending){
     <p id="validity"></p></div>
    <p id="login-error" role="alert"></p><button type="submit" id="access">Giriş kodu gönder</button>
    <div class="login-actions" hidden>${btn('resend','Tekrar gönder','','link')}${btn('changePhone','Numarayı değiştir','','link')}</div>
-   </form><p class="session-hint">Oturum 8 saat açık kalır. Ortak cihazda işiniz bitince çıkış yapın.</p></section>`;
+   </form><p class="session-hint">Hesap oturumu 8 saat açıktır. ${profiles?'Hizmet talebi verirken bu tarayıcıdaki numaranızı bir yıl hatırlarız. ':''}Ortak cihazda işiniz bitince çıkış yapın.</p></section>`;
   const f=$('#login');
   if(pending){f.elements.phone.value=pending.phone;showCode(f,pending,false);}
   else keepTicket(null);
@@ -198,7 +211,8 @@ async function submitLogin(f,resend=false){
   return load();
 }
 function menu(){
-  const names=admin?['Genel bakış','Talepler','Harita','Ekipler','Finans','Tarifeler','Reklam ve SEO']:team?['İşlerim','Profilim','Yeni başvuru']:['Taleplerim','Kartlarım','Arkadaşını davet et'];
+  const names=admin?['Genel bakış','Talepler','Harita','Ekipler','Finans','Tarifeler','Reklam ve SEO']:team?['İşlerim','Profilim','Yeni başvuru']:['Taleplerim',...(profiles?['Hesabım']:[]),'Kartlarım','Arkadaşını davet et'];
+  tabs.classList.toggle('customer-tabs',mine&&profiles);
   tabs.innerHTML=names.map(n=>btn('tab',n,n,n===tab?'active':'')).join('');
   $('#tools').innerHTML=btn('reload','Yenile')+(team?btn('notify','Bildirimler'):'')+(admin?'<a href="https://cekici.rnxyardim.com/admin/">Sayaçlar ↗</a>':btn('logout','Çıkış'));
 }
@@ -255,6 +269,9 @@ async function detail(id){
   const {job:j,near,log,assistant}=await call('detail',{id});
   clearInterval(poll);
   const p=data.partners.find(p=>p.id===j.partner);
+  const quote=j.serviceMode==='free',awaitingPrice=quote&&j.amount==null&&j.stage!=='iptal';
+  const endPayment=quote||j.serviceMode==='deferred';
+  const locked=j.collected||feeReview(j)||j.method&&(!j.serviceFeeMinor||j.amount!==null)&&!awaitingPrice;
   const next=['yeni','arandi','plan','bitti','iptal',j.stage];
   screen.innerHTML=btn('reload','← Geri')+`<div class="grid"><section class="box">${title(j)}
     <h3>${escape(j.name)}</h3><p>${/^[+ 0-9()-]+$/.test(j.contact)?'<a href="tel:'+j.contact.replace(/[^+0-9]/g,'')+'">'+escape(j.contact)+'</a>':escape(j.contact)} · ${channels[j.channel]||'Doğrudan'}</p>
@@ -265,21 +282,23 @@ async function detail(id){
     <p>${j.notified?'Posta iletildi':'Panel kaydı'} ${data.jobs.find(r=>r.id===id)?.hasFile?file('j'+id):''}</p>
     ${adminNotes(assistant)}
     ${j.ai_consent===1?btn('vision','Fotoğrafı değerlendir',id):''}<p id="summary">${escape(j.summary)}</p>
-    <h3>${p?'Ekip · '+escape(p.name):'Müsait iş ortakları'}</h3>
-    ${!p&&!feeReview(j)&&['yeni','arandi','plan'].includes(j.stage)?near.map(n=>`<div class="row">${escape(n.name)} · ${n.km==null?'Konum yok':n.km+' km kuş uçuşu'}${btn('assign','Teklif ilet',n.id)}</div>`).join('')||'<p>Şu anda uygun ekip yok.</p>':''}
+    <h3>${p?'Ekip · '+escape(p.name):awaitingPrice?'Ücretsiz teklif talebi':'Müsait iş ortakları'}</h3>
+    ${awaitingPrice?'<p>Ekip atamadan önce müşteriyle anlaştığınız tutarı kaydedin.</p>':''}
+    ${!p&&!awaitingPrice&&!feeReview(j)&&['yeni','arandi','plan'].includes(j.stage)?near.map(n=>`<div class="row">${escape(n.name)} · ${n.km==null?'Konum yok':n.km+' km kuş uçuşu'}${btn('assign','Teklif ilet',n.id)}</div>`).join('')||'<p>Şu anda uygun ekip yok.</p>':''}
     ${link(j.live_lat,j.live_lon,'Canlı konum')}<h3>İşlem geçmişi</h3>
     ${log.map(e=>'<p>'+time(e.created)+' · '+escape(e.actor)+' · '+escape(state[e.event]||e.event)+'</p>').join('')}
     </section><form class="box" id="update" data-id="${id}" data-revision="${j.revision}">
     <h2>Takip ve tahsilat</h2><label>Durum<select name="stage">${options(Object.fromEntries(next.map(k=>[k,state[k]])),j.stage)}</select></label>
     <label>Görüşme notları<textarea name="notes" rows="4" maxlength="3000">${escape(j.notes)}</textarea></label>
-    ${input(j.insuranceMinor||j.serviceFeeMinor?'Toplam tutar (TL)':'Hizmet bedeli (TL)','amount',j.amount==null?'':j.amount/100,
-      'type="number" min="'+(j.serviceFeeMinor?j.serviceFeeMinor/100:0)+'" step="0.01" '+
-      (j.collected||j.method&&(!j.serviceFeeMinor||j.amount!==null)||feeReview(j)?'readonly':''))}
+    ${input(quote?'Müşteriyle anlaşılan toplam (TL)':j.insuranceMinor||j.serviceFeeMinor||endPayment?'Toplam tutar (TL)':'Hizmet bedeli (TL)','amount',j.amount==null?'':j.amount/100,
+      'type="number" min="'+(j.serviceFeeMinor?j.serviceFeeMinor/100:quote?0.01:0)+'" step="0.01" '+
+      (locked?'readonly':awaitingPrice?'data-agreed placeholder="Anlaşana kadar boş bırakın"':''))}
+    ${awaitingPrice?'<p>Yalnızca teklif istemek ücretsizdir. Müşterinin kabul ettiği tutarı kaydettikten sonra değiştiremezsiniz.</p>':''}
     ${j.serviceFeeMinor&&j.amount===null&&!feeReview(j)?'<p>Servis ücreti dahil toplamı girin. Tutarı kaydettikten sonra değiştiremezsiniz.</p>':''}
     ${feeLine(j,true)}${insuranceLine(j)}${policyLine(j)}
     <p>Komisyon %${j.commission/100} · Hakediş ${j.partner&&j.amount&&!feeReview(j)?money(share(j)):'—'}</p>
-    ${j.discount?'Uygulanan indirim '+money(j.discount):j.promo&&!j.collected&&!feeReview(j)?'Kod · '+escape(j.promo)+check('İndirimi uygula','apply'):''}
-    ${feeReview(j)?'':j.collected?'Tahsil edildi':check(j.serviceFeeMinor?'Kalan tutarı tahsil ettim':'Tahsil edildi','collected')}
+    ${j.discount?'Uygulanan indirim '+money(j.discount):j.promo&&!j.collected&&!feeReview(j)?'Kod · '+escape(j.promo)+(endPayment?'':check('İndirimi uygula','apply')):''}
+    ${feeReview(j)||awaitingPrice||endPayment&&j.stage==='iptal'?'':j.collected?'Tahsil edildi':check(j.serviceFeeMinor?'Kalan tutarı tahsil ettim':endPayment?'İş tamamlandı, toplam tutarı tahsil ettim':'Tahsil edildi','collected')}
     ${j.partner?(j.settled?'Hakediş ödendi':feeReview(j)?'':check('Hakediş ödendi','settled')):''}
     ${j.rating?'<p>'+j.rating+'/5 · '+escape(j.review)+'</p>'+check('Kişisel bilgi içermeyen yorumu yayımla','publish',j.published):''}
     <button>Değişiklikleri kaydet</button></form></div>`;
@@ -683,7 +702,7 @@ function customer(){
   const pins=data.jobs.filter(j=>j.live_lat!=null);
   const wa='https://wa.me/905425318856?text=';
   screen.innerHTML='<div id="account-plan">'+usage(data.membership)+'</div>'+claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${data.jobs.map(j=>`<article class="box">${title(j)}
-    <h3>${j.serviceFeeMinor?'Toplam · ':j.policyMinor?'Taşıma · ':''}${money(j.amount)} ${j.collected&&!j.serviceFeeMinor?'· Tahsil edildi':''}</h3>${feeLine(j)}${insuranceLine(j)}${policyLine(j)}
+    <h3>${j.serviceFeeMinor||j.serviceMode?'Toplam · ':j.policyMinor?'Taşıma · ':''}${money(j.amount)} ${j.collected&&!j.serviceFeeMinor&&!j.serviceMode?'· Tahsil edildi':''}</h3>${feeLine(j)}${insuranceLine(j)}${policyLine(j)}
     <a href="${wa+encodeURIComponent('Merhaba, '+j.ref+' numaralı talebimin durumunu öğrenmek istiyorum.')}">WhatsApp ile sor ↗</a>
     ${assistantButton(j)}
     ${j.stage==='bitti'&&j.verified?(j.rating?'<p>Değerlendirmeniz · '+j.rating+'/5</p>':`<form data-form="review" data-id="${j.id}"><h3>Hizmetten memnun kaldınız mı?</h3>
@@ -715,7 +734,7 @@ function teamView(){
       p.hasFile?'Belge yüklendi.':p.status==='yeni'?`<form data-form="document" data-id="${p.id}"><label>Mesleki yeterlilik belgesi (isteğe bağlı)<input type="file" required accept=".pdf,image/jpeg,image/png" name="file"></label><p>En fazla 4 MB. Kimlik veya banka bilgisi eklemeyin. Belgeye 30 gün süreyle erişilebilir.</p><button>Belge yükle</button></form>`:''}</article>`).join('')+'</div>';return;
   }
   const done=jobs.filter(j=>j.stage==='bitti');
-  screen.innerHTML=strip({'Son işlerde tamamlanan':done.length,'Bekleyen hakediş':money(done.filter(j=>!j.settled&&(!j.serviceFeeMinor||j.collected&&!feeReview(j))).reduce((a,j)=>a+(share(j)||0),0)),'Ödenen':money(done.filter(j=>j.settled).reduce((a,j)=>a+(share(j)||0),0))})+
+  screen.innerHTML=strip({'Son işlerde tamamlanan':done.length,'Bekleyen hakediş':money(done.filter(j=>!j.settled&&(!j.serviceFeeMinor&&!j.serviceMode||j.collected&&!feeReview(j))).reduce((a,j)=>a+(share(j)||0),0)),'Ödenen':money(done.filter(j=>j.settled).reduce((a,j)=>a+(share(j)||0),0))})+
     (watch?btn('stop','Konum paylaşımını durdur'):'')+`<div class="grid">${jobs.map(j=>`<article class="box">${title(j)}<p>${j.insuranceMinor||j.serviceFeeMinor?'Toplam':'Hizmet'} ${money(j.amount)} · Payınız ${feeReview(j)?'İnceleniyor':money(share(j))}</p>
     ${feeLine(j)}${insuranceLine(j)}${j.insuranceMinor?'<p>Payınız yalnızca taşıma bedelinden hesaplanır.</p>':''}
     <p class="call-brief"><b>Görüşme özeti</b><br>${escape([j.urgent?'Acil':null,j.callback?'Geri arama':null,service(j.service),j.region,j.appointment?.replace('T',' '),j.message?.split('\n').at(-1)?.slice(0,160)].filter(Boolean).join(' · '))}</p>
@@ -723,6 +742,23 @@ function teamView(){
     ${j.technical?'<div class="ai-notes"><b>RNX-Yardım-Agent · Teknik ön değerlendirme</b><p>'+escape(j.technical)+'</p></div>':''}
     ${feeReview(j)?'':j.stage==='teklif'?btn('accept','Kabul et',j.id)+btn('reject','Reddet',j.id,'light'):j.stage==='kabul'?btn('drive','Yola çıktım',j.id):j.stage==='yolda'?btn('arrive','Adrese ulaştım',j.id):j.stage==='sahada'?btn('finish','Tamamlama onayı iste',j.id):''}
     ${['sahada','yolda'].includes(j.stage)&&!watch?btn('live','Canlı konumumu paylaş',j.id,'light'):''}</article>`).join('')||empty('Bekleyen iş yok. Profilim bölümünden müsaitliğinizi güncelleyebilirsiniz.')}</div>`;
+}
+async function accountScreen(){
+  const profile=await call('profile');
+  if(!mine||tab!=='Hesabım')return;
+  const states={open:'Ödeme bekliyor',starting:'Ödeme başlatıldı',pending:'Banka onayı bekleniyor',paid:'Ödendi',failed:'Tamamlanmadı'};
+  const payments=profile.payments?.map(p=>`<article class="box">
+    <div class="row"><strong>${escape(states[p.status]||'Kontrol ediliyor')}</strong><strong>${money(p.amountMinor)}</strong></div>
+    <p>${escape(p.site)} · ${time(p.created)}</p>
+    ${p.refundedMinor?`<p>İade edilen ${money(p.refundedMinor)} · Net tahsilat ${money(p.paidMinor-p.refundedMinor)}</p>`:''}</article>`).join('');
+  screen.innerHTML=`<section class="box"><h2>Doğrulanmış telefonum</h2>
+    <p><strong>${escape(profile.phoneHint)}</strong> · ${profile.devices} kayıtlı tarayıcı</p>
+    <p>Bu numarayla RNX Yardım sitelerinde talep oluştururken doğrulamanızı bir yıl hatırlarız. Hesap ve kayıtlı kart erişimi için 8 saat sonra yeniden SMS gerekir.</p>
+    <div class="row">${btn('tab','Kartlarım','Kartlarım','light')}
+    ${profile.devices?btn('forget-devices','Tüm tarayıcıları unut','','light'):''}</div>
+    </section><section class="box service-history"><h2>Servis ödemelerim</h2>
+    <p>RNX Payment ile bu hesaba bağlanan son 20 servis ücreti işlemi.</p>
+    ${payments||empty(profile.payments?'Henüz ödeme kaydı yok.':'Ödemeler şu anda görüntülenemiyor.')}</section>`;
 }
 async function walletScreen(cardId){
   const result=cardId ? await call('remove-card',{cardId,confirm:true}) : await call('cards');
@@ -742,6 +778,7 @@ async function load(quiet=false){
   clearInterval(poll);
   if(!quiet){menu();screen.innerHTML='<p>Yükleniyor…</p>';}
   if(map){map.remove();map=null;}
+  if(mine&&tab==='Hesabım')return accountScreen();
   if(mine&&tab==='Kartlarım')return walletScreen();
   if(admin&&tab==='Reklam ve SEO')return reports();
   const fresh=await call(admin?(tab==='Tarifeler'?'settings':'board'):team?'team':'mine',{before,ticket:!admin&&!quiet?readTicket():undefined});
@@ -789,6 +826,14 @@ window.addEventListener('pagehide',()=>{
   if(watch){navigator.geolocation.clearWatch(watch.num);watch=null;}
 });
 async function action(key,val){
+  if(mine&&tab==='Hesabım'&&key==='forget-devices'){
+    if(confirm('Tüm tarayıcılarda yeni hizmet talepleri için tekrar SMS doğrulaması gerekecek. Mevcut hesap oturumları açık kalacak. Devam edilsin mi?')){
+      await call('forget-devices',{confirm:true});
+      await accountScreen();
+      inform('Kayıtlı tarayıcılar unutuldu.');
+    }
+    return;
+  }
   if(mine&&tab==='Kartlarım'&&key==='remove-card'){
     if(confirm('Seçtiğiniz kart kayıtlı kartlarınızdan kaldırılsın mı?'))await walletScreen(val);
     return;
@@ -885,6 +930,7 @@ async function save(f){
   if(key==='login')return submitLogin(f);
   if(key==='compose')return sendChat(f);
   if(key==='update'){
+    if(f.elements.amount.hasAttribute('data-agreed')&&v.amount&&!confirm('Müşteriyle anlaşılan toplam '+money(minor(v.amount))+' olarak kaydedilsin mi? Bu tutar sonradan değiştirilemez.'))return;
     if((v.collected||v.settled||v.apply||v.stage==='iptal'||v.stage==='bitti')&&!confirm('Durum ve mali kayıtlar kaydedilsin mi?'))return;
     await call('update',{...v,id,amount:minor(v.amount),revision:+f.dataset.revision});
   }else if(key==='rate')await call(key,{...v,base:minor(v.base),unit:minor(v.unit),commission:minor(v.commission)});

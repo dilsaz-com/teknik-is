@@ -3,7 +3,7 @@ import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {insuranceOffer,premiumMinor} from './transport-insurance.js';
 import {policyOffer} from './transport-policy.js';
-import {insertTransport,transportOrder,withServiceFee} from './transport-order.js';
+import {insertTransport,transportChoice,transportOrder,withServiceFee} from './transport-order.js';
 import {optionalEmail} from './request-email.js';
 import {trackingFor,confirmReceipt,publicReference} from './tracking.js';
 import {startAssistant} from './ai-chat.js';
@@ -56,6 +56,10 @@ async function deliver(row,site,env,origin) {
   const contact=await one(env.METRICS_DB,'SELECT email FROM request_emails WHERE request_key=?','tow:'+row.request_key);
   const created=new Date(row.created.replace(' ','T')+'Z').toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
   const lines=['Taşıma talebi '+publicReference(row.reference),'Talep zamanı: '+created+' (Türkiye)'];
+  if(row.serviceMode==='free')lines.push('Ücretsiz teklif talebi. İş emri oluşturmayın. Önce müşteriye fiyat iletin.');
+  if(row.serviceMode==='deferred')lines.push('Hizmet sonunda ödeme. Online fiyat '+money(row.baseMinor/100)+', fark %20. Ön ödeme alınmadı.');
+  if(row.serviceMode==='guaranteed')lines.push('Garantili hizmet talebi.');
+  if(row.appointment)lines.push('Müşterinin istediği randevu: '+row.appointment.replace('T',' ')+' (Türkiye, teyit bekliyor)');
   if(row.metres===null)lines.push('Mesafe temsilci tarafından teyit edilecek.');
   else lines.push('Karayolu: '+(row.metres/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})+' km');
   if(row.paymentMethod){
@@ -178,27 +182,48 @@ export async function transportApi(request,site,env) {
       }catch{}
       return response;
     }
-    if(env.RNX_SERVICE_FEE==='1')
-      return json({message:'Talep göndermek için servis ücretini onaylayıp ödemeye geçin.',quote:await quote()},409);
     if(await db.prepare('SELECT 1 FROM transport_orders WHERE request_key=?').bind(data.key).first())return error('Bu siparişin ödeme adımını kullanın.',409);
-    const get=()=>db.prepare('SELECT * FROM transport_requests WHERE request_key=?').bind(data.key).first();
+    const get=()=>db.prepare(`SELECT r.*,c.mode serviceMode,c.appointment,c.base_minor baseMinor,c.total_minor finalMinor
+      FROM transport_requests r LEFT JOIN transport_request_choices c ON c.request_key=r.request_key
+      WHERE r.request_key=?`).bind(data.key).first();
     let row=await get(),cookie;
+    let created=false;
     if(!row){
-      const q=await estimate(data.from,data.to,t,env,url.origin);
+      const q=await quote();
+      if(q.serviceFeeMinor&&(!q.serviceModes?.includes(data.serviceMode)||data.serviceMode==='guaranteed'))
+        return json({message:'Güncel teklif seçeneklerini kontrol edip talebinizi onaylayın.',quote:q},409);
+      if(!q.serviceModes&&(data.serviceMode!==undefined||data.appointment!==undefined))
+        return json({message:'Talep seçenekleri değişti. Fiyatı yeniden hesaplayın.',quote:q},409);
       if(data.revision!==q.revision||data.price!==q.price||data.kind!==q.kind)
         return json({message:'Güncel değerlendirmeyi kontrol edip talebinizi tekrar onaylayın.',quote:q},409);
-      cookie=await verifyMobile(request,env,site,'talep',data.phone,data,[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision]);
+      const choice=transportChoice(data,q);
+      const fields=[data.key,data.from,data.to,data.pickup,data.dropoff,q.revision];
+      if(choice)fields.push(choice.mode,choice.slot,choice.totalMinor);
+      cookie=await verifyMobile(request,env,site,'talep',data.phone,data,fields);
       if(!cookie)return error(codeError,401);
+      const price=choice?choice.totalMinor===null?null:choice.totalMinor/100:q.price;
       const insert=db.prepare('INSERT INTO transport_requests(request_key,site,phone,pickup,dropoff,pickup_lat,pickup_lng,dropoff_lat,dropoff_lng,metres,price,kind,revision) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? FROM transport_tariff WHERE id=1 AND revision=? AND NOT EXISTS(SELECT 1 FROM transport_orders WHERE request_key=?) ON CONFLICT(request_key) DO NOTHING')
-        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,q.price,q.kind,q.revision,q.revision,data.key);
-      await insertTransport(db,insert,data,email);
+        .bind(data.key,site.domain,data.phone.trim(),data.pickup.trim(),data.dropoff.trim(),...data.from,...data.to,q.metres,price,q.kind,q.revision,q.revision,data.key);
+      created=(await insertTransport(db,insert,data,email,null,null,choice)).meta.changes===1;
       row=await get();
       if(!row)return error('Tarife güncellendi. Fiyatı yeniden hesaplayın.',409);
     }
-    if(row.site!==site.domain||row.phone!==data.phone.trim()||row.pickup_lat!==data.from[0]||row.pickup_lng!==data.from[1]||row.dropoff_lat!==data.to[0]||row.dropoff_lng!==data.to[1])
+    if(row.site!==site.domain||row.phone!==data.phone.trim()||row.pickup_lat!==data.from[0]||row.pickup_lng!==data.from[1]||row.dropoff_lat!==data.to[0]||row.dropoff_lng!==data.to[1]||
+       row.serviceMode==='guaranteed'||(row.serviceMode??undefined)!==data.serviceMode||
+       (row.serviceMode&&(row.appointment!==(data.appointment??'')||row.revision!==data.revision||row.kind!==data.kind||
+          row.pickup!==data.pickup.trim()||row.dropoff!==data.dropoff.trim()||
+          (row.serviceMode==='deferred'&&(row.baseMinor/100!==data.price||row.finalMinor!==data.confirmedTotalMinor)))))
       return error('Bu numara başka bir talebe ait. Yeni talep başlatın.',409);
-    if(cookie)await rememberQuestion().catch(()=>{});
+    if(created)await rememberQuestion().catch(()=>{});
+    if(row.serviceMode==='deferred')row.paymentMethod='later';
     const reference=await notify(row);
+    if(row.serviceMode)return withMobileCookie(json({
+      reference,state:row.serviceMode==='deferred'?'later':'callback',finalMinor:row.finalMinor,paidMinor:0,
+      summary:{serviceMode:row.serviceMode,appointment:row.appointment,baseMinor:row.baseMinor}
+    }),cookie);
     return withMobileCookie(json({reference,message:receiptText(row)}),cookie);
-  }catch{return error('Sisteme şu anda ulaşılamıyor. Tekrar deneyin veya çağrı merkezini arayın.',503);}
+  }catch(e){
+    if(e.publicStatus)return error(e.message,e.publicStatus);
+    return error('Sisteme şu anda ulaşılamıyor. Tekrar deneyin veya çağrı merkezini arayın.',503);
+  }
 }

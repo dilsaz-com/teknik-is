@@ -9,8 +9,8 @@
   const panel=document.createElement('section');
   panel.hidden=true;
   panel.className='service-checkout';
-  panel.setAttribute('aria-label','Servis ücreti');
-  panel.innerHTML=`<div class="service-price">
+  panel.setAttribute('aria-label','Talep durumu');
+  panel.innerHTML=`<div class="service-price" hidden>
       <div><strong>Servis ücreti</strong><b>1.000 TL</b></div>
       <p data-remaining></p>
     </div>
@@ -27,7 +27,7 @@
   const state=el('[data-state]'),remaining=el('[data-remaining]');
   const resume=el('[data-resume]'),cancel=el('[data-cancel]'),check=el('[data-check]'),wallet=el('[data-wallet]');
   const bank=el('[data-bank]');
-  let key,frame,activeId,busy=false,timer,lastPhone,attempt=0,skipId;
+  let key,frame,activeId,busy=false,timer,lastPhone,attempt=0,skipId,unpaid=false;
   const money=n=>(n/100).toLocaleString('tr-TR')+' TL';
   function remember(value){
     key=value;
@@ -41,17 +41,19 @@
     clearTimeout(timer);
     remember(null);clearFrame();
     delete form.dataset.inquiryKey;
-    lastPhone='';attempt=0;skipId=null;
+    lastPhone='';attempt=0;skipId=null;unpaid=false;
     details.disabled=details.hidden=false;
     panel.hidden=true;
     form.querySelector('h2').hidden=false;
     result.setAttribute('tabindex','-1');
   }
-  function show(){
+  function show(data){
     form.querySelector('h2').hidden=details.disabled=details.hidden=true;
     panel.hidden=false;
     result.textContent='';
-    state.textContent='Ödeme hazırlanıyor…';
+    unpaid=data?.serviceMode==='free'||data?.serviceMode==='deferred';
+    resume.hidden=wallet.hidden=cancel.hidden=el('.service-price').hidden=true;
+    state.textContent='Talebiniz kontrol ediliyor…';
   }
   function finish(data){
     restore();
@@ -70,7 +72,10 @@
       result.replaceChildren();details.hidden=false;form.querySelector('h2').hidden=false;
       form.elements.namedItem('name').focus();
     };
-    result.replaceChildren('1.000 TL servis ücretiniz ödendi. Talebiniz alındı.',strong);
+    const summary=data.serviceMode==='free'?'Ücretsiz teklif talebiniz alındı. Ön ödeme yapılmadı.':
+      data.serviceMode==='deferred'?'Talebiniz alındı. İş sonunda ödenecek toplam '+money(data.totalMinor)+'.':
+      '1.000 TL servis ücretiniz ödendi. Talebiniz alındı.';
+    result.replaceChildren(summary,strong);
     if(data.attached)result.append(' Dosyanız eklendi.');
     if(data.assistant)result.append(data.aiQueued?' Yanıt hazır olduğunda SMS alacaksınız.':' Ön değerlendirme için Taleplerim ekranındaki kullanım haklarınızı kontrol edin.');
     result.append(document.createElement('br'),link,document.createElement('br'),again);
@@ -105,10 +110,20 @@
     timer=setTimeout(()=>change('status'),attempt++<10?5500:15000);
   }
   function display(data,action){
-    if(data.ok&&data.state==='paid')return finish(data);
+    if(data.ok&&['paid','submitted'].includes(data.state))return finish(data);
     if(data.state==='cancelled'){
-      restore();result.textContent='Ödeme iptal edildi. Formdaki bilgilerinizi değiştirebilirsiniz.';result.focus();return;
+      restore();result.textContent='İşlem iptal edildi. Formdaki bilgilerinizi değiştirebilirsiniz.';result.focus();return;
     }
+    unpaid=data.serviceMode==='free'||data.serviceMode==='deferred';
+    if(unpaid){
+      clearFrame();
+      resume.hidden=wallet.hidden=el('.service-price').hidden=true;
+      cancel.hidden=data.state!=='file';
+      state.textContent=data.state==='file'?'Dosya yüklenemedi. İptal edip dosyanızı tekrar seçin.':'Talebiniz işleniyor. Lütfen tekrar göndermeyin.';
+      if(data.state!=='file')poll();
+      return;
+    }
+    el('.service-price').hidden=false;
     remaining.textContent=data.totalMinor===null
       ?'Ödemeniz toplamdan düşülür. Hizmet bedeli en az 1.000 TL’dir. Kalan tutar teklif kesinleşince belirlenir.'
       :'Tahmini toplam '+money(data.totalMinor)+' · Servis ücreti sonrası kalan '+money(data.totalMinor-data.feeMinor)+'.';
@@ -152,7 +167,8 @@
     try{
       if(file){
         state.textContent='Dosyanız yükleniyor…';
-        await send('upload',await preparePhoto(file));
+        const uploaded=await send('upload',await preparePhoto(file));
+        if(uploaded.state!=='ready')return display(uploaded,'upload');
       }
       const data=action==='wallet'
         ?await window.rainixVerifyPhone(lastPhone,'teklif',proof=>send('wallet',null,proof),true)
@@ -160,7 +176,7 @@
       if(data)display(data,action);else poll();
     }catch(e){
       if(e.status===404){restore();result.textContent=e.message;return;}
-      state.textContent=e.status?e.message:'Ödeme durumu doğrulanamadı. Yeniden ödeme yapmadan durumu kontrol edin.';
+      state.textContent=e.status?e.message:unpaid?'Gönderim doğrulanamadı. Talebinizin durumunu kontrol edin.':'Ödeme durumu doğrulanamadı. Yeniden ödeme yapmadan durumu kontrol edin.';
       if(file)cancel.hidden=false;
       if(e.status===403){
         const link=document.createElement('a');
@@ -174,9 +190,9 @@
     }
   }
   window.rnxInquiryPayment=async(token,data,file)=>{
-    remember(token);show();
+    remember(token);show(data);
     panel.scrollIntoView({block:'start'});
-    if(data.state==='ready'||data.state==='file')await change('card',data.state==='file'?file:null);
+    if(data.state==='ready'||data.state==='file')await change(unpaid?'status':'card',data.state==='file'?file:null);
     else display(data,'status');
   };
   check.onclick=()=>{attempt=0;change('status');};

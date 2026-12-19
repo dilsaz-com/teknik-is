@@ -273,3 +273,22 @@ html:has(#insurance-policy[open]){overflow:hidden}
 .sms-dialog button:disabled{opacity:.65;cursor:default}
 .sms-dialog #sms-status[data-error]{color:#962e19}
 .trip-guide{border-top:1px solid var(--rule);margin-top:.8rem}.trip-guide summary{font-size:1rem;color:var(--accent);padding:.85rem 0;cursor:pointer}.trip-guide p{margin-bottom:.6rem}
+
+/* All prices remain visible together before the customer chooses a service. */
+.trip-choices{margin:1rem 0;border:0;padding:0;min-width:0}
+.trip-choices legend{font-weight:750;margin-bottom:.65rem;padding:0}
+.trip-choices>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem}
+.transport .trip-choices label,.transport .trip-consent:not([hidden]){
+  display:flex;align-items:flex-start;gap:.6rem;cursor:pointer;font-size:.96rem;margin:0;
+  padding:.85rem;border:1px solid #a1b1ba;border-radius:.75rem;color:var(--ink);line-height:1.4
+}
+.transport .trip-choices label:has(:checked){background:color-mix(in srgb,var(--accent) 6%,white);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.trip-choices label:hover,.trip-choices label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.transport :is(.trip-choices,.trip-consent) input{flex:none;width:1.15rem;height:1.15rem;margin:.13rem 0 0;accent-color:var(--accent);cursor:pointer}
+.trip-choices span{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .5rem}
+.trip-choices strong{font-size:1.1rem;color:var(--accent)}
+.trip-choices em{display:block;margin:.3rem 0;color:#126146;font-style:normal;font-weight:700}
+.trip-choices small,.trip-schedule small{color:var(--muted);font-size:.88rem;font-weight:450}
+.transport .trip-consent{margin:1rem 0;background:#fff8e5;border-color:#eadbc1}
+.transport .trip-schedule{margin:1rem 0}
+.transport .trip-schedule input{display:block;margin:.5rem 0;font-size:1rem;min-height:3rem;max-width:100%;color:var(--ink);background:white}

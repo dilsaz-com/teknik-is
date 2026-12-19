@@ -1,3 +1,5 @@
+import {deviceProof,registerDevice} from './devices.js';
+import {flexible} from './service-options.js';
 const encoder=new TextEncoder();
 const purposes=new Set(['teklif','talep','odeme','basvuru','giris']);
 // Applications share the request category and its rate limits. The server-only
@@ -25,7 +27,7 @@ async function signingKey(env){
   return crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
 }
 
-async function sign(env,...values){
+export async function sign(env,...values){
   const key=await signingKey(env);
   const bytes=await crypto.subtle.sign('HMAC',key,encoder.encode(JSON.stringify(values)));
   return btoa(String.fromCharCode(...new Uint8Array(bytes)));
@@ -42,6 +44,7 @@ const browserProof=(site,number,expiry,nonce,version='browser-v2')=>[version,sit
 async function mobileProof(request,site,env,number,maxAge){
   if(!request||!number||request.headers.get('Origin')!==new URL(request.url).origin)return null;
   const cookie=request.headers.get('Cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(cookieName+'='));
+  if(cookie?.startsWith(cookieName+'=v3.')&&flexible(env))return deviceProof(request,env,site.domain,number,maxAge);
   const match=cookie?.slice(cookieName.length+1).match(/^(\d{10})\.([a-f0-9-]{36})\.([A-Za-z0-9+/]{43}=)$/);
   if(!match)return null;
   const [,expiry,nonce,token]=match;
@@ -67,6 +70,8 @@ export async function verifyMobile(request,env,site,purpose,phone,proof,fields,f
   const existing=await mobileProof(request,site,env,number,fresh?walletLifetime:Infinity);
   if(existing)return existing;
   if(!await checkChallenge(env,site,purpose,phone,proof,fields))return null;
+  if(flexible(env)&&request&&purpose!=='basvuru'&&site.domain.endsWith('.rnxyardim.com'))
+    return registerDevice(request,env,site.domain,number);
   const expiry=String(Math.floor(Date.now()/1000)+lifetime),nonce=crypto.randomUUID();
   const token=await sign(env,...browserProof(site,number,expiry,nonce));
   return `${cookieName}=${expiry}.${nonce}.${token}; Max-Age=${lifetime}; Path=/; Secure; HttpOnly; SameSite=Strict`;
@@ -82,7 +87,7 @@ export async function sendChallenge(data,site,ip,env,request){
   const purpose=data?.purpose;
   if(!phone||!purposes.has(purpose))return {status:422,message:mobileHint};
   if(purpose!=='giris'&&await remembered(request,site,env,phone,data.fresh===true?walletLifetime:Infinity))return {status:200,verified:true};
-  if(data.checkOnly===true)return {status:200,verified:false};
+  if(data.checkOnly===true)return {status:200,verified:false,...(flexible(env)&&!['basvuru','giris'].includes(purpose)?{shared:true}:{})};
   const db=env.METRICS_DB;
   const challenge=crypto.randomUUID(),code=randomCode();
   const [phoneHash,ipHash,codeHash]=await Promise.all([

@@ -1,3 +1,5 @@
+import {cleanupDevices,deviceApi} from './devices.js';
+import {flexible} from './service-options.js';
 import {limitedBody,transportApi,transportPath} from './transport.js';
 import {operations} from './operations.js';
 import {syncMemberships} from './membership.js';
@@ -21,6 +23,7 @@ export function createWorker(routes, publicPaths) {
     async scheduled(_event,env){
       if(!env.METRICS_DB)return;
       await eraseExpired(env.METRICS_DB);
+      if(flexible(env))await cleanupDevices(env.METRICS_DB).catch(()=>console.error('Device cleanup unavailable'));
       if(env.PAYMENTS?.service)await syncServiceInquiries(env,routes).catch(()=>console.error('Service confirmation pending'));
       if(env.PAYMENTS?.feeStatus)await syncServiceRefunds(env).catch(()=>console.error('Refund sync pending'));
       if(env.PAYMENTS)await closeExpiredCheckouts(env);
@@ -47,6 +50,7 @@ export function createWorker(routes, publicPaths) {
         const {status,location} = domainRedirect(host,site.domain,request.method,url.pathname + url.search,paths);
         return Response.redirect(location,status);
       }
+      if(url.pathname.startsWith('/api/cihaz/'))return deviceApi(request,env,routes);
       // Notification only wakes reconciliation. The server retrieves the fee
       // through a private service binding before releasing the stored request.
       if(url.pathname==='/api/servis/teyit'){

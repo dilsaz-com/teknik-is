@@ -186,3 +186,14 @@ html:has(#members[open]){overflow:hidden}
 .desk .service-fee .row+.row,.desk .service-fee p{border-top:1px solid #c8e2df;padding-top:.5rem;margin:.5rem 0 0}
 .desk .service-fee b,.desk .service-fee strong{white-space:nowrap}
 .desk .service-fee .light{background:white}
+.desk .service-fee>strong{display:block;white-space:normal;margin-bottom:.4rem}
+.desk .service-fee.quote-only{background:#eff5fb;border-left-color:#326990;color:#143f61}
+.desk .service-fee.deferred{background:#fff8e8;border-left-color:#e6a623;color:#634500}
+.desk .service-fee.deferred :is(.row+.row,p){border-color:#ebdfbf}
+.desk .service-fee p{color:inherit}
+.desk .service-history,.desk .service-history article+article{margin-top:1rem}
+.desk .service-history article p{margin-bottom:0}
+@media(max-width:600px){
+  .desk #tabs.customer-tabs:not(:empty){display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  .desk #tabs.customer-tabs button{min-width:0;white-space:normal;padding:.5rem;font-size:.88rem}
+}
