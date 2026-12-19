@@ -158,20 +158,20 @@ export function render(site, page = {type:'home', path:'/'}) {
   const articleAction = sharedPage ? areaUrl : '/teklif-iste/';
   const articlePage = () => `<div class="wrap inner-head">${breadcrumb}<div class="section-label"><b></b>${h(article.label)}</div><h1>${escape(headline)}</h1><p>${escape(description)}</p></div>
     <div class="wrap reading-grid"><article class="reading">${article.sections.map(section=>`<section><h2>${h(section.heading)}</h2><p>${h(section.text)}</p></section>`).join('')}${article.example ? `<section class="example"><h2>Örnek talep mesajı</h2><blockquote>${h(article.example)}</blockquote><a class="text-link" href="${articleAction}">${sharedPage ? "Bölgenizi seçip talep yazın" : "Kendi talebinizi yazın"} ${icon('arrow')}</a></section>` : ''}</article>
-    <aside class="reading-side"><img src="${escape(img)}" alt="${escape(alt)}"><div><span class="section-label">${escape(sharedPage || partner ? coverageLabel : region)}</span><h2>${escape(s.name)}</h2><a class="button primary" href="${articleAction}">${sharedPage ? 'Hizmet bölgenizi seçin' : 'Teklif iste'} ${icon('arrow')}</a></div></aside></div>${sharedPage ? '' : localSection}${stories}`;
+    <aside class="reading-side"><img src="${escape(img)}" alt="${escape(alt)}" width="900" height="474" loading="lazy" decoding="async"><div><span class="section-label">${escape(sharedPage || partner ? coverageLabel : region)}</span><h2>${escape(s.name)}</h2><a class="button primary" href="${articleAction}">${sharedPage ? 'Hizmet bölgenizi seçin' : 'Teklif iste'} ${icon('arrow')}</a></div></aside></div>${sharedPage ? '' : localSection}${stories}`;
   const campaignPage = () => {
     const quoteLink = `<a class="button primary" href="#talep-formu">Teklif iste ${icon('arrow')}</a>`;
     const callLink = `<a class="button primary" data-contact="phone_click" href="${tel}">${icon('phone')} ${escape(displayPhone)}</a>`;
     const waLink = `<a class="button secondary" data-contact="whatsapp_click" href="${escape(whatsapp)}">${icon('chat')} WhatsApp’tan yaz</a>`;
     const ctas = channel === 'google' ? callLink + quoteLink : channel === 'instagram' ? waLink + quoteLink : quoteLink + callLink;
     if (guide) return `<section class="campaign-hero campaign-${channel}"><div class="wrap campaign-grid"><div class="campaign-copy">${localHeading}
-      <p class="intro">${escape(description)}</p><div class="actions">${ctas}</div>${routeLink}</div><img src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></section>
+      <p class="intro">${escape(description)}</p><div class="actions">${ctas}</div>${routeLink}</div><img src="${escape(img)}" alt="${escape(alt)}" width="1200" height="800" loading="eager" fetchpriority="high" decoding="async"></div></section>
       ${fieldTool(site,channel,region,displayPhone,escape)}<div class="wrap campaign-form">${inquiryForm()}</div>`;
     const example = s.articles?.[0]?.example;
     const next = channel === 'instagram' && example
       ? `<div class="campaign-example"><h2>Mesajı nasıl yazabilirim?</h2><blockquote>${h(example)}</blockquote>${waLink}</div>`
       : `<div class="campaign-example"><h2>${h(s.guideTitle)}</h2><ul>${s.guide.map(g=>'<li>'+h(g.text)+'</li>').join('')}</ul>${waLink}</div>`;
-    return `<section class="campaign-hero campaign-${channel}"><div class="wrap campaign-grid"><div class="campaign-copy"><p class="location">${icon('pin')}${escape(region)} · ${escape(brandName)}</p><h1>${escape(headline)}</h1><p class="intro">${escape(description)}</p><div class="actions">${ctas}</div>${routeLink}</div><img src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></section>
+    return `<section class="campaign-hero campaign-${channel}"><div class="wrap campaign-grid"><div class="campaign-copy"><p class="location">${icon('pin')}${escape(region)} · ${escape(brandName)}</p><h1>${escape(headline)}</h1><p class="intro">${escape(description)}</p><div class="actions">${ctas}</div>${routeLink}</div><img src="${escape(img)}" alt="${escape(alt)}" width="1200" height="800" loading="eager" fetchpriority="high" decoding="async"></div></section>
       <section class="wrap campaign-details"><div><h2>${escape(region)} için iletişim</h2><p>${escape(locationNote)}</p>${channel !== 'landingpage' ? '<p>'+h(o.description ?? s.description)+'</p>' : ''}<a class="text-link" href="/iletisim/?kaynak=${channel}">İletişim seçenekleri ${icon('arrow')}</a></div>${next}</section><div class="wrap campaign-form">${inquiryForm()}</div>${requestOptions()}${stories}`;
   };
   const localHome = () => `<section class="wrap local-note service-profile"><div class="field-case"><div class="section-label"><b></b>${escape(region)} · ${escape(s.name)}</div>
@@ -196,6 +196,7 @@ ${isIndexable(site,page) ? '' : '<meta name="robots" content="noindex,follow">'}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(meta)}"><meta name="twitter:image" content="${escape(new URL(img,url).href)}">
 <link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
 <link rel="preload" href="/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 ${needsSms ? '<script defer src="/rota/sms.js"></script>' : ''}${needsMap ? '<link rel="stylesheet" href="/rota/transport.css"><script defer src="/rota/transport-ui.js"></script>' : ''}${partner ? '<link rel="stylesheet" href="/rota/partner.css"><script defer src="/rota/partner.js"></script>' : ''}
 ${schemaScript(structured)}${page.type === 'home' ? schemaScript(website) : ''}${measurementScripts}</head>
 <body style="--accent:${s.color}" data-page-type="${page.type}" data-publication="${p.id}" data-service="${s.id}" data-region="${r.id}" data-channel="${channel ?? ''}">
@@ -208,7 +209,7 @@ ${booking || partner ? '' : `<nav aria-label="Ana menü">${network ? '<a href="'
 <h1><span class="location">${icon('pin')}${escape(region)}</span> <span class="headline">${escape(headline)}</span></h1>
 <p class="intro">${escape(description)}</p>${routeLink}<div class="actions">${actions}</div>
 ${transport ? partnerLink(site) : '<a class="jump" href="/teklif-iste/">Yazılı teklif iste '+icon('arrow')+'</a>'}</div>
-<div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" fetchpriority="high"></div></div></section>
+<div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" width="1200" height="827" loading="eager" fetchpriority="high" decoding="async"></div></div></section>
 ${guide ? localHome() : `${network && p.serviceHub ? `<section class="wrap local-note"><h2>Hangi bölgede hizmet gerekiyor?</h2><p>${escape(coverageLabel)} için ilçenizi seçerek ${escape(s.name.toLocaleLowerCase('tr'))} talebinizi iletebilirsiniz.</p><a class="text-link" href="${areaUrl}">Hizmet bölgelerini gör ${icon('arrow')}</a></section>` : localSection}${requestOptions()}${stories}<section class="guide wrap" id="hizmet"><div class="section-label"><b></b> Talep bilgileri</div><h2>${h(s.guideTitle)}</h2>
 <div class="cards">${s.guide.map((g,i)=>`<article><span class="card-symbol">${icon(['pin','message','chat'][i%3])}</span><h3>${h(g.title)}</h3><p>${h(g.text)}</p></article>`).join('')}</div></section>
 <section class="faq" id="sorular"><div class="wrap faq-grid"><h2>Sık sorulanlar</h2><div>${s.faq.map(f=>`<details><summary>${h(f.question)}${icon('plus')}</summary><p>${h(f.answer)}</p></details>`).join('')}</div></div></section>`}

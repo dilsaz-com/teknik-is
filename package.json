@@ -11,6 +11,7 @@
     "preview": "node scripts/preview.js",
     "validate": "node scripts/validate.js",
     "test": "node --test",
+    "seo:audit": "node scripts/seo-audit.js",
     "build:cloudflare": "npm run validate && npm test && node scripts/build-edge.js",
     "deploy:cloudflare": "npm run build:cloudflare && node scripts/cloudflare.js",
     "verify:live": "node scripts/verify-live.js"

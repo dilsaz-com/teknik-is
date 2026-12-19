@@ -89,8 +89,10 @@ test('Her aktif yayın sunucudan SEO, yapılandırılmış veri, görsel ve ilet
     assert.ok((await get(p.domain,'/robots.txt')).body.includes(base+'sitemap.xml'));
     const map = await get(p.domain,'/sitemap.xml');
     assert.equal(map.status,200);
-    for (const path of ['','iletisim/','teklif-iste/','google/','instagram/','facebook/','landingpage/'])
+    for (const path of ['','iletisim/','teklif-iste/'])
       assert.ok(map.body.includes('<loc>'+base+path+'</loc>'));
+    for (const path of ['google/','instagram/','facebook/','landingpage/'])
+      assert.ok(!map.body.includes('<loc>'+base+path+'</loc>'));
     assert.equal(map.body.includes(base+'bolgeler/'),Boolean(p.serviceHub));
     assert.doesNotMatch(body,/noindex,follow/);
 

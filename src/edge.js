@@ -110,15 +110,44 @@ export function createWorker(routes, publicPaths) {
       const asset = await env.ASSETS.fetch(new Request(url, {method:request.method, headers:(form || campaign) ? undefined : request.headers}));
       const headers = new Headers(asset.headers);
       headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Referrer-Policy','strict-origin-when-cross-origin');
+      headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=(self)');
       if (document && asset.ok) {
         headers.set('Content-Type', document[1]);
-        headers.set('Cache-Control', 'no-cache');
+        headers.set('Cache-Control','public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+        headers.set('CDN-Cache-Control','public, max-age=3600, stale-while-revalidate=86400');
+        if (url.pathname.endsWith('/robots.txt')) {
+          headers.set('Cache-Control','public, max-age=3600, s-maxage=86400');
+          headers.set('CDN-Cache-Control','public, max-age=86400');
+        } else if (url.pathname.endsWith('/sitemap.xml')) {
+          headers.set('Cache-Control','public, max-age=3600, s-maxage=21600');
+          headers.set('CDN-Cache-Control','public, max-age=21600, stale-while-revalidate=86400');
+        }
       }
       if ((form || campaign) && asset.ok) {
         headers.set('Cache-Control','no-store');
         for (const key of ['etag','content-length','content-encoding','last-modified']) headers.delete(key);
         const body = request.method === 'HEAD' ? null : applyMailState(await asset.text(),env,source);
         return new Response(body,{status:asset.status,headers});
+      }
+      if (!document && asset.ok) {
+        const staticAsset = /\.(?:css|js|woff2|webp|png|jpg|jpeg|svg|txt|xml|json|gz|webmanifest)$/.test(url.pathname);
+        if (staticAsset) {
+          const immutableAsset = /(?:^|\/)assets\/|[.-][a-f0-9]{32}\.(?:css|js|woff2|webp|png|jpg|jpeg|svg)$/i.test(url.pathname);
+          if (immutableAsset) {
+            headers.set('Cache-Control','public, max-age=31536000, immutable');
+            headers.set('CDN-Cache-Control','public, max-age=31536000, immutable');
+          } else {
+            // Public assets use stable URLs, not per-version URLs. Keep browser
+            // caching short so a new deployment cannot leave old client code active.
+            headers.set('Cache-Control','public, max-age=300, s-maxage=3600');
+            headers.set('CDN-Cache-Control','public, max-age=3600');
+          }
+        } else {
+          headers.set('Cache-Control','no-store');
+        }
+      } else if (!asset.ok) {
+        headers.set('Cache-Control','no-store');
       }
       return new Response(asset.body, {status:asset.status, headers});
     }
