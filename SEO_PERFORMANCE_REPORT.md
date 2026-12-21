@@ -9,7 +9,7 @@
 - Yinelenen title: 0; yinelenen description: 0; benzer yüksek n-gram çifti: 0.
 - Kampanya ve partner sayfa tipleri `isIndexable=false` olarak işaretlenmiş, sitemap dışı ve `noindex,follow` alıyor.
 - Alternatif alan adları ve eski yol 301/308 ile korunuyor.
-- `rnxyardim.com` bu çalışma oturumunun ağ çözümünde çözülemedi; HTTPS ve canlı Cloudflare HTTP doğrulaması yapılamadı.
+- `rnxyardim.com` bu çalışma oturumunun ağ çözümünde çözülemedi; Worker yayını Cloudflare'da başarılı olsa da canlı HTTPS yanıt doğrulaması yapılamadı.
 - Cloudflare DNS API’siyle `rnxyardim.com` zone’u okunabildi. Apex `AAAA 100::` proxied kaydı ve `teknik-is` Worker’ın custom domain bağlantıları görüldü.
 - MX, SPF, DMARC ve DKIM kayıtları bulunamadı; müşteri e-postası bu çalışma kapsamında değiştirilmemiştir.
 - Search Console/GSC erişimi bulunmadığından performans, indeksleme, URL Inspection ve CWV raporları doğrulanamadı.
@@ -24,7 +24,8 @@
 
 ## Öncelikler / kalan riskler
 
-- Cloudflare deploy tokenı olmadan canlı cache kurallarını doğrulamak veya Worker sürümünü dağıtmak mümkün değil.
+- Cloudflare Workers Build ile 30.4 MB/1218 asset paketi derlenip yüklendi; `981d74ca` sürümü production'da %100 trafiğe dağıtıldı.
+- Build `main` dalına bağlandı ve otomatik production deploy açık. Preview deployments kapalı bırakıldı.
 - Search Console/GSC ve CrUX verisi olmadan gerçek indeksleme ve CWV tespiti yapılamaz.
 - Kampanya URL’leri noindex olsa da Analytics ve dönüştürme akışları mevcut testlerle korunuyor.
 - Görsellerde responsive `srcset/sizes` henüz eklenmedi; mevcut tek kaynağın WebP olması korunuyor.

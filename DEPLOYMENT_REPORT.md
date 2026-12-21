@@ -1,27 +1,26 @@
 # Dağıtım Raporu
 
-**Dal:** `seo-performance-optimization`
+**Dal:** `seo-performance-optimization` → `main`
 **Depo:** `dilsaz-com/teknik-is`
-**Tarih:** 2026-12-19
+**Tarih:** 2026-12-21
 
 ## Testler
 
 - `npm run validate`: Geçti; 13 hizmet, 9 bölge, 117 aktif yayın.
 - `npm run seo:audit`: Geçti; 443 indekslenebilir sayfa, 0 sorun, 0 yinelenen title/description, 0 benzer içerik çifti.
-- `npm test`: Geçti; 169 test.
-- `npm run build:cloudflare`: Geçti; 245 alan adı ve 1218 dosya.
+- Cloudflare Workers Build `6d626f37-9d7e-4b86-8f2d-cad626c2f8de`: başarılı; 169/169 test, 245 alan adı ve 1218 dosya.
 
 ## Dağıtım durumu
 
-- GitHub yazma erişimi mevcut; PR açılabilir.
-- Pull Request: https://github.com/dilsaz-com/teknik-is/pull/1
-- Cloudflare shell deploy tokenı veya hesap kimliği oturumda yok.
-- Cloudflare MCP okuma erişimi mevcut; DNS/Worker yapılandırması okunabildi.
-- Canlı `rnxyardim.com` DNS çözümü bu oturumda başarısız olduğu için HTTPS/worker canlı doğrulama ve publish yapılamadı.
+- Pull Request #1 main'e merge edildi: https://github.com/dilsaz-com/teknik-is/pull/1
+- Cloudflare Workers Builds GitHub bağlantısı `dilsaz-com/teknik-is` deposuna ve `main` dalına kuruldu. `npm run build:cloudflare` ardından `node scripts/cloudflare.js` çalışır; otomatik build açıktır, Preview kapalıdır.
+- Canlı Worker deployment `69256186-0767-48dd-8569-153e4f3d05c3`, sürüm `981d74ca-5d53-4e20-bd0b-f670195b77a1`; trafik payı %100.
+- Build ve asset yükleme Cloudflare üzerinde tamamlandı; deployment eski `8f68d4c6` sürümünün yerini aldı.
+- Cloudflare zone'da apex proxied `AAAA 100::` kaydı ve Worker custom domain bağlantıları mevcut. Bu ortamın DNS çözümlemesi `rnxyardim.com` için başarısız olduğundan canlı HTTPS/HTTP yanıt başlıkları sonradan doğrulanamadı.
 - Search Console erişimi bulunmadı.
 
 ## Rollback
 
-1. PR’ı merge etmeyin veya hata oluşursa Worker/Asset sürümünü Cloudflare’da önceki sürüme alın.
-2. GitHub’da önceki commit’e dönün: `git revert <commit>`.
-3. Eski HTML sürümü cache’lerde kaldıysa Cloudflare cache purge işlemini uygulayın; müşteri formu, talep ve payment akışları veri kaybı olmadan test edilmelidir.
+1. Hata oluşursa Cloudflare Workers → `teknik-is` → Deployments içinden önceki `8f68d4c6` sürümünü yeniden dağıtın.
+2. Kaynak kodu geri almak için ilgili merge commit'ini `git revert <commit>` ile geri alın ve yeni Worker sürümünü yayımlayın.
+3. Eski HTML sürümü cache'lerde kaldıysa Cloudflare cache purge işlemini uygulayın; müşteri formu, talep ve payment akışları veri kaybı olmadan test edilmelidir.
