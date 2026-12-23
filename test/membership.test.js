@@ -341,16 +341,21 @@ test('Kasa için sabit HTTPS izni sadece Taleplerim ödeme çerçevesine eklenir
   const {env}=setup();
   const page=path=>operations(new Request(origin+path),{domain:rootHost},env,new Map());
   env.RNX_VAULT_ORIGIN='https://secure.example.invalid';
+  env.RNX_VAULT_CHALLENGE_ORIGINS='https://auth.example.invalid, https://secure3d.example.invalid';
   const mine=await page('/taleplerim/');
   const policy=mine.headers.get('Content-Security-Policy').split(';').filter(d=>d.includes('secure.example.invalid'));
   assert.equal(policy.length,1);
   assert.match(policy[0].trim(),/^frame-src /);
+  assert.ok(policy[0].endsWith('https://auth.example.invalid https://secure3d.example.invalid'));
+  env.RNX_VAULT_CHALLENGE_ORIGINS='https://auth.example.invalid, https://bank.example.invalid; script-src *';
+  assert.doesNotMatch((await page('/taleplerim/')).headers.get('Content-Security-Policy'),/auth\.example|bank\.example/);
+  env.RNX_VAULT_CHALLENGE_ORIGINS='https://auth.example.invalid';
   assert.match(await mine.text(),/merkez\.js\?billing=1/);
   for(const path of ['/teklif/','/is-ortagi/'])
-    assert.doesNotMatch((await page(path)).headers.get('Content-Security-Policy'),/secure\.example/);
+    assert.doesNotMatch((await page(path)).headers.get('Content-Security-Policy'),/secure\.example|auth\.example/);
   for(const value of ['https://secure.example.invalid; script-src *','http://secure.example.invalid','https://secure.example.invalid/path']){
     env.RNX_VAULT_ORIGIN=value;
-    assert.doesNotMatch((await page('/taleplerim/')).headers.get('Content-Security-Policy'),/secure\.example/);
+    assert.doesNotMatch((await page('/taleplerim/')).headers.get('Content-Security-Policy'),/secure\.example|auth\.example/);
   }
 });
 
