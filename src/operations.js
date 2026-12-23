@@ -9,7 +9,7 @@ import {membership} from './membership.js';
 import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
-import {customerPolicy} from './transport-policy.js';
+import {customerPolicy,policyTotals} from './transport-policy.js';
 import {checkManualUpdate,customerOffer,endOfferSession,manageOffer,offerColumn,offerFirst,offerLink,terms} from './service-offers.js';
 import {flexible,servicePrices} from './service-options.js';
 import {mailReady} from './leads.js';
@@ -32,6 +32,10 @@ function showJob(j){
   if(j.serviceFeeMinor||j.serviceMode){
     item.remainingMinor=j.collected||j.stage==='iptal'?0:
       j.amount==null||j.feeRefundedMinor||j.feePendingMinor?null:j.amount-(j.serviceFeeMinor||0);
+  }
+  if(j.serviceFeeMinor&&j.policyMinor&&!j.policyCancelledAt&&!['iptal','arsiv'].includes(j.stage)){
+    const balance=j.feePendingMinor||j.feeRefundedMinor?null:item.remainingMinor;
+    Object.assign(item,policyTotals(j.amount,balance,j.policyMinor,j.policyCollectedAt));
   }
   return item;
 }
@@ -62,7 +66,7 @@ const publicJobs=enabled=>`SELECT ${enabled?offerColumn('ops_jobs.id')+',':''}op
   ORDER BY (ops_jobs.ref=?) DESC,${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
 function page(title,admin,profiles=false,ticket=false){
-  const version=profiles||ticket?'?offers=3':'';
+  const version=profiles||ticket?'?offers=4':'';
   const markup=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} · RNX Yardım</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/rota/transport.css"><link rel="stylesheet" href="/merkez.css${version}">
@@ -75,7 +79,9 @@ function page(title,admin,profiles=false,ticket=false){
   return new Response(markup,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"+
       (ticket?"; frame-src https://payment.rnxyardim.com; connect-src 'self'":
-       title==='Taleplerim'?" https://payment.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com":"")}});
+       // A recurring enrollment posts directly from the payment frame to
+       // the processor. This navigation is checked against the parent CSP.
+       title==='Taleplerim'?" https://payment.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com https://www.paytr.com":"")}});
 }
 function siteOptions(routes){
   return [...routes].filter(([k,v])=>k===v.domain&&v.serviceId).map(([site,v])=>({site,service:v.serviceId,name:v.serviceName,region:v.regionName,area:v.regionId}));
@@ -93,7 +99,7 @@ async function partnerNotification(env,target,partner){
 async function account(env,who,action,d,sites){
   const db=env.METRICS_DB;
   const phone=who.phone;
-  if(['offer-start','offer-status','offer-cancel','offer-decline'].includes(action))
+  if(['offer-start','offer-status','offer-cancel','offer-decline','offer-seen'].includes(action))
     return customerOffer(env,phone,action,d);
   if(action==='cards'||action==='remove-card'){
     const deleting=action==='remove-card';
@@ -103,7 +109,8 @@ async function account(env,who,action,d,sites){
     const result=await env.PAYMENTS.wallet({action:deleting?'delete':'list',phone,tenant:'rnxyardim',
       ...(deleting?{cardId:d.cardId}:{})});
     if(!result?.enabled)bad('Kayıtlı kart hizmeti şu anda kullanılamıyor.',503);
-    return {cards:result.cards.map(({id,brand,last4})=>({id,brand,last4})),pending:!!result.pending,deleted:!!result.deleted};
+    return {cards:result.cards.map(({id,brand,last4})=>({id,brand,last4})),pending:!!result.pending,deleted:!!result.deleted,
+      canSave:result.canSave!==false,enrollment:['checking','failed','unconfirmed'].includes(result.enrollment)?result.enrollment:null};
   }
   if(['membership','membership-start','membership-cancel'].includes(action))
     return {membership:await membership(env,phone,action,d)};
@@ -350,7 +357,7 @@ async function adminAction(env,routes,action,d,sites){
   if(action==='vision'&&j.ai_consent===2)bad('Otomatik değerlendirme talep ekranındadır.',409);
   if(action==='vision')return analyze(env,j);
   if(j.revision!==d.revision)bad('Talep değişti. Yenileyin.',409);
-  if(action==='offer-publish'||action==='offer-withdraw')return manageOffer(env,j,action,d);
+  if(['offer-publish','offer-withdraw','offer-resend'].includes(action))return manageOffer(env,j,action,d);
   let event;
   if(action==='assign'){
     if(j.serviceMode==='free'&&!j.amount)bad('Ekip atamadan önce müşteriyle anlaştığınız tutarı kaydedin.');
@@ -489,7 +496,7 @@ export async function operations(req,site,env,routes){
     if(!d||typeof d!=='object'||Array.isArray(d))bad();
     if(action.startsWith('offer-link-')){
       if(!home||url.protocol!=='https:'||url.port)return json({},403);
-      if(!['offer-link-open','offer-link-view','offer-link-start','offer-link-status'].includes(action))return json({},403);
+      if(!['offer-link-open','offer-link-view','offer-link-seen','offer-link-start','offer-link-status'].includes(action))return json({},403);
       const {body,cookie}=await offerLink(req,env,routes,action,d);
       return json(body,200,cookie?{'Set-Cookie':cookie}:{});
     }

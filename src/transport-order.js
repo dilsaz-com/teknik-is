@@ -1,6 +1,6 @@
 import {verifyMobile,withMobileCookie,codeError,mobileNumber,remembered,walletLifetime} from './transport-sms.js';
 import {insuranceOffer,reserveInsurance,validOwnerId} from './transport-insurance.js';
-import {reservePolicy} from './transport-policy.js';
+import {policyTotals,reservePolicy} from './transport-policy.js';
 import {appointment,bad,hash,serviceFeeMinor as feeMinor} from './ops-data.js';
 import {deferredTotal,flexible,linkPayment} from './service-options.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
@@ -119,13 +119,16 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   const db=env.METRICS_DB;
   const get=()=>db.prepare(`SELECT o.*,i.premium_minor,i.offer_version,
       f.fee_minor,f.kind fee_kind,f.price fee_price,f.metres fee_metres,f.payment_id,
-      c.mode serviceMode,c.appointment,c.base_minor baseMinor,
+      c.mode serviceMode,c.appointment,c.base_minor baseMinor,c.total_minor choice_total_minor,
       p.offer_version policy_version,CASE WHEN p.cancelled_at IS NULL THEN p.premium_minor END policy_order_minor,
+      p.collected_at policy_collected,j.collected transport_collected,
       i.expires_at>unixepoch() AND i.owner_cipher IS NOT NULL AS identity_available
     FROM transport_orders o LEFT JOIN transport_insurance i ON i.request_key=o.request_key
     LEFT JOIN transport_fee_orders f ON f.request_key=o.request_key
     LEFT JOIN transport_request_choices c ON c.request_key=o.request_key
     LEFT JOIN transport_policy_orders p ON p.request_key=o.request_key
+    LEFT JOIN transport_requests r ON r.request_key=o.request_key
+    LEFT JOIN ops_jobs j ON j.source_key='tow:'||r.id
     WHERE o.request_key=? AND o.site=?`).bind(data.key,site.domain).first();
   let order=await get();
   let created=false,cookie;
@@ -159,7 +162,7 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
         // The SMS service stores a keyed digest of these fields, never the ID.
         fields.push(q.insurance.version,data.insurance.ownerId);
       }
-      const choice=transportChoice(data,q,insured?q.insurance.premiumMinor:0);
+      const choice=transportChoice(data,q,insured?q.insurance.premiumMinor:data.policyOrder?q.policyOrder.premiumMinor:0);
       if(choice)fields.push(choice.mode,choice.slot,choice.totalMinor);
       cookie=await verifyMobile(request,env,site,'odeme',data.phone,data,fields);
       if(!cookie&&!await verifiedEdit(db,site,data))return json({message:codeError},401);
@@ -188,8 +191,8 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   }
   if(!order)return json({message:'Sipariş bulunamadı.'},404);
   const insuranceMinor=order.premium_minor??0;
-  // The RNX delivery option has its own approval and collection. It never
-  // changes the transport payment link or the partner's commission base.
+  // The RNX delivery option has its own approval and collection. It changes
+  // the displayed total, never the deposit or the partner's commission base.
   const policyOrderMinor=order.policy_order_minor??0;
   let expired=false;
   if(insuranceMinor&&!order.method&&!['iptal','duzenle'].includes(action)){
@@ -200,7 +203,10 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   const fee=terms.serviceFee;
   if(fee&&action==='sonra')return json({message:'Talebin onaylanması için servis ücretini kartla ödeyin.'},409);
   const origin='https://'+site.domain;
-  const payment=action=>env.PAYMENTS.order({key:data.key,origin,...terms,action});
+  // The gateway matches totalMinor on every retry. Reuse the immutable choice,
+  // including the original transport-only amount for older open checkouts.
+  const payment=action=>env.PAYMENTS.order({key:data.key,origin,...terms,
+    ...(fee&&order.serviceMode==='guaranteed'?{totalMinor:order.choice_total_minor}:{}),action});
   let state=created?{state:'selecting'}:order.method?{state:order.method,paidMinor:order.fee_minor,paymentId:order.payment_id}:await payment(expired?'status':
     {odeme:'status',kart:'card',sonra:'later',durum:'status',iptal:'cancel',duzenle:'cancel'}[action]);
   if(expired&&['open','selecting','failed','unavailable'].includes(state.state))state=await payment('cancel');
@@ -212,10 +218,13 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
   }
   if(expired&&state.url)state={state:state.state};
   if(state.state==='cancelled')return closeOrder(db,order,action==='duzenle');
+  const remainingMinor=!fee||terms.totalMinor===null?null:order.transport_collected?0:terms.totalMinor-feeMinor;
   const summary={pickup:order.pickup,dropoff:order.dropoff,from:[order.pickup_lat,order.pickup_lng],to:[order.dropoff_lat,order.dropoff_lng],
     metres:fee?order.fee_metres:order.metres,price:fee?order.fee_price:order.price,kind:order.fee_kind||'fixed',
     ...(order.serviceMode?{serviceMode:order.serviceMode,appointment:order.appointment,baseMinor:order.baseMinor}:{}),
-    ...(fee?{serviceFeeMinor:feeMinor,remainingMinor:terms.totalMinor===null?null:terms.totalMinor-feeMinor}:{}),
+    ...(fee?{serviceFeeMinor:feeMinor,remainingMinor}:{}),
+    ...(fee&&policyOrderMinor?{...policyTotals(terms.totalMinor,remainingMinor,policyOrderMinor,order.policy_collected),
+      policyCollected:!!order.policy_collected}:{}),
     revision:order.revision,...(insuranceMinor?{insuranceMinor}:{}),
     ...(policyOrderMinor?{policyOrderMinor}:{})};
   if(!['paid','later'].includes(state.state)){

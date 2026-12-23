@@ -226,6 +226,18 @@ html:has(#members[open]){overflow:hidden}
 .desk main :is(.offer-editor,.customer-offer,#offer-payment) button.link{color:#8f3225;text-decoration:underline;text-underline-offset:.18rem;white-space:normal;background:transparent}
 .desk .offer-editor summary{cursor:pointer;font-weight:700;color:var(--accent);padding:.6rem 0}
 .desk .offer-editor textarea{resize:vertical}
+.desk .offer-seen{display:inline-flex;align-items:center;gap:.45rem;border-radius:1rem;padding:.28rem .65rem;background:#e2e9ef;color:#41566a;font-size:.82rem;font-weight:700}
+.desk .offer-seen::before{content:"";width:.48rem;height:.48rem;border-radius:50%;background:currentColor}
+.desk .offer-seen.recorded{color:#075e52;background:#d9f2eb}
+.desk .offer-history{font-size:.9rem;margin-top:.7rem}
+.desk .offer-activity{border-block:1px solid #d2e2ed;margin-top:.7rem;padding:.5rem 0}
+.desk .offer-activity dl{margin:.35rem 0;font-size:.85rem}
+.desk .offer-activity dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem .55rem;margin-top:.3rem}
+.desk .offer-activity dt{color:#466579}
+.desk .offer-activity dd{margin:0;font-variant-numeric:tabular-nums;font-weight:650}
+.desk main .offer-activity .light{font-size:.86rem;text-decoration:underline;text-underline-offset:.2rem;padding:.4rem}
+.desk main [data-act=offer-resend]{width:100%;white-space:normal;margin-bottom:.4rem}
+.desk main [data-act=offer-resend]:disabled{background:#e1ebf0;color:#3d566c;cursor:default}
 .desk .offer-split{background:#e2f1ed;color:#174b42;font-size:.875rem;padding:.8rem;border-radius:.65rem}
 .desk .offer-split strong:not(:empty){display:block;margin-bottom:.35rem}
 .desk .offer-copy,.desk .offer-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}

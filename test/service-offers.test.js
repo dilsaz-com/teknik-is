@@ -536,16 +536,16 @@ test('Teklif oturumu yalnızca ilgili sürümün ödeme ve izleme işlemlerine i
   const {env,messages,publish,customer,other,calls,grants,mine}=await setup();
   const offer=await publish(),data=accept(offer);
   const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[0].ticket});
-  for(const action of ['mine','cards','profile','offer-start','offer-status','offer-decline','offer-cancel']){
+  for(const action of ['mine','cards','profile','offer-start','offer-status','offer-decline','offer-cancel','offer-seen','offer-resend']){
     await offerPost(env,action,data,cookie,401);
   }
-  for(const action of ['offer-link-view','offer-link-start','offer-link-status']){
+  for(const action of ['offer-link-view','offer-link-start','offer-link-status','offer-link-seen']){
     await offerPost(env,action,data,'',410);
     await offerPost(env,action,data,cookie,403,site.domain);
     await offerPost(env,action,{...data,id:offer.id+1},cookie,409);
     await offerPost(env,action,{...data,offerId:offer.offerId+1},cookie,409);
   }
-  for(const action of ['offer-link-cancel','offer-link-decline'])await offerPost(env,action,data,cookie,403);
+  for(const action of ['offer-link-cancel','offer-link-decline','offer-link-resend'])await offerPost(env,action,data,cookie,403);
   await offerPost(env,'offer-link-start',{...data,accept:false},cookie,422);
   await offerPost(env,'offer-link-start',{...data,totalMinor:price-1},cookie,422);
   await other('offer-start',data,404);
@@ -567,6 +567,7 @@ test('Süresi dolan bilet ve oturum kullanılamaz, normal hesap girişi etkilenm
   const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[1].ticket});
   await run(db,'UPDATE ops_offer_links SET session_expires=unixepoch()-1 WHERE offer=?',next.offerId);
   await offerPost(env,'offer-link-view',{},cookie,410);
+  await offerPost(env,'offer-link-seen',next,cookie,410);
   await offerPost(env,'offer-link-start',accept(next),cookie,410);
   await offerPost(env,'offer-link-open',{ticket:messages[1].ticket},'',410);
   await syncOfferSms(env);
@@ -660,5 +661,226 @@ test('Hesaptan ödenen teklifin okunmamış SMS’i ve iade sürecindeki makbuz 
       await admin('check-fee',{id:offer.id});
       await offerPost(env,'offer-link-view',{},session.cookie,410);
     }
+  }
+});
+
+const ageSms=(db,offer)=>run(db,'UPDATE ops_offer_sms SET attempted=unixepoch()-61 WHERE offer=?',offer.offerId);
+async function resendData(detail){
+  const {id,revision,offer}=await detail();
+  return {id,revision,offerId:offer.id,resendCount:offer.resendCount};
+}
+function noAdminFields(offer){
+  for(const name of ['firstViewed','lastViewed','smsAttempted','accepted','smsState','resendCount','commissionBps']){
+    assert.ok(!Object.hasOwn(offer,name),name);
+  }
+}
+
+test('SMS oturumu ve talep listesi açıldığında değil, ilgili teklif görüntülendiğinde panelde saat görünür',async()=>{
+  const {env,db,publish,messages,customer,other,admin,guest,detail,mine,calls}=await setup();
+  const offer=await publish();
+  const {cookie,result}=await offerPost(env,'offer-link-open',{ticket:messages[0].ticket});
+  noAdminFields(result.job.offer);
+  noAdminFields((await offerPost(env,'offer-link-view',offer,cookie)).result.job.offer);
+  noAdminFields((await mine()).offer);
+  await guest('offer-seen',offer,401);
+  await other('offer-seen',offer,404);
+  await customer('offer-seen',{...offer,offerId:offer.offerId+1},409);
+  await offerPost(env,'offer-link-seen',{...offer,id:offer.id+1},cookie,409);
+  const before=await detail();
+  assert.equal(before.offer.firstViewed,null);
+  assert.equal(before.offer.lastViewed,null);
+  assert.equal(before.offer.accepted,null);
+  assert.equal(before.offer.smsState,'accepted');
+  assert.equal(before.offer.resendCount,0);
+  assert.ok(Number.isSafeInteger(before.offer.smsAttempted)&&before.offer.smsAttempted>0);
+  const {now}=await one(db,'SELECT unixepoch() now');
+  const seen=await offerPost(env,'offer-link-seen',{...offer,firstViewed:1,lastViewed:1},cookie);
+  assert.deepEqual(seen.result,{ok:true});
+  const {firstViewed,lastViewed}=(await detail()).offer;
+  assert.ok(Number.isSafeInteger(firstViewed)&&firstViewed>=now);
+  assert.equal(lastViewed,firstViewed);
+  // Advance past the same-second case without slowing down the suite.
+  await run(db,'UPDATE ops_offer_views SET first_viewed=first_viewed-120,last_viewed=last_viewed-120 WHERE offer=?',offer.offerId);
+  assert.deepEqual(await customer('offer-seen',{...offer,firstViewed:1,lastViewed:1}),{ok:true});
+  const after=await detail();
+  assert.equal(after.revision,before.revision);
+  assert.equal(after.offer.firstViewed,firstViewed-120);
+  assert.ok(after.offer.lastViewed>=lastViewed);
+  assert.deepEqual((await admin('board')).jobs[0].offer,after.offer);
+  assert.equal(after.offer.status,'offered');
+  assert.equal(calls.length,0);
+  noAdminFields((await mine()).offer);
+  const revised=await publish(price+100);
+  await customer('offer-seen',offer,409);
+  await offerPost(env,'offer-link-seen',offer,cookie,410);
+  assert.equal((await detail()).offer.firstViewed,null);
+  await customer('offer-seen',revised);
+  assert.ok((await detail()).offer.firstViewed>=now);
+});
+
+test('Yönetici aynı teklifi yeni biletle bir kez gönderebilir, eski bilet ve geç gönderilen komut geçersizdir',async()=>{
+  const {db,admin,customer,detail,env,messages,ref,publish,count,calls}=await setup();
+  const offer=await publish(price,1250);
+  const data=await resendData(detail),before=await detail();
+  const resend=(patch={},expected=200)=>admin('offer-resend',{...data,...patch},expected);
+  await resend({},[409,429]);
+  await ageSms(db,offer);
+  await customer('offer-resend',data,refusal);
+  for(const patch of [{revision:data.revision-1},{offerId:data.offerId+1},{resendCount:1},{resendCount:undefined}]){
+    await resend(patch,refusal);
+  }
+  assert.equal(messages.length,1);
+  const results=await Promise.all([1,2].map(()=>resend({phone:'905000000001',reference:'654321'},[200,409,429])));
+  assert.equal(results.filter(r=>r.ok).length,1);
+  assert.equal(results.find(r=>r.ok).offer.smsState,'accepted');
+  await syncOfferSms(env);
+  assert.equal(messages.length,2);
+  checkOfferSms(messages[1],ref);
+  assert.notEqual(messages[1].ticket,messages[0].ticket);
+  await offerPost(env,'offer-link-open',{ticket:messages[0].ticket},'',410);
+  const after=await detail();
+  for(const field of ['id','totalMinor','commissionBps','note','status','created']){
+    assert.equal(after.offer[field],before.offer[field]);
+  }
+  assert.equal(after.offer.resendCount,1);
+  assert.equal(after.offer.smsState,'accepted');
+  assert.ok(after.offer.smsAttempted>=before.offer.smsAttempted);
+  assert.equal(after.offer.firstViewed,null);
+  assert.ok(!JSON.stringify([after,results,await admin('board')]).includes(messages[1].ticket));
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_offers')).n,1);
+  assert.equal((await admin('board')).offerMetrics.sent,1);
+  await ageSms(db,offer);
+  await resend({revision:after.revision},refusal);
+  assert.equal(messages.length,2);
+  const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[1].ticket});
+  await offerPost(env,'offer-link-seen',offer,cookie);
+  const seen=(await detail()).offer.firstViewed;
+  assert.ok(seen);
+  await admin('offer-resend',await resendData(detail));
+  assert.equal(messages.length,3);
+  assert.equal((await detail()).offer.firstViewed,seen);
+  await offerPost(env,'offer-link-view',offer,cookie,410);
+  await offerPost(env,'offer-link-start',accept(offer),cookie,410);
+  const fresh=await offerPost(env,'offer-link-open',{ticket:messages[2].ticket});
+  assert.equal(fresh.result.job.offer.id,offer.offerId);
+  noAdminFields(fresh.result.job.offer);
+  assert.equal(calls.length,0);
+  assert.equal(await count(),0);
+});
+
+test('Ödeme ekranını kapatan müşteriye yeni SMS aynı ödeme anahtarıyla ve aynı fiyatla devam ettirir',async()=>{
+  const {db,admin,detail,publish,env,messages,calls,grants,remote,count,mine}=await setup();
+  const offer=await publish();
+  const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[0].ticket});
+  await offerPost(env,'offer-link-seen',offer,cookie);
+  await offerPost(env,'offer-link-start',accept(offer),cookie);
+  const {key}=calls[0],before=(await detail()).offer;
+  assert.ok(Number.isSafeInteger(before.accepted)&&before.accepted>=before.firstViewed);
+  await ageSms(db,offer);
+  await admin('offer-resend',await resendData(detail));
+  assert.deepEqual(calls.map(c=>c.action),['card','status']);
+  assert.equal(messages.length,2);
+  const after=(await detail()).offer;
+  assert.equal(after.id,before.id);
+  assert.equal(after.firstViewed,before.firstViewed);
+  assert.equal(after.accepted,before.accepted);
+  assert.equal(after.status,'checkout');
+  assert.equal(after.resendCount,1);
+  await offerPost(env,'offer-link-status',offer,cookie,410);
+  const fresh=await offerPost(env,'offer-link-open',{ticket:messages[1].ticket});
+  assert.equal(fresh.result.job.offer.status,'checkout');
+  noAdminFields(fresh.result.job.offer);
+  await offerPost(env,'offer-link-seen',offer,fresh.cookie);
+  const resumed=await offerPost(env,'offer-link-start',accept(offer),fresh.cookie);
+  assert.equal(resumed.result.url,url);
+  assert.equal(resumed.result.paymentId,paymentId);
+  assert.equal(grants.length,0);
+  Object.assign(remote,paid);
+  assert.equal((await offerPost(env,'offer-link-status',offer,fresh.cookie)).result.state,'paid');
+  assert.equal(await count(),1);
+  assert.ok(calls.every(c=>c.key===key&&c.totalMinor===price));
+  noAdminFields((await mine()).offer);
+  await ageSms(db,offer);
+  await admin('offer-resend',await resendData(detail),refusal);
+  assert.equal(messages.length,2);
+  assert.equal(await count(),1);
+});
+
+test('Yeniden gönderim öncesi banka durumu kontrol edilir, başarı veya belirsizlikte SMS gitmez',async()=>{
+  const {db,admin,customer,detail,remote,publish,messages,calls,count}=await setup();
+  const offer=await publish();
+  await customer('offer-start',accept(offer));
+  await ageSms(db,offer);
+  const data=await resendData(detail);
+  for(const state of ['pending','starting','review','paid']){
+    Object.assign(remote,state==='paid'?paid:{state});
+    const before=calls.length;
+    await admin('offer-resend',data,409);
+    assert.equal(messages.length,1);
+    assert.equal(calls.length,before+1);
+    assert.equal(calls.at(-1).action,'status');
+    assert.equal(await count(),state==='paid'?1:0);
+  }
+  assert.equal((await detail()).offer.status,'paid');
+});
+
+test('Yeni SMS hazırlanırken banka onayı gelirse eski açık durumuyla yeni bilet düzenlenmez',async()=>{
+  const {db,env,admin,customer,detail,remote,publish,messages,count}=await setup();
+  const offer=await publish();
+  await customer('offer-start',accept(offer));
+  await ageSms(db,offer);
+  const service=env.PAYMENTS.service;
+  env.PAYMENTS.service=async input=>{
+    const previous=await service(input);
+    env.PAYMENTS.service=service;
+    Object.assign(remote,paid);
+    await confirmOffer(env,input.key);
+    return previous;
+  };
+  await admin('offer-resend',await resendData(detail),409);
+  assert.equal((await detail()).offer.status,'paid');
+  assert.equal(await count(),1);
+  assert.equal(messages.length,1);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_offer_links')).n,0);
+});
+
+test('Reddedilen, geri çekilen, iptal edilen veya değiştirilen teklifin SMS’i yeniden gönderilemez',async()=>{
+  for(const state of ['declined','withdrawn','cancelled','superseded']){
+    const {db,admin,customer,detail,publish,messages}=await setup();
+    const offer=await publish();
+    await ageSms(db,offer);
+    if(state==='declined')await customer('offer-decline',offer);
+    if(state==='withdrawn')await admin('offer-withdraw',{...offer,revision:(await detail()).revision});
+    if(state==='cancelled'){
+      await customer('offer-start',accept(offer));
+      await customer('offer-cancel',offer);
+    }
+    if(state==='superseded')await publish(price+100);
+    const before=messages.length;
+    await admin('offer-resend',{...await resendData(detail),...offer},refusal);
+    assert.equal(messages.length,before);
+  }
+});
+
+test('Sağlayıcı reddi ve zaman aşımı teklifi değiştirmez, arka plan otomatik SMS tekrarı yapmaz',async()=>{
+  for(const outcome of ['failed','unknown']){
+    const {db,env,admin,customer,detail,publish,messages}=await setup();
+    const offer=await publish();
+    await ageSms(db,offer);
+    env.PAYMENTS.sendReceipt=async data=>{
+      messages.push(data);
+      if(outcome==='unknown')throw Error('timeout');
+      return false;
+    };
+    await admin('offer-resend',await resendData(detail));
+    await syncOfferSms(env);
+    const saved=(await detail()).offer;
+    assert.equal(saved.id,offer.offerId);
+    assert.equal(saved.smsState,outcome);
+    assert.equal(saved.status,'offered');
+    assert.equal(messages.length,2);
+    await offerPost(env,'offer-link-open',{ticket:messages[0].ticket},'',410);
+    await offerPost(env,'offer-link-open',{ticket:messages[1].ticket},'',outcome==='failed'?410:200);
+    assert.equal((await customer('offer-start',accept(offer))).state,'open');
   }
 });

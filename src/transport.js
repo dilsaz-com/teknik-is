@@ -2,7 +2,7 @@ import {transportServices,validLocation,partnerHost} from './locations.js';
 import {applyPartner} from './partners.js';
 import {beyondBand,roadNetwork} from './road-network.js';
 import {insuranceOffer,premiumMinor} from './transport-insurance.js';
-import {policyOffer} from './transport-policy.js';
+import {policyOffer,policyTotals} from './transport-policy.js';
 import {insertTransport,transportChoice,transportOrder,withServiceFee} from './transport-order.js';
 import {optionalEmail} from './request-email.js';
 import {trackingFor,confirmReceipt,publicReference} from './tracking.js';
@@ -72,7 +72,14 @@ async function deliver(row,site,env,origin) {
     if(row.serviceFeeMinor){
       lines.push('Kartla alınan servis ücreti: '+money(row.serviceFeeMinor/100)+' (toplamdan düşülür)');
       if(row.finalMinor===null)lines.push('Fiyat için geri arayın. Müşteriyle belirlenen toplamdan servis ücretini düşün.');
-      else lines.push('Hizmet toplamı: '+money(row.finalMinor/100),
+      else if(row.policyOrderMinor){
+        const remaining=row.finalMinor-row.serviceFeeMinor;
+        const totals=policyTotals(row.finalMinor,remaining,row.policyOrderMinor);
+        lines.push('Taşıma bedeli: '+money(row.finalMinor/100),
+          'Sigorta dahil toplam: '+money(totals.grandTotalMinor/100),
+          'Toplam kalan: '+money(totals.grandRemainingMinor/100),
+          'Taşıma için hizmet sonunda kalan: '+money(remaining/100));
+      }else lines.push('Hizmet toplamı: '+money(row.finalMinor/100),
         'Hizmet sonunda kalan: '+money((row.finalMinor-row.serviceFeeMinor)/100));
     }else lines.push(payment+money(row.finalMinor/100));
     if(row.policyOrderMinor)lines.push('Ayrı taşıma sigortası siparişi: '+money(row.policyOrderMinor/100)+

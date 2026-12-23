@@ -38,6 +38,23 @@ function setup(){
   return {env,db,pos,calls,answers,info,ask,usage};
 }
 
+test('Taleplerim, üyelik kart formunun ödeme kuruluşuna geçişine yalnızca ödeme çerçevesinde izin verir',async()=>{
+  const {env}=setup();
+  async function policy(path){
+    const page=await operations(new Request(origin+path),{domain:rootHost},env,new Map());
+    assert.equal(page.status,200);
+    return page.headers.get('Content-Security-Policy').split(';').map(rule=>rule.trim());
+  }
+  const rules=await policy('/taleplerim/');
+  assert.deepEqual(rules.filter(rule=>rule.includes('paytr.com')),[
+    'frame-src https://payment.rnxyardim.com https://www.paytr.com'
+  ]);
+  assert.ok(rules.includes("form-action 'self' https://payment.rnxyardim.com"));
+  assert.ok(rules.includes("script-src 'self'"));
+  for(const path of ['/teklif/','/is-ortagi/'])
+    assert.ok(!(await policy(path)).some(rule=>rule.includes('paytr.com')));
+});
+
 test('Üyelik API’si hesap oturumunu ve kaynağı denetler, sipariş yalnızca sahibinin cihazlarında görünür',async()=>{
   const {env,db,calls}=setup();
   async function session(phone){

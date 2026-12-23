@@ -72,9 +72,10 @@
       result.replaceChildren();details.hidden=false;form.querySelector('h2').hidden=false;
       form.elements.namedItem('name').focus();
     };
-    const summary=data.serviceMode==='free'?'Ücretsiz teklif talebiniz alındı. Ön ödeme yapılmadı.':
+    // Previously saved receipts only contain the mode and amount.
+    const summary=data.summary||(data.serviceMode==='free'?'Ücretsiz teklif talebiniz alındı. Ön ödeme yapılmadı.':
       data.serviceMode==='deferred'?'Talebiniz alındı. İş sonunda ödenecek toplam '+money(data.totalMinor)+'.':
-      '1.000 TL servis ücretiniz ödendi. Talebiniz alındı.';
+      '1.000 TL servis ücretiniz ödendi. Talebiniz alındı.');
     result.replaceChildren(summary,strong);
     if(data.attached)result.append(' Dosyanız eklendi.');
     if(data.assistant)result.append(data.aiQueued?' Yanıt hazır olduğunda SMS alacaksınız.':' Ön değerlendirme için Taleplerim ekranındaki kullanım haklarınızı kontrol edin.');

@@ -327,17 +327,36 @@
   policyReceipt.className='insurance-receipt';policyReceipt.hidden=true;
   receipt.querySelector('.trip-total').after(policyReceipt);
 
-  function paymentTotals(base,premium=0){
+  function paymentTotals(base,premium=0,delivery=0){
     if(offer.serviceFeeMinor){
       const fee=amount(offer.serviceFeeMinor/100);
-      const remaining=base===null?null:base*100+premium-offer.serviceFeeMinor;
-      deposit.hidden=false;
+      const total=base===null?null:base*100+premium+delivery;
+      const remaining=total===null?null:total-offer.serviceFeeMinor;
+      const insured=premium+delivery>0;
+      const option=choices.querySelector('[data-guaranteed]');
+      const split=delivery?' Hizmet sonunda taşıma için '+amount((remaining-delivery)/100)+
+        ', poliçe tesliminde RNX Yardım’a '+amount(delivery/100)+' ödersiniz.':'';
+      if(option){
+        const savings=insured||base===null?'':'<em>İş sonuna göre '+amount((offer.deferredMinor-total)/100)+' daha az ödersiniz.</em>';
+        const detail=total===null?'Şimdi kartla '+fee+' ödeyin. En düşük toplam '+fee+'.':
+          'Şimdi kartla '+fee+' servis ücreti, '+(insured?'toplam kalan ':'hizmet sonunda kalan ')+amount(remaining/100)+'.'+split;
+        option.innerHTML=`<b>Garantili hizmet${insured?' · Sigorta dahil':''}</b>
+          <strong>${total===null?'Fiyat görüşmeyle':amount(total/100)}</strong>
+          <small>${detail}${savings} Ön ödeme toplamdan düşülür. Varış saati ayrıca teyit edilir.</small>`;
+      }else if(insured){
+        el('[data-offer-title]').textContent='Sigorta dahil toplam · '+amount(total/100);
+      }
+      deposit.hidden=!!option;
       deposit.innerHTML=`
+        ${insured?`<div><span>Taşıma bedeli</span><b>${amount(base)}</b></div>
+          <div><span>Taşıma sigortası</span><b>${amount((premium+delivery)/100)}</b></div>`:''}
         <div><b>Şimdi kartla ödenecek servis ücreti</b><strong>${fee}</strong></div>
-        <div><span>Hizmet sonunda kalan</span><b>${remaining===null?'Fiyat belirlenince':amount(remaining/100)}</b></div>
-        <p>${base===null?'Taşıma bedelini temsilcimiz belirler. En düşük toplam '+fee+'’dir. ':''}Servis ücreti toplamdan düşülür. Talebiniz ödeme onaylanınca iletilir.</p>`;
+        <div><span>${delivery?'Toplam kalan':'Hizmet sonunda kalan'}</span><b>${remaining===null?'Fiyat belirlenince':amount(remaining/100)}</b></div>
+        <p>${base===null?'Taşıma bedelini temsilcimiz belirler. En düşük toplam '+fee+'’dir. ':''}Servis ücreti toplamdan düşülür.${split} Talebiniz ödeme onaylanınca iletilir.</p>`;
       el('[data-card-total]').textContent=fee;
-      card.querySelector('small').textContent='Servis ücreti bu iş için bir kez alınır.';
+      card.querySelector('small').textContent=insured?
+        'Sigorta dahil toplam '+amount(total/100)+'. Ödeme sonrası kalan '+amount(remaining/100)+'.':
+        'Servis ücreti bu iş için bir kez alınır.';
       return;
     }
     el('[data-card-total]').textContent=amount((base*95+premium)/100);
@@ -363,12 +382,10 @@
     el('[data-last-step]').textContent=free||deferred?'Talep':'Ödeme';
     el('[data-buy]').textContent=free?'Ücretsiz teklif iste':deferred?'Hizmet sonunda öde · '+amount(offer.deferredMinor/100):
       'Kartla ödemeye geç · '+amount(offer.serviceFeeMinor/100);
-    if(free||deferred)clearInsurance();
-    else{
-      renderInsurance(offer);
-      // The selected card shows the split. Keep the standalone breakdown in checkout.
-      deposit.hidden=true;
-    }
+    if(free||deferred){
+      paymentTotals(offer.price);
+      clearInsurance();
+    }else renderInsurance(offer);
   }
   choices.onchange=selectMode;
   function showChoices(q){
@@ -384,19 +401,15 @@
     }
     const localTime=days=>new Date(Date.now()+10800000+days*86400000).toISOString().slice(0,16);
     slot.min=localTime(0);slot.max=localTime(90);
-    const fee=amount(q.serviceFeeMinor/100);
-    const guarantee=' Ödemeniz kayıt altına alınır. Varış saati ayrıca teyit edilir.';
-    const savings=q.price===null?'':'<em>İş sonuna göre '+amount((q.deferredMinor-q.price*100)/100)+' daha az ödersiniz.</em>';
-    const option=(mode,title,price,details)=>`<label><input type="radio" name="serviceMode" value="${mode}" autocomplete="off"${mode==='guaranteed'?' checked':''}>
+    const option=(mode,title,price,details)=>`<label><input type="radio" name="serviceMode" value="${mode}" autocomplete="off">
       <span><b>${title}</b><strong>${price}</strong><small>${details}</small></span></label>`;
-    choices.innerHTML=`<legend>Nasıl devam etmek istersiniz?</legend><div>`+
-      option('guaranteed','Garantili hizmet',q.price===null?'Fiyat görüşmeyle':amount(q.price),
-        (q.price===null?'Şimdi kartla '+fee+' ödeyin. Bu tutar kesinleşen fiyattan düşülür. En düşük toplam '+fee+'.':
-          'Şimdi kartla '+fee+' servis ücreti, hizmet sonunda kalan '+amount(q.remainingMinor/100)+'.'+savings)+guarantee)+
+    choices.innerHTML=`<legend>Nasıl devam etmek istersiniz?</legend><div>
+      <label><input type="radio" name="serviceMode" value="guaranteed" autocomplete="off" checked>
+        <span data-guaranteed aria-live="polite"></span></label>`+
       (q.serviceModes.includes('deferred')?option('deferred','Hizmet sonunda öde',amount(q.deferredMinor/100),
         'Ön ödeme yok. Online fiyata %20 fark eklenir. Toplam tutarı taşıma bitince ödersiniz.'):'')+
-      option('free','Sadece teklif iste','Ücretsiz',
-        'Ödeme yapmadan fiyat isteyin. Bu talep taşıma garantisi vermez. Otomatik ekip gönderilmez.')+'</div>';
+      option('free','Teklif iste','Ücretsiz',
+        'Ön ödeme yok. Uygun aracı ve fiyatı görüşmek için sizi arayacağız. Onayınız olmadan ekip gönderilmez.')+'</div>';
     choices.disabled=false;
     selectMode();
   }
@@ -417,8 +430,7 @@
     insurance.querySelector('[data-show-policy]').onclick=()=>dialog.showModal();
     insurance.querySelector('[data-close-policy]').onclick=()=>dialog.close();
   }
-  // RNX collects this fee separately at policy delivery. The checkout and the
-  // conversion event must use only the transport charge, including on retries.
+  // Include the policy in the displayed price without charging it to the card.
   function renderPolicyOrder(q){
     const saved=Boolean(q.policyOrderMinor);
     const minor=saved?q.policyOrderMinor:q.policyOrder?.premiumMinor;
@@ -426,8 +438,9 @@
     const fee=amount(minor/100);
     insurance.hidden=false;
     if(saved){
+      paymentTotals(q.price,0,minor);
       insurance.innerHTML=`
-        <p class="insurance-breakdown"><b>Taşıma sigortası talebi</b><strong>+${fee}</strong></p>
+        <p class="insurance-breakdown"><b>Taşıma sigortası talebi</b><strong>${q.serviceFeeMinor?'':'+'}${fee}</strong></p>
         <p class="policy-order-note">Bu ödeme yalnızca taşıma ücretini kapsar. Sigorta koşullarını siparişten sonra Taleplerim’de onaylar, sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</p>`;
       return;
     }
@@ -444,7 +457,8 @@
           <thead><tr><th scope="col">Ödeme</th><th scope="col">Taşıma</th><th scope="col">Sigorta dahil toplam</th></tr></thead>
           <tbody>
             <tr><th scope="row">${q.serviceFeeMinor?'Toplam':'Hizmet sonunda'}</th><td>${amount(q.price)}</td><td data-total>${amount(q.price+minor/100)}</td></tr>
-            ${q.serviceFeeMinor?'':`<tr><th scope="row">Kartla şimdi</th><td>${amount(q.price*95/100)}</td><td data-policy-card-total>${amount((q.price*95+minor)/100)}</td></tr>`}
+            ${q.serviceFeeMinor?`<tr><th scope="row">Kartla şimdi</th><td>${amount(q.serviceFeeMinor/100)}</td><td>${amount(q.serviceFeeMinor/100)}</td></tr>
+              <tr><th scope="row">Kalan</th><td>${amount(q.remainingMinor/100)}</td><td>${amount((q.remainingMinor+minor)/100)}</td></tr>`:`<tr><th scope="row">Kartla şimdi</th><td>${amount(q.price*95/100)}</td><td data-policy-card-total>${amount((q.price*95+minor)/100)}</td></tr>`}
           </tbody>
         </table>
         <p class="policy-order-note">Bu adımda sigorta için ödeme alınmaz. <b>${fee} sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz.</b></p>
@@ -460,7 +474,10 @@
       </dialog>`;
     const toggle=insurance.querySelector('[data-policy-order]');
     toggle.checked=false;
-    toggle.onchange=()=>{insurance.querySelector('#policy-costs').hidden=!toggle.checked;};
+    toggle.onchange=()=>{
+      insurance.querySelector('#policy-costs').hidden=!toggle.checked;
+      paymentTotals(q.price,0,toggle.checked?minor:0);
+    };
     bindPolicyDialog();
   }
   function renderInsurance(q){
@@ -632,7 +649,7 @@
     el('[data-total-label]').textContent=callback?'Fiyat için müşteri temsilcimiz sizinle iletişime geçecek.':
       r.state==='paid'?'Kartla ödenen tutar:':'Hizmet sonunda ödenecek tutar:';
     el('[data-total-value]').textContent=callback?'':amount(r.finalMinor/100);
-    if(free)el('[data-total-label]').textContent='Ödeme alınmadı. Temsilcimiz fiyat için sizi arayacak. Otomatik ekip gönderilmez.';
+    if(free)el('[data-total-label]').textContent='Ödeme alınmadı. Taşıma için en uygun aracı ve fiyatı görüşmek üzere sizi arayacağız.';
     if(r.summary?.serviceMode==='deferred')el('[data-total-label]').textContent='Ön ödeme alınmadı. Hizmet sonunda %20 fark dahil ödenecek tutar';
     scheduleReceipt.hidden=!r.summary?.appointment;
     scheduleReceipt.textContent=scheduleReceipt.hidden?'':slotLabel(r.summary.appointment);
@@ -650,8 +667,16 @@
     if(policyFee){
       tracking.textContent='Taleplerim üzerinden sigorta işlemlerine devam et';
       policyReceipt.hidden=false;
-      policyReceipt.textContent='Taşıma sigortası talebiniz alındı. Taleplerim ekranında koşulları onaylayıp araç sahibinin T.C. kimlik numarasını girin. '+
-        amount(policyFee/100)+' sigorta bedelini poliçe tesliminde RNX Yardım’a ayrıca ödersiniz. Sipariş tek başına teminat başlatmaz.';
+      const s=r.summary;
+      if(s.grandTotalMinor!=null&&s.grandRemainingMinor!=null){
+        el('[data-total-label]').textContent='Sigorta dahil toplam '+amount(s.grandTotalMinor/100)+
+          '. Kartla ödenen servis ücreti '+amount(r.paidMinor/100)+'. Toplam kalan';
+        el('[data-total-value]').textContent=amount(s.grandRemainingMinor/100);
+      }
+      const split=s.serviceFeeMinor?'Taşıma için kalan '+amount(s.remainingMinor/100)+'. ':'';
+      policyReceipt.textContent=split+(s.policyCollected?'Sigorta bedeli '+amount(policyFee/100)+' tahsil edildi.':
+        'Taşıma sigortası talebiniz alındı. Taleplerim ekranında koşulları onaylayıp araç sahibinin T.C. kimlik numarasını girin. '+
+        amount(policyFee/100)+' sigorta bedelini poliçe tesliminde RNX Yardım’a ödersiniz. Sipariş tek başına teminat başlatmaz.');
     }
     el('[data-trip-editor]').hidden=true;
     calculator.classList.add('is-complete');calculator.setAttribute('aria-labelledby',title.id);

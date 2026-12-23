@@ -3,6 +3,15 @@ import {escape} from './ui.js';
 import {publicReference} from './tracking.js';
 import {premiumMinor,validOwnerId,canProtectIdentity,encryptOwner,decryptOwner} from './transport-insurance.js';
 
+// Delivery premiums belong to RNX, not the tow operator. Keep the gross price
+// visible after collection but only add an outstanding premium to the balance.
+export function policyTotals(totalMinor,remainingMinor,policyMinor,policyCollected=false){
+  return {
+    grandTotalMinor:totalMinor==null?null:totalMinor+policyMinor,
+    grandRemainingMinor:remainingMinor==null?null:remainingMinor+(policyCollected?0:policyMinor)
+  };
+}
+
 export async function policyOffer(env,site){
   if(!canProtectIdentity(env)||!env.TRANSPORT_INSURANCE_CONFIG)return null;
   let c;

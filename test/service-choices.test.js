@@ -245,3 +245,24 @@ test('Delayed second upload cannot leave a loose file after the first upload dis
   assert.equal(mail.length,1);
   assert.equal(messages.length,1);
 });
+
+test('Yerinde hizmet taleplerinin hepsinde kartla ön ödeme ve ücretsiz telefonla dönüş seçenekleri var',async()=>{
+  const sites=buildSites(readCatalog());
+  const services=new Set();
+  for(const [domain,site] of sites){
+    if(site.publication.domain!==domain)continue;
+    services.add(site.publication.service);
+    for(const p of publicationPages(site).filter(p=>['contact','quote','campaign'].includes(p.type))){
+      const form=applyMailState(render(site,p),settings,p.channel);
+      assert.match(form,/value="guaranteed"[\s\S]*?1.000 TL ön ödeme toplam hizmet bedelinden düşülür/,domain+p.path);
+      assert.match(form,/value="free"[\s\S]*?Ön ödeme yok[\s\S]*?sizi arayacağız/,domain+p.path);
+    }
+  }
+  for(const name of ['sihhi-tesisat','yol-yardim','motosiklet-tamircisi'])assert.ok(services.has(name));
+  const {stage,one,calls}=await setup();
+  const response=await stage({serviceMode:'free'});
+  assert.equal(response.state,'submitted');
+  assert.match(response.summary,/sizi arayacağız/);
+  assert.equal((await one('SELECT callback FROM ops_jobs')).callback,1);
+  assert.equal(calls.length,0);
+});

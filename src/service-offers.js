@@ -6,12 +6,15 @@ const gatewayError=()=>bad('Ödeme durumu doğrulanamadı. Lütfen tekrar kontro
 const validPayment=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
 const busy="status IN ('offered','checkout')";
 const forJob=`SELECT o.*,j.phone,j.site,j.service,j.address,j.ref,j.region FROM ops_offers o JOIN ops_jobs j ON j.id=o.job`;
-const projection=admin=>`json_object('id',id,'status',status,'totalMinor',total_minor,'note',note,'created',created
-  ${admin?",'commissionBps',commission_bps,'smsState',(SELECT state FROM ops_offer_sms WHERE offer=ops_offers.id)":""})`;
+const resendCount=offer=>`coalesce((SELECT max(seq) FROM ops_offer_resends WHERE offer=${offer}),0)`;
+const projection=admin=>`json_object('id',o.id,'status',o.status,'totalMinor',o.total_minor,'note',o.note,'created',o.created
+  ${admin?`,'commissionBps',o.commission_bps,'accepted',o.accepted,'smsState',s.state,'smsAttempted',s.attempted,
+    'firstViewed',v.first_viewed,'lastViewed',v.last_viewed,'resendCount',${resendCount('o.id')}`:''})`;
 
-// Project only public terms. Keys, payment IDs, and the SMS identity never
-// come from the client and never appear in the customer's list.
-export const offerColumn=(job,admin=false)=>`(SELECT ${projection(admin)} FROM ops_offers WHERE job=${job} ORDER BY id DESC LIMIT 1) offerJSON`;
+// Public terms never include read receipts, keys, payment IDs or SMS identity.
+export const offerColumn=(job,admin=false)=>`(SELECT ${projection(admin)} FROM ops_offers o
+  ${admin?'LEFT JOIN ops_offer_sms s ON s.offer=o.id LEFT JOIN ops_offer_views v ON v.offer=o.id':''}
+  WHERE o.job=${job} ORDER BY o.id DESC LIMIT 1) offerJSON`;
 export const offerFirst=job=>`EXISTS(SELECT 1 FROM ops_offers WHERE job=${job} AND ${busy}) DESC`;
 export function terms(offer){
   return offer&&{...offer,feeMinor:serviceFeeMinor,remainingMinor:offer.totalMinor-serviceFeeMinor};
@@ -29,6 +32,21 @@ export async function endOfferSession(req,db){
   const token=sessionToken(req);
   if(token)await run(db,'DELETE FROM ops_offer_links WHERE session_hash=?',await hash(token));
   return offerCookieFor('',0);
+}
+
+// A visible price row, not the fetch of a page or a list, acknowledges the
+// current version. Re-check ownership at write time, including ticket rotation.
+async function markSeen(db,o,session=null){
+  const saved=await one(db,`INSERT INTO ops_offer_views(offer)
+    SELECT o.id FROM ops_offers o JOIN ops_jobs j ON o.job=j.id
+    WHERE o.id=? AND j.id=? AND j.verified=1 AND j.phone=? AND j.stage IN ('yeni','arandi')
+      AND o.status IN ('offered','checkout')
+      AND (? IS NULL OR EXISTS(SELECT 1 FROM ops_offer_links l
+        WHERE l.offer=o.id AND l.session_hash=? AND l.session_expires>unixepoch()))
+    ON CONFLICT(offer) DO UPDATE SET last_viewed=max(last_viewed,excluded.last_viewed)
+    RETURNING offer`,o.id,o.job,o.phone,session,session);
+  if(!saved)changed();
+  return {ok:true};
 }
 
 // These endpoints never look up a full account or trust a caller-supplied
@@ -61,6 +79,7 @@ export async function offerLink(req,env,routes,action,d){
     return {body:{job},cookie:opening?offerCookieFor(token,sessionLifetime):null};
   }
   if(d.id!==o.job||d.offerId!==o.id)changed();
+  if(action==='offer-link-seen')return {body:await markSeen(db,o,digest)};
   const op=action==='offer-link-start'?'offer-start':action==='offer-link-status'?'offer-status':null;
   if(!op)bad('Bu işlem için Taleplerim üzerinden giriş yapın.',403);
   return {body:await customerOffer(env,o.phone,op,d,true)};
@@ -79,31 +98,72 @@ async function notifyOffer(env,id){
     WHERE offer=? AND state='pending' RETURNING state`,+!!env.PAYMENTS?.sendReceipt,id);
   if(!claim)return (await one(db,'SELECT state FROM ops_offer_sms WHERE offer=?',id))?.state;
   if(claim.state!=='sending')return claim.state;
-  const job=await one(db,`SELECT j.phone,j.ref FROM ops_offers o JOIN ops_jobs j ON j.id=o.job
-    WHERE o.id=? AND o.status='offered' AND j.verified=1`,id);
+  return deliverOffer(env,id,0);
+}
+
+async function deliverOffer(env,id,seq){
+  const db=env.METRICS_DB;
   let state='skipped';
-  if(job&&/^905\d{9}$/.test(job.phone)&&/^[1-9]\d{5}$/.test(job.ref)){
-    state='unknown';
-    try{
-      const ticket=randomHex(24);
-      const issued=await one(db,`INSERT INTO ops_offer_links(offer,token_hash,expires)
-        SELECT o.id,?,unixepoch()+86400 FROM ops_offers o JOIN ops_jobs j ON j.id=o.job
-        WHERE o.id=? AND o.status='offered' AND j.phone=? AND j.ref=? AND j.verified=1
-          AND j.method='quote' AND j.stage IN ('yeni','arandi')
-        RETURNING offer`,await hash(ticket),id,job.phone,job.ref);
-      if(!issued)state='skipped';
-      else{
-        const sent=await env.PAYMENTS.sendReceipt({kind:'offer',phone:job.phone,reference:job.ref,ticket});
-        if(sent===true)state='accepted';
-        if(sent===false){
-          state='failed';
-          await run(db,'DELETE FROM ops_offer_links WHERE offer=?',id);
-        }
-      }
-    }catch{/* Provider may have accepted the message before the timeout. */}
-  }
-  await run(db,"UPDATE ops_offer_sms SET state=? WHERE offer=? AND state='sending'",state,id);
+  try{
+    const ticket=randomHex(24),digest=await hash(ticket);
+    // A successful issuance replaces both an unused token and any existing
+    // scoped session in the very same statement. Never accept a custom phone.
+    const job=await one(db,`INSERT INTO ops_offer_links(offer,token_hash,expires)
+      SELECT o.id,?,unixepoch()+86400 FROM ops_offers o JOIN ops_jobs j ON j.id=o.job
+      JOIN ops_offer_sms s ON s.offer=o.id
+      WHERE o.id=? AND o.status IN ('offered','checkout') AND j.verified=1
+        AND j.method='quote' AND j.stage IN ('yeni','arandi') AND s.state='sending'
+        AND ${resendCount('o.id')}=?
+      ON CONFLICT(offer) DO UPDATE SET token_hash=excluded.token_hash,expires=excluded.expires,
+        session_hash=NULL,session_expires=NULL
+      RETURNING (SELECT j.phone FROM ops_jobs j JOIN ops_offers o ON o.job=j.id WHERE o.id=ops_offer_links.offer) phone,
+                (SELECT j.ref FROM ops_jobs j JOIN ops_offers o ON o.job=j.id WHERE o.id=ops_offer_links.offer) ref`,digest,id,seq);
+    if(job){
+      const valid=/^905\d{9}$/.test(job.phone)&&/^[1-9]\d{5}$/.test(job.ref);
+      const sent=valid&&await env.PAYMENTS.sendReceipt({kind:'offer',phone:job.phone,reference:job.ref,ticket});
+      state=sent===true?'accepted':sent===false?'failed':'unknown';
+      if(sent===false)await run(db,'DELETE FROM ops_offer_links WHERE offer=? AND token_hash=?',id,digest);
+    }
+  }catch{/* The provider may have accepted the message before a timeout. */state='unknown';}
+  // A late response from an older attempt cannot overwrite a newer result.
+  await run(db,`UPDATE ops_offer_sms SET state=? WHERE offer=? AND state='sending'
+    AND ${resendCount('ops_offer_sms.offer')}=?`,state,id,seq);
   return state;
+}
+
+async function resendOffer(env,j,d){
+  const db=env.METRICS_DB,offerId=num(d.offerId),expected=num(d.resendCount);
+  if(!env.PAYMENTS?.sendReceipt)bad('SMS hizmeti şu anda kullanılamıyor.',503);
+  const o=await one(db,forJob+" WHERE o.id=? AND o.job=? AND o.status IN ('offered','checkout')",offerId,j.id);
+  if(!o)changed();
+  if(o.status==='checkout'){
+    // A checkout may have been paid even if the callback hasn't arrived yet.
+    if(!env.PAYMENTS.service)gatewayError();
+    const {state}=await reconcile(env,o,'status',true);
+    if(!['selecting','open','failed'].includes(state)){
+      if(state==='paid')bad('Ödeme zaten alındı. Talebi yenileyin.',409);
+      if(state==='cancelled')changed();
+      bad('Ödeme sonucu bekleniyor. Sonuç kesinleşmeden yeni SMS gönderilemez.',409);
+    }
+  }
+  // Compare both job revision and SMS sequence. A stale tab cannot rotate
+  // the customer's link even after the cooldown has elapsed.
+  const claim=await one(db,`INSERT INTO ops_offer_resends(offer,seq)
+    SELECT o.id,?+1 FROM ops_offers o JOIN ops_jobs j ON j.id=o.job
+    JOIN ops_job_options opt ON opt.source_key=j.source_key
+    LEFT JOIN ops_offer_sms s ON s.offer=o.id
+    WHERE o.id=? AND j.id=? AND j.revision=? AND o.status=? AND j.verified=1
+      AND j.method='quote' AND j.stage IN ('yeni','arandi') AND opt.mode='free'
+      AND j.amount IS NULL AND j.partner IS NULL AND j.phone=?
+      AND NOT EXISTS(SELECT 1 FROM ops_service_fees WHERE source_key=j.source_key)
+      AND (s.offer IS NULL OR (s.state NOT IN ('pending','sending') AND s.attempted<=unixepoch()-60))
+      AND ${resendCount('o.id')}=?
+    RETURNING seq`,expected,offerId,j.id,j.revision,o.status,j.phone,expected);
+  if(!claim)bad('Gönderim başlamış veya teklif değişmiş olabilir. Talebi yenileyin. İki SMS arasında en az 60 saniye bekleyin.',409);
+  const sending=deliverOffer(env,o.id,claim.seq).catch(()=> 'unknown');
+  env.waitForReceipt?.(sending);
+  const smsState=await sending;
+  return {ok:true,offer:{...view(o),commissionBps:o.commission_bps,resendCount:claim.seq,smsState}};
 }
 
 export async function syncOfferSms(env){
@@ -123,6 +183,7 @@ export async function manageOffer(env,j,action,d){
     !['yeni','arandi'].includes(j.stage)||!j.verified||!/^905\d{9}$/.test(j.phone)||j.settled||j.collected||j.discount)
     bad('Yalnızca fiyatı kesinleşmemiş, açık ve doğrulanmış ücretsiz taleplere teklif sunabilirsiniz.',409);
   const db=env.METRICS_DB;
+  if(action==='offer-resend')return resendOffer(env,j,d);
   let row;
   if(action==='offer-publish'){
     if(!Number.isSafeInteger(d.totalMinor)||d.totalMinor<serviceFeeMinor||d.totalMinor>100000000)
@@ -213,6 +274,7 @@ export async function customerOffer(env,phone,action,d,linkOnly=false){
   let o=await latest();
   if(!o)bad('Teklif bulunamadı.',404);
   if(o.id!==offerId)changed();
+  if(action==='offer-seen')return markSeen(db,o);
   if(action==='offer-decline'){
     const row=await one(db,"UPDATE ops_offers SET status='declined' WHERE id=? AND status='offered' RETURNING *",o.id);
     if(!row)changed();

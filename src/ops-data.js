@@ -115,7 +115,7 @@ export async function saveInquiry(env,site,data){
     (source_key,ref,site,service,region,name,contact,phone,verified,address,lat,lon,message,channel,urgent,appointment,callback,amount,commission,promo,upload_hash,ai_consent,collected,method)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     key,await trackingFor(db,key),site.domain,site.serviceId,site.regionName,name,contact,phone,+verified,address,location?.lat??null,location?.lon??null,
-    message,channelOf(channel),+urgent,slot,+callback,paid||choice?data.totalMinor:rate?.amount??null,rate?.commission??0,promo,
+    message,channelOf(channel),+urgent,slot,+(data.serviceMode==='free'||callback),paid||choice?data.totalMinor:rate?.amount??null,rate?.commission??0,promo,
     upload?await hash(upload):null,+consent,+(paid&&data.totalMinor===serviceFeeMinor),method);
   // Keep the optional mailbox outside dispatch, AI and customer payloads.
   const batch=[insert];
@@ -140,12 +140,12 @@ export async function importTransport(db,site,row,channel,archive=false){
   const reference=row.reference||await trackingFor(db,key,archive);
   const rate=await one(db,'SELECT commission FROM ops_rates WHERE site=?',site.domain);
   const insert=query(db,`INSERT OR IGNORE INTO ops_jobs
-    (source_key,ref,created,site,service,region,name,contact,phone,verified,address,lat,lon,message,amount,collected,method,channel,stage,commission,notified,appointment)
-    VALUES(?,?,unixepoch(?),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    (source_key,ref,created,site,service,region,name,contact,phone,verified,address,lat,lon,message,amount,collected,method,channel,stage,commission,notified,appointment,callback)
+    VALUES(?,?,unixepoch(?),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     key,reference,row.created,site.domain,site.serviceId,site.regionName,'Taşıma müşterisi',row.phone,mobileNumber(row.phone),1,
     row.pickup,row.pickup_lat,row.pickup_lng,'Bırakış: '+row.dropoff+' · '+row.dropoff_lat+', '+row.dropoff_lng+(row.metres?' · '+(row.metres/1000).toFixed(2)+' km':''),
     total,+(paid?total===serviceFeeMinor:row.paymentMethod==='paid'),paid?'service':free?'quote':row.paymentMethod||'',
-    channelOf(channel),archive?'arsiv':'yeni',rate?.commission||0,row.notified??0,row.appointment??null);
+    channelOf(channel),archive?'arsiv':'yeni',rate?.commission||0,row.notified??0,row.appointment??null,+(free&&!archive));
   const batch=[insert];
   if(paid)batch.push(feeReceipt(db,key,row.serviceFeeMinor,total,row.paymentId));
   if(option)batch.push(option);

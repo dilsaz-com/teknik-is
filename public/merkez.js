@@ -34,9 +34,43 @@ function offerSms(state){
     skipped:'Bu teklif için SMS gönderimi atlandı.'
   })[state]||'Teklif SMS’inin durumu henüz bilinmiyor.';
 }
+function offerVisibility(o){
+  return o.firstViewed?'<span class="offer-seen recorded">Görüntülendi</span>':
+    '<span class="offer-seen">Görüntüleme kaydı yok</span>';
+}
+function offerActivity(j,allowed){
+  const o=j.offer;
+  const canResend=allowed&&activeOffer(j)&&/^905\d{9}$/.test(j.phone)&&!j.serviceFeeMinor&&
+    !['pending','sending'].includes(o.smsState);
+  return `<div class="offer-activity">
+    <div class="row">${offerVisibility(o)}${btn('offer-refresh','Durumu yenile',j.id,'light')}</div>
+    <dl>
+      ${o.firstViewed?`<div><dt>İlk görüntüleme</dt><dd>${time(o.firstViewed)}</dd></div>
+      <div><dt>Son görüntüleme</dt><dd>${time(o.lastViewed||o.firstViewed)}</dd></div>`:''}
+      ${o.accepted?'<div><dt>Teklif onayı</dt><dd>'+time(o.accepted)+'</dd></div>':''}
+      ${o.smsAttempted?'<div><dt>Son SMS denemesi</dt><dd>'+time(o.smsAttempted)+'</dd></div>':''}
+      ${o.resendCount?'<div><dt>Yeniden gönderim</dt><dd>'+Number(o.resendCount)+'</dd></div>':''}
+    </dl>
+    <p role="status" tabindex="-1" data-offer-sms><strong>Teklif SMS’i</strong> · ${escape(offerSms(o.smsState))}</p>
+    ${canResend?`<button type="button" data-act="offer-resend" data-id="${o.id}" data-count="${o.resendCount??0}">SMS bağlantısını yeniden gönder</button>`:''}
+  </div>`;
+}
+function resendCountdown(attempted){
+  const b=$('[data-act=offer-resend]');
+  if(!b||!attempted)return;
+  const label=b.textContent,until=Math.min(now(),attempted)+60;
+  function tick(){
+    if(!b.isConnected)return;
+    const left=Math.ceil(until-now());
+    b.disabled=left>0;
+    b.textContent=b.disabled?label+' ('+left+' sn)':label;
+    if(b.disabled)setTimeout(tick,1000);
+  }
+  tick();
+}
 function feeLine(j,controls=false){
   if(activeOffer(j))return admin&&!controls?
-    `<div class="service-fee quote-only"><div class="row"><strong>Fiyat teklifi</strong><span>${offerLabel[j.offer.status]}</span></div>
+    `<div class="service-fee quote-only"><div class="row"><strong>Fiyat teklifi</strong>${offerVisibility(j.offer)}<span>${offerLabel[j.offer.status]}</span></div>
       <p>${escape(offerSms(j.offer.smsState))}</p></div>`:'';
   if(j.serviceMode==='free'||j.serviceMode==='deferred'){
     const free=j.serviceMode==='free';
@@ -50,18 +84,24 @@ function feeLine(j,controls=false){
       <p>${status}</p></div>`;
   }
   if(!j.serviceFeeMinor)return '';
+  const separate=j.grandTotalMinor!=null;
   const refunded=j.feeRefundedMinor===j.serviceFeeMinor;
   const remaining=feeReview(j)?(refunded?'Servis ücreti tamamen iade edildi.':
     j.feePendingMinor?'İade inceleniyor. Yeni ödeme yapmayın.':'Kısmi iade yapıldı. Kalan tutar için RNX Yardım ile görüşün.')
-    :j.collected?'Tutarın tamamı ödendi.'
+    :j.collected?(separate?'Taşıma bedeli ödendi.':'Tutarın tamamı ödendi.')
     :j.remainingMinor===null?'Hizmet bedeli kesinleşince servis ücreti toplamdan düşülür.':'';
   const refundUrl='https://payment.rnxyardim.com/admin/refunds'+(j.feePaymentId?'?source=pos&amp;id='+encodeURIComponent(j.feePaymentId):'');
   return `<div class="service-fee">
     ${j.serviceMode==='guaranteed'?'<strong>Garantili hizmet</strong>':''}
+    ${separate?`<div class="row"><span>Taşıma bedeli</span><b>${money(j.amount)}</b></div>
+      <div class="row"><span>Taşıma sigortası</span><b>${money(j.policyMinor)}</b></div>
+      ${controls?'<div class="row"><strong>Sigorta dahil toplam</strong><strong>'+money(j.grandTotalMinor)+'</strong></div>':''}`:''}
     <div class="row"><span>Kartla ödenen servis ücreti</span><b>${money(j.serviceFeeMinor)}</b></div>
     ${j.feeRefundedMinor?'<div class="row"><span>İade edilen</span><b>'+money(j.feeRefundedMinor)+'</b></div>':''}
     ${j.feePendingMinor?'<div class="row"><span>İade bekliyor</span><b>'+money(j.feePendingMinor)+'</b></div>':''}
-    ${remaining?'<p>'+remaining+'</p>':'<div class="row"><strong>Kalan tutar</strong><strong>'+money(j.remainingMinor)+'</strong></div>'}
+    ${remaining?'<p>'+remaining+'</p>':`<div class="row"><strong>${separate?'Taşıma için kalan':'Kalan tutar'}</strong><strong>${money(j.remainingMinor)}</strong></div>`}
+    ${j.grandRemainingMinor!=null?`<div class="row"><span>Poliçe tesliminde RNX’e ödenecek</span><b>${money(j.policyCollectedAt?0:j.policyMinor)}</b></div>
+      <div class="row"><strong>Toplam kalan</strong><strong>${money(j.grandRemainingMinor)}</strong></div>`:''}
     ${controls&&admin?`<div class="row"><a href="${refundUrl}" target="_blank" rel="noreferrer">RNX Payment · İade ↗</a>
       ${btn('check-fee','İade durumunu yenile',j.id,'light')}</div>`:''}
   </div>`;
@@ -267,7 +307,9 @@ async function plot(points){
 }
 function table(jobs){
   return jobs.length?jobs.map(j=>`<article class="job">${title(j)}<div class="row"><span>${escape(j.name)} · ${escape(j.contact)}</span>
-    <b>${money(activeOffer(j)?j.offer.totalMinor:j.amount)}</b>${btn('detail','İncele →',j.id)}</div>${feeLine(j)}${insuranceLine(j)}${policyLine(j)}</article>`).join(''):empty('Bu görünümde talep bulunmuyor.');
+    <b>${j.grandTotalMinor!=null?'Sigorta dahil toplam · ':''}${money(activeOffer(j)?j.offer.totalMinor:j.grandTotalMinor??j.amount)}</b>${btn('detail','İncele →',j.id)}</div>
+    ${j.offer&&!activeOffer(j)?`<div class="row offer-history"><span>${escape(offerLabel[j.offer.status])}</span>${offerVisibility(j.offer)}</div>`:''}
+    ${feeLine(j)}${insuranceLine(j)}${policyLine(j)}</article>`).join(''):empty('Bu görünümde talep bulunmuyor.');
 }
 function offerMetrics(m){
   if(!m)return '';
@@ -320,7 +362,7 @@ function offerEditor(j){
   return `<section class="offer-editor">
     <h3>Müşteriye fiyat teklifi</h3>
     ${o?`<div class="row"><b>${escape(offerLabel[o.status])}</b><span>${time(o.created)}</span></div>
-      <p><strong>Teklif SMS’i</strong> · ${escape(offerSms(o.smsState))}</p>
+      ${offerActivity(j,allowed)}
       ${activeOffer(j)?offerSummary(o):'<p>Teklif tutarı · '+money(o.totalMinor)+'</p>'}${offerNote(o)}
       ${o.commissionBps!=null?'<p>Komisyon %'+(o.commissionBps/100).toLocaleString('tr-TR')+' · '+offerSplit(o.totalMinor,o.commissionBps)+'</p>':''}`:''}
     ${allowed&&o?.status!=='checkout'?`
@@ -368,7 +410,7 @@ function board(){
     '<div id="list">'+table(finance?jobs.filter(j=>j.amount!=null||j.serviceFeeMinor):filtered())+'</div>'+
     (before?btn('newest','En yeni'):'')+(data.more?btn('older','Daha eski talepler',jobs.at(-1).id):''));
 }
-async function detail(id){
+async function detail(id,focusOffer=false){
   const {job:j,near,log,assistant}=await call('detail',{id});
   clearInterval(poll);
   const p=data.partners.find(p=>p.id===j.partner);
@@ -395,7 +437,7 @@ async function detail(id){
     </section><form class="box" id="update" data-id="${id}" data-revision="${j.revision}">
     <h2>Takip ve tahsilat</h2><label>Durum<select name="stage">${options(Object.fromEntries(next.map(k=>[k,state[k]])),j.stage)}</select></label>
     <label>Görüşme notları<textarea name="notes" rows="4" maxlength="3000">${escape(j.notes)}</textarea></label>
-    ${input(quote?'Müşteriyle anlaşılan toplam (TL)':j.insuranceMinor||j.serviceFeeMinor||endPayment?'Toplam tutar (TL)':'Hizmet bedeli (TL)','amount',j.amount==null?'':j.amount/100,
+    ${input(j.grandTotalMinor!=null?'Taşıma bedeli (TL)':quote?'Müşteriyle anlaşılan toplam (TL)':j.insuranceMinor||j.serviceFeeMinor||endPayment?'Toplam tutar (TL)':'Hizmet bedeli (TL)','amount',j.amount==null?'':j.amount/100,
       'type="number" min="'+(j.serviceFeeMinor?j.serviceFeeMinor/100:quote?0.01:0)+'" step="0.01" '+
       (locked?'readonly':awaitingPrice?'data-agreed placeholder="Anlaşana kadar boş bırakın"':''))}
     ${offered?'<p>Aktif teklif varken elle tutar girilemez. '+(j.offer.status==='checkout'?'Ödeme sonucu bekleniyor.':'Teklifi düzenleyebilir veya geri çekebilirsiniz.')+'</p>':
@@ -404,11 +446,13 @@ async function detail(id){
     ${feeLine(j,true)}${insuranceLine(j)}${policyLine(j)}
     ${awaitingPrice?'':`<p>Komisyon %${j.commission/100} · Hakediş ${j.partner&&j.amount&&!feeReview(j)?money(share(j)):'—'}</p>`}
     ${j.discount?'Uygulanan indirim '+money(j.discount):j.promo&&!j.collected&&!feeReview(j)?'Kod · '+escape(j.promo)+(endPayment?'':check('İndirimi uygula','apply')):''}
-    ${feeReview(j)||awaitingPrice||endPayment&&j.stage==='iptal'?'':j.collected?'Tahsil edildi':check(j.serviceFeeMinor?'Kalan tutarı tahsil ettim':endPayment?'İş tamamlandı, toplam tutarı tahsil ettim':'Tahsil edildi','collected')}
+    ${feeReview(j)||awaitingPrice||endPayment&&j.stage==='iptal'?'':j.collected?(j.grandTotalMinor!=null?'Taşıma bedeli tahsil edildi':'Tahsil edildi'):check(j.grandTotalMinor!=null?'Kalan taşıma bedelini tahsil ettim':j.serviceFeeMinor?'Kalan tutarı tahsil ettim':endPayment?'İş tamamlandı, toplam tutarı tahsil ettim':'Tahsil edildi','collected')}
     ${j.partner?(j.settled?'Hakediş ödendi':feeReview(j)?'':check('Hakediş ödendi','settled')):''}
     ${j.rating?'<p>'+j.rating+'/5 · '+escape(j.review)+'</p>'+check('Kişisel bilgi içermeyen yorumu yayımla','publish',j.published):''}
     <button>Değişiklikleri kaydet</button></form></div>`;
-  window.scrollTo(0,0);
+  resendCountdown(j.offer?.smsAttempted);
+  if(focusOffer&&$('.offer-editor'))$('.offer-editor').scrollIntoView({block:'start'});
+  else window.scrollTo(0,0);
 }
 const siteChoices=()=>options(Object.fromEntries([...data.sites].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(s=>[s.site,s.name+' · '+s.region])));
 function settings(){
@@ -502,7 +546,7 @@ function customerOffer(j){
   if(!activeOffer(j))return o.status==='paid'?offerNote(o):
     '<p class="offer-ended">'+(o.status==='declined'?'Teklifi reddettiniz.':o.status==='cancelled'?'Ödeme iptal edildi.':'Teklif geri çekildi.')+
     (j.amount==null&&!['iptal','bitti'].includes(j.stage)?' Yeni bir teklif için RNX Yardım ile görüşebilirsiniz.':'')+'</p>';
-  return `<section class="customer-offer">
+  return `<section class="customer-offer" data-job="${j.id}" data-offer="${o.id}">
     <div class="row"><h3>${ticketView?'Teklif ayrıntıları':'Fiyat teklifiniz'}</h3><span>${time(o.created)}</span></div>
     ${offerNote(o)}${offerSummary(o)}
     <p>Ödemeniz onaylanınca talebiniz <strong>garantili hizmete</strong> geçer. Bir kez alınan 1.000 TL toplamdan düşülür.</p>
@@ -513,6 +557,33 @@ function customerOffer(j){
     </form>`:`<p>Teklifi kabul ettiniz. Ödeme sonucunu kontrol edin.</p>
       ${btn('offer-status','Ödemeye devam et veya durumu gör',j.id)}`}
   </section>`;
+}
+// Count the actual price in the viewport. Loading a list, an SMS preview
+// or a background tab is not evidence that this particular offer was shown.
+const viewedOffers=new Set();
+let priceObserver;
+function observeOfferPrices(){
+  priceObserver?.disconnect();
+  if(!('IntersectionObserver' in window)||document.visibilityState!=='visible'||document.prerendering)return;
+  priceObserver=new IntersectionObserver(entries=>{
+    if(document.visibilityState!=='visible'||document.prerendering||$('dialog[open]'))return;
+    for(const {target,isIntersecting,intersectionRatio} of entries){
+      if(!target.isConnected||!isIntersecting||intersectionRatio<.5)continue;
+      const {job,offer}=target.closest('.customer-offer').dataset;
+      priceObserver.unobserve(target);
+      if(viewedOffers.has(offer))continue;
+      viewedOffers.add(offer);
+      call(ticketView?'offer-link-seen':'offer-seen',{id:+job,offerId:+offer})
+        .catch(()=>viewedOffers.delete(offer));
+    }
+  },{threshold:.5});
+  for(const row of screen.querySelectorAll('.customer-offer .offer-summary .row:first-child')){
+    if(!viewedOffers.has(row.closest('.customer-offer').dataset.offer))priceObserver.observe(row);
+  }
+}
+if(mine){
+  document.addEventListener('visibilitychange',observeOfferPrices);
+  document.addEventListener('close',observeOfferPrices,true);
 }
 function offerFallback(unavailable=false){
   screen.innerHTML=`<section class="box ticket-fallback" role="alert">
@@ -542,6 +613,7 @@ function ticketCard(j){
   const check=screen.querySelector('[data-act=offer-status]');
   if(check)check.onclick=()=>offerCheckout(j,'offer-status');
   if(paid)screen.querySelector('.ticket-paid').focus();
+  observeOfferPrices();
 }
 function startTicketView(){
   let ready=true,version=0;
@@ -777,9 +849,13 @@ function selectPlan(plan){
       ${upgrade?'<p class="upgrade-terms">Yeni paketin tam ücreti alınır ve yeni bir aylık dönem hemen başlar. Önceki dönemden kalan haklar devretmez.</p>':'<p>Bugün '+amount+' ödersiniz. Paket bir ay geçerlidir.</p>'}
       <label class="tick"><input name="consent" type="checkbox" required> ${escape(p.name)} paketini ${amount} karşılığında bir aylığına satın almayı kabul ediyorum.</label>
       ${m.recurringAvailable&&!upgrade?`<label class="tick"><input name="recurring" type="checkbox"> Kartımın ödeme sağlayıcısında saklanmasına ve üyeliğimin her ay ${amount} karşılığında otomatik yenilenmesine izin veriyorum.</label>
-      <p>Yenileme isteğe bağlıdır. Üyeliğim bölümünden bir sonraki tahsilattan önce kapatabilirsiniz.</p>`:'<p>Bu ödeme tek seferliktir. Otomatik yenileme yapılmaz.</p>'}
-      <button type="submit">Ödemeye geç · ${amount}</button>
+      <p>Tek seferlik ödeme için yenileme kutusunu boş bırakın. Otomatik yenilemeyi Üyeliğim bölümünden kapatabilirsiniz.</p>`:'<p>Bu ödeme tek seferliktir. Otomatik yenileme yapılmaz.</p>'}
+      <button type="submit">Tek seferlik öde · ${amount}</button>
     </form>`;
+  const form=$('#subscribe');
+  if(form.elements.recurring)form.elements.recurring.onchange=()=>{
+    form.querySelector('button').textContent=(form.elements.recurring.checked?'Aylık ödemeye geç':'Tek seferlik öde')+' · '+amount;
+  };
   $('#members').scrollTop=0;
 }
 // Never infer an entitlement from an iframe redirect, message or local state.
@@ -803,7 +879,7 @@ async function membershipRequest(action='membership',payload={},attempt=0){
       else if(action==='membership-cancel')notice=previous?'Ödeme bağlantısı iptal edildi.':'Otomatik yenileme kapatıldı.';
       else if(previous||action==='membership-start')notice='Ödeme tamamlanmadı. Paketi yeniden seçebilirsiniz.';
       showPlans(dialog,m,notice);
-      return;
+      return m;
     }
     const url=checkoutUrl(o);
     if(dialog.dataset.order!==o.key||!$('#payment-state')){
@@ -815,16 +891,24 @@ async function membershipRequest(action='membership',payload={},attempt=0){
       dialog.scrollTop=0;
     }
     const state=$('#payment-state');
-    state.textContent=o.state==='review'?'Ödemeniz inceleniyor. Yeni ödeme yapmayın.':o.state==='open'&&url?'Ödemenizi aşağıda tamamlayabilirsiniz.':'Ödeme onayı bekleniyor. Yeni ödeme yapmayın.';
+    state.textContent=o.state==='review'?'Ödemeniz inceleniyor. Yeni ödeme yapmayın.':
+      o.state==='starting'?'Güvenli ödeme ekranı hazırlanıyor. Açılmazsa durumu yenileyin.':
+      o.state==='open'&&url?'Ödemenizi aşağıda tamamlayabilirsiniz.':
+      o.recurring&&body.querySelector('iframe')?'Kart bilgilerinizi aşağıdaki ekranda tamamlayın. Ödeme yaptıysanız banka onayını bekleyin.':
+      'Ödeme onayı bekleniyor. Yeni ödeme yapmayın.';
     const cancel=body.querySelector('[data-act=cancel-payment]');
     if(o.state==='open'&&!cancel)body.querySelector('.payment-actions').insertAdjacentHTML('beforeend',btn('cancel-payment','Ödemeyi iptal et',o.key,'link'));
     if(o.state!=='open')cancel?.remove();
+    const manual=body.querySelector('[data-act=manual-plan]');
+    if(o.recurring&&o.state==='open'){
+      if(!manual)state.insertAdjacentHTML('afterend',btn('manual-plan','Kart kaydetmeden tek seferlik ödemeye geç',o.key,'link'));
+    }else manual?.remove();
     if(url&&o.state!=='review'&&body.querySelector('iframe')?.src!==url){
       body.querySelector('.payment-frame')?.remove();
       dialog.classList.add('paying');
-      state.insertAdjacentHTML('afterend',`<div class="payment-frame">
+      (body.querySelector('[data-act=manual-plan]')||state).insertAdjacentHTML('afterend',`<div class="payment-frame">
         <a href="${url}" target="_blank" rel="noopener noreferrer">Yeni sekmede aç ↗</a>
-        <iframe title="RNX Payment güvenli ödeme" referrerpolicy="no-referrer" src="${url}"></iframe></div>`);
+        <iframe title="RNX Payment güvenli ödeme" allow="payment" referrerpolicy="no-referrer" src="${url}"></iframe></div>`);
     }
     if(o.state==='review')body.querySelector('.payment-frame')?.remove();
     if(o.state!=='review'&&attempt<75){
@@ -1049,7 +1133,7 @@ function customer(offerRef,quiet){
   const jobs=[...data.jobs].sort((a,b)=>priority(b)-priority(a));
   screen.innerHTML='<div id="account-plan">'+usage(data.membership)+'</div>'+claim+(pins.length?'<h2>Ekibin son konumu</h2><div id="map"></div>':'')+`<div class="grid">${jobs.map(j=>`<article class="box"${j===selected?' id="teklif-'+offerRef+'" tabindex="-1" aria-label="'+offerRef+' numaralı talebin güncel teklifi"':''}>${title(j)}
     ${customerOffer(j)}
-    ${activeOffer(j)?'':`<h3>${j.serviceFeeMinor||j.serviceMode?'Toplam · ':j.policyMinor?'Taşıma · ':''}${money(j.amount)} ${j.collected&&!j.serviceFeeMinor&&!j.serviceMode?'· Tahsil edildi':''}</h3>`}
+    ${activeOffer(j)?'':`<h3>${j.grandTotalMinor!=null?'Sigorta dahil toplam · ':j.serviceFeeMinor||j.serviceMode?'Toplam · ':j.policyMinor?'Taşıma · ':''}${money(j.grandTotalMinor??j.amount)} ${j.collected&&!j.serviceFeeMinor&&!j.serviceMode?'· Tahsil edildi':''}</h3>`}
     ${feeLine(j)}${insuranceLine(j)}${policyLine(j)}
     <a href="${wa+encodeURIComponent('Merhaba, '+j.ref+' numaralı talebimin durumunu öğrenmek istiyorum.')}">WhatsApp ile sor ↗</a>
     ${assistantButton(j)}
@@ -1068,6 +1152,7 @@ function customer(offerRef,quiet){
       });
     }
   }
+  observeOfferPrices();
   if(pins.length)return plot(pins.map(j=>[j.live_lat,j.live_lon,j.ref,'#00885d']));
 }
 function teamView(){
@@ -1122,11 +1207,18 @@ async function accountScreen(){
 async function walletScreen(cardId){
   const result=cardId ? await call('remove-card',{cardId,confirm:true}) : await call('cards');
   if(!mine||tab!=='Kartlarım')return;
+  const status={
+    checking:'Kart kaydı için ödeme sonucu ve kart doğrulaması bekleniyor. Yeni bir ödeme başlatmayın.',
+    failed:'Son ödeme tamamlanamadığı için yeni kart kaydedilmedi.',
+    unconfirmed:'Ödemeniz alındı ancak kart kaydı doğrulanamadı. Kartı kaydetmek için aynı ödemeyi tekrarlamayın.'
+  }[result.enrollment];
   screen.innerHTML=`<section class="box"><h2>Kayıtlı kartlarım</h2>
-    <p>Ödeme sırasında kartınızı kaydetmeyi seçerseniz sonraki hizmet taleplerinizde burada görebilirsiniz. Her servis ücreti için yeniden onayınız gerekir.</p>
+    <p>${result.canSave===false?'Yeni kart kaydı şu an kapalı. Kartınızı kaydetmeden ödeme yapabilirsiniz.':'Ödeme sırasında kaydetmeyi seçtiğiniz kartlar doğrulamadan sonra burada görünür. Her servis ücreti için yeniden onayınız gerekir.'}</p>
+    ${status?'<p role="status">'+escape(status)+'</p>':''}
+    ${result.enrollment==='checking'?btn('tab','Durumu yenile','Kartlarım','light'):''}
     ${result.cards.length ? result.cards.map(c=>`<div class="row"><strong>${escape(c.brand)} · •••• ${escape(c.last4)}</strong>
       ${btn('remove-card','Kartı kaldır',c.id,'light')}</div>`).join('') : empty('Kayıtlı kartınız yok.')}
-    <p>Kartlar ödeme sağlayıcısında saklanır. Kart kaldırmak üyeliklerin otomatik yenileme talimatlarını değiştirmez.</p>
+    ${result.cards.length||result.canSave?'<p>RNX Payment kart referansını şifreleyerek saklar. Yalnızca marka ve son dört hane gösterilir. Kart kaldırmak üyeliklerin otomatik yenileme talimatlarını değiştirmez.</p>':''}
     ${btn('tab','Taleplerime dön','Taleplerim','light')}</section>`;
   if(cardId)inform(result.pending?'Kart kullanıma kapatıldı. Sağlayıcıdan silinmesi bekleniyor.':
     result.deleted?'Kart kaldırıldı.':'Kart zaten kaldırılmış.');
@@ -1207,6 +1299,29 @@ async function action(key,val){
     catch{field.focus();field.select();status.textContent='Seçilen bağlantıyı kopyalayın.';}
     return;
   }
+  if(admin&&(key==='offer-resend'||key==='offer-refresh')){
+    const f=$('#update'),jobId=+f.dataset.id;
+    if((f.dataset.editing||$('[data-form=offer-publish][data-editing]'))&&
+      !confirm('Kaydedilmemiş değişiklikler silinecek. Devam edilsin mi?'))return;
+    if(key==='offer-refresh')return detail(jobId,true);
+    const b=$('[data-act=offer-resend]');
+    if(!b||b.disabled||!confirm('Aynı teklif için müşteriye yeni bir tek kullanımlık SMS bağlantısı gönderilsin mi? Önceki bağlantı ve bu bağlantıyla açılan teklif oturumu geçersiz olacak.'))return;
+    b.disabled=true;
+    b.textContent='Gönderim kontrol ediliyor…';
+    let reply,error;
+    try{
+      reply=await call(key,{id:jobId,revision:+f.dataset.revision,offerId:id,resendCount:+b.dataset.count});
+    }catch(e){error=e;}
+    // A rejected retry can mean that the payment was just confirmed.
+    // Refresh from the server before ever re-enabling this command.
+    try{await detail(jobId,true);}
+    catch{
+      b.textContent='Önce durumu yenileyin';
+      return inform((error?.message||offerSms(reply?.offer?.smsState))+' Ekran güncellenemedi. Tekrar göndermeden önce durumu yenileyin.');
+    }
+    if(error)throw error;
+    return $('[data-offer-sms]')?.focus({preventScroll:true});
+  }
   if(admin&&key==='offer-withdraw'){
     const f=$('#update');
     if(!confirm('Teklif müşterinin onayına kapatılacak. Geri çekilsin mi?'))return;
@@ -1225,6 +1340,16 @@ async function action(key,val){
   }
   if(mine&&(key==='plans'||key==='refresh-plan'))return membershipRequest();
   if(mine&&key==='choose-plan')return selectPlan(val);
+  if(mine&&key==='manual-plan'){
+    const order=data.membership?.order;
+    if(!order?.recurring||order.state!=='open'||order.key!==val)return;
+    if(!confirm('Aylık yenilemeli ödeme bağlantısı iptal edilsin mi? Tek seferlik ödeme için paketi tekrar onaylamanız gerekir.'))return;
+    // A pending payment may have won the race. Only the server can reopen
+    // selection, and the new form requires the customer's explicit consent.
+    const updated=await membershipRequest('membership-cancel',{key:val,confirm:true});
+    if(updated&&!updated.order&&updated.plan==='free')selectPlan(order.plan);
+    return;
+  }
   if(mine&&key==='cancel-payment'){
     if(confirm('Bu ödeme bağlantısını iptal etmek istiyor musunuz?'))return membershipRequest('membership-cancel',{key:val,confirm:true});
     return;

@@ -35,14 +35,15 @@ const serviceChoices=`<fieldset class="service-options" data-service-fee>
     <span><strong>Garantili hizmet</strong> <small class="service-recommend">Önerilen</small>
       <b data-online>Şimdi 1.000 TL</b>
       <span data-saving hidden></span>
-      <span>Kartla ödediğiniz 1.000 TL, RNX Payment güvencesiyle kayıt altına alınır ve toplamdan düşülür. Ekip ve varış saati ayrıca teyit edilir.</span>
+      <span>Kartla yapacağınız 1.000 TL ön ödeme toplam hizmet bedelinden düşülür. Ekip ve varış saati ayrıca teyit edilir.</span>
       <span data-minimum>Hizmet bedeli en az 1.000 TL’dir. Kalan tutar teklif kesinleşince belli olur.</span>
     </span>
   </label>
   <label>
     <input type="radio" name="serviceMode" value="free">
     <span><strong>Ücretsiz teklif iste</strong>
-      <span>Ön ödeme yok. Yalnızca teklif istemek ücretsizdir. Hizmet veya ekip garantisi verilmez.</span>
+      <b>Ön ödeme yok</b>
+      <span>İhtiyacınıza en uygun uzmanı belirlemek ve fiyatı görüşmek için sizi arayacağız. Onayınız olmadan ekip gönderilmez.</span>
     </span>
   </label>
   <label>
@@ -68,7 +69,7 @@ export function applyMailState(html, env, source) {
     html=html.replace('</head>','<script defer src="/inquiry-payment.js"></script></head>');
     if(flexible(env)){
       // A cached card-only script must never describe a free quote as paid.
-      html=html.replace(/"\/(site\.js|rota\/sms\.js|inquiry-payment\.js|site\.css)"/g,'"/$1?choices=1"')
+      html=html.replace(/"\/(site\.js|rota\/sms\.js|inquiry-payment\.js|site\.css)"/g,'"/$1?choices=2"')
         .replace(/<details class="extras"><summary>Randevu veya indirim kodu<\/summary>([\s\S]*?id="appointment-hint".*?<\/p>)/,
           '$1<details class="extras"><summary>Kampanya veya davet kodu</summary>');
     }
@@ -249,14 +250,14 @@ async function publishLead(request,site,env,send,data,cookie,order){
   const url=new URL(request.url);
   const keyOfOrder=order?.serviceKey||order?.choiceKey;
   const free=order?.serviceMode==='free',deferred=order?.serviceMode==='deferred';
-  const summary=free?'Ücretsiz teklif talebiniz alındı. Ön ödeme yapılmadı.':
+  const summary=free?'Ücretsiz teklif talebiniz alındı. Ödeme alınmadı. İhtiyacınıza en uygun uzmanı belirlemek ve fiyatı görüşmek için sizi arayacağız.':
     deferred?'Talebiniz alındı. İş sonunda ödenecek toplam '+money(order.totalMinor)+'.':
     '1.000 TL servis ücretiniz ödendi. Talebiniz alındı.';
   let job,reference,aiQueued;
   const reply=(code,message,receipt,ref)=>{
     if(!order)return feedback(request,code,message,site,receipt,ref,aiQueued);
     if(code!==200||!job||!ref)throw Error('Verified inquiry not saved');
-    return {job,response:{ok:true,message:summary+' Takip no: '+ref,
+    return {job,response:{ok:true,summary,message:summary+' Takip no: '+ref,
       reference:ref,aiQueued,receipt}};
   };
   if(inquiry){
@@ -271,7 +272,7 @@ async function publishLead(request,site,env,send,data,cookie,order){
             await run(env.METRICS_DB,'UPDATE ops_files SET owner=? WHERE owner=?',owner,'s'+keyOfOrder);
             file=await one(env.METRICS_DB,'SELECT mime,SUM(length(bytes)) size FROM ops_files WHERE owner=? GROUP BY mime',owner);
           }
-          if(free)fields.push('Ücretsiz teklif talebi · Ön ödeme ve hizmet garantisi yok.');
+          if(free)fields.push('Ücretsiz teklif talebi · Ön ödeme yok. Uygun uzmanı ve fiyatı görüşmek için müşteriyi arayın.');
           else if(deferred)fields.push('İş sonunda ödenecek toplam: '+money(order.totalMinor)+' (online fiyat '+money(order.baseMinor)+' + %20). Ön ödeme yok.');
           else{
             fields.push('Kredi kartıyla alınan servis ücreti: 1.000 TL');

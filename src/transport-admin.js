@@ -1,4 +1,4 @@
-import {policyAdmin,policyCell} from "./transport-policy.js";
+import {policyAdmin,policyCell,policyTotals} from "./transport-policy.js";
 import {adminHost,authenticated,adminHeaders} from './counters.js';
 import {insuranceAdmin,insuranceCell,eraseExpired} from './transport-insurance.js';
 import {escape} from './ui.js';
@@ -21,6 +21,16 @@ function paidSummary(r){
   if(r.pending_minor)lines.push('İade bekliyor '+moneyMinor(r.pending_minor));
   const total=r.amount??r.final_minor;
   if(total===null)lines.push('Fiyat için geri arayın');
+  else if(r.policy_amount&&!r.policy_cancelled&&!['iptal','arsiv'].includes(r.stage)){
+    const remaining=r.collected?0:total-r.fee_minor;
+    const sums=policyTotals(total,remaining,r.policy_amount,r.policy_collected);
+    lines.push('Taşıma '+moneyMinor(total),'Sigorta dahil toplam '+moneyMinor(sums.grandTotalMinor));
+    if(!r.refunded_minor&&!r.pending_minor){
+      lines.push('Taşıma bakiyesi '+moneyMinor(remaining),
+        'RNX sigorta bakiyesi '+moneyMinor(r.policy_collected?0:r.policy_amount),
+        'Toplam kalan '+moneyMinor(sums.grandRemainingMinor));
+    }
+  }
   else{
     lines.push('Toplam '+moneyMinor(total));
     if(!r.refunded_minor&&!r.pending_minor&&r.stage!=='iptal')
