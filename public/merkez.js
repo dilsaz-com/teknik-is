@@ -671,7 +671,8 @@ function mountOfferFrame(target,payment){
   if(direct)return;
   const form=document.createElement('form');
   form.method='post';form.action=url+'/prefill';form.target=frame.name;form.hidden=true;
-  for(const [name,value] of Object.entries({phone:payment.phone,address:payment.address,wallet_grant:payment.grant})){
+  const prefill=payment.ticket?{ticket:payment.ticket}:{phone:payment.phone,address:payment.address};
+  for(const [name,value] of Object.entries({...prefill,wallet_grant:payment.grant})){
     if(!value)continue;
     const field=document.createElement('input');
     field.type='hidden';field.name=name;field.value=value;form.append(field);
@@ -812,7 +813,11 @@ function plansDialog(){
     <button type="button" class="light" aria-label="Kapat">×</button></div>
     <div id="member-body"></div><p id="member-error" role="alert"></p>`;
   dialog.querySelector('button').onclick=()=>dialog.close();
-  dialog.onclose=()=>{clearTimeout(billingTimer);dialog.remove();};
+  const resume=()=>{
+    if(!document.hidden&&dialog.open&&dialog.dataset.order)membershipRequest();
+  };
+  document.addEventListener('visibilitychange',resume);
+  dialog.onclose=()=>{clearTimeout(billingTimer);document.removeEventListener('visibilitychange',resume);dialog.remove();};
   $('main').append(dialog);
   dialog.showModal();
   return dialog;
@@ -839,7 +844,6 @@ function planChoice(m,p){
 }
 function showPlans(dialog,m,notice=''){
   clearTimeout(billingTimer);
-  dialog.classList.remove('paying');
   delete dialog.dataset.order;
   const current=m.plan!=='free',o=m.order;
   const retry=m.plans.find(p=>p.plan===m.retryPlan&&canSelect(m,p));
@@ -873,12 +877,11 @@ function selectPlan(plan,retry=false){
     <form id="subscribe" autocomplete="off" data-plan="${escape(plan)}" data-amount="${p.amountMinor}" ${upgrade?'data-replace="'+escape(m.order.key)+'"':''}>
       <h3>${escape(p.name)} · ${amount} / ay</h3><p>${allowances(p)}</p>
       ${upgrade?'<p class="upgrade-terms">Yeni paketin tam ücreti alınır ve yeni bir aylık dönem hemen başlar. Önceki dönemden kalan haklar devretmez.</p>':'<p>Bugün '+amount+' ödersiniz. Paket bir ay geçerlidir.</p>'}
-      ${manual?'':'<p class="upgrade-terms">Bu paket yalnızca otomatik yenilemeyle alınabilir. İlk ödeme ve aylık yenileme için ayrı ayrı onayınız gerekir.</p>'}
-      <label class="tick"><input name="consent" type="checkbox" required> ${escape(p.name)} paketinin ilk ayı için ${amount} ödemeyi kabul ediyorum.</label>
-      ${renewalAvailable(m,p)?`<label class="tick"><input name="recurring" value="${escape(m.renewalProvider)}" type="checkbox" ${manual?'':'required'} aria-describedby="renewal-terms"> Kartımın ${m.renewalProvider==='paytr'?'PayTR tarafından':'RNX Payment kart kasasında'} saklanmasına ve iptal edene kadar her ay ${amount} tahsil edilerek üyeliğimin yenilenmesine izin veriyorum.</label>
-      <p id="renewal-terms">${m.renewalProvider==='paytr'?'İlk ödeme 3D Secure ile yapılır. Sonraki ödemeler için banka tekrar onay istemeyebilir. ':''}Ödeme alınamazsa 15 gün boyunca 24 saatte en fazla bir kez yeniden denenir. Bu sırada ücretsiz haklarınız geçerlidir. Süre sonunda ödeme alınamazsa abonelik iptal edilir.</p>
+      ${manual?'':'<p class="upgrade-terms">Bu paket yalnızca otomatik yenilemeyle alınabilir.</p>'}
+      ${renewalAvailable(m,p)?`<label class="tick"><input name="recurring" value="${escape(m.renewalProvider)}" type="checkbox" ${manual?'':'required'} aria-describedby="renewal-terms"> Kartımın bu abonelik için saklanmasına ve iptal edene kadar her ay ${amount} tahsil edilerek üyeliğimin yenilenmesine izin veriyorum.</label>
+      <p id="renewal-terms">Kart saklama hizmeti · ${cardStore(m.renewalProvider)}. ${m.renewalProvider==='paytr'?'İlk ödeme 3D Secure ile yapılır. Sonraki ödemeler için banka tekrar onay istemeyebilir. ':''}Ödeme alınamazsa 15 gün boyunca 24 saatte en fazla bir kez yeniden denenir. Bu sırada ücretsiz haklarınız geçerlidir. Süre sonunda ödeme alınamazsa abonelik iptal edilir.</p>
       <p>${manual?'Tek seferlik ödeme için yenileme kutusunu boş bırakın. ':''}Otomatik yenilemeyi Taleplerim üzerinden kapatabilirsiniz.</p>`:'<p>Bu ödeme tek seferliktir. Otomatik yenileme yapılmaz.</p>'}
-      <button type="submit">${manual?'Tek seferlik öde':'Aylık ödemeye geç'} · ${amount}</button>
+      <button type="submit" name="consent">${manual?'Tek seferlik öde':'Aylık ödemeye geç'} · ${amount}</button>
     </form>`;
   const form=$('#subscribe');
   if(manual&&form.elements.recurring)form.elements.recurring.onchange=()=>{
@@ -895,7 +898,6 @@ function showRenewal(dialog,o,renewing){
   const retry=o.retryAt&&o.retryAt>Date.now()/1000?'Bir sonraki deneme en erken '+time(o.retryAt)+' tarihinde yapılabilir.':
     failed&&o.retryAt===null?'Şu anda planlanmış yeni bir deneme yok.':'';
   dialog.dataset.order=o.key;
-  dialog.classList.remove('paying');
   $('#member-body').innerHTML=`<div class="member-summary"><strong>${escape(o.name)} · ${money(o.amountMinor)} / ay</strong>
     <p role="status">${heading}</p>${storageNotice(o)}</div>
     <p>${message}</p>${retry?'<p>'+retry+'</p>':''}
@@ -904,7 +906,17 @@ function showRenewal(dialog,o,renewing){
       ${renewing?btn('cancel-renewal','Otomatik yenilemeyi kapat',o.key,'link'):''}</div>`;
   dialog.scrollTop=0;
 }
-// Never infer an entitlement from an iframe redirect, message or local state.
+// Browser autofill can be unavailable in a cross-origin payment frame. Launch
+// from a deliberate user gesture, while retaining the original polling tab.
+function checkoutButton(order){
+  return `<form id="member-checkout" method="post" action="/api/merkez/membership-checkout" target="_blank" rel="noopener">
+    <input type="hidden" name="key" value="${escape(order.key)}">
+    <input type="hidden" name="ref" value="${escape(selectedRef().slice(4))}">
+    <button type="submit">Güvenli ödemeyi aç ↗</button>
+    <p>Telefonunuz ve varsa talebinizdeki iletişim ve adres bilgileri RNX Payment’a aktarılır.</p>
+  </form>`;
+}
+// Never infer an entitlement from navigation, messages or local state.
 async function membershipRequest(action='membership',payload={},attempt=0){
   const dialog=$('#members')||plansDialog();
   const body=$('#member-body'),error=$('#member-error');
@@ -927,7 +939,6 @@ async function membershipRequest(action='membership',payload={},attempt=0){
       const previous=dialog.dataset.order;
       const paid=o?.state==='paid'&&(previous?o.key===previous:o.plan===payload.plan);
       if(action==='membership-retry'&&m.plans.some(p=>p.plan===m.retryPlan&&canSelect(m,p))){
-        dialog.classList.remove('paying');
         delete dialog.dataset.order;
         selectPlan(m.retryPlan,true);
         return m;
@@ -955,8 +966,7 @@ async function membershipRequest(action='membership',payload={},attempt=0){
       'Ödeme sonucu henüz kesinleşmedi. İkinci kez ücret alınmaması için yeni bağlantı oluşturulmadı. Son kontrolden en az 20 saniye sonra yeniden deneyebilirsiniz.':
       o.state==='review'?'Ödemenizin sonucu henüz doğrulanmadı. Önceki işlemden ücret alınmadığı doğrulanınca yeniden deneyebilirsiniz.':
       o.state==='starting'?'Güvenli ödeme ekranı hazırlanıyor. Açılmazsa durumu yenileyin.':
-      o.state==='open'&&url?'Ödemenizi aşağıda tamamlayabilirsiniz.':
-      o.recurring&&body.querySelector('iframe')?'Kart bilgilerinizi aşağıdaki ekranda tamamlayın. Ödeme yaptıysanız banka onayını bekleyin.':
+      o.state==='open'&&url?'Kart bilgilerinizi yeni sekmede girin. Ödeme sonucu burada otomatik güncellenir.':
       'Banka onayı bekleniyor. Ödeme alınmadığı doğrulanırsa yeni bağlantı isteyebilirsiniz.';
     const retry=body.querySelector('[data-act=retry-plan]');
     if(o.canRequestRetry&&!retry)body.querySelector('.payment-actions').insertAdjacentHTML('afterbegin',
@@ -969,18 +979,18 @@ async function membershipRequest(action='membership',payload={},attempt=0){
     if(o.recurring&&o.state==='open'&&oneTimeAvailable(m)){
       if(!manual)state.insertAdjacentHTML('afterend',btn('manual-plan','Kart kaydetmeden tek seferlik ödemeye geç',o.key,'link'));
     }else manual?.remove();
-    if(url&&o.state!=='review'&&body.querySelector('iframe')?.src!==url){
-      body.querySelector('.payment-frame')?.remove();
-      dialog.classList.add('paying');
-      (body.querySelector('[data-act=manual-plan]')||state).insertAdjacentHTML('afterend',`<div class="payment-frame">
-        <a href="${url}" target="_blank" rel="noopener noreferrer">Yeni sekmede aç ↗</a>
-        <iframe title="RNX Payment güvenli ödeme" allow="payment" referrerpolicy="no-referrer" src="${url}"></iframe></div>`);
-    }
-    if(o.state==='review'){
-      body.querySelector('.payment-frame')?.remove();
-      dialog.classList.remove('paying');
-    }
-    if(o.state!=='review'&&attempt<75){
+    const checkout=body.querySelector('#member-checkout');
+    if(url&&o.state==='open'){
+      if(!checkout)state.insertAdjacentHTML('afterend',checkoutButton(o));
+    }else checkout?.remove();
+    const resume=body.querySelector('.member-resume');
+    if(url&&o.state==='pending'){
+      if(resume?.href!==url){
+        resume?.remove();
+        state.insertAdjacentHTML('afterend',`<a class="member-resume" href="${url}" target="_blank" rel="noopener">Aynı ödemeye devam et ↗</a>`);
+      }
+    }else resume?.remove();
+    if(o.state!=='review'&&!document.hidden&&attempt<75){
       billingTimer=setTimeout(()=>{if(dialog.open)membershipRequest('membership',{},attempt+1);},attempt<12?4500:10000);
     }
   }catch(e){
@@ -1556,7 +1566,7 @@ async function save(f){
     return offerCheckout(job,key);
   }
   if(mine&&key==='subscribe'){
-    if(!v.consent||!f.reportValidity())return;
+    if(!f.reportValidity())return;
     const replaceKey=f.dataset.replace,recurring=!!v.recurring;
     const m=data.membership,p=m.plans.find(x=>x.plan===f.dataset.plan);
     if(!canSelect(m,p)||p.amountMinor!==Number(f.dataset.amount)||
@@ -1601,7 +1611,10 @@ if(ticketView){startTicketView();return;}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(b)task(()=>action(b.dataset.act,b.dataset.id));
 });
-document.addEventListener('submit',e=>{e.preventDefault();task(()=>save(e.target));});
+document.addEventListener('submit',e=>{
+  if(mine&&e.target.id==='member-checkout')return;
+  e.preventDefault();task(()=>save(e.target));
+});
 document.addEventListener('input',e=>{
   const f=e.target.form;
   if(f)f.dataset.editing='1';

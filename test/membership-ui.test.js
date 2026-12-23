@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 const script=readFileSync(new URL('../public/merkez.js',import.meta.url),'utf8');
 const next=()=>new Promise(resolve=>setImmediate(resolve));
 
-test('Eski ödeme incelenirken bağlantı açılmaz, yeniden deneme sonrası iki yeni onay sunulur',async()=>{
+test('Önceki ödeme incelenirken bağlantı açılmaz, yeniden denemede otomatik yenileme kendiliğinden seçilmez',async()=>{
   const listeners={},requests=[],controls=[],state={},error={};
   const dialog={open:true,dataset:{},classList:{remove(){},add(){}},
     hasAttribute:()=>false,setAttribute(){},removeAttribute(){}};
@@ -59,6 +59,17 @@ test('Eski ödeme incelenirken bağlantı açılmaz, yeniden deneme sonrası iki
   assert.match(body.innerHTML,/id="subscribe"/);
   assert.match(body.innerHTML,/name="consent"/);
   assert.match(body.innerHTML,/name="recurring" value="paytr"/);
+  assert.equal(body.innerHTML.match(/type="checkbox"/g)?.length,1);
+  assert.match(body.innerHTML,/Kart saklama hizmeti · PayTR/);
+  assert.match(body.innerHTML,/iptal edene kadar her ay/);
   assert.doesNotMatch(body.innerHTML,/checked|<iframe|payment\.rnxyardim\.com/);
   assert.ok(!requests.some(r=>r.url.endsWith('/membership-start')));
+  membership.order={...plus,key:'new',state:'open',url:'https://payment.rnxyardim.com/pay/'+'a'.repeat(32)};
+  state.insertAdjacentHTML=(_,html)=>controls.push(html);
+  await click('plans');
+  const launch=controls.at(-1);
+  assert.match(launch,/method="post" action="\/api\/merkez\/membership-checkout" target="_blank" rel="noopener"/);
+  assert.match(launch,/name="key" value="new"/);
+  assert.doesNotMatch(launch,/<iframe|noreferrer|payment\.rnxyardim\.com|phone|address|email/);
+  listeners.submit({target:{id:'member-checkout'},preventDefault(){assert.fail('native launch stopped');}});
 });

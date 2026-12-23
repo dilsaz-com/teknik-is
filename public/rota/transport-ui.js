@@ -782,7 +782,7 @@
       submitting=false;el('[data-buy]').disabled=false;if(!form.hidden)lockRoute(false);
     }
   };
-  function setFrame(url,walletGrant){
+  function setFrame(url,walletGrant,ticket){
     const panel=el('[data-card-panel]');
     if(!url){
       hideBank.hidden=walletVerify.hidden=true;
@@ -796,11 +796,11 @@
     if(id===returnedId)return setFrame();
     panel.hidden=false;
     document.documentElement.classList.add('tow-checkout-open');
-    if(activeFrame?.id!==id||walletGrant){
+    if(activeFrame?.id!==id||walletGrant||ticket){
       rememberReturn('');pollCount=0;
       activeFrame={id,origin:new URL(url).origin};
       frame.removeAttribute('height');
-      if(walletGrant&&activeFrame.origin==='https://payment.rnxyardim.com'){
+      if((walletGrant||ticket)&&activeFrame.origin==='https://payment.rnxyardim.com'){
         // The grant is a short-lived, single-use bearer secret. Never place
         // it in the link, storage, analytics or a general postMessage event.
         // The browsing context must be created with its target name or
@@ -808,7 +808,8 @@
         frame.remove();frame.removeAttribute('src');
         frame.name='rnx-tow-'+crypto.randomUUID();
         walletVerify.after(frame);
-        prefill(frame.name,walletGrant);
+        activeFrame.ticketed=!!ticket;
+        prefill(frame.name,walletGrant,ticket);
       }else frame.src=url;
     }
     el('[data-bank-link]').href=url;
@@ -845,6 +846,7 @@
     return details;
   }
   function sendContact(){
+    if(activeFrame.ticketed)return;
     frame.contentWindow.postMessage({type:'rnx.tow.contact',id:activeFrame.id,...checkoutDetails()},activeFrame.origin);
   }
   // A separate tab has no opener. Hand it the same editable values via a
@@ -854,12 +856,12 @@
     event.preventDefault();
     prefill('_blank');
   });
-  function prefill(target,walletGrant){
+  function prefill(target,walletGrant,ticket){
     const tab=document.createElement('form');
     tab.action=activeFrame.origin+'/pay/'+activeFrame.id+'/prefill';
     tab.method='post';tab.target=target;
     if(target==='_blank')tab.rel='noopener';
-    const fields=checkoutDetails();
+    const fields=ticket?{ticket}:checkoutDetails();
     if(walletGrant)fields.wallet_grant=walletGrant;
     for(const [name,value] of Object.entries(fields)){
       const input=document.createElement('input');
@@ -929,7 +931,7 @@
     if(result.textContent!==message)result.textContent=message;
     if(state!=='open'||!r.url||r.walletGrant)walletVerify.hidden=true;
     else if(r.walletVerify)walletVerify.hidden=false;
-    setFrame(paused?null:r.url,r.walletGrant);
+    setFrame(paused?null:r.url,r.walletGrant,r.ticket);
     card.hidden=Boolean(r.url)||controls.hidden;later.hidden=fee||controls.hidden;
     if(activeFrame)activeFrame.open=state==='open';
     hideBank.hidden=state!=='pending'||!activeFrame;

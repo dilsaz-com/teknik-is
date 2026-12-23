@@ -158,3 +158,20 @@ test('Cancellation closes only unstarted checkouts and erases drafts without a d
   assert.equal((await one('SELECT count(*) AS n FROM ops_jobs')).n,0);
   assert.equal(messages.length+mail.length,0);
 });
+
+test('Teklif ödemesi sadece onaylı talebin iletişim bilgileri ile bilet üretir',async()=>{
+  const {env,stage,action}=await setup();
+  const tickets=[],ticket='a'.repeat(64);
+  env.PAYMENTS.prefill=async data=>{tickets.push(data);return {ticket};};
+  await stage({email:'test@example.org',serviceLabel:'Seyhan Mahallesi',serviceCoords:'[37.1,35.2]',area:'Bina 2'});
+  await action('card',{Cookie:''});
+  await action('status');
+  assert.equal(tickets.length,0);
+  const checkout=await action('card');
+  assert.equal(checkout.ticket,ticket);
+  assert.deepEqual(tickets,[{tenant:'rnxyardim',origin,paymentId,phone:'905000000000',name:'Mehmet',
+    email:'test@example.org',address:'Seyhan Mahallesi · Bina 2'}]);
+  assert.doesNotMatch(JSON.stringify(checkout),/test@example.org|Mehmet/);
+  await action('status');
+  assert.equal(tickets.length,1);
+});

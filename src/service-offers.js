@@ -1,5 +1,5 @@
 import {autoAssign,bad,hash,num,one,rootHost,rows,run,serviceFeeMinor,string} from './ops-data.js';
-import {flexible,linkPayment} from './service-options.js';
+import {flexible,linkPayment,jobContact,paymentTicket} from './service-options.js';
 
 const changed=()=>bad('Teklif değişti. Güncel teklifi görmek için talebi yenileyin.',409);
 const gatewayError=()=>bad('Ödeme durumu doğrulanamadı. Lütfen tekrar kontrol edin.',503);
@@ -257,6 +257,7 @@ async function reconcile(env,o,action,linkOnly=false){
     // details, access stored cards or obtain a wallet grant.
     if(linkOnly)return {...response,paymentId,url};
     Object.assign(response,{url,paymentId,phone:'0'+o.phone.slice(-10),address:(o.address||'').slice(0,400)});
+    response.ticket=await paymentTicket(env,'https://'+rootHost,paymentId,o.phone,()=>jobContact(db,o.phone,o.ref));
     if(env.PAYMENTS.wallet){
       try{
         const wallet=await env.PAYMENTS.wallet({action:'grant',tenant:'rnxyardim',phone:o.phone,paymentId,origin:'https://'+rootHost});

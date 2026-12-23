@@ -1,7 +1,7 @@
 import {bad,hash,one,query,quoteRate,rows,run,uuid,serviceFeeMinor} from './ops-data.js';
 import {storeFile} from './ops-files.js';
 import {mobileNumber,remembered,verifyMobile,withMobileCookie,codeError,walletLifetime} from './transport-sms.js';
-import {flexible,linkPayment,servicePrices} from './service-options.js';
+import {flexible,linkPayment,servicePrices,paymentTicket} from './service-options.js';
 
 export {serviceFeeMinor};
 const tokenPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
@@ -139,8 +139,9 @@ async function gateway(env,row,action,publish,access){
     if(service.state==='open'&&action==='card'){
       await linkPayment(env,access.phone,service.paymentId,origin);
       result.phone='0'+access.phone.slice(-10);
-      const {location,area}=JSON.parse(row.payload).data.inquiry;
+      const {location,area,name,email}=JSON.parse(row.payload).data.inquiry;
       result.address=[location?.label,area].filter(Boolean).join(' · ').slice(0,400);
+      result.ticket=await paymentTicket(env,origin,service.paymentId,access.phone,()=>({name,email,address:result.address}));
       if(access.fresh&&env.PAYMENTS.wallet){
         try{
           const wallet=await env.PAYMENTS.wallet({action:'grant',tenant:'rnxyardim',phone:access.phone,

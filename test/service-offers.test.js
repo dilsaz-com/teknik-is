@@ -534,6 +534,8 @@ test('SMS önizlemesi bileti tüketmez, aynı biletle eşzamanlı iki girişten 
 
 test('Teklif oturumu yalnızca ilgili sürümün ödeme ve izleme işlemlerine izin verir',async()=>{
   const {env,messages,publish,customer,other,calls,grants,mine}=await setup();
+  const tickets=[],ticket='b'.repeat(64);
+  env.PAYMENTS.prefill=async data=>{tickets.push(data);return {ticket};};
   const offer=await publish(),data=accept(offer);
   const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[0].ticket});
   for(const action of ['mine','cards','profile','offer-start','offer-status','offer-decline','offer-cancel','offer-seen','offer-resend']){
@@ -554,6 +556,10 @@ test('Teklif oturumu yalnızca ilgili sürümün ödeme ve izleme işlemlerine i
   assert.equal(grants.length,0);
   assert.equal((await mine()).offer.id,offer.offerId);
   const opened=await customer('offer-start',data);
+  assert.equal(opened.ticket,ticket);
+  assert.deepEqual(tickets,[{tenant:'rnxyardim',origin:'https://'+rootHost,paymentId,phone:'905000000000',
+    name:'Test',email:'test@example.org',address:'Seyhan'}]);
+  assert.ok(!JSON.stringify(opened).includes('test@example.org'));
   assert.equal(opened.grant,'verified-owner-grant');
   assert.equal(grants.length,1);
 });
@@ -600,12 +606,15 @@ test('Yeni fiyat ve geri çekme SMS yetkisini kaldırır, aktif teklif başka te
 
 test('SMS üzerinden ödeme cüzdan ve iletişim verilerini paylaşmaz, 1.000 TL doğrulanınca tek kez işlenir',async()=>{
   const {env,db,publish,messages,remote,grants,calls,count,mine,detail}=await setup();
+  const tickets=[];
+  env.PAYMENTS.prefill=async data=>{tickets.push(data);return {ticket:'a'.repeat(64)};};
   const offer=await publish();
   const {cookie}=await offerPost(env,'offer-link-open',{ticket:messages[0].ticket});
   const status=async(expected=200)=>(await offerPost(env,'offer-link-status',{...offer,...paid},cookie,expected)).result;
   const opened=await offerPost(env,'offer-link-start',accept(offer),cookie);
   const terms=(await mine()).offer;
   assert.deepEqual(opened.result,{state:'open',offer:terms,paymentId,url});
+  assert.deepEqual(tickets,[]);
   assert.equal(terms.status,'checkout');
   assert.equal(calls[0].action,'card');
   assert.equal(calls[0].totalMinor,price);

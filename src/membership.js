@@ -1,4 +1,5 @@
 import {bad,one,rows,run,query,rootHost} from './ops-data.js';
+import {jobContact,paymentTicket} from './service-options.js';
 
 const plan=(plan,name,amountMinor,messages,photos,videos)=>({plan,name,amountMinor,limits:{messages,photos,videos}});
 const free=plan('free','Ücretsiz',0,10,3,1);
@@ -10,6 +11,16 @@ const paid=row=>row?.state==='paid'&&row.period_start<=now()&&row.period_end>now
 const unavailable=()=>bad('Üyelik ödemesi şu an doğrulanamıyor. Ödeme durumunu tekrar kontrol edin.',503);
 const safeUrl=url=>typeof url==='string'&&/^https:\/\/payment\.rnxyardim\.com\/pay\/[a-f0-9]{32}$/.test(url)?url:null;
 const knownProvider=value=>value==='paytr'||value==='rnx';
+
+// A deliberate launch from the signed-in portal, never a poll, chat read,
+// bearer link or renewal. Neither the URL nor any contact field is client input.
+export async function membershipCheckout(env,phone,key,ref){
+  const row=await one(env.METRICS_DB,current,phone);
+  if(!initialCheckout(row)||row.order_key!==key||row.state!=='open'||!safeUrl(row.checkout))return null;
+  const profile=()=>jobContact(env.METRICS_DB,phone,ref);
+  const ticket=await paymentTicket(env,'https://'+rootHost,row.checkout.slice(-32),phone,profile);
+  return {url:row.checkout,ticket,recurring:!!row.auto_requested&&knownProvider(row.renewal_provider)};
+}
 
 async function capabilities(env){
   const vaultOrigin=env.RNX_VAULT_ORIGIN==='https://kasa.payment.rnxyardim.com'?env.RNX_VAULT_ORIGIN:null;

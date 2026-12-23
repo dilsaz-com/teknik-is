@@ -5,7 +5,7 @@ import {validLocation} from './locations.js';
 import {checkChallenge,codeError,sendChallenge,mobileNumber,loginTicket,restoreLogin,pendingLogin} from './transport-sms.js';
 import {rootHost,controlHost,uuid,bad,query,one,run,rows,hash,nearest,assign,autoAssign,quoteRate,syncLegacy,offerMetrics,refreshServiceFee,serviceFeeMinor,num,string} from './ops-data.js';
 import {customerAi,customerPhoto,adminAi,finishUpload,stateSQL,teamSQL} from './ai-chat.js';
-import {membership} from './membership.js';
+import {membership,membershipCheckout} from './membership.js';
 import {readFile,storeFile,analyze} from './ops-files.js';
 import {limitedBody} from './transport.js';
 import {mapPanel} from './transport-form.js';
@@ -66,7 +66,7 @@ const publicJobs=enabled=>`SELECT ${enabled?offerColumn('ops_jobs.id')+',':''}op
   ORDER BY (ops_jobs.ref=?) DESC,${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
 function page(title,admin,profiles=false,ticket=false,vaultOrigin='',challengeOrigins=''){
-  const version=title==='Taleplerim'?'?billing=4':profiles||ticket?'?offers=4':'';
+  const version=title==='Taleplerim'?'?billing=5':profiles||ticket?'?offers=4':'';
   // Only the hosted card page's explicit HTTPS origin can be added to the
   // membership frame. Never trust a page parameter or a checkout response.
   const trusted=value=>typeof value==='string'&&value.length<=253&&
@@ -86,9 +86,36 @@ function page(title,admin,profiles=false,ticket=false,vaultOrigin='',challengeOr
   return new Response(markup,{headers:{...headers,'Content-Type':'text/html; charset=utf-8',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"+
       (ticket?"; frame-src https://payment.rnxyardim.com; connect-src 'self'":
-       // A recurring enrollment posts directly from the payment frame to
-       // the processor. This navigation is checked against the parent CSP.
+       // Existing open checkouts may still have a provider frame.
        title==='Taleplerim'?" https://payment.rnxyardim.com https://kasa.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com https://www.paytr.com"+vault:"")}});
+}
+
+// This independent document has no analytics or browser storage. Its
+// strict-origin policy preserves the Origin check on the cross-site POST.
+async function launchMembership(req,env){
+  if(req.headers.get('Content-Type')?.split(';')[0]!=='application/x-www-form-urlencoded')return json({},415);
+  const who=await current(req,env.METRICS_DB);
+  if(!who)return new Response(null,{status:303,headers:{...headers,Location:'https://'+rootHost+'/taleplerim/'}});
+  const form=new URLSearchParams(await limitedBody(req,180)||'');
+  const ref=form.get('ref')||'';
+  if(form.getAll('key').length!==1||form.getAll('ref').length>1||
+     [...form.keys()].some(k=>!['key','ref'].includes(k))||ref&&!/^[1-9]\d{5}$/.test(ref))return json({},422);
+  const order=await membershipCheckout(env,who.phone,form.get('key'),ref);
+  if(!order)return new Response('Ödeme durumu değişti. Taleplerim ekranından güncel durumu kontrol edin.',
+    {status:409,headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}});
+  if(!order.ticket)return new Response(null,{status:303,headers:{...headers,Location:order.url}});
+  const nonce=uuid();
+  return new Response(`<!doctype html><html lang="tr"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>RNX Payment</title></head>
+    <body><p>Güvenli ödeme ekranı açılıyor…</p>
+    <form method="post" action="${order.url}/prefill" autocomplete="off">
+      <input type="hidden" name="ticket" value="${order.ticket}">
+      ${order.recurring?'<input type="hidden" name="renew" value="1">':''}
+      <noscript><button type="submit">Ödemeye devam et</button></noscript>
+    </form>
+    <script nonce="${nonce}">document.forms[0].submit()</script></body></html>`,
+    {headers:{...headers,'Content-Type':'text/html; charset=utf-8',
+      'Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action https://payment.rnxyardim.com; script-src 'nonce-"+nonce+"'"}});
 }
 function siteOptions(routes){
   return [...routes].filter(([k,v])=>k===v.domain&&v.serviceId).map(([site,v])=>({site,service:v.serviceId,name:v.serviceName,region:v.regionName,area:v.regionId}));
@@ -515,11 +542,15 @@ export async function operations(req,site,env,routes){
     if(req.headers.get('Origin')!==url.origin)return json({},403);
     if(!db)return json({message:'Panel bağlantısı kullanılamıyor.'},503);
     const ip=req.headers.get('CF-Connecting-IP')||'local';
-    const limit=['join','upload','document','sms','login','ask','retry-ai','membership-start','membership-cancel','membership-retry','membership-recheck',
+    const limit=['join','upload','document','sms','login','ask','retry-ai','membership-start','membership-checkout','membership-cancel','membership-retry','membership-recheck',
       'remove-card','start-saved-card','remove-saved-card'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
     const bucket=action==='sms'||action==='login'?action+':':['ask','retry-ai'].includes(action)?'assistant:':'';
     if(limit&&!(await limit.limit({key:'ops:'+bucket+ip})).success)
       return json({message:'Çok sayıda deneme yapıldı.',retryAfter:60},429,{'Retry-After':'60'});
+    if(action==='membership-checkout'){
+      if(!home||url.protocol!=='https:'||url.port||url.search)return json({},403);
+      return await launchMembership(req,env);
+    }
     if(action==='upload'&&!admin&&!home){
       const {job,mime,size}=await storeFile(req,db,null);
       await finishUpload(env,job,mime,size).catch(()=>console.error('RNX attachment assessment unavailable'));

@@ -187,3 +187,22 @@ test('Başka hizmet sitelerine yalnız teklif için SMS izni verilir',async()=>{
     assert.equal((await call('sms',{phone,purpose},null,other)).status,404);
   assert.equal((await call('sms',{phone,purpose:'teklif'},null,other)).status,200);
 });
+
+test('Taşıma ödeme bileti yalnızca doğrulanan telefonun adına ve siparişin alış noktasına bağlıdır',async()=>{
+  const {env,db,draft,stage,read}=fixture();
+  const tickets=[],ticket='c'.repeat(64);
+  env.PAYMENTS.prefill=async data=>{tickets.push(data);return {ticket};};
+  for(const [id,account,verified] of [[1,number,1],[2,'905000000001',1],[3,number,0]]){
+    db.prepare('INSERT INTO ops_jobs(id,source_key,ref,site,service,region,phone,verified,name,address) VALUES(?,?,?,?,?,?,?,?,?,?)')
+      .bind(id,'form:'+id,String(100000+id),host,'cekici','Adana',account,verified,'Ad Soyad '+id,'Eski adres').run();
+  }
+  const input={...await draft(),email:'test@example.org'};
+  const cookie=await stage(input),status={key:input.key};
+  await read('kart',status);
+  await read('durum',status,cookie);
+  assert.equal(tickets.length,0);
+  const checkout=await read('kart',status,cookie);
+  assert.equal(checkout.ticket,ticket);
+  assert.deepEqual(tickets,[{tenant:'rnxyardim',origin,paymentId,phone:number,name:'Ad Soyad 1',email:input.email,address:input.pickup}]);
+  assert.doesNotMatch(JSON.stringify(checkout),/test@example.org|Ad Soyad/);
+});

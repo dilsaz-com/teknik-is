@@ -375,6 +375,10 @@ Müşteri `/taleplerim/` ekranında kalan haklarını ve paketleri görür. Hakl
 3. Kart saklama ve otomatik yenileme için RNX Payment kurulum belgesindeki sağlayıcı yetkileri, kasa anahtarı ve ayrıca kullanıcı onayı gerekir. RNX Yardım tarafında kart numarası, güvenlik kodu veya kart belirteci tutulmaz. Otomatik yenileme kapatılınca doğrulanmış dönem geçerliliğini korur.
 4. Dönem sonu Türkiye saatine göre bir takvim ayıdır. Tek seferlik ödeme açıksa ve paket hakkı tükenmişse daha yüksek pakete geçilebilir. Otomatik yenileme varsa önce kapatılır. Tam ücret, yeni dönem ve hakların devretmeyeceği ödeme öncesinde gösterilir. İptal edilen veya başarısız olan yükseltme önceki dönemi korur.
 
+#### Ödeme ekranına geçiş
+
+RNX Payment tarafında `0029_checkout_prefill.sql` geçişi ve özel `TowPayments.prefill` bağlantısı gerekir. Müşteri **Taleplerim** içinden ödeme ekranını ayrı sekmede açtığında doğrulanmış telefon ve varsa müşterinin talebindeki iletişim bilgileri ve adresi tek kullanımlık bir biletle aktarılır. Bilet POST ile iletilir. Ödeme sayfası yalnız eksik zorunlu bilgileri ister. E-posta yoksa ödeme için `info@rnxyardim.com` kullanılır. Bilet üretilemezse normal ödeme formu açılır. SMS ile açılan kısıtlı teklif ekranı müşteri profiline veya kayıtlı kartlara erişmez.
+
 #### Kartı saklayan kuruluş ve yenileme onayı
 
 Portal, özel `PAYMENTS.membership` bağlantısında `renewalProvider: "auto"` ile yeni talimatlar için sağlayıcıyı ve uygun paketleri sorar. RNX Payment’ın bildirdiği sağlayıcı destekleniyorsa ve paket koduyla kuruş tutarı eşleşiyorsa kullanıcı kart saklamayı ve aylık tahsilatı ayrıca onaylayabilir. Tek seferlik ödeme bağımsızdır. Sağlayıcı bilgisi eksik, eski veya desteklenmeyen bir yanıt otomatik yenilemeyi açamaz.

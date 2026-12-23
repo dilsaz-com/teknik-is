@@ -2,7 +2,7 @@ import {verifyMobile,withMobileCookie,codeError,mobileNumber,remembered,walletLi
 import {insuranceOffer,reserveInsurance,validOwnerId} from './transport-insurance.js';
 import {policyTotals,reservePolicy} from './transport-policy.js';
 import {appointment,bad,hash,serviceFeeMinor as feeMinor} from './ops-data.js';
-import {deferredTotal,flexible,linkPayment} from './service-options.js';
+import {deferredTotal,flexible,linkPayment,paymentTicket} from './service-options.js';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
 export function withServiceFee(q,env){
   if(env.RNX_SERVICE_FEE!=='1')return q;
@@ -236,8 +236,8 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
       if(await remembered(request,site,env,number)){
         response.checkoutPhone='0'+number.slice(-10);
         if(fee&&state.paymentId)await linkPayment(env,number,state.paymentId,origin);
+        const fresh=await remembered(request,site,env,number,walletLifetime);
         if(fee&&state.paymentId&&env.PAYMENTS.wallet){
-          const fresh=await remembered(request,site,env,number,walletLifetime);
           if(!fresh&&data.fresh===true){
             cookie=await verifyMobile(request,env,site,'odeme',order.phone,data,['wallet',order.request_key,state.paymentId],true);
             if(!cookie)return json({message:codeError},401);
@@ -248,6 +248,18 @@ export async function transportOrder(action,data,site,env,{quote,notify,request,
               if(grant.enabled&&grant.grant)response.walletGrant=grant.grant;
             }catch{ /* A new card checkout remains available. */ }
           }else response.walletVerify=true;
+        }
+        if(state.url==='https://payment.rnxyardim.com/pay/'+state.paymentId){
+          response.ticket=await paymentTicket(env,origin,state.paymentId,number,async()=>{
+            const contact=await db.prepare('SELECT email FROM request_emails WHERE request_key=?')
+              .bind('tow:'+order.request_key).first();
+            // Transport has no name field. Only a recent authentication
+            // may supplement it with the same customer's verified name.
+            const profile=(fresh||cookie)&&await db.prepare(
+              "SELECT name FROM ops_jobs WHERE phone=? AND verified=1 AND stage NOT IN ('arsiv','iptal') "+
+              "AND name!='Taşıma müşterisi' AND trim(name)!='' ORDER BY id DESC LIMIT 1").bind(number).first();
+            return {name:profile?.name,email:contact?.email,address:order.pickup};
+          });
         }
       }
     }

@@ -97,7 +97,8 @@
       lastPhone=data.phone;
       const post=document.createElement('form');
       post.action=data.url+'/prefill';post.method='post';post.target=frame.name;post.hidden=true;
-      for(const [name,value] of Object.entries({phone:data.phone,address:data.address,wallet_grant:data.grant})){
+      const prefill=data.ticket?{ticket:data.ticket}:{phone:data.phone,address:data.address};
+      for(const [name,value] of Object.entries({...prefill,wallet_grant:data.grant})){
         if(!value)continue;
         const field=document.createElement('input');
         field.type='hidden';field.name=name;field.value=value;post.append(field);

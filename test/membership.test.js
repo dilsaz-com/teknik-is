@@ -365,7 +365,7 @@ test('Kasa için sabit HTTPS izni sadece Taleplerim ödeme çerçevesine eklenir
   env.RNX_VAULT_CHALLENGE_ORIGINS='https://auth.example.invalid, https://bank.example.invalid; script-src *';
   assert.doesNotMatch((await page('/taleplerim/')).headers.get('Content-Security-Policy'),/auth\.example|bank\.example/);
   env.RNX_VAULT_CHALLENGE_ORIGINS='https://auth.example.invalid';
-  assert.match(await mine.text(),/merkez\.js\?billing=4/);
+  assert.match(await mine.text(),/merkez\.js\?billing=5/);
   for(const path of ['/teklif/','/is-ortagi/'])
     assert.doesNotMatch((await page(path)).headers.get('Content-Security-Policy'),/secure\.example|auth\.example/);
   for(const value of ['https://secure.example.invalid; script-src *','http://secure.example.invalid','https://secure.example.invalid/path']){
@@ -667,4 +667,85 @@ test('Sağlayıcı kaydı bulunmayan eski talimat yeniden başlatılmaz, durum v
   assert.equal(cancelled.plan,'plus');
   assert.deepEqual(calls.map(c=>c.action),['status','status','status','cancel']);
   assert.doesNotMatch(JSON.stringify(calls),/verifiedPhone|renewalProvider/);
+});
+
+test('Üyelik aktarımı açık sipariş ve kullanıcıya bağlıdır, yalnızca tek kullanımlık kod tarayıcıya döner',async()=>{
+  const {env,db,pos,info}=setup();
+  pos.capabilities={renewalProvider:'paytr'};
+  const tickets=[],ticket='a1'.repeat(32);
+  env.PAYMENTS.prefill=async fields=>{tickets.push(fields);return {ticket};};
+  const cookie=async phone=>{
+    const token=uuid()+uuid();
+    db.prepare('INSERT INTO ops_sessions VALUES(?,?,?,unixepoch()+600)').bind(await hash(token),phone,uuid()).run();
+    return '__Host-rnx-account='+token;
+  };
+  const session=await cookie(owner),stranger=await cookie(other);
+  for(const id of [1,2,3]){
+    db.prepare('UPDATE ops_jobs SET name=?,address=?,lat=37.34343,lon=35.23123 WHERE id=?')
+      .bind('Örnek '+id,'Mahalle '+id,id).run();
+    db.prepare('INSERT INTO request_emails VALUES(?,?)').bind('form:'+id,'test'+id+'@example.org').run();
+  }
+  const open=(body,Cookie=session,Origin=origin)=>operations(new Request(origin+'/api/merkez/membership-checkout',{
+    method:'POST',headers:{Origin,Cookie},body:new URLSearchParams(body)
+  }),{domain:rootHost},env,new Map());
+  const {order}=await info('membership-start',{...plus,recurring:true,renewalProvider:'paytr'});
+  const form={key:order.key,ref:'100001'};
+  assert.equal((await open(form,'')).headers.get('Location'),origin+'/taleplerim/');
+  assert.equal((await open(form,stranger)).status,409);
+  assert.equal((await open(form,session,'https://other.example.org')).status,403);
+  assert.equal((await open({...form,name:'Geçersiz'})).status,422);
+  assert.equal((await open({...form,renew:'1'})).status,422);
+  assert.equal((await open({...form,ref:'abc'})).status,422);
+  assert.equal((await open({...form,key:'other'})).status,409);
+  assert.equal(tickets.length,0);
+  const response=await open(form);
+  const html=await response.text();
+  assert.equal(response.status,200);
+  assert.match(response.headers.get('Cache-Control'),/no-store/);
+  assert.equal(response.headers.get('Referrer-Policy'),'strict-origin');
+  assert.match(response.headers.get('Content-Security-Policy'),/frame-ancestors 'none'; form-action https:\/\/payment\.rnxyardim\.com; script-src 'nonce-/);
+  assert.ok(html.includes('method="post" action="'+url+'/prefill"'));
+  assert.ok(html.includes('name="ticket" value="'+ticket+'"'));
+  assert.match(html,/name="renew" value="1"/);
+  assert.doesNotMatch(html,/Örnek|Mahalle|9050|example\.org|37\.34343|35\.23123|script src|localStorage|sessionStorage/);
+  assert.deepEqual(tickets[0],{tenant:'rnxyardim',origin,paymentId:url.slice(-32),phone:owner,
+    name:'Örnek 1',email:'test1@example.org',address:'Mahalle 1'});
+  await open({key:order.key});
+  assert.equal(tickets.at(-1).name,'Örnek 2');
+  for(const ref of ['100003','123456']){
+    await open({...form,ref});
+    assert.equal(tickets.at(-1).name,'');
+    assert.equal(tickets.at(-1).address,'');
+    assert.equal(tickets.at(-1).email,'');
+  }
+  db.prepare("UPDATE ops_jobs SET verified=0 WHERE id=2").run();
+  db.prepare("UPDATE ops_jobs SET address='37.121, 35.4321' WHERE id=1").run();
+  await open({key:order.key});
+  assert.equal(tickets.at(-1).name,'Örnek 1');
+  assert.equal(tickets.at(-1).address,'');
+  const count=tickets.length;
+  pos.result={state:'pending'};
+  await info();
+  assert.equal((await open(form)).status,409);
+  assert.equal(tickets.length,count);
+});
+
+test('Tek seferlik paket yenileme istemez ve bilet alınamazsa normal ödeme ekranı açılır',async()=>{
+  const {db,env,info}=setup();
+  const session=uuid()+uuid();
+  db.prepare('INSERT INTO ops_sessions VALUES(?,?,?,unixepoch()+300)').bind(await hash(session),owner,uuid()).run();
+  const {order}=await info('membership-start',plus);
+  const launch=()=>operations(new Request(origin+'/api/merkez/membership-checkout',{
+    method:'POST',headers:{Cookie:'__Host-rnx-account='+session,Origin:origin},body:new URLSearchParams({key:order.key})
+  }),{domain:rootHost},env,new Map());
+  env.PAYMENTS.prefill=async()=>({ticket:'c'.repeat(64)});
+  const html=await (await launch()).text();
+  assert.match(html,/name="ticket"/);
+  assert.doesNotMatch(html,/renew/);
+  for(const response of [undefined,async()=>({ticket:'bogus'}),async()=>{throw Error('offline');}]){
+    env.PAYMENTS.prefill=response;
+    const reply=await launch();
+    assert.equal(reply.status,303);
+    assert.equal(reply.headers.get('Location'),url);
+  }
 });
