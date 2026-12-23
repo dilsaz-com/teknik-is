@@ -32,10 +32,16 @@ async function capabilities(env){
 }
 
 function details(row,action){
-  return {action,key:row.order_key,plan:row.plan,amountMinor:row.amount_minor,
+  return {action:action==='recheck'?'status':action,...(action==='recheck'?{recheck:true}:{}),
+    key:row.order_key,plan:row.plan,amountMinor:row.amount_minor,
     origin:'https://'+rootHost,recurring:!!row.auto_requested,consentAt:row.consent_at,
     ...(action==='start'&&row.auto_requested?{renewalProvider:row.renewal_provider,verifiedPhone:row.phone}:{})};
 }
+
+// Only an unpaid initial checkout can be retired by the customer. A request
+// to retry asks the POS for a final decision, never for a second charge.
+const initialCheckout=row=>!!row&&row.period_start==null&&row.period_end==null&&!row.renewing&&
+  !row.renewal_stopped&&['starting','open','pending','review'].includes(row.state);
 
 // The POS owns the retry schedule. The portal keeps the existing order locked
 // through a missed renewal, including a possible late bank confirmation.
@@ -59,6 +65,7 @@ async function reconcile(env,row,action){
   const db=env.METRICS_DB;
   const r=await env.PAYMENTS.membership(details(row,action));
   if(!r||!['open','pending','paid','review','failed','cancelled'].includes(r.state))return unavailable();
+  if(['failed','cancelled'].includes(r.state)&&(r.url||r.renewing||r.periodStart||r.periodEnd))return unavailable();
   const nowSec=now();
   const validPaid=r.state==='paid'&&r.plan===row.plan&&r.amountMinor===row.amount_minor&&
     Number.isSafeInteger(r.periodStart)&&Number.isSafeInteger(r.periodEnd)&&r.periodStart<=nowSec+60&&
@@ -68,7 +75,7 @@ async function reconcile(env,row,action){
   if(r.state==='paid'&&!validPaid)return unavailable();
   if(paid(row)&&!validPaid)return unavailable();
   const billing=collection(row,r,nowSec);
-  if(inCollection(row)&&(r.state==='open'||(r.state==='pending'&&!billing)))return unavailable();
+  if(inCollection(row)&&(['open','review'].includes(r.state)||(r.state==='pending'&&!billing)))return unavailable();
   const url=['open','pending'].includes(r.state)?safeUrl(r.url):null;
   if(r.state==='open'&&!url)return unavailable();
   const writes=[query(db,`UPDATE ops_memberships SET state=?,period_start=COALESCE(?,period_start),period_end=COALESCE(?,period_end),
@@ -95,7 +102,7 @@ async function sync(env,row,force=false){
   catch{
     // Keep an ambiguous order locked; never issue a second checkout on network failure.
     await run(env.METRICS_DB,'UPDATE ops_memberships SET checked_at=? WHERE order_key=? AND revision=?',now(),row.order_key,row.revision);
-    return row;
+    return one(env.METRICS_DB,current,row.phone);
   }
 }
 export async function syncMemberships(env){
@@ -161,6 +168,7 @@ export async function usage(db,phone,access){
 export async function membership(env,phone,action='read',data={}){
   const db=env.METRICS_DB;
   let row=await one(db,current,phone);
+  let attempted=row;
   const caps=await capabilities(env);
   if(action==='membership-start'){
     const item=getPlan(data.plan);
@@ -186,7 +194,15 @@ export async function membership(env,phone,action='read',data={}){
     if(!row||row.plan!==item.plan||row.amount_minor!==item.amountMinor||!!row.auto_requested!==data.recurring||
        (data.recurring&&row.renewal_provider!==data.renewalProvider)||paid(row)||inCollection(row))
       bad('Devam eden üyeliğiniz veya ödemeniz var. Önce durumunu kontrol edin.',409);
+    attempted=row;
     row=await sync(env,row,true);
+  }else if(action==='membership-retry'){
+    if(!initialCheckout(row)||row.order_key!==data.key||data.confirm!==true||
+        Object.keys(data).some(k=>k!=='key'&&k!=='confirm'))
+      bad('Ödeme bilgisi değişti. Önce güncel durumu kontrol edin.',409);
+    try{row=await reconcile(env,row,'retry');}catch{return unavailable();}
+  }else if(action==='membership-recheck'){
+    if(row)try{row=await reconcile(env,row,'recheck');}catch{return unavailable();}
   }else if(action==='membership-cancel'){
     if(!row||row.order_key!==data.key||data.confirm!==true)bad('Üyelik bilgisi değişti. Yeniden kontrol edin.',409);
     try{row=await reconcile(env,row,'cancel');}catch{return unavailable();}
@@ -195,10 +211,21 @@ export async function membership(env,phone,action='read',data={}){
   }else row=await sync(env,row,action==='membership');
   const access=await currentAccess(db,row);
   const counts=await usage(db,phone,access);
+  // A scheduler or another authenticated tab can have closed the order before
+  // the dialog was opened. Only preselect the plan, never its previous consent.
+  if(!row&&!attempted&&['membership','membership-recheck'].includes(action)){
+    const last=await one(db,`SELECT plan,state,period_start FROM ops_memberships WHERE phone=?
+      ORDER BY consent_at DESC,rowid DESC LIMIT 1`,phone);
+    if(last?.state==='failed'&&last.period_start==null)attempted=last;
+  }
+  const retryPlan=action!=='membership-cancel'&&attempted&&attempted.period_start==null&&
+    (!row||row.order_key===attempted.previous_key&&paid(row))?attempted.plan:null;
   const order=row?{key:row.order_key,plan:row.plan,name:getPlan(row.plan).name,amountMinor:row.amount_minor,
     ...(row.auto_requested&&knownProvider(row.renewal_provider)?{renewalProvider:row.renewal_provider}:{}),
     recurring:!!row.auto_requested,state:paid(row)?'paid':row.state==='paid'?'pending':row.state,url:safeUrl(row.checkout),
+    ...(initialCheckout(row)?{canRequestRetry:true}:{}),
     ...(inCollection(row)?row.billing||{billingStatus:row.renewal_stopped?'stopped':'checking'}:{})}:null;
-  return {plan:access.plan,name:access.name,limits:access.limits,...counts,...caps,canUpgrade:caps.oneTimeAvailable&&upgradeable(row,counts.exhausted),
+  return {plan:access.plan,name:access.name,limits:access.limits,...counts,...caps,...(retryPlan?{retryPlan}:{}),
+    canUpgrade:caps.oneTimeAvailable&&upgradeable(row,counts.exhausted),
     periodEnd:access.until||null,renewing:!!row?.renewing,order};
 }

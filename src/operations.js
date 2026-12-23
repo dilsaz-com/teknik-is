@@ -66,7 +66,7 @@ const publicJobs=enabled=>`SELECT ${enabled?offerColumn('ops_jobs.id')+',':''}op
   ORDER BY (ops_jobs.ref=?) DESC,${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
 function page(title,admin,profiles=false,ticket=false,vaultOrigin='',challengeOrigins=''){
-  const version=title==='Taleplerim'?'?billing=3':profiles||ticket?'?offers=4':'';
+  const version=title==='Taleplerim'?'?billing=4':profiles||ticket?'?offers=4':'';
   // Only the hosted card page's explicit HTTPS origin can be added to the
   // membership frame. Never trust a page parameter or a checkout response.
   const trusted=value=>typeof value==='string'&&value.length<=253&&
@@ -88,7 +88,7 @@ function page(title,admin,profiles=false,ticket=false,vaultOrigin='',challengeOr
       (ticket?"; frame-src https://payment.rnxyardim.com; connect-src 'self'":
        // A recurring enrollment posts directly from the payment frame to
        // the processor. This navigation is checked against the parent CSP.
-       title==='Taleplerim'?" https://payment.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com https://www.paytr.com"+vault:"")}});
+       title==='Taleplerim'?" https://payment.rnxyardim.com https://kasa.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com https://www.paytr.com"+vault:"")}});
 }
 function siteOptions(routes){
   return [...routes].filter(([k,v])=>k===v.domain&&v.serviceId).map(([site,v])=>({site,service:v.serviceId,name:v.serviceName,region:v.regionName,area:v.regionId}));
@@ -103,23 +103,58 @@ async function partnerNotification(env,target,partner){
     body:JSON.stringify({from:env.RESEND_FROM_EMAIL||env.LEAD_TO_EMAIL,to:[env.LEAD_TO_EMAIL],subject,text,...(partner.email?{reply_to:partner.email}:{})})});
   if(!response.ok)throw Error('Notification unavailable');
 }
+const cardIdValid=id=>typeof id==='string'&&/^[0-9a-f]{32}$/.test(id);
+// These two wallets are independent. Neither a missing binding nor a slow
+// list operation should lock the customer out of the other wallet.
+async function cardRequest(env,phone,method,action,cardId){
+  let timer;
+  try{
+    if(!env.PAYMENTS?.[method])return null;
+    const request=env.PAYMENTS[method]({action,tenant:'rnxyardim',phone,...(action==='delete'?{cardId}:{})});
+    if(action!=='list')return await request;
+    return await Promise.race([request,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),3000);})]);
+  }catch{return null;}
+  finally{if(timer)clearTimeout(timer);}
+}
+function savedList(result){
+  if(result?.enabled!==true||typeof result.canSave!=='boolean'||!Array.isArray(result.cards)||
+    (!result.canSave&&!result.cards.length)||!result.cards.every(c=>cardIdValid(c?.id)&&
+      typeof c.last4==='string'&&/^\d{4}$/.test(c.last4)))return null;
+  return {canSave:result.canSave,cards:result.cards.map(({id,last4})=>({id,last4}))};
+}
+async function accountCards(env,phone,action,d){
+  const deleting=action==='remove-card'||action==='remove-saved-card';
+  if(deleting&&(d.confirm!==true||!cardIdValid(d.cardId)))bad();
+  if(action==='start-saved-card'||action==='remove-saved-card'){
+    const result=await cardRequest(env,phone,'savedCards',deleting?'delete':'start',d.cardId);
+    if(result?.enabled===true){
+      if(deleting&&typeof result.deleted==='boolean')return {deleted:result.deleted};
+      if(!deleting&&result.canSave===true&&typeof result.ticket==='string'&&/^sc_[a-f0-9]{64}$/.test(result.ticket))
+        return {ticket:result.ticket};
+    }
+    bad('RNX kart kasasına şu anda ulaşılamıyor. Kartlarınızı yenileyip tekrar deneyin.',503);
+  }
+  const [result,independent]=await Promise.all([
+    cardRequest(env,phone,'wallet',deleting?'delete':'list',d.cardId),
+    cardRequest(env,phone,'savedCards','list'),
+  ]);
+  const saved=savedList(independent);
+  if(!result?.enabled||!Array.isArray(result.cards)){
+    if(saved&&!deleting)return {cards:[],canSave:false,legacyUnavailable:true,saved};
+    bad(env.PAYMENTS?.wallet?'Kayıtlı kart hizmeti şu anda kullanılamıyor.':'Kart yönetimi şu anda kullanılamıyor.',503);
+  }
+  return {cards:result.cards.map(({id,brand,last4})=>({id,brand,last4})),pending:!!result.pending,deleted:!!result.deleted,
+    canSave:result.canSave!==false,enrollment:['checking','failed','unconfirmed'].includes(result.enrollment)?result.enrollment:null,
+    ...(saved?{saved}:{})};
+}
 async function account(env,who,action,d,sites){
   const db=env.METRICS_DB;
   const phone=who.phone;
   if(['offer-start','offer-status','offer-cancel','offer-decline','offer-seen'].includes(action))
     return customerOffer(env,phone,action,d);
-  if(action==='cards'||action==='remove-card'){
-    const deleting=action==='remove-card';
-    if(!env.PAYMENTS?.wallet)bad('Kart yönetimi şu anda kullanılamıyor.',503);
-    if(deleting&&(d.confirm!==true||typeof d.cardId!=='string'||!/^[0-9a-f]{32}$/.test(d.cardId)))bad();
-    // Only the phone bound to this SMS login can select or delete a card.
-    const result=await env.PAYMENTS.wallet({action:deleting?'delete':'list',phone,tenant:'rnxyardim',
-      ...(deleting?{cardId:d.cardId}:{})});
-    if(!result?.enabled)bad('Kayıtlı kart hizmeti şu anda kullanılamıyor.',503);
-    return {cards:result.cards.map(({id,brand,last4})=>({id,brand,last4})),pending:!!result.pending,deleted:!!result.deleted,
-      canSave:result.canSave!==false,enrollment:['checking','failed','unconfirmed'].includes(result.enrollment)?result.enrollment:null};
-  }
-  if(['membership','membership-start','membership-cancel'].includes(action))
+  if(['cards','remove-card','start-saved-card','remove-saved-card'].includes(action))
+    return accountCards(env,phone,action,d);
+  if(['membership','membership-start','membership-cancel','membership-retry','membership-recheck'].includes(action))
     return {membership:await membership(env,phone,action,d)};
   if(['policy-purchase','policy-cancel'].includes(action))return customerPolicy(env,phone,action,d);
   if(['conversation','ask','retry-ai'].includes(action))return customerAi(env,phone,action,d);
@@ -480,7 +515,8 @@ export async function operations(req,site,env,routes){
     if(req.headers.get('Origin')!==url.origin)return json({},403);
     if(!db)return json({message:'Panel bağlantısı kullanılamıyor.'},503);
     const ip=req.headers.get('CF-Connecting-IP')||'local';
-    const limit=['join','upload','document','sms','login','ask','retry-ai','membership-start','membership-cancel','remove-card'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
+    const limit=['join','upload','document','sms','login','ask','retry-ai','membership-start','membership-cancel','membership-retry','membership-recheck',
+      'remove-card','start-saved-card','remove-saved-card'].includes(action)?env.LEAD_LIMIT:env.EVENT_LIMIT;
     const bucket=action==='sms'||action==='login'?action+':':['ask','retry-ai'].includes(action)?'assistant:':'';
     if(limit&&!(await limit.limit({key:'ops:'+bucket+ip})).success)
       return json({message:'Çok sayıda deneme yapıldı.',retryAfter:60},429,{'Retry-After':'60'});

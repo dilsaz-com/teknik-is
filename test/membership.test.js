@@ -54,10 +54,12 @@ test('Taleplerim, üyelik kart formunun ödeme kuruluşuna geçişine yalnızca 
   assert.deepEqual(rules.filter(rule=>rule.includes('paytr.com')),[
     'frame-src https://payment.rnxyardim.com https://www.paytr.com'
   ]);
-  assert.ok(rules.includes("form-action 'self' https://payment.rnxyardim.com"));
+  assert.deepEqual(rules.filter(rule=>rule.includes('kasa.rnxyardim.com')),[
+    "form-action 'self' https://payment.rnxyardim.com https://kasa.rnxyardim.com"
+  ]);
   assert.ok(rules.includes("script-src 'self'"));
   for(const path of ['/teklif/','/is-ortagi/'])
-    assert.ok(!(await policy(path)).some(rule=>rule.includes('paytr.com')));
+    assert.ok(!(await policy(path)).some(rule=>/paytr\.com|kasa\.rnxyardim\.com/.test(rule)));
 });
 
 test('Üyelik API’si hesap oturumunu ve kaynağı denetler, sipariş yalnızca sahibinin cihazlarında görünür',async()=>{
@@ -76,7 +78,7 @@ test('Üyelik API’si hesap oturumunu ve kaynağı denetler, sipariş yalnızca
     assert.match(response.headers.get('Cache-Control'),/no-store/);
     return (await response.json()).membership;
   }
-  for(const key of ['membership','membership-start','membership-cancel'])await post(key,'',{},401);
+  for(const key of ['membership','membership-start','membership-cancel','membership-recheck','membership-retry'])await post(key,'',{},401);
   await post('membership-start',first,plus,403,'https://other.example.invalid');
   assert.equal(calls.length,0);
   const {order}=await post('membership-start',first,plus);
@@ -86,6 +88,14 @@ test('Üyelik API’si hesap oturumunu ve kaynağı denetler, sipariş yalnızca
   assert.equal((await post('membership',stranger)).order,null);
   await post('membership-cancel',stranger,{key:order.key,confirm:true},409);
   await post('membership-cancel',first,{key:order.key,confirm:false},409);
+  await post('membership-retry',stranger,{key:order.key,confirm:true},409);
+  await post('membership-retry',first,{key:order.key,confirm:false},409);
+  await post('membership-retry',first,{key:order.key,confirm:true},403,'https://wrong.invalid');
+  assert.equal(calls.some(c=>c.action==='retry'),false);
+  const checked=await post('membership-recheck',second);
+  assert.equal(checked.order.key,order.key);
+  assert.equal(calls.at(-1).recheck,true);
+  assert.equal(calls.at(-1).action,'status');
   assert.equal(calls.some(c=>c.action==='cancel'),false);
   assert.doesNotMatch(JSON.stringify(calls),/phone|9050000000|token|session|cvv/i);
 });
@@ -355,7 +365,7 @@ test('Kasa için sabit HTTPS izni sadece Taleplerim ödeme çerçevesine eklenir
   env.RNX_VAULT_CHALLENGE_ORIGINS='https://auth.example.invalid, https://bank.example.invalid; script-src *';
   assert.doesNotMatch((await page('/taleplerim/')).headers.get('Content-Security-Policy'),/auth\.example|bank\.example/);
   env.RNX_VAULT_CHALLENGE_ORIGINS='https://auth.example.invalid';
-  assert.match(await mine.text(),/merkez\.js\?billing=3/);
+  assert.match(await mine.text(),/merkez\.js\?billing=4/);
   for(const path of ['/teklif/','/is-ortagi/'])
     assert.doesNotMatch((await page(path)).headers.get('Content-Security-Policy'),/secure\.example|auth\.example/);
   for(const value of ['https://secure.example.invalid; script-src *','http://secure.example.invalid','https://secure.example.invalid/path']){
@@ -385,6 +395,9 @@ test('Tahsil edilemeyen otomatik yenileme ücretsiz haklara döner ve tek sipari
   assert.equal(failed.order.billingStatus,'failed');
   assert.equal(failed.order.billingDeadline,pos.result.billingDeadline);
   assert.equal(failed.order.retryAt,pos.result.retryAt);
+  assert.ok(!failed.order.canRequestRetry);
+  await assert.rejects(info('membership-retry',{key:order.key,confirm:true}),{publicStatus:409});
+  assert.ok(!calls.some(c=>c.action==='retry'));
   assert.equal((await info('read')).order.billingStatus,'checking');
   await assert.rejects(info('membership-start',{...plus,recurring:true,renewalProvider:'rnx'}),{publicStatus:409});
   assert.equal(calls.filter(c=>c.action==='start').length,1);
@@ -393,6 +406,88 @@ test('Tahsil edilemeyen otomatik yenileme ücretsiz haklara döner ve tek sipari
   const result=await info('membership-cancel',{key:order.key,confirm:true});
   assert.equal(result.order,null);
   assert.equal(result.renewing,false);
+});
+
+test('Eski sağlayıcısız Plus işlemi yalnız POS tahsilat olmadığını doğruladığında yeni onaya açılır',async()=>{
+  const {db,info,calls,pos}=setup();
+  const key=crypto.randomUUID(),consentAt=now()-105*3600;
+  db.prepare(`INSERT INTO ops_memberships(order_key,phone,plan,amount_minor,consent_at,auto_requested,state)
+    VALUES(?,?,'plus',7900,?,1,'review')`).bind(key,owner,consentAt).run();
+  pos.capabilities={renewalProvider:'paytr'};
+  pos.result={state:'review'};
+  const original=await info();
+  assert.equal(original.order.canRequestRetry,true);
+  assert.equal(original.order.renewalProvider,undefined);
+  assert.equal(original.order.url,null);
+  assert.equal(calls.at(-1).recheck,undefined);
+  const retry={key,confirm:true};
+  for(const input of [{key},{key,confirm:'true'},{...retry,plan:'gold'},{...retry,key:crypto.randomUUID()}])
+    await assert.rejects(info('membership-retry',input),{publicStatus:409});
+  assert.equal(calls.length,1);
+  const checked=await info('membership-recheck');
+  assert.equal(checked.order.state,'review');
+  assert.deepEqual(calls.at(-1),{action:'status',key,plan:'plus',amountMinor:7900,recurring:true,origin,consentAt,recheck:true});
+  for(const state of ['review','pending']){
+    pos.result={state};
+    const locked=await info('membership-retry',retry);
+    assert.equal(locked.order.key,key);
+    assert.equal(locked.order.state,state);
+    assert.equal(locked.retryPlan,undefined);
+    assert.equal(locked.order.url,null);
+    assert.deepEqual(calls.at(-1),{action:'retry',key,plan:'plus',amountMinor:7900,recurring:true,origin,consentAt});
+  }
+  const auto={...plus,recurring:true,renewalProvider:'paytr'};
+  await assert.rejects(info('membership-start',auto),{publicStatus:409});
+  pos.offline=true;
+  for(const action of ['membership-retry','membership-recheck'])
+    await assert.rejects(info(action,retry),{publicStatus:503});
+  pos.offline=false;
+  for(const result of [{state:'unavailable'},period({amountMinor:1}),{state:'failed',url}]){
+    pos.result=result;
+    await assert.rejects(info('membership-retry',retry),{publicStatus:503});
+  }
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_memberships')).n,1);
+  pos.result={state:'failed'};
+  const released=await info('membership-retry',retry);
+  assert.equal(released.order,null);
+  assert.equal(released.retryPlan,'plus');
+  assert.equal(released.renewalProvider,'paytr');
+  assert.equal((await info()).retryPlan,'plus');
+  assert.ok(!calls.some(c=>c.action==='start'));
+  await assert.rejects(info('membership-start',{...auto,consent:false}),{publicStatus:422});
+  pos.result={state:'open',url};
+  const fresh=await info('membership-start',auto);
+  assert.notEqual(fresh.order.key,key);
+  assert.equal(fresh.order.renewalProvider,'paytr');
+  assert.equal(calls.at(-1).verifiedPhone,owner);
+  assert.equal(calls.filter(c=>c.action==='start').length,1);
+  await assert.rejects(info('membership-retry',retry),{publicStatus:409});
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_memberships')).n,2);
+});
+
+test('Yeniden deneme sırasında gelen ödeme geçerlidir, kapanan ilk bağlantı ise yeniden kullanılmaz',async()=>{
+  for(const terminal of ['cancelled','paid']){
+    const {info,pos,db,calls}=setup();
+    const {order}=await info('membership-start',plus);
+    pos.result=terminal==='paid'?period():{state:terminal};
+    const result=await info('membership-retry',{key:order.key,confirm:true});
+    assert.equal((await one(db,'SELECT checkout FROM ops_memberships WHERE order_key=?',order.key)).checkout,null);
+    assert.equal(calls.filter(c=>c.action==='start').length,1);
+    if(terminal==='paid'){
+      assert.equal(result.plan,'plus');
+      assert.equal(result.retryPlan,undefined);
+      assert.ok(!result.order.canRequestRetry);
+      await assert.rejects(info('membership-retry',{key:order.key,confirm:true}),{publicStatus:409});
+      await assert.rejects(info('membership-start',plus),{publicStatus:409});
+    }else{
+      assert.equal(result.order,null);
+      assert.equal(result.retryPlan,'plus');
+      pos.result={state:'open',url:url.replace('a'.repeat(32),'b'.repeat(32))};
+      const fresh=await info('membership-start',plus);
+      assert.notEqual(fresh.order.key,order.key);
+      assert.notEqual(fresh.order.url,order.url);
+    }
+  }
 });
 
 test('Yenileme durdurulduktan sonra bekleyen bankaya ikinci ödeme gönderilmez ve geç onay dönemi açar',async()=>{

@@ -754,3 +754,68 @@ test('Kart yönetimi yalnızca SMS oturumundaki telefonla çalışır, sağlayı
   assert.equal(result.deleted,true);
   assert.deepEqual(calls,[{action:'list',phone,tenant:'rnxyardim'},{action:'delete',phone,tenant:'rnxyardim',cardId:id}]);
 });
+
+test('RNX kart kasasına yalnızca SMS oturumunun sahibi erişir ve her işlem için sadece gerekli alanlar taşınır',async t=>{
+  const {env,login,call,action}=await setup(t);
+  const calls=[],id='e'.repeat(32),ticket='sc_'+'f'.repeat(64);
+  const customer={tenant:'rnxyardim',phone:'905000000000'};
+  const cookie=await login('05000000000'),card={id,last4:'0012'};
+  env.PAYMENTS.savedCards=async data=>{
+    calls.push(data);
+    return {enabled:true,canSave:true,cards:[{...card,privateToken:'secret'}],ticket,deleted:true,internal:'secret'};
+  };
+  env.PAYMENTS.wallet=async()=>({enabled:true,cards:[{id:'b'.repeat(32),brand:'Visa',last4:'4321'}]});
+  const forged={tenant:'wrong',phone:'905111111111',action:'delete',target:'https://example.invalid',cardId:id,confirm:true};
+  for(const name of ['cards','start-saved-card','remove-saved-card']){
+    const path='/api/merkez/'+name;
+    await action(name,forged,'',401);
+    assert.equal((await call(rootHost,path,forged,cookie,{Origin:'https://'+host})).status,403);
+    assert.equal((await call(rootHost,path,undefined,cookie)).status,404);
+    assert.equal((await call(host,path,forged,cookie)).status,404);
+  }
+  for(const invalid of [{cardId:id},{cardId:id,confirm:'true'},{cardId:'other',confirm:true}])
+    await action('remove-saved-card',invalid,cookie,422);
+  assert.deepEqual(calls,[]);
+  const listed=await action('cards',forged,cookie);
+  assert.deepEqual(listed.saved,{canSave:true,cards:[card]});
+  assert.equal(listed.cards[0].brand,'Visa');
+  assert.doesNotMatch(JSON.stringify(listed),/secret|sc_|phone/);
+  const result=await call(rootHost,'/api/merkez/start-saved-card',forged,cookie);
+  assert.match(result.headers.get('cache-control'),/no-store/);
+  assert.deepEqual(await result.json(),{ticket});
+  assert.deepEqual(await action('remove-saved-card',forged,cookie),{deleted:true});
+  assert.deepEqual(calls,[{...customer,action:'list'},{...customer,action:'start'},{...customer,action:'delete',cardId:id}]);
+  env.LEAD_LIMIT={limit:async()=>({success:false})};
+  for(const key of ['start-saved-card','remove-saved-card'])await action(key,forged,cookie,429);
+  assert.equal(calls.length,3);
+});
+
+test('İki kart kaydı birbirinden bağımsız çalışır, kapalı kasa gizlenir ve hatalı bilet dışarı çıkmaz',async t=>{
+  const {env,login,action}=await setup(t);
+  const cookie=await login('05000000000'),id='b'.repeat(32),ticket='sc_'+'c'.repeat(64);
+  const list=()=>action('cards',{},cookie);
+  env.PAYMENTS.wallet=async()=>({enabled:true,cards:[],canSave:true,enrollment:'checking'});
+  const original=await list();
+  const report={enabled:true,canSave:true,cards:[],ticket};
+  const failure=async()=>{throw Error('private provider message');};
+  for(const service of [failure,async()=>({...report,enabled:false}),async()=>({...report,canSave:false}),
+    async()=>({...report,cards:[{id,last4:'invalid'}]})]){
+    env.PAYMENTS.savedCards=service;
+    assert.deepEqual(await list(),original);
+  }
+  for(const service of [failure,async()=>({...report,enabled:false}),async()=>({...report,canSave:false}),
+    async()=>({...report,ticket:'sc_bad'}),async()=>({...report,ticket:ticket+'1'})]){
+    env.PAYMENTS.savedCards=service;
+    const rejected=await action('start-saved-card',{},cookie,503);
+    assert.doesNotMatch(JSON.stringify(rejected),/private|sc_|ticket/);
+  }
+  const card={id,last4:'2000'};
+  env.PAYMENTS.savedCards=async data=>({...report,canSave:false,cards:[card],deleted:data.action==='delete'});
+  for(const legacy of [undefined,failure,async()=>({enabled:false})]){
+    env.PAYMENTS.wallet=legacy;
+    const mixed=await list();
+    assert.equal(mixed.legacyUnavailable,true);
+    assert.deepEqual(mixed.saved,{canSave:false,cards:[card]});
+  }
+  assert.deepEqual(await action('remove-saved-card',{cardId:id,confirm:true},cookie),{deleted:true});
+});

@@ -174,10 +174,11 @@ const link=(lat,lon,title='Haritada aç')=>lat==null?'':`<a href="https://www.go
 const file=id=>`<a href="/dosya?id=${id}">Dosyayı indir ↓</a>`;
 const empty=text=>`<div class="empty">${text}</div>`;
 const strip=items=>`<div class="kpis">${Object.entries(items).map(([k,v])=>`<div><span>${k}</span><b>${escape(v)}</b></div>`).join('')}</div>`;
-let data={},tab=admin?'Genel bakış':team?'İşlerim':'Taleplerim',watch=null,poll,busy=false,map,seen,month=new Date(Date.now()+10800000).toISOString().slice(0,7),before,filter='',search='';
+const customerTab=()=>location.hash==='#kartlarim'?'Kartlarım':'Taleplerim';
+let data={},tab=admin?'Genel bakış':team?'İşlerim':customerTab(),watch=null,poll,busy=false,map,seen,month=new Date(Date.now()+10800000).toISOString().slice(0,7),before,filter='',search='';
 const call=async(key,payload={},file,extra={})=>{
   const r=await fetch('/api/merkez/'+key,{method:'POST',body:file||JSON.stringify(payload),headers:file?extra:{'Content-Type':'application/json'},
-    ...(ticketView?{redirect:'error',cache:'no-store',referrerPolicy:'strict-origin'}:{})});
+    ...(ticketView||key==='start-saved-card'?{redirect:'error',cache:'no-store',referrerPolicy:'strict-origin'}:{})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw Object.assign(Error(d.message||'İşlem tamamlanamadı.'),{status:r.status,retryAfter:d.retryAfter,expired:d.expired,pending:d.pending});
   return d;
@@ -513,7 +514,7 @@ function usage(m){
   const left=fields.map(([k,n])=>`<span><b>${Math.max(0,m.limits[k]-m.used[k])}</b> ${n}</span>`).join('');
   const limit=fields.find(([k])=>m.used[k]>=m.limits[k])?.[1];
   const billing=m.order?.billingStatus;
-  const action=billing?'Üyelik ödemesi →':m.plan==='free'?'Paketleri gör →':m.canUpgrade&&oneTimeAvailable(m)?'Paketi yükselt →':'Üyeliğim →';
+  const action=billing||m.order?.canRequestRetry?'Üyelik ödemesi →':m.plan==='free'?'Paketleri gör →':m.canUpgrade&&oneTimeAvailable(m)?'Paketi yükselt →':'Üyeliğim →';
   return `<section class="allowance${m.exhausted?' exhausted':''}" aria-label="Yapay zekâ kullanım haklarınız">
     <div><b>${escape(m.name)} · ${m.exhausted?'Sınıra ulaştınız':'Kalan haklar'}</b>${btn('plans',action,'','link')}</div>
     <div class="counts">${left}</div>
@@ -841,12 +842,15 @@ function showPlans(dialog,m,notice=''){
   dialog.classList.remove('paying');
   delete dialog.dataset.order;
   const current=m.plan!=='free',o=m.order;
+  const retry=m.plans.find(p=>p.plan===m.retryPlan&&canSelect(m,p));
   const higher=current&&m.plans.some(p=>p.amountMinor>o?.amountMinor);
   const hint=!m.enabled?'Ücretli paketler henüz satışa açık değil.':
     current&&!oneTimeAvailable(m)?'Dönem içinde paket yükseltme şu anda kullanılamıyor.':
     higher&&m.exhausted&&m.renewing?'Üst pakete geçmek için önce otomatik yenilemeyi kapatın.':
     current&&!m.canUpgrade?'Yeni paket seçimi mevcut dönem sona erince açılır.':'';
-  $('#member-body').innerHTML=`${notice?'<p role="status" class="member-result">'+escape(notice)+'</p>':''}
+  $('#member-body').innerHTML=`${retry?`<div class="member-result"><p role="status">${escape(retry.name)} için önceki ödeme tamamlanmadı.</p>
+      ${btn('choose-plan','Yeni ödeme talebi oluştur',retry.plan)}</div>`:
+    notice?'<p role="status" class="member-result">'+escape(notice)+'</p>':''}
     <div class="member-summary"><strong>${spark} ${escape(m.name)}</strong>
     <p>${allowances(m)}</p>
     ${m.periodEnd?'<p>'+(m.renewing?'Sonraki yenileme':'Dönem sonu')+' · '+time(m.periodEnd)+'</p>':''}
@@ -860,11 +864,12 @@ function showPlans(dialog,m,notice=''){
       ${planChoice(m,p)}</article>`).join('')}</div>`;
   dialog.scrollTop=0;
 }
-function selectPlan(plan){
+function selectPlan(plan,retry=false){
   const m=data.membership,p=m.plans.find(x=>x.plan===plan);
   if(!canSelect(m,p))return;
   const amount=money(p.amountMinor),upgrade=m.plan!=='free',manual=oneTimeAvailable(m);
   $('#member-body').innerHTML=`${btn('plans','← Paketlere dön','','light')}
+    ${retry?'<p role="status" class="member-result">Önceki bağlantı kapatıldı. Yeni ödeme için aşağıdaki koşulları kontrol edip onaylayın.</p>':''}
     <form id="subscribe" autocomplete="off" data-plan="${escape(plan)}" data-amount="${p.amountMinor}" ${upgrade?'data-replace="'+escape(m.order.key)+'"':''}>
       <h3>${escape(p.name)} · ${amount} / ay</h3><p>${allowances(p)}</p>
       ${upgrade?'<p class="upgrade-terms">Yeni paketin tam ücreti alınır ve yeni bir aylık dönem hemen başlar. Önceki dönemden kalan haklar devretmez.</p>':'<p>Bugün '+amount+' ödersiniz. Paket bir ay geçerlidir.</p>'}
@@ -921,6 +926,12 @@ async function membershipRequest(action='membership',payload={},attempt=0){
     if(!o||o.state==='paid'||o.state==='failed'){
       const previous=dialog.dataset.order;
       const paid=o?.state==='paid'&&(previous?o.key===previous:o.plan===payload.plan);
+      if(action==='membership-retry'&&m.plans.some(p=>p.plan===m.retryPlan&&canSelect(m,p))){
+        dialog.classList.remove('paying');
+        delete dialog.dataset.order;
+        selectPlan(m.retryPlan,true);
+        return m;
+      }
       let notice='';
       if(stopping)notice='Otomatik yenileme kapatıldı.'+(o?.state==='paid'?' Ödenmiş döneminiz devam ediyor.':'');
       else if(paid)notice='Ödeme onaylandı. Yeni paketiniz etkin.';
@@ -934,17 +945,23 @@ async function membershipRequest(action='membership',payload={},attempt=0){
     if(dialog.dataset.order!==o.key||!$('#payment-state')){
       dialog.dataset.order=o.key;
       body.innerHTML=`<div class="member-summary"><strong>${escape(o.name)} · ${money(o.amountMinor)}</strong>
-        <p>${o.recurring?'Her ay otomatik yenilenir.':'Tek seferlik ödeme.'}</p>${storageNotice(o)}</div>
+        <p>${o.recurring?'Aylık otomatik yenileme talebi':'Tek seferlik ödeme'}</p>${storageNotice(o)}</div>
         <p id="payment-state" role="status"></p>
-        <div class="payment-actions">${btn('refresh-plan','Durumu yenile','','light')}</div>`;
+        <div class="payment-actions">${btn('refresh-plan','Ödeme durumunu kontrol et','','light')}</div>`;
       dialog.scrollTop=0;
     }
     const state=$('#payment-state');
-    state.textContent=o.state==='review'?'Ödemeniz inceleniyor. Yeni ödeme yapmayın.':
+    state.textContent=action==='membership-retry'&&['pending','review'].includes(o.state)?
+      'Ödeme sonucu henüz kesinleşmedi. İkinci kez ücret alınmaması için yeni bağlantı oluşturulmadı. Son kontrolden en az 20 saniye sonra yeniden deneyebilirsiniz.':
+      o.state==='review'?'Ödemenizin sonucu henüz doğrulanmadı. Önceki işlemden ücret alınmadığı doğrulanınca yeniden deneyebilirsiniz.':
       o.state==='starting'?'Güvenli ödeme ekranı hazırlanıyor. Açılmazsa durumu yenileyin.':
       o.state==='open'&&url?'Ödemenizi aşağıda tamamlayabilirsiniz.':
       o.recurring&&body.querySelector('iframe')?'Kart bilgilerinizi aşağıdaki ekranda tamamlayın. Ödeme yaptıysanız banka onayını bekleyin.':
-      'Ödeme onayı bekleniyor. Yeni ödeme yapmayın.';
+      'Banka onayı bekleniyor. Ödeme alınmadığı doğrulanırsa yeni bağlantı isteyebilirsiniz.';
+    const retry=body.querySelector('[data-act=retry-plan]');
+    if(o.canRequestRetry&&!retry)body.querySelector('.payment-actions').insertAdjacentHTML('afterbegin',
+      btn('retry-plan','Ödenmediyse yeniden dene',o.key));
+    if(!o.canRequestRetry)retry?.remove();
     const cancel=body.querySelector('[data-act=cancel-payment]');
     if(o.state==='open'&&!cancel)body.querySelector('.payment-actions').insertAdjacentHTML('beforeend',btn('cancel-payment','Ödemeyi iptal et',o.key,'link'));
     if(o.state!=='open')cancel?.remove();
@@ -959,7 +976,10 @@ async function membershipRequest(action='membership',payload={},attempt=0){
         <a href="${url}" target="_blank" rel="noopener noreferrer">Yeni sekmede aç ↗</a>
         <iframe title="RNX Payment güvenli ödeme" allow="payment" referrerpolicy="no-referrer" src="${url}"></iframe></div>`);
     }
-    if(o.state==='review')body.querySelector('.payment-frame')?.remove();
+    if(o.state==='review'){
+      body.querySelector('.payment-frame')?.remove();
+      dialog.classList.remove('paying');
+    }
     if(o.state!=='review'&&attempt<75){
       billingTimer=setTimeout(()=>{if(dialog.open)membershipRequest('membership',{},attempt+1);},attempt<12?4500:10000);
     }
@@ -1253,6 +1273,27 @@ async function accountScreen(){
     <p>RNX Payment ile bu hesaba bağlanan son 20 servis ücreti işlemi.</p>
     ${payments||empty(profile.payments?'Henüz ödeme kaydı yok.':'Ödemeler şu anda görüntülenemiyor.')}</section>`;
 }
+function savedCardPanel({cards,canSave}){
+  return `<section class="box"><h3>RNX kart kasası</h3>
+    ${cards.map(c=>`<div class="row"><strong>•••• ${escape(c.last4)}</strong>
+      ${btn('remove-saved-card','Kartı kaldır',c.id,'light')}</div>`).join('')||empty('Kasada kayıtlı kartınız yok.')}
+    ${canSave?`<p>Kart bilgilerinizi ayrı bir ekranda girip kayda onay verebilirsiniz. Kart eklemek ödeme veya abonelik başlatmaz. Bu işlem kartın size ait olduğunu doğrulamaz.</p>
+      ${btn('start-saved-card','Kart ekle')}`:'<p>Yeni kart kaydı şu anda kapalı.</p>'}
+  </section>`;
+}
+async function startSavedCard(){
+  const {ticket}=await call('start-saved-card');
+  if(!mine||tab!=='Kartlarım')return;
+  if(typeof ticket!=='string'||!/^sc_[a-f0-9]{64}$/.test(ticket))throw Error('Kart kayıt ekranı açılamadı.');
+  // Keep the one-time handoff out of URLs and browser storage. The hosted
+  // page alone collects card fields and asks for authorization to save.
+  const form=document.createElement('form'),field=document.createElement('input');
+  form.method='post';form.action='https://kasa.rnxyardim.com/cards/new';
+  form.target='_top';form.hidden=true;form.autocomplete='off';
+  field.type='hidden';field.name='ticket';field.value=ticket;
+  form.append(field);document.body.append(form);
+  try{form.submit();}finally{field.value='';form.remove();}
+}
 async function walletScreen(cardId){
   const result=cardId ? await call('remove-card',{cardId,confirm:true}) : await call('cards');
   if(!mine||tab!=='Kartlarım')return;
@@ -1261,14 +1302,17 @@ async function walletScreen(cardId){
     failed:'Son ödeme tamamlanamadığı için yeni kart kaydedilmedi.',
     unconfirmed:'Ödemeniz alındı ancak kart kaydı doğrulanamadı. Kartı kaydetmek için aynı ödemeyi tekrarlamayın.'
   }[result.enrollment];
-  screen.innerHTML=`<section class="box"><h2>Kayıtlı kartlarım</h2>
+  const legacy=result.legacyUnavailable?'<p>Ödeme sırasında kaydedilen kartlar şu anda görüntülenemiyor.</p>':`
     <p>${result.canSave===false?'Yeni kart kaydı şu an kapalı. Kartınızı kaydetmeden ödeme yapabilirsiniz.':'Ödeme sırasında kaydetmeyi seçtiğiniz kartlar doğrulamadan sonra burada görünür. Her servis ücreti için yeniden onayınız gerekir.'}</p>
     ${status?'<p role="status">'+escape(status)+'</p>':''}
     ${result.enrollment==='checking'?btn('tab','Durumu yenile','Kartlarım','light'):''}
     ${result.cards.length ? result.cards.map(c=>`<div class="row"><strong>${escape(c.brand)} · •••• ${escape(c.last4)}</strong>
       ${btn('remove-card','Kartı kaldır',c.id,'light')}</div>`).join('') : empty('Kayıtlı kartınız yok.')}
-    ${result.cards.length||result.canSave?'<p>RNX Payment kart referansını şifreleyerek saklar. Yalnızca marka ve son dört hane gösterilir. Kart kaldırmak üyeliklerin otomatik yenileme talimatlarını değiştirmez.</p>':''}
-    ${btn('tab','Taleplerime dön','Taleplerim','light')}</section>`;
+    ${result.cards.length||result.canSave?'<p>RNX Payment kart referansını şifreleyerek saklar. Yalnızca marka ve son dört hane gösterilir. Kart kaldırmak üyeliklerin otomatik yenileme talimatlarını değiştirmez.</p>':''}`;
+  const back=btn('tab','Taleplerime dön','Taleplerim','light');
+  screen.innerHTML=result.saved?`<h2>Kayıtlı kartlarım</h2><div class="grid">${savedCardPanel(result.saved)}
+    <section class="box"><h3>Ödeme sırasında kaydedilen kartlar</h3>${legacy}</section></div>${back}`:
+    `<section class="box"><h2>Kayıtlı kartlarım</h2>${legacy}${back}</section>`;
   if(cardId)inform(result.pending?'Kart kullanıma kapatıldı. Sağlayıcıdan silinmesi bekleniyor.':
     result.deleted?'Kart kaldırıldı.':'Kart zaten kaldırılmış.');
 }
@@ -1341,6 +1385,14 @@ async function action(key,val){
     if(confirm('Seçtiğiniz kart kayıtlı kartlarınızdan kaldırılsın mı?'))await walletScreen(val);
     return;
   }
+  if(mine&&tab==='Kartlarım'&&key==='start-saved-card')return startSavedCard();
+  if(mine&&tab==='Kartlarım'&&key==='remove-saved-card'){
+    if(!confirm('Seçtiğiniz kart RNX kart kasasından silinsin mi?'))return;
+    const result=await call(key,{cardId:val,confirm:true});
+    await walletScreen();
+    inform(result.deleted?'Kart RNX kart kasasından silindi.':'Kart silinemedi. Güncel listeyi kontrol edin.');
+    return;
+  }
   const id=Number(val);
   if(admin&&key==='offer-copy'){
     const field=$('#offer-url'),status=$('#copy-status');
@@ -1387,7 +1439,14 @@ async function action(key,val){
     await call(key,{id,offerId:job.offer.id});
     await load();return inform('Teklifi reddettiniz. Ödeme başlatılmadı.');
   }
-  if(mine&&(key==='plans'||key==='refresh-plan'))return membershipRequest();
+  if(mine&&key==='plans')return membershipRequest();
+  if(mine&&key==='refresh-plan')return membershipRequest('membership-recheck');
+  if(mine&&key==='retry-plan'){
+    const order=data.membership?.order;
+    if(!order?.canRequestRetry||order.billingStatus||order.key!==val)return;
+    if(!confirm('Önceki işleminiz kontrol edilecek. Ödeme alınmadıysa eski bağlantı kapatılacak ve yeni ödeme için tekrar onayınız istenecek. Devam edilsin mi?'))return;
+    return membershipRequest('membership-retry',{key:val,confirm:true});
+  }
   if(mine&&key==='choose-plan')return selectPlan(val);
   if(mine&&key==='manual-plan'){
     const order=data.membership?.order;
@@ -1418,7 +1477,10 @@ async function action(key,val){
   if(key==='retryAi')return sendChat($('#compose'),id);
   if(key==='removeImage')return resetPhoto($('#compose'));
   if(key==='closeChat'||key==='tab'||key==='logout')clearChat();
-  if(key==='tab'){tab=val;before=undefined;filter='';search='';}
+  if(key==='tab'){
+    if(mine&&location.hash==='#kartlarim'&&val!=='Kartlarım')history.replaceState(null,'',location.pathname+location.search);
+    tab=val;before=undefined;filter='';search='';
+  }
   if(key==='changePhone'){login();$('#login [name=phone]').focus();return;}
   if(key==='resend')return submitLogin($('#login'),true);
   if(key==='logout'){await stop();await call('logout');return location.reload();}
@@ -1557,6 +1619,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='month'){month=e.target.value;task(()=>reports());}
 });
 if(!admin&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-if(mine)window.addEventListener('hashchange',()=>{clearTimeout(chatTimer);tab='Taleplerim';task(()=>load());});
+if(mine)window.addEventListener('hashchange',()=>{clearTimeout(chatTimer);tab=customerTab();task(()=>load());});
+if(mine)window.addEventListener('pageshow',e=>{if(e.persisted&&tab==='Kartlarım')task(()=>load());});
 task(()=>load());
 })();

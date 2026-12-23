@@ -385,3 +385,7 @@ Portal, özel `PAYMENTS.membership` bağlantısında `renewalProvider: "auto"` i
 Onay kutusu başlangıçta boştur. Ekranda görülen sağlayıcı onay sırasında değişirse paket yeniden seçilir. Portal, sağlayıcıyı siparişle birlikte kaydeder. Yalnızca otomatik talimatı başlatan özel istekte sağlayıcı kodu ile SMS oturumunda doğrulanmış telefon iletilir. Ağ kesintisinde aynı sipariş anahtarı ve aynı sağlayıcı kullanılır. Sağlayıcı kaydı bulunmayan eski otomatik talimatlarda yalnızca durum sorgulanabilir veya talimat iptal edilebilir.
 
 Müşteri yenilemeyi **Taleplerim** üzerinden kapatabilir. Sonucu belirsiz tahsilat için ikinci bir sipariş açılmaz. Tek seferlik ödemeye geçmek için henüz işleme alınmamış ilk bağlantı iptal edilir ve yeni ödeme için onay alınır.
+
+**Ödenmediyse yeniden dene** ilk üyelik ödemesini RNX Payment üzerinden sorgular. POS önceki işlemi kapattıysa paket yeniden seçilir. Ücret ve otomatik yenileme onayları yeni siparişe aktarılmaz. Ekranı kapatmak, bağlantının süresinin dolması veya bir ağ hatası yeni tahsilat için yeterli değildir. Yenileme dönemlerinde ayrı tahsilat takvimi korunur.
+
+**Kartlarım** ekranında bağımsız RNX kasası yalnız özel bağlantı izin verdiğinde görünür. Doğrulanmış hesap, tek kullanımlık bileti POST ile kasanın ayrı sayfasına gönderir. Kart eklemek ödeme veya otomatik yenileme başlatmaz. Portal yalnız maskeli kart listesini ve silme için gereken kimlikleri alır.
