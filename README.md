@@ -370,7 +370,18 @@ Müşteri `/taleplerim/` ekranında kalan haklarını ve paketleri görür. Hakl
 | Plus+ | 149 TL / ay | 150 | 40 | 10 |
 | Altın | 299 TL / ay | 400 | 100 | 25 |
 
-1. Önce RNX Payment veritabanına `0012_memberships.sql`, ardından RNX Yardım veritabanına `0013-ai-memberships.sql` uygulanır. Eski sohbetler geriye dönük sayılmaz. Yeni ilk ön değerlendirmeler de sayılır. Doğrulanmamış bir form ücretli haktan düşemez.
+1. RNX Payment veritabanına sırasıyla `0028_membership_provider.sql` dahil tüm geçişleri uygulayın. RNX Yardım’ın `METRICS_DB` veritabanında `0023-offer-followup.sql` sonrasında `PRAGMA table_info(ops_memberships)` ile sütunları kontrol edin. `renewal_provider` yoksa `migrations/0024-membership-provider.sql` dosyasını bir kez uygulayın. Önce RNX Payment’ı, sonra RNX Yardım’ı yayımlayın. Eski sohbetler geriye dönük sayılmaz. İlk ön değerlendirme de kotadan düşer. Doğrulanmamış bir form ücretli hak tüketemez.
 2. Üyelik fiyatını hem `src/membership.js` hem de RNX Payment içindeki `src/memberships.js` denetler. RNX Payment, başlangıçta yalnızca bir aylık satın alıma izin verecek şekilde `RNX_SUBSCRIPTIONS=1` ile çalışır. Yalnız sağlayıcı doğrulamasından geçmiş ve tutarı eşleşen tahsilat hak tanımlar. Tarayıcıdan gelen ödeme durumu kabul edilmez.
 3. Kart saklama ve otomatik yenileme için RNX Payment kurulum belgesindeki sağlayıcı yetkileri, kasa anahtarı ve ayrıca kullanıcı onayı gerekir. RNX Yardım tarafında kart numarası, güvenlik kodu veya kart belirteci tutulmaz. Otomatik yenileme kapatılınca doğrulanmış dönem geçerliliğini korur.
-4. Dönem sonu Türkiye saatine göre bir takvim ayıdır. Paket hakkı tükenince daha yüksek pakete geçilebilir. Otomatik yenileme varsa önce kapatılır. Tam ücret, yeni dönem ve hakların devretmeyeceği ödeme öncesinde gösterilir. Ağ hatasında ikinci bir sipariş açılmaz. İptal edilen veya başarısız olan yükseltme önceki dönemi korur.
+4. Dönem sonu Türkiye saatine göre bir takvim ayıdır. Tek seferlik ödeme açıksa ve paket hakkı tükenmişse daha yüksek pakete geçilebilir. Otomatik yenileme varsa önce kapatılır. Tam ücret, yeni dönem ve hakların devretmeyeceği ödeme öncesinde gösterilir. İptal edilen veya başarısız olan yükseltme önceki dönemi korur.
+
+#### Kartı saklayan kuruluş ve yenileme onayı
+
+Portal, özel `PAYMENTS.membership` bağlantısında `renewalProvider: "auto"` ile yeni talimatlar için sağlayıcıyı ve uygun paketleri sorar. RNX Payment’ın bildirdiği sağlayıcı destekleniyorsa ve paket koduyla kuruş tutarı eşleşiyorsa kullanıcı kart saklamayı ve aylık tahsilatı ayrıca onaylayabilir. Tek seferlik ödeme bağımsızdır. Sağlayıcı bilgisi eksik, eski veya desteklenmeyen bir yanıt otomatik yenilemeyi açamaz.
+
+- **PayTR** için RNX Payment tarafında `RNX_MEMBERSHIP_PROVIDER=paytr` seçilir. Hesabın kart saklama ve tekrarlayan Non3D tahsilat yetkileri doğrulanıp RNX Payment kurulumu tamamlandığında ilk ödeme 3D Secure ile, sonraki uygun çekimler kayıtlı kartla yapılır. RNX Yardım’da `RNX_VAULT_ORIGIN` gerekmez.
+- **RNX Payment kart kasası** için `RNX_MEMBERSHIP_PROVIDER=rnx` seçilir. Her iki sistemde `RNX_VAULT_ORIGIN` tam olarak `https://kasa.payment.rnxyardim.com` olmalıdır. Bankanın ilk ödemede kullanacağı HTTPS doğrulama adreslerini `RNX_VAULT_CHALLENGE_ORIGINS` ile sınırlayın.
+
+Onay kutusu başlangıçta boştur. Ekranda görülen sağlayıcı onay sırasında değişirse paket yeniden seçilir. Portal, sağlayıcıyı siparişle birlikte kaydeder. Yalnızca otomatik talimatı başlatan özel istekte sağlayıcı kodu ile SMS oturumunda doğrulanmış telefon iletilir. Ağ kesintisinde aynı sipariş anahtarı ve aynı sağlayıcı kullanılır. Sağlayıcı kaydı bulunmayan eski otomatik talimatlarda yalnızca durum sorgulanabilir veya talimat iptal edilebilir.
+
+Müşteri yenilemeyi **Taleplerim** üzerinden kapatabilir. Sonucu belirsiz tahsilat için ikinci bir sipariş açılmaz. Tek seferlik ödemeye geçmek için henüz işleme alınmamış ilk bağlantı iptal edilir ve yeni ödeme için onay alınır.

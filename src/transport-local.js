@@ -8,8 +8,12 @@ export function localTransportEnv(config,preview) {
   if(!preview)mkdirSync(dirname(path),{recursive:true});
   const sql=new DatabaseSync(path);
   const migrations=new URL('../migrations/',import.meta.url);
-  for(const name of readdirSync(migrations).filter(file=>/^\d{4}-.+\.sql$/.test(file)).sort())
+  for(const name of readdirSync(migrations).filter(file=>/^\d{4}-.+\.sql$/.test(file)).sort()){
+    // The local server replays migrations on every boot. SQLite has no ADD COLUMN IF NOT EXISTS.
+    if(name==='0024-membership-provider.sql'&&
+       sql.prepare("SELECT 1 FROM pragma_table_info('ops_memberships') WHERE name='renewal_provider'").get())continue;
     sql.exec(readFileSync(new URL(name,migrations),'utf8'));
+  }
   function prepare(query,values=[]){
     const statement=sql.prepare(query);
     return {bind:(...args)=>prepare(query,args.map(v=>v instanceof ArrayBuffer?new Uint8Array(v):v)),first:()=>statement.get(...values),

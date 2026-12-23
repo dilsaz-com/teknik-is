@@ -66,7 +66,7 @@ const publicJobs=enabled=>`SELECT ${enabled?offerColumn('ops_jobs.id')+',':''}op
   ORDER BY (ops_jobs.ref=?) DESC,${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
 function page(title,admin,profiles=false,ticket=false,vaultOrigin='',challengeOrigins=''){
-  const version=title==='Taleplerim'?'?billing=1':profiles||ticket?'?offers=4':'';
+  const version=title==='Taleplerim'?'?billing=3':profiles||ticket?'?offers=4':'';
   // Only the hosted card page's explicit HTTPS origin can be added to the
   // membership frame. Never trust a page parameter or a checkout response.
   const trusted=value=>typeof value==='string'&&value.length<=253&&

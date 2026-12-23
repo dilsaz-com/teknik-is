@@ -151,6 +151,8 @@ html:has(#members[open]){overflow:hidden}
 #members .tier b{font-size:1.1rem}
 #members .tier strong{font-size:.89rem;color:#116162}
 #members .tier p{margin:.18rem 0 0}
+#members .tier .plan-method{font-weight:600;font-size:.81rem;color:#116162}
+#members [data-act=manual-plan]{white-space:normal;text-decoration:underline;text-underline-offset:3px}
 #members .tier button{position:absolute;inset:50% .8rem auto auto;transform:translateY(-50%)}
 #members .tier>b{display:inline-block;font-size:.84rem;color:#116162;padding-top:.25rem}
 #members .tick{align-items:flex-start;font-weight:500;font-size:.94rem;line-height:1.45}

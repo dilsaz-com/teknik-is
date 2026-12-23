@@ -9,17 +9,32 @@ const getPlan=id=>plans.find(p=>p.plan===id);
 const paid=row=>row?.state==='paid'&&row.period_start<=now()&&row.period_end>now();
 const unavailable=()=>bad('Üyelik ödemesi şu an doğrulanamıyor. Ödeme durumunu tekrar kontrol edin.',503);
 const safeUrl=url=>typeof url==='string'&&/^https:\/\/payment\.rnxyardim\.com\/pay\/[a-f0-9]{32}$/.test(url)?url:null;
+const knownProvider=value=>value==='paytr'||value==='rnx';
 
 async function capabilities(env){
+  const vaultOrigin=env.RNX_VAULT_ORIGIN==='https://kasa.payment.rnxyardim.com'?env.RNX_VAULT_ORIGIN:null;
+  let r;
   try{
-    const r=await env.PAYMENTS?.membership?.({action:'capabilities'});
-    return {enabled:r?.enabled===true,recurringAvailable:r?.enabled===true&&r?.recurring===true};
-  }catch{return {enabled:false,recurringAvailable:false};}
+    r=await env.PAYMENTS?.membership?.({action:'capabilities',renewalProvider:'auto',vaultOrigin});
+  }catch{ /* Status and cancellation remain accessible during an outage. */ }
+  const oneTimeAvailable=r?.enabled===true;
+  // Only the selected provider may enroll a card. RNX requires the pinned
+  // production frame. A legacy response can still offer one-time payments.
+  const provider=r?.renewalProvider;
+  const allowed=knownProvider(provider)&&(provider!=='rnx'||vaultOrigin)&&
+    typeof r.enabled==='boolean'&&r.recurring===true&&Array.isArray(r.recurringPlans)
+    ?r.recurringPlans:[];
+  const options=plans.map(item=>({...item,recurringAvailable:allowed.some(p=>
+    p?.plan===item.plan&&p.amountMinor===item.amountMinor)}));
+  const recurringAvailable=options.some(p=>p.recurringAvailable);
+  return {enabled:oneTimeAvailable||recurringAvailable,oneTimeAvailable,recurringAvailable,
+    ...(recurringAvailable?{renewalProvider:provider}:{}),plans:options};
 }
 
 function details(row,action){
   return {action,key:row.order_key,plan:row.plan,amountMinor:row.amount_minor,
-    origin:'https://'+rootHost,recurring:!!row.auto_requested,consentAt:row.consent_at};
+    origin:'https://'+rootHost,recurring:!!row.auto_requested,consentAt:row.consent_at,
+    ...(action==='start'&&row.auto_requested?{renewalProvider:row.renewal_provider,verifiedPhone:row.phone}:{})};
 }
 
 // The POS owns the retry schedule. The portal keeps the existing order locked
@@ -73,7 +88,10 @@ async function reconcile(env,row,action){
 async function sync(env,row,force=false){
   if(!row)return null;
   if(!force&&(paid(row)||row.checked_at>now()-12))return row;
-  try{return await reconcile(env,row,row.state==='starting'?'start':'status');}
+  // Old consent did not identify a provider. Reconcile an ambiguous payment by
+  // its original key without starting a new enrollment against today's default.
+  const start=row.state==='starting'&&(!row.auto_requested||knownProvider(row.renewal_provider));
+  try{return await reconcile(env,row,start?'start':'status');}
   catch{
     // Keep an ambiguous order locked; never issue a second checkout on network failure.
     await run(env.METRICS_DB,'UPDATE ops_memberships SET checked_at=? WHERE order_key=? AND revision=?',now(),row.order_key,row.revision);
@@ -147,19 +165,26 @@ export async function membership(env,phone,action='read',data={}){
   if(action==='membership-start'){
     const item=getPlan(data.plan);
     if(data.consent!==true||typeof data.recurring!=='boolean'||!item||data.amountMinor!==item.amountMinor||
-       Object.keys(data).some(k=>!['plan','amountMinor','consent','recurring','replaceKey'].includes(k)))
+       (data.recurring?!knownProvider(data.renewalProvider):Object.hasOwn(data,'renewalProvider'))||
+       Object.keys(data).some(k=>!['plan','amountMinor','consent','recurring','renewalProvider','replaceKey'].includes(k)))
       bad('Paketi, aylık ücreti ve ödeme tercihinizi kontrol edin.');
-    if(!caps.enabled||(data.recurring&&!caps.recurringAvailable))bad('Bu ödeme seçeneği şu an kullanılamıyor.',503);
+    if(data.recurring?!caps.plans.some(p=>p.plan===item.plan&&p.recurringAvailable):!caps.oneTimeAvailable)
+      bad('Bu ödeme seçeneği şu an kullanılamıyor.',503);
+    if(data.recurring&&data.renewalProvider!==caps.renewalProvider)
+      bad('Kart saklama hizmeti değişti. Paketlere dönüp yeni ödeme koşullarını kontrol edin.',409);
+    if(data.recurring&&row?.auto_requested&&row.renewal_provider!==data.renewalProvider)
+      bad('Devam eden üyeliğiniz veya ödemeniz var. Önce durumunu kontrol edin.',409);
     row=await sync(env,row);
     if(data.replaceKey!==undefined){
       if(data.recurring||typeof data.replaceKey!=='string')bad('Paket yükseltme tek seferliktir.');
       if(!row||row.previous_key!==data.replaceKey)row=await upgrade(env,row,item,data.replaceKey);
     }else if(!row){
-      await run(db,`INSERT OR IGNORE INTO ops_memberships(order_key,phone,plan,amount_minor,consent_at,auto_requested,state)
-        VALUES(?,?,?,?,unixepoch(),?,'starting')`,crypto.randomUUID(),phone,item.plan,item.amountMinor,+data.recurring);
+      await run(db,`INSERT OR IGNORE INTO ops_memberships(order_key,phone,plan,amount_minor,consent_at,auto_requested,renewal_provider,state)
+        VALUES(?,?,?,?,unixepoch(),?,?,'starting')`,crypto.randomUUID(),phone,item.plan,item.amountMinor,+data.recurring,data.renewalProvider??null);
       row=await one(db,current,phone);
     }
-    if(!row||row.plan!==item.plan||row.amount_minor!==item.amountMinor||!!row.auto_requested!==data.recurring||paid(row)||inCollection(row))
+    if(!row||row.plan!==item.plan||row.amount_minor!==item.amountMinor||!!row.auto_requested!==data.recurring||
+       (data.recurring&&row.renewal_provider!==data.renewalProvider)||paid(row)||inCollection(row))
       bad('Devam eden üyeliğiniz veya ödemeniz var. Önce durumunu kontrol edin.',409);
     row=await sync(env,row,true);
   }else if(action==='membership-cancel'){
@@ -171,8 +196,9 @@ export async function membership(env,phone,action='read',data={}){
   const access=await currentAccess(db,row);
   const counts=await usage(db,phone,access);
   const order=row?{key:row.order_key,plan:row.plan,name:getPlan(row.plan).name,amountMinor:row.amount_minor,
+    ...(row.auto_requested&&knownProvider(row.renewal_provider)?{renewalProvider:row.renewal_provider}:{}),
     recurring:!!row.auto_requested,state:paid(row)?'paid':row.state==='paid'?'pending':row.state,url:safeUrl(row.checkout),
     ...(inCollection(row)?row.billing||{billingStatus:row.renewal_stopped?'stopped':'checking'}:{})}:null;
-  return {plan:access.plan,name:access.name,limits:access.limits,...counts,plans,...caps,canUpgrade:upgradeable(row,counts.exhausted),
+  return {plan:access.plan,name:access.name,limits:access.limits,...counts,...caps,canUpgrade:caps.oneTimeAvailable&&upgradeable(row,counts.exhausted),
     periodEnd:access.until||null,renewing:!!row?.renewing,order};
 }
