@@ -22,6 +22,22 @@ function details(row,action){
     origin:'https://'+rootHost,recurring:!!row.auto_requested,consentAt:row.consent_at};
 }
 
+// The POS owns the retry schedule. The portal keeps the existing order locked
+// through a missed renewal, including a possible late bank confirmation.
+const inCollection=row=>row?.auto_requested===1&&!paid(row)&&
+  ['paid','pending'].includes(row.state)&&!!(row.renewing||row.renewal_stopped);
+function collection(row,r,at){
+  if(r.state!=='pending'||r.renewing===undefined)return null;
+  if(row.auto_requested!==1||r.url)return unavailable();
+  if(r.renewing===false)return {billingStatus:'stopped'};
+  const {billingStatus,billingDeadline,retryAt=null}=r;
+  if(r.renewing!==true||row.renewal_stopped||!['pending','failed'].includes(billingStatus)||
+     !Number.isSafeInteger(billingDeadline)||billingDeadline<=row.consent_at||billingDeadline>at+15*86400+60||
+     (retryAt!==null&&(billingStatus!=='failed'||!Number.isSafeInteger(retryAt)||
+       retryAt>=billingDeadline||retryAt<billingDeadline-15*86400)))return unavailable();
+  return {billingStatus,billingDeadline,retryAt};
+}
+
 // Only accept information from the private service binding. Stale concurrent polls cannot
 // overwrite a newer cancellation, enable automatic renewal or unlock a duplicate checkout.
 async function reconcile(env,row,action){
@@ -36,17 +52,23 @@ async function reconcile(env,row,action){
     typeof r.renewing==='boolean'&&(!r.renewing||(row.auto_requested===1&&!row.renewal_stopped));
   if(r.state==='paid'&&!validPaid)return unavailable();
   if(paid(row)&&!validPaid)return unavailable();
+  const billing=collection(row,r,nowSec);
+  if(inCollection(row)&&(r.state==='open'||(r.state==='pending'&&!billing)))return unavailable();
   const url=['open','pending'].includes(r.state)?safeUrl(r.url):null;
   if(r.state==='open'&&!url)return unavailable();
   const writes=[query(db,`UPDATE ops_memberships SET state=?,period_start=COALESCE(?,period_start),period_end=COALESCE(?,period_end),
     renewing=?,checkout=?,checked_at=?,renewal_stopped=max(renewal_stopped,?),revision=revision+1 WHERE order_key=? AND revision=?`,
-    r.state,validPaid?r.periodStart:null,validPaid?r.periodEnd:null,+(validPaid&&r.renewing),url,nowSec,
-    +(action==='cancel'&&validPaid&&!r.renewing),row.order_key,row.revision)];
+    r.state,validPaid?r.periodStart:null,validPaid?r.periodEnd:null,(validPaid||billing)&&r.renewing?1:0,url,nowSec,
+    +(billing?.billingStatus==='stopped'||(action==='cancel'&&validPaid&&!r.renewing)),row.order_key,row.revision)];
   if(row.previous_key&&['failed','cancelled'].includes(r.state)&&!row.period_start)
     writes.push(query(db,`UPDATE ops_memberships SET state='paid',revision=revision+1
       WHERE order_key=? AND state='replaced' AND period_end>unixepoch() AND changes()=1`,row.previous_key));
-  await db.batch(writes);
-  return one(db,current,row.phone);
+  const [updated]=await db.batch(writes);
+  const latest=await one(db,current,row.phone);
+  // Never attach a stale poll's dates to a newer subscription or cancellation.
+  if(billing&&updated.meta.changes===1&&latest?.order_key===row.order_key&&latest.revision===row.revision+1&&
+     latest.state==='pending'&&!!latest.renewing===r.renewing)latest.billing=billing;
+  return latest;
 }
 async function sync(env,row,force=false){
   if(!row)return null;
@@ -137,18 +159,20 @@ export async function membership(env,phone,action='read',data={}){
         VALUES(?,?,?,?,unixepoch(),?,'starting')`,crypto.randomUUID(),phone,item.plan,item.amountMinor,+data.recurring);
       row=await one(db,current,phone);
     }
-    if(!row||row.plan!==item.plan||row.amount_minor!==item.amountMinor||!!row.auto_requested!==data.recurring||paid(row))
+    if(!row||row.plan!==item.plan||row.amount_minor!==item.amountMinor||!!row.auto_requested!==data.recurring||paid(row)||inCollection(row))
       bad('Devam eden üyeliğiniz veya ödemeniz var. Önce durumunu kontrol edin.',409);
     row=await sync(env,row,true);
   }else if(action==='membership-cancel'){
     if(!row||row.order_key!==data.key||data.confirm!==true)bad('Üyelik bilgisi değişti. Yeniden kontrol edin.',409);
     try{row=await reconcile(env,row,'cancel');}catch{return unavailable();}
-    if(row&&(!paid(row)||row.renewing))bad('İptal henüz doğrulanmadı. Ödeme durumunu kontrol edin.',409);
+    if(row&&(row.renewing||(!paid(row)&&!(row.state==='pending'&&row.renewal_stopped))))
+      bad('İptal henüz doğrulanmadı. Ödeme durumunu kontrol edin.',409);
   }else row=await sync(env,row,action==='membership');
   const access=await currentAccess(db,row);
   const counts=await usage(db,phone,access);
   const order=row?{key:row.order_key,plan:row.plan,name:getPlan(row.plan).name,amountMinor:row.amount_minor,
-    recurring:!!row.auto_requested,state:paid(row)?'paid':row.state==='paid'?'pending':row.state,url:safeUrl(row.checkout)}:null;
+    recurring:!!row.auto_requested,state:paid(row)?'paid':row.state==='paid'?'pending':row.state,url:safeUrl(row.checkout),
+    ...(inCollection(row)?row.billing||{billingStatus:row.renewal_stopped?'stopped':'checking'}:{})}:null;
   return {plan:access.plan,name:access.name,limits:access.limits,...counts,plans,...caps,canUpgrade:upgradeable(row,counts.exhausted),
     periodEnd:access.until||null,renewing:!!row?.renewing,order};
 }

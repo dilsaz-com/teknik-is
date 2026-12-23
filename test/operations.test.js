@@ -559,7 +559,7 @@ test('Fotoğraf yüklemesi beklenir, başarısız analize SMS gönderilmez, yeni
 });
 
 test('Eski izinler otomatik sohbet başlatmaz. Müşteri onayıyla iki eşzamanlı gönderim bir yanıta dönüşür',async t=>{
-  const {env,login,action,lead,db}=await setup(t);
+  const {env,login,action,call,lead,db}=await setup(t);
   const owner=await login('05000000000'),ref=(await lead()).reference;
   await action('claim',{ref},owner);
   let n=0;
@@ -569,7 +569,9 @@ test('Eski izinler otomatik sohbet başlatmaz. Müşteri onayıyla iki eşzamanl
   db.prepare("UPDATE ops_jobs SET ai_consent=1,summary='Eski not'").run();
   assert.deepEqual((await action('conversation',{id:1},owner)).turns,[]);
   const send={id:1,consent:true,client:'b'.repeat(32),after:0,message:'Ne hazırlamalıyım?'};
-  const r=await Promise.all(['b','c'].map(x=>action('ask',{...send,client:x.repeat(32)},owner,x==='b'?200:409)));
+  // Either request may win the same usage reservation.
+  const r=await Promise.all(['b','c'].map(x=>call(rootHost,'/api/merkez/ask',{...send,client:x.repeat(32)},owner)));
+  assert.deepEqual(r.map(response=>response.status).sort(),[200,409]);
   await Promise.all(work);
   assert.equal(n,1);assert.equal(r.length,2);
   assert.equal((await action('conversation',{id:1},owner)).turns.length,1);

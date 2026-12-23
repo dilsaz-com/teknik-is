@@ -336,3 +336,95 @@ test('Ücretli sınırda yalnız açık onaylı üst pakete geçilir. Başarıs�
   assert.deepEqual({...active.used},{messages:0,photos:0,videos:0});
   assert.equal((await one(db,"SELECT count(*) n FROM ops_memberships WHERE state='paid'")).n,1);
 });
+
+test('Kasa için sabit HTTPS izni sadece Taleplerim ödeme çerçevesine eklenir',async()=>{
+  const {env}=setup();
+  const page=path=>operations(new Request(origin+path),{domain:rootHost},env,new Map());
+  env.RNX_VAULT_ORIGIN='https://secure.example.invalid';
+  const mine=await page('/taleplerim/');
+  const policy=mine.headers.get('Content-Security-Policy').split(';').filter(d=>d.includes('secure.example.invalid'));
+  assert.equal(policy.length,1);
+  assert.match(policy[0].trim(),/^frame-src /);
+  assert.match(await mine.text(),/merkez\.js\?billing=1/);
+  for(const path of ['/teklif/','/is-ortagi/'])
+    assert.doesNotMatch((await page(path)).headers.get('Content-Security-Policy'),/secure\.example/);
+  for(const value of ['https://secure.example.invalid; script-src *','http://secure.example.invalid','https://secure.example.invalid/path']){
+    env.RNX_VAULT_ORIGIN=value;
+    assert.doesNotMatch((await page('/taleplerim/')).headers.get('Content-Security-Policy'),/secure\.example/);
+  }
+});
+
+async function expiredRenewal(){
+  const f=setup();
+  const {order}=await f.info('membership-start',{...plus,recurring:true});
+  f.pos.result=period({renewing:true});
+  await f.info();
+  const end=now()-60;
+  f.db.prepare('UPDATE ops_memberships SET period_end=?,checked_at=0').bind(end).run();
+  f.pos.result={state:'pending',renewing:true,billingStatus:'failed',billingDeadline:end+15*86400,retryAt:end+86400};
+  return {...f,order};
+}
+
+test('Tahsil edilemeyen otomatik yenileme ücretsiz haklara döner ve tek siparişten kapatılabilir',async()=>{
+  const {db,pos,calls,info,order}=await expiredRenewal();
+  const failed=await info();
+  assert.equal(failed.plan,'free');
+  assert.equal(failed.renewing,true);
+  assert.equal(failed.order.key,order.key);
+  assert.equal(failed.order.url,null);
+  assert.equal(failed.order.billingStatus,'failed');
+  assert.equal(failed.order.billingDeadline,pos.result.billingDeadline);
+  assert.equal(failed.order.retryAt,pos.result.retryAt);
+  assert.equal((await info('read')).order.billingStatus,'checking');
+  await assert.rejects(info('membership-start',{...plus,recurring:true}),{publicStatus:409});
+  assert.equal(calls.filter(c=>c.action==='start').length,1);
+  assert.equal((await one(db,'SELECT count(*) n FROM ops_memberships')).n,1);
+  pos.result={state:'cancelled',renewing:false};
+  const result=await info('membership-cancel',{key:order.key,confirm:true});
+  assert.equal(result.order,null);
+  assert.equal(result.renewing,false);
+});
+
+test('Yenileme durdurulduktan sonra bekleyen bankaya ikinci ödeme gönderilmez ve geç onay dönemi açar',async()=>{
+  const {pos,calls,info,order}=await expiredRenewal();
+  pos.result={...pos.result,billingStatus:'pending',retryAt:null};
+  const original=pos.result;
+  assert.equal((await info()).order.billingStatus,'pending');
+  pos.result={state:'pending',renewing:false};
+  const stopped=await info('membership-cancel',{key:order.key,confirm:true});
+  assert.equal(stopped.renewing,false);
+  assert.equal(stopped.order.billingStatus,'stopped');
+  assert.equal(stopped.order.url,null);
+  assert.equal(stopped.plan,'free');
+  pos.result=original;
+  assert.equal((await info()).order.billingStatus,'stopped');
+  await assert.rejects(info('membership-start',plus),{publicStatus:409});
+  pos.result=period({renewing:false,periodStart:now()});
+  const paid=await info();
+  assert.equal(paid.plan,'plus');
+  assert.equal(paid.renewing,false);
+  assert.equal(paid.order.key,order.key);
+  assert.equal(paid.order.billingStatus,undefined);
+  assert.equal(calls.filter(c=>c.action==='start').length,1);
+});
+
+test('Kesinleşmeyen sonuç, geçersiz tarih veya kesinti yeni bir ödeme bağlantısı açamaz',async()=>{
+  const {pos,info}=await expiredRenewal();
+  const expected=pos.result;
+  for(const patch of [{retryAt:expected.billingDeadline},{billingDeadline:now()+16*86400},{url},
+    {billingStatus:'paid'},{state:'open',url}]){
+    pos.result={...expected,...patch};
+    const result=await info();
+    assert.equal(result.order.billingStatus,'checking');
+    assert.equal(result.order.url,null);
+    assert.equal(result.order.billingDeadline,undefined);
+    assert.equal(result.renewing,true);
+  }
+  pos.offline=true;
+  assert.equal((await info()).order.billingStatus,'checking');
+  pos.offline=false;
+  pos.result={...expected,retryAt:null};
+  assert.equal((await info()).order.retryAt,null);
+  pos.result={state:'cancelled',renewing:false};
+  assert.equal((await info()).order,null);
+});

@@ -512,9 +512,12 @@ function usage(m){
   const fields=Object.entries(mediaNames);
   const left=fields.map(([k,n])=>`<span><b>${Math.max(0,m.limits[k]-m.used[k])}</b> ${n}</span>`).join('');
   const limit=fields.find(([k])=>m.used[k]>=m.limits[k])?.[1];
+  const billing=m.order?.billingStatus;
+  const action=billing?'Üyelik ödemesi →':m.plan==='free'?'Paketleri gör →':m.canUpgrade&&m.enabled?'Paketi yükselt →':'Üyeliğim →';
   return `<section class="allowance${m.exhausted?' exhausted':''}" aria-label="Yapay zekâ kullanım haklarınız">
-    <div><b>${escape(m.name)} · ${m.exhausted?'Sınıra ulaştınız':'Kalan haklar'}</b>${btn('plans',m.plan==='free'?'Paketleri gör →':m.canUpgrade&&m.enabled?'Paketi yükselt →':'Üyeliğim →','','link')}</div>
+    <div><b>${escape(m.name)} · ${m.exhausted?'Sınıra ulaştınız':'Kalan haklar'}</b>${btn('plans',action,'','link')}</div>
     <div class="counts">${left}</div>
+    ${billing?'<p><b>'+escape(m.order.name)+'</b> · '+(billing==='failed'?'Yenileme ücreti alınamadı.':billing==='stopped'?'Yenileme kapalı. Son ödeme kontrol ediliyor.':'Yenileme ödemesi kontrol ediliyor.')+'</p>':''}
     ${m.exhausted?'<p>Bu paketin '+(limit||'kullanım')+' sınırı dolduğu için yeni mesaj gönderemezsiniz. Talepleriniz ve sohbet geçmişiniz açık kalır.</p>':''}
   </section>`;
 }
@@ -814,7 +817,7 @@ function plansDialog(){
   return dialog;
 }
 function canSelect(m,p){
-  return m.enabled&&p?.amountMinor>0&&(m.plan==='free'||
+  return m.enabled&&p?.amountMinor>0&&((m.plan==='free'&&!m.order)||
     (m.canUpgrade&&m.exhausted&&!m.renewing&&m.order?.state==='paid'&&p.amountMinor>m.order.amountMinor));
 }
 function showPlans(dialog,m,notice=''){
@@ -848,8 +851,9 @@ function selectPlan(plan){
       <h3>${escape(p.name)} · ${amount} / ay</h3><p>${allowances(p)}</p>
       ${upgrade?'<p class="upgrade-terms">Yeni paketin tam ücreti alınır ve yeni bir aylık dönem hemen başlar. Önceki dönemden kalan haklar devretmez.</p>':'<p>Bugün '+amount+' ödersiniz. Paket bir ay geçerlidir.</p>'}
       <label class="tick"><input name="consent" type="checkbox" required> ${escape(p.name)} paketini ${amount} karşılığında bir aylığına satın almayı kabul ediyorum.</label>
-      ${m.recurringAvailable&&!upgrade?`<label class="tick"><input name="recurring" type="checkbox"> Kartımın ödeme sağlayıcısında saklanmasına ve üyeliğimin her ay ${amount} karşılığında otomatik yenilenmesine izin veriyorum.</label>
-      <p>Tek seferlik ödeme için yenileme kutusunu boş bırakın. Otomatik yenilemeyi Üyeliğim bölümünden kapatabilirsiniz.</p>`:'<p>Bu ödeme tek seferliktir. Otomatik yenileme yapılmaz.</p>'}
+      ${m.recurringAvailable&&!upgrade?`<label class="tick"><input name="recurring" type="checkbox" aria-describedby="renewal-terms"> Kartımın güvenli kart kasasında saklanmasına ve üyeliğimin her ay ${amount} karşılığında otomatik yenilenmesine izin veriyorum.</label>
+      <p id="renewal-terms">Ödeme alınamazsa yenileme tarihinden itibaren 15 gün boyunca 24 saatte en fazla bir kez tahsilat denenir. Ödeme onaylanana kadar ücretsiz haklarınız geçerlidir. 15 gün içinde ödeme alınamazsa abonelik iptal edilir.</p>
+      <p>Tek seferlik ödeme için kutuyu boş bırakın. Otomatik yenilemeyi Taleplerim üzerinden kapatabilirsiniz.</p>`:'<p>Bu ödeme tek seferliktir. Otomatik yenileme yapılmaz.</p>'}
       <button type="submit">Tek seferlik öde · ${amount}</button>
     </form>`;
   const form=$('#subscribe');
@@ -857,6 +861,24 @@ function selectPlan(plan){
     form.querySelector('button').textContent=(form.elements.recurring.checked?'Aylık ödemeye geç':'Tek seferlik öde')+' · '+amount;
   };
   $('#members').scrollTop=0;
+}
+function showRenewal(dialog,o,renewing){
+  const failed=o.billingStatus==='failed',stopped=o.billingStatus==='stopped';
+  const heading=failed?'Yenileme ücreti alınamadı':stopped?'Otomatik yenileme kapalı':'Yenileme kontrol ediliyor';
+  const message=failed?'Kartınızın limitini ve internet alışverişi iznini kontrol edebilirsiniz.':
+    stopped?'Yeni bir çekim denenmeyecek. Başlatılmış işlemin sonucu bekleniyor. Ödeme onaylanırsa ilgili dönem hesabınıza tanımlanır.':
+    'Ödeme sonucu kesinleşene kadar tekrar ödeme yapmayın. Şimdilik ücretsiz kullanım haklarınız geçerli.';
+  const retry=o.retryAt&&o.retryAt>Date.now()/1000?'Bir sonraki deneme en erken '+time(o.retryAt)+' tarihinde yapılabilir.':
+    failed&&o.retryAt===null?'Şu anda planlanmış yeni bir deneme yok.':'';
+  dialog.dataset.order=o.key;
+  dialog.classList.remove('paying');
+  $('#member-body').innerHTML=`<div class="member-summary"><strong>${escape(o.name)} · ${money(o.amountMinor)} / ay</strong>
+    <p role="status">${heading}</p></div>
+    <p>${message}</p>${retry?'<p>'+retry+'</p>':''}
+    ${renewing&&o.billingDeadline?'<p class="upgrade-terms">24 saatte en fazla bir kez tahsilat denenir. '+time(o.billingDeadline)+' tarihine kadar ödeme alınamazsa aboneliğiniz iptal edilir.</p>':''}
+    <div class="payment-actions">${btn('refresh-plan','Durumu yenile','','light')}
+      ${renewing?btn('cancel-renewal','Otomatik yenilemeyi kapat',o.key,'link'):''}</div>`;
+  dialog.scrollTop=0;
 }
 // Never infer an entitlement from an iframe redirect, message or local state.
 async function membershipRequest(action='membership',payload={},attempt=0){
@@ -867,15 +889,23 @@ async function membershipRequest(action='membership',payload={},attempt=0){
   dialog.setAttribute('aria-busy','true');error.textContent='';
   if(!body.childElementCount)body.textContent='Paketler yükleniyor…';
   try{
+    const stopping=action==='membership-cancel'&&data.membership?.renewing;
+    const renewal=data.membership?.order?.billingStatus;
     const {membership:m}=await call(action,payload);
     if(!dialog.open)return;
     setMembership(m);
     const o=m.order;
+    if(o?.billingStatus){
+      showRenewal(dialog,o,m.renewing);
+      return m;
+    }
     if(!o||o.state==='paid'||o.state==='failed'){
       const previous=dialog.dataset.order;
       const paid=o?.state==='paid'&&(previous?o.key===previous:o.plan===payload.plan);
       let notice='';
-      if(paid)notice='Ödeme onaylandı. Yeni paketiniz etkin.';
+      if(stopping)notice='Otomatik yenileme kapatıldı.'+(o?.state==='paid'?' Ödenmiş döneminiz devam ediyor.':'');
+      else if(paid)notice='Ödeme onaylandı. Yeni paketiniz etkin.';
+      else if(renewal&&!o)notice='Yenileme ödemesi tamamlanmadı. Aboneliğiniz sona erdi. Dilerseniz yeni bir paket seçebilirsiniz.';
       else if(action==='membership-cancel')notice=previous?'Ödeme bağlantısı iptal edildi.':'Otomatik yenileme kapatıldı.';
       else if(previous||action==='membership-start')notice='Ödeme tamamlanmadı. Paketi yeniden seçebilirsiniz.';
       showPlans(dialog,m,notice);
@@ -1355,7 +1385,8 @@ async function action(key,val){
     return;
   }
   if(mine&&key==='cancel-renewal'){
-    if(confirm('Otomatik yenilemeyi kapatmak istiyor musunuz? Dönem sonuna kadar üyeliğiniz devam eder.'))return membershipRequest('membership-cancel',{key:val,confirm:true});
+    const note=data.membership?.order?.billingStatus?'Yeni bir tahsilat denenmez. Başlatılmış işlemler sonuçlanabilir.':'Dönem sonuna kadar üyeliğiniz devam eder.';
+    if(confirm('Otomatik yenilemeyi kapatmak istiyor musunuz? '+note))return membershipRequest('membership-cancel',{key:val,confirm:true});
     return;
   }
   if(key==='policy-cancel'){

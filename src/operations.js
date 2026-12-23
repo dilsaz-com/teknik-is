@@ -65,8 +65,12 @@ const publicJobs=enabled=>`SELECT ${enabled?offerColumn('ops_jobs.id')+',':''}op
   WHERE ops_jobs.phone=? AND verified=1 AND stage!='arsiv'
   ORDER BY (ops_jobs.ref=?) DESC,${enabled?offerFirst('ops_jobs.id')+',':''}ops_jobs.id DESC LIMIT 100`;
 const homePaths=new Map([['/taleplerim/','Taleplerim'],['/is-ortagi/','İş ortağı paneli']]);
-function page(title,admin,profiles=false,ticket=false){
-  const version=profiles||ticket?'?offers=4':'';
+function page(title,admin,profiles=false,ticket=false,vaultOrigin=''){
+  const version=title==='Taleplerim'?'?billing=1':profiles||ticket?'?offers=4':'';
+  // Only the hosted card page's explicit HTTPS origin can be added to the
+  // membership frame. Never trust a page parameter or a checkout response.
+  const vault=typeof vaultOrigin==='string'&&/^https:\/\/(?:[a-z0-9][a-z0-9-]{0,62}\.)+[a-z]{2,63}$/.test(vaultOrigin)?
+    ' '+vaultOrigin:'';
   const markup=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title} · RNX Yardım</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/rota/transport.css"><link rel="stylesheet" href="/merkez.css${version}">
@@ -81,7 +85,7 @@ function page(title,admin,profiles=false,ticket=false){
       (ticket?"; frame-src https://payment.rnxyardim.com; connect-src 'self'":
        // A recurring enrollment posts directly from the payment frame to
        // the processor. This navigation is checked against the parent CSP.
-       title==='Taleplerim'?" https://payment.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com https://www.paytr.com":"")}});
+       title==='Taleplerim'?" https://payment.rnxyardim.com; media-src blob:; frame-src https://payment.rnxyardim.com https://www.paytr.com"+vault:"")}});
 }
 function siteOptions(routes){
   return [...routes].filter(([k,v])=>k===v.domain&&v.serviceId).map(([site,v])=>({site,service:v.serviceId,name:v.serviceName,region:v.regionName,area:v.regionId}));
@@ -452,7 +456,7 @@ export async function operations(req,site,env,routes){
         const report=await env.ASSETS.fetch(new Request(url.origin+path));
         return new Response(report.body,{headers:{...headers,'Content-Type':'application/json'}});
       }
-      if(home&&homePaths.has(path))return page(homePaths.get(path),false,flexible(env));
+      if(home&&homePaths.has(path))return page(homePaths.get(path),false,flexible(env),false,env.RNX_VAULT_ORIGIN);
       if(home&&action==='chat-photo'){
         const who=await current(req,db);if(!who)bad('Oturum açın.',401);
         return await customerPhoto(db,who.phone,Number(url.searchParams.get('turn')));
