@@ -4,6 +4,7 @@ import { request } from 'node:http';
 import { once } from 'node:events';
 import {buildSites, digits, readCatalog, regionName, validateCatalog} from '../src/catalog.js';
 import {makeServer} from '../src/http.js';
+import {transportServices} from '../src/locations.js';
 
 async function client(t, catalog, previewId) {
   const sites = buildSites(catalog, previewId);
@@ -78,7 +79,17 @@ test('Her aktif yayın sunucudan SEO, yapılandırılmış veri, görsel ve ilet
     assert.equal(ld.areaServed.name,place);
     assert.equal(ld.provider.name,c.business.name);
     assert.equal(ld.provider.telephone,'+' + digits(c.business.phone));
+    const hero = body.match(/<section class="hero">([\s\S]*?)<div class="actions">/)?.[1] ?? '';
+    if (transportServices.has(p.service)) {
+      assert.match(hero, /class="route-entry" href="\/tasima\/".*Fiyat al ve çekici çağır/);
+      assert.doesNotMatch(hero, /quote-entry/);
+    } else {
+      assert.match(hero, /class="quote-entry" href="\/teklif-iste\/"[^>]+>[\s\S]*Yardım teklifi iste[\s\S]*Yapay zekâ desteği[\s\S]*Online ödeme[\s\S]*<\/a>/);
+      assert.equal((body.match(/class="quote-entry"/g) || []).length,1);
+      assert.doesNotMatch(body, /Yazılı teklif iste/);
+    }
     const actions=body.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    assert.ok(body.includes('<div class="dock-inner">' + actions + '</div>'));
     assert.equal((actions.match(/<a /g) || []).length,2,p.domain);
     assert.match(actions,/data-contact="phone_click"[^>]*href="tel:[^"]+"[^>]*>.*Hemen ara<\/a>/);
     assert.match(actions,/data-contact="whatsapp_click"[^>]*href="https:\/\/wa\.me\/[^"]+"[^>]*>.*WhatsApp’tan yaz<\/a>/);

@@ -10,6 +10,11 @@ import { contactLinks, digits, expand, regionName } from './catalog.js';
 import {contactActions, contactBar, escape, icon,portalLogo,mainHost} from './ui.js';
 export {escape} from './ui.js';
 
+const quoteEntry = `<a class="quote-entry" href="/teklif-iste/" aria-labelledby="quote-title" aria-describedby="quote-benefits">
+  <span id="quote-title">Yardım teklifi iste</span>
+  <span class="quote-benefits" id="quote-benefits"><span>${icon('sparkles')}Yapay zekâ desteği</span><span>${icon('card')}Online ödeme</span></span>
+  ${icon('arrow')}</a>`;
+
 export function render(site, page = {type:'home', path:'/'}) {
   const { publication:p, service:s, region:r, business:b } = site;
   const transport = transportServices.has(s.id);
@@ -194,7 +199,7 @@ ${isIndexable(site,page) ? '' : '<meta name="robots" content="noindex,follow">'}
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(meta)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${escape(new URL(img,url).href)}"><meta property="og:image:alt" content="${escape(alt)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(meta)}"><meta name="twitter:image" content="${escape(new URL(img,url).href)}">
-<link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
+<link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?quote=1">
 <link rel="preload" href="/fonts/DMSans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 ${needsSms ? '<script defer src="/rota/sms.js"></script>' : ''}${needsMap ? '<link rel="stylesheet" href="/rota/transport.css"><script defer src="/rota/transport-ui.js"></script>' : ''}${partner ? '<link rel="stylesheet" href="/rota/partner.css"><script defer src="/rota/partner.js"></script>' : ''}
@@ -207,8 +212,8 @@ ${booking || partner ? '' : `<nav aria-label="Ana menü">${network ? '<a href="'
 <a class="head-phone" data-contact="phone_click" href="${tel}">${icon('phone')}${escape(displayPhone)}</a></div></header>
 <main id="icerik">${partner ? partnerPage(channel) : booking ? transportForm(region,headline,motorcycle,guide) : coverage ? areaPage() : campaign ? campaignPage() : isForm ? formPage() : article ? articlePage() : `<section class="hero"><div class="hero-grid wrap"><div class="hero-copy">
 <h1><span class="location">${icon('pin')}${escape(region)}</span> <span class="headline">${escape(headline)}</span></h1>
-<p class="intro">${escape(description)}</p>${routeLink}<div class="actions">${actions}</div>
-${transport ? partnerLink(site) : '<a class="jump" href="/teklif-iste/">Yazılı teklif iste '+icon('arrow')+'</a>'}</div>
+<p class="intro">${escape(description)}</p>${transport ? routeLink : quoteEntry}<div class="actions">${actions}</div>
+${transport ? partnerLink(site) : ''}</div>
 <div class="visual"><img class="hero-photo" src="${escape(img)}" alt="${escape(alt)}" width="1200" height="827" loading="eager" fetchpriority="high" decoding="async"></div></div></section>
 ${guide ? localHome() : `${network && p.serviceHub ? `<section class="wrap local-note"><h2>Hangi bölgede hizmet gerekiyor?</h2><p>${escape(coverageLabel)} için ilçenizi seçerek ${escape(s.name.toLocaleLowerCase('tr'))} talebinizi iletebilirsiniz.</p><a class="text-link" href="${areaUrl}">Hizmet bölgelerini gör ${icon('arrow')}</a></section>` : localSection}${requestOptions()}${stories}<section class="guide wrap" id="hizmet"><div class="section-label"><b></b> Talep bilgileri</div><h2>${h(s.guideTitle)}</h2>
 <div class="cards">${s.guide.map((g,i)=>`<article><span class="card-symbol">${icon(['pin','message','chat'][i%3])}</span><h3>${h(g.title)}</h3><p>${h(g.text)}</p></article>`).join('')}</div></section>
